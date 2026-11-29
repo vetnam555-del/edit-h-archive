@@ -122,16 +122,17 @@ def parse_korea(page, base="https://www.korea.kr"):
 
 
 def parse_bok(page, base="https://www.bok.or.kr"):
-    """한국은행 뉴스 목록 — '보도자료' 칸만(공개시장운영 공지·공지사항·주간보도계획은 뺀다). 주소는 nttId·menuNo 만 남긴다."""
+    """한국은행 뉴스 목록 — 모든 줄을 분류(`kind`)와 함께 돌려준다. '보도자료' 칸만 남기는 건 releases() 가 쪽 넘기기를 정한 뒤에 한다
+    (한 쪽이 통안증권·RP·채용 공지로만 차도 다음 쪽을 읽게 — PR #242 Codex 리뷰). 주소는 nttId·menuNo 만 남긴다."""
     out = []
     for li in re.findall(r'<li class="bbsRowCls">(.*?)</li>', page, re.S):
         kind = re.search(r'<span class="t1">(.*?)</span>', li, re.S)
         day = re.search(r'등록일</span>\s*(\d{4})\.(\d{2})\.(\d{2})', li)
         a = re.search(r'<a href="(/portal/bbs/\w+/view\.do\?nttId=\d+)[^"]*?(?:&amp;|&)menuNo=(\d+)[^"]*" class="title">(.*?)</a>', li, re.S)
-        if kind and day and a and _text(kind.group(1)) == "보도자료":
+        if kind and day and a:
             title = _text(re.sub(r"<!--.*?-->", "", a.group(3), flags=re.S))
             out.append({"org": "한국은행", "date": "-".join(day.groups()), "title": " ".join(title.split()),
-                        "url": f"{base}{a.group(1)}&menuNo={a.group(2)}"})
+                        "url": f"{base}{a.group(1)}&menuNo={a.group(2)}", "kind": " ".join(_text(kind.group(1)).split())})
     return out
 
 
@@ -161,7 +162,7 @@ def releases(days, pages=None):
                 break
         else:
             failed.append(f"{name}(앞 {limit}쪽까지만)")
-        found += [i for i in items if i["date"] in days]
+        found += [i for i in items if i["date"] in days and i.pop("kind", "보도자료") == "보도자료"]   # 한국은행 공지는 여기서 뺀다
     return found, failed
 
 
