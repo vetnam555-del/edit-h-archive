@@ -317,7 +317,7 @@ def _card_issues(data, where):
         extra = [k for k in ("number_label", "visual", "send_to") if ci.get(k) not in (None, "")]
         from .cards import CARDS_V4_FROM
         if ci.get("accent") and str(data.get("date") or "")[:10] >= CARDS_V4_FROM:
-            extra = [k for k in extra if k != "number_label"]   # v4 H PICK 장엔 숫자 설명 자리가 있다 — 11/29 호~ 매일(cards.PICK_LABEL_FROM)
+            extra = [k for k in extra if k != "number_label"]   # v4 H PICK 장엔 숫자 설명 자리가 있다 — 11/30 호~ 매일(cards.PICK_LABEL_FROM)
         if extra and ci.get("accent"):
             raise ContentError(f"{w}: {'·'.join(extra)} 는 02~05 이슈 장에만 씁니다(H PICK 검정 카드에는 자리가 없어요)")
         if ci.get("number_label") and cmp:

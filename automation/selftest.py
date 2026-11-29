@@ -3972,14 +3972,14 @@ def t_nl_dedupe():
 
 
 def t_pick_label_pose():
-    """11/29~ H PICK 큰 숫자 밑 숫자 설명(cards.PICK_LABEL_FROM — 11/25~28 네 호 '4601원'만 덩그러니)과
+    """11/30~ H PICK 큰 숫자 밑 숫자 설명(cards.PICK_LABEL_FROM — 11/25~28 네 호 '4601원'만 덩그러니)과
     사진 표지 H 자세가 지난 호와 같으면 막기(cards.COVER_POSE_ROTATE_FROM — 11/26~28 세 호 모두 sweat). 11/28 호는 그대로."""
     from edith import cards, content as content_mod
     old = content_mod.load("2026-11-28")
     expect(not old["card_issues"][0].get("number_label"), "11/28 호(지난 호)가 바뀌었다")
     raw = _deepen(json.loads((ROOT / "content" / "2026-11-28.json").read_text(encoding="utf-8")))
-    raw["date"] = "2026-11-29"
-    day = "2026-11-29"
+    raw["date"] = "2026-11-30"
+    day = "2026-11-30"
     prev = content_mod._previous_cover(day)
     expect(prev and prev[0] >= "2026-11-28", f"지난 호 표지 자세를 못 읽는다: {prev}")
 
@@ -4041,6 +4041,25 @@ def t_cards_dedupe():
     d3["todo"] = [d3["todo"][0]]
     expect("오늘 챙길 것" not in cards.deep_card_v4(d3), "할 일이 다 겹치면 상자를 그리지 않는다")
     return "할 일 3 → 1 · 마무리 숫자 줄 없음"
+
+
+def t_deep_points():
+    """11/30 호~ H PICK 심층 장(v4)에 요점 2~3줄 — 11/28·11/29 호는 할 일 상자가 중복 줄이기로 빠져 화면 약 60% 가 비었다(11/29 휴대폰 화면 점검). 지난 호는 그대로."""
+    import copy
+    from edith import cards, content as content_mod
+    d = content_mod.load("2026-11-29")
+    old = cards.deep_card_v4(d)
+    expect("하루치만 본 숫자라" not in old and "font-size:" in old, "11/29 호(지난 호) 심층 장이 바뀌었다")
+    d2 = copy.deepcopy(d)
+    d2["date"] = "2026-11-30"
+    page = cards.deep_card_v4(d2)
+    expect("오늘 챙길 것" not in page, "11/29 할 일은 모두 소식 장과 겹친다(상자 없음)")
+    expect(all(t in page for t in ("조합", "구멍", "하루치만 본 숫자라")), "할 일 상자가 없으면 요점 3줄")
+    d3 = copy.deepcopy(d2)
+    d3["todo"] = ["이번 주 뉴스 퀴즈 5문제로 한 주 복습하기"]
+    page3 = cards.deep_card_v4(d3)
+    expect("오늘 챙길 것" in page3 and "구멍" in page3 and "하루치만 본 숫자라" not in page3, "할 일 상자가 있으면 요점 2줄")
+    return "요점 3줄(상자 없음) · 2줄(상자 있음)"
 
 
 def t_caption_dedupe():
@@ -4615,7 +4634,8 @@ def main():
     check("메일 중복 줄이기 2(11/27~)", t_nl_dedupe)
     check("카드 묶음 되풀이 막기(11/28~)", t_card_repeat)
     check("카드 중복 줄이기(11/27~)", t_cards_dedupe)
-    check("H PICK 숫자 설명·표지 H 자세 돌리기(11/29~)", t_pick_label_pose)
+    check("H PICK 숫자 설명·표지 H 자세 돌리기(11/30~)", t_pick_label_pose)
+    check("심층 장 요점(11/30~)", t_deep_points)
     check("인스타 캡션 중복 줄이기(11/27~)", t_caption_dedupe)
     check("메일 깊이(11/27~ 본문 280자·insight)", t_deep)
     check("H PICK 누가·앞으로·질문 소제목(11/27~)", t_pick_plus)
