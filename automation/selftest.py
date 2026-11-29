@@ -741,6 +741,7 @@ def t_twosource():
 
 def t_releases():
     """원문(보도자료) 읽기·H PICK 원문 점검(2026-10-22 운영자 '기사 소스가 부족하다' — 정규 11호 55건 중 원문 0건)."""
+    import check_sources
     import fetch_releases as fr
     from edith import style
     ex = ROOT / "automation" / "examples" / "releases"
@@ -757,6 +758,22 @@ def t_releases():
            and "가짜 체인" in fss[0]["title"], f"금융감독원 목록을 못 읽는다: {fss[:1]}")
     expect(len(mofe) == 3 and mofe[1]["date"] == "2026-10-21" and mofe[1]["url"].endswith("searchNttId1=MOSF_000000000079710")
            and mofe[1]["title"].startswith("아시아·태평양"), f"재정경제부 목록을 못 읽는다: {mofe[:2]}")
+    # 한국은행(2026-11-29~) — 11/27 H PICK 기준금리 인상이 '자바스크립트라 못 읽음'으로 원문 없이 나갔다. 목록 조각·본문 칸은 평범한 HTML
+    bok = fr.parse_bok((ex / "bok_list.html").read_text(encoding="utf-8"))
+    expect(len(bok) == 2 and bok[1]["title"] == "통화정책방향(2026.11.26)" and bok[1]["date"] == "2026-11-26"
+           and bok[1]["url"] == "https://www.bok.or.kr/portal/bbs/P0000559/view.do?nttId=11067084&menuNo=200690"
+           and not any("RP" in b["title"] for b in bok), f"한국은행 보도자료 목록(공개시장운영 공지 빼고)을 못 읽는다: {bok}")
+    body = fr.read_page((ex / "bok_view.html").read_text(encoding="utf-8"))
+    expect(body.startswith("통화정책방향(2026.11.26)") and "3.00% 수준에서 3.25%" in body and "하였다 ." not in body and "통화정책 소개" not in body
+           and "첨부 PDF" not in body and "참고 PDF: 국문보도자료(2611).pdf\n    https://www.bok.or.kr/fileSrc/portal/" in body and ".hwp" not in body,
+           f"한국은행 결정문 본문(본문 칸·참고 PDF)을 못 읽는다: {body[:200]}")
+    short = (ex / "bok_view.html").read_text(encoding="utf-8")
+    short = re.sub(r'(<div class="dbdata">).*?(</div>)', r"\1* 자세한 내용은 붙임을 참고하시기 바랍니다.\2", short, flags=re.S)
+    body = fr.read_page(short)
+    expect(body.count("첨부 PDF") == 1 and "첨부 PDF: 국문보도자료(2611).pdf" in body and "참고 PDF: 참고자료(2611).pdf" in body,
+           f"본문이 '붙임 참고'뿐인 한국은행 보도자료에서 국문 PDF 하나를 본문으로 넘기지 않는다: {body[-300:]}")
+    expect(check_sources.is_gov("https://www.bok.or.kr/portal/bbs/B0000501/view.do?nttId=1&menuNo=201264"),
+           "check_sources 가 한국은행 보도자료를 기사처럼 읽는다(본문 칸·첨부 PDF 를 놓친다)")
     body = fr.read_page((ex / "fsc_view.html").read_text(encoding="utf-8"))
     expect("국민성장펀드" in body and "<" not in body, "금융위원회 보도자료 본문을 글자로 못 읽는다")
     body = fr.read_page((ex / "moel_view.html").read_text(encoding="utf-8"))
@@ -779,7 +796,7 @@ def t_releases():
                                                                                                    True, True, True, True, False, False],
            "원문 주소 판정이 틀렸다")
     # 쪽 넘기기·빈 목록·끊긴 응답(Codex 리뷰) — 실제 접속 없이 예시 페이지로
-    page = {k: (ex / f"{k}_list.html").read_text(encoding="utf-8") for k in ("fsc", "moel", "fss", "korea")}
+    page = {k: (ex / f"{k}_list.html").read_text(encoding="utf-8") for k in ("fsc", "moel", "fss", "korea", "bok")}
     calls = []
 
     def fake_get(url, tries=4):
@@ -794,6 +811,8 @@ def t_releases():
             return page["fss"].replace("2026-10-21", "2026-10-22")
         if "mofe.go.kr" in url:
             return "<html>시스템 점검 중</html>"
+        if "bok.or.kr" in url:   # 한국은행: 1쪽에 그날 글, 2쪽은 하루 전 → 2쪽에서 멈춤
+            return page["bok"].replace("2026.11.27", "2026.10.22").replace("2026.11.26", "2026.10.21" if "pageIndex=2" in url else "2026.10.22")
         return page["korea"]   # 정책브리핑: 계속 같은 날짜 → 쪽 한도
     real_get = fr.get
     fr.get = fake_get
@@ -802,7 +821,8 @@ def t_releases():
     finally:
         fr.get = real_get
     per = lambda host: sum(host in u for u in calls)
-    expect((per("fsc.go.kr"), per("moel.go.kr"), per("fss.or.kr"), per("mofe.go.kr"), per("korea.kr")) == (1, 2, 2, 1, 8)
+    expect((per("fsc.go.kr"), per("moel.go.kr"), per("fss.or.kr"), per("mofe.go.kr"), per("korea.kr"), per("bok.or.kr")) == (1, 2, 2, 1, 8, 2)
+           and sum(f["org"] == "한국은행" for f in found) == 3
            and any("pageIndex=2" in u and "moel" in u for u in calls), f"쪽 넘기기가 틀렸다: {calls}")
     expect(sorted(failed) == ["금융감독원(2쪽부터 못 읽음)", "재정경제부(목록을 못 알아봄)", "정책브리핑(앞 8쪽까지만)"],
            f"끊김·빈 목록·쪽 한도를 알리지 않는다: {failed}")
