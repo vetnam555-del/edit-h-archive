@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>매일 아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Sun, 29 Nov 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Tue, 01 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.159 내 AI 비서, 쿠팡엔 못 들어간다?</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-01.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-01.html</guid>
+    <pubDate>Tue, 01 Dec 2026 08:00:00 +0900</pubDate>
+    <description>쿠팡 AI 비서 접속 제한·유튜브×G마켓 영상 쇼핑·&#x27;친환경&#x27; 광고 지침·자발적 이직 30%·AI 노래 음방 1위 — 오늘의 5가지</description>
+  </item>
   <item>
     <title>VOL.158 우체국 등기 받은 날, 내 주소도 샜을까?</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-11-29.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-10-31.html</guid>
     <pubDate>Sat, 31 Oct 2026 08:30:00 +0900</pubDate>
     <description>코스피 3.48% 급락·장기요양보험료 월 1100원 인상·조상 땅 5만7000평·네이버 멤버십 축제·바이낸스 해킹 — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.129 서울 5km 안 새 집터, 7.67만 호는 어디라고?</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-10-30.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-10-30.html</guid>
-    <pubDate>Fri, 30 Oct 2026 08:30:00 +0900</pubDate>
-    <description>수도권 새 집터 7.67만 호·기프티콘 유출·홈플러스 월급·사진으로 옷 찾기·담배 성분 공개 — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>
