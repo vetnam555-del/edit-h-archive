@@ -54,7 +54,7 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
   푸시할 수 없는 환경(PR 만 되는 경우)이면 PR 을 만들고 운영자에게 "08:00 전에 머지해 주세요"라고 알린다.
 - 빌드(`automation/build_issue.py`)에는 Node + Playwright Chromium + 글꼴(npm 에서 받음)이 필요하다. **빌드가 안 되는 환경이면 반쯤 만든 호를 올리지 말고**
   예비 호(08:05)에 맡긴 뒤 이유를 보고한다.
-- 소스(RUNBOOK 1-1~1-3): 안장출근길(`fetch_anjang.py`, 평일 — 07:30 까지만 기다린다. 없으면 먼저 대체 소스로) · 보도자료 원문(`fetch_releases.py`) · 큰 소식(`fetch_headlines.py --save`) · 원 기사(`read_article.py`).
+- 소스(RUNBOOK 1-1~1-3): 안장출근길(`fetch_anjang.py`, 평일 — 07:30 까지만 기다린다. 없으면 먼저 대체 소스로) · 보도자료 원문(`fetch_releases.py`) · 큰 소식(`fetch_headlines.py --save`) · 트렌드·업계지(`fetch_trends.py --save`, 2026-12-01~ 메인 1개 이상 — 운영자 11/30 '맨날 같은 소스로 하지 말고') · 원 기사(`read_article.py`).
   숫자·날짜·고유명사는 **서로 다른 출처 2건** 이상, 통신사 2건으로 채우지 않는다. 확인 못 한 사실은 쓰지 않는다.
   빌드 전에 `python3 automation/check_sources.py`(숫자 2곳 대조, 2026-11-05 호~) — 원 기사 한 곳에만 있는 숫자는 빌드(`build_issue.py`)가 막는다(RUNBOOK 3단계).
 - 마지막에 RUNBOOK 6단계 형식으로 보고.
