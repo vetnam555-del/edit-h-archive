@@ -396,6 +396,10 @@ def build(date):
         sp = copy.deepcopy(sp)
         sp["no"] = n
         sp.pop("accent", None)
+        # '보내 주세요'(send_to)는 하루 한 장만(content.prepare) — 여러 날 카드를 모으면 두 장이 될 수 있다.
+        # 2026-11-30 예비 호가 이걸로 검증에서 막혀 그날 메일이 아예 안 나갔다. 먼저 고른 한 장만 남긴다.
+        if any(c.get("send_to") for c in card_issues):
+            sp.pop("send_to", None)
         card_issues.append(sp)
     what = "반응이 좋았던" if by_score else "다시 볼 만한"
     titles = [plain_title(top[4]["title"])] + [plain_title(s[0]["title"]) for s in items]

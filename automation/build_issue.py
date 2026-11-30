@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from edith import cards, content, newsletter, reel_frames, site, story_frames, style  # noqa: E402
 from edith.common import AUTOMATION, INSTAGRAM_DIR, ROOT, card_height, load_config, send_time_on  # noqa: E402
+import fetch_trends  # noqa: E402
 
 
 def render_cards(d, out_dir):
@@ -263,6 +264,12 @@ def main():
         print(f"  ⚠ '오늘 챙길 것'이 '그래서 뭐가 달라져?'와 거의 같은 말 — 더 구체적인 행동·날짜로 바꾸기(RUNBOOK todo): {line}")
     if newsletter.pick_title_repeats(d):
         print("  ⚠ H PICK 제목이 표지 제목과 같은 말 — big_issue.title 에 더 구체적인 제목(날짜·범위·숫자)을 따로 쓰기(RUNBOOK cards·big_issue)")
+    if args.date >= fetch_trends.TREND_FROM and not d.get("rewind"):
+        trade, total, top, top_n = fetch_trends.source_mix(d)
+        if not trade:
+            print(f"  ⚠ 업계지·트렌드 매체 소재 0/{total} — 메인 1개 이상은 fetch_trends.py 의 업계지 소재로(RUNBOOK 1-1d, 운영자 11/30 '맨날 같은 소스로 하지 말고')")
+        if top_n > 3:
+            print(f"  ⚠ 한 매체가 메인 {top_n}개 소식 출처에 나옴({top}) — 출처 매체를 넓히기(RUNBOOK 1-1d)")
     for line in newsletter.closing_repeats_todo(d):
         print(f"  ⚠ 맺음말이 '오늘 챙길 것'을 되풀이 — 맺음말은 H 의 느낌·내일 약속만(RUNBOOK question.closing): {line}")
     d["send_time_kst"] = send_time_on(d["date"], cfg)  # 뉴스레터 푸터·카드 하단·캡션의 발송 시각 문구(지난 호는 그때 시각)

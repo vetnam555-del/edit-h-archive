@@ -1099,6 +1099,31 @@ def t_series_and_style():
     return None
 
 
+def t_fetch_trends():
+    """트렌드·업계지 소스(2026-11-30 운영자 '맨날 같은 소스로 하지 말고'): RSS·구글 급상승 읽기, 최근 것만, 업계지 소재 세기."""
+    import fetch_trends as ft
+    rss = ("<rss><channel><item><title>유튜브 쇼핑, G마켓과 연동</title><link>https://www.mobiinside.co.kr/a</link>"
+           "<pubDate>Mon, 30 Nov 2026 08:47:50 +0000</pubDate></item>"
+           "<item><title>오래된 글</title><link>https://www.mobiinside.co.kr/b</link><pubDate>Mon, 23 Nov 2026 08:00:00 +0000</pubDate></item>"
+           "</channel></rss>").encode()
+    g = ('<rss xmlns:ht="https://trends.google.com/trending/rss"><channel><item><title>김장</title><ht:approx_traffic>2000+</ht:approx_traffic>'
+         '<pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><ht:news_item><ht:news_item_title>김장 비용 올랐다</ht:news_item_title>'
+         '<ht:news_item_url>https://example.com/k</ht:news_item_url><ht:news_item_source>예시일보</ht:news_item_source></ht:news_item></item></channel></rss>').encode()
+    now = dt.datetime(2026, 12, 1, 3, 0, tzinfo=ft.KST)
+    got = ft.collect(36, get=lambda url: g if "trends.google" in url else rss, now=now)
+    expect([r["title"] for r in got["feeds"]] == ["유튜브 쇼핑, G마켓과 연동"] and not got["failed"],
+           f"업계지 RSS 를 못 읽거나 36시간 밖 글·같은 제목을 남긴다: {got['feeds'][:3]}")
+    expect(got["google"] and got["google"][0]["keyword"] == "김장" and got["google"][0]["news"][0]["source"] == "예시일보",
+           f"구글 급상승 검색어를 못 읽는다: {got['google'][:1]}")
+    d = {"big_issue": {"sources": [{"name": "서울경제", "url": "https://n.news.naver.com/a"}]},
+         "items": [{"sources": [{"name": "모비인사이드", "url": "https://www.mobiinside.co.kr/a"}, {"name": "서울경제", "url": "x"}]},
+                   {"sources": [{"name": "서울경제", "url": "y"}]}, {"sources": [{"name": "서울경제", "url": "z"}]}]}
+    expect(ft.source_mix(d) == (1, 4, "서울경제", 4), f"업계지 소재 수·쏠린 매체를 잘못 센다: {ft.source_mix(d)}")
+    rb = (AUTOMATION / "RUNBOOK.md").read_text(encoding="utf-8")
+    expect("fetch_trends.py --save" in rb and "1-1d" in rb, "RUNBOOK 에 트렌드·업계지 단계(1-1d)가 없다")
+    return f"{len(ft.FEEDS)}개 업계지 RSS + 구글 급상승 · {ft.TREND_FROM}~ 빌드가 업계지 0/5·한 매체 쏠림 경고"
+
+
 def t_rewind():
     import build_rewind
     today = now_kst().date().isoformat()
@@ -1218,7 +1243,17 @@ def t_rewind():
     except content_mod.ContentError as e:
         ok = str(e)
     expect(ok is True, f"11/06 예비 호가 카드 글 점검에 막힌다: {ok}")
-    return f"{len(days)}개 호에서 5개 · 막히는 지난 카드 안 고름"
+    # 2026-11-30 예비 호는 여러 날 카드의 '보내 주세요'(send_to)가 두 장 모여 검증에 막혀 메일이 아예 안 나갔다 — 한 장만 남긴다
+    with contextlib.redirect_stdout(io.StringIO()):
+        rw30 = build_rewind.build("2026-11-30")
+    try:
+        content_mod.prepare(rw30, "2026-11-30")
+        ok30 = True
+    except content_mod.ContentError as e:
+        ok30 = str(e)
+    expect(ok30 is True and sum(1 for c in rw30["cards"]["issues"] if c.get("send_to")) <= 1,
+           f"11/30 예비 호가 카드 글 점검에 막힌다(보내 주세요 두 장?): {ok30}")
+    return f"{len(days)}개 호에서 5개 · 막히는 지난 카드 안 고름 · 보내 주세요 한 장"
 
 
 def t_metrics():
@@ -4559,6 +4594,7 @@ def main():
     check("뉴스레터 시세판·평가 버튼·맨 위 전달 상자 뺌(11/22~)", t_nl_plus)
     check("H 말풍선(질문·맺음말, 11/22~)·월요일 이번 주 일정(11/23~)", t_h_voice_week)
     check("금요일 이번 주 퀴즈(11/27~)", t_friday_quiz)
+    check("트렌드·업계지 소스(12/01~)", t_fetch_trends)
     check("힉스필드 연동 계정 전체 한 달 1,500(11/22~, 11/27~ 계정 기준)", t_higgsfield_budget)
     check("금요일 주간 특집 퀴즈형(11/27~)", t_weekly_quiz)
     check("오늘 호 바로 가기 latest.html(11/22~)", t_latest_page)
