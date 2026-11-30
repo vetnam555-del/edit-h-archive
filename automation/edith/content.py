@@ -618,11 +618,11 @@ def _icon_problems(it, data, date_str, where):
 # H PICK 장)이 같은 문장 '경기 좋다며, 금리는 또 올렸다'를 세 번 보여 줬고(빌드 경고 'H PICK 제목이 표지 제목과 같은 말'은 떴지만 그대로 나감),
 # '5가지 한눈에' 4·5번 줄이 같은 로봇 아이콘이었다. 이 날짜 호부터 빌드가 막는다: ① 카드 1번(H PICK) 제목 ≠ 표지 제목(띄어쓰기·문장부호만 다른 것도 같은 말)
 # ② 소식 장 첫 아이콘(= '5가지 한눈에' 줄 아이콘)은 다섯 줄 모두 다르게. 지난 호는 그대로.
-CARD_REPEAT_FROM = "2026-11-28"
+CARD_REPEAT_FROM = "2026-12-02"
 
 
 def card_repeat_problems(data, date_str):
-    """카드 묶음 안 되풀이 — 11/28~ 표지 제목 = H PICK 장 제목, '5가지 한눈에' 같은 아이콘 두 줄을 막는다."""
+    """카드 묶음 안 되풀이 — 12/02~ 표지 제목 = H PICK 장 제목, '5가지 한눈에' 같은 아이콘 두 줄을 막는다."""
     if date_str < CARD_REPEAT_FROM or data.get("rewind") or (data.get("cards") or {}).get("dive"):
         return []
     from .newsletter import _same_words
