@@ -4007,55 +4007,74 @@ def t_nl_dedupe():
 
 
 def t_pick_label_pose():
-    """11/30~ H PICK 큰 숫자 밑 숫자 설명(cards.PICK_LABEL_FROM — 11/25~28 네 호 '4601원'만 덩그러니)과
-    사진 표지 H 자세가 지난 호와 같으면 막기(cards.COVER_POSE_ROTATE_FROM — 11/26~28 세 호 모두 sweat). 11/28 호는 그대로."""
+    """12/02~ H PICK 큰 숫자 밑 숫자 설명(cards.PICK_LABEL_FROM — 11/25~28 네 호 '4601원'만 덩그러니)과
+    사진 표지 H 자세가 지난 호와 같으면 막기(cards.COVER_POSE_ROTATE_FROM — 11/26~28 세 호 모두 sweat). 11/28 호는 그대로.
+    자세 돌리기는 '바로 전 정규 호가 사진 표지'일 때만 묻는다 — 12/01 호는 사진 없는 표지라, 사진 표지인 11/29 다음 날(11/30)로 시작일을 잠깐 당겨 본다."""
     from edith import cards, content as content_mod
     old = content_mod.load("2026-11-28")
     expect(not old["card_issues"][0].get("number_label"), "11/28 호(지난 호)가 바뀌었다")
-    raw = _deepen(json.loads((ROOT / "content" / "2026-11-28.json").read_text(encoding="utf-8")))
-    raw["date"] = "2026-11-30"
-    day = "2026-11-30"
-    prev = content_mod._previous_cover(day)
-    expect(prev and prev[0] >= "2026-11-28", f"지난 호 표지 자세를 못 읽는다: {prev}")
+    base = _deepen(json.loads((ROOT / "content" / "2026-11-28.json").read_text(encoding="utf-8")))
 
-    def err(r):
+    def err(r, day):
         try:
             content_mod.prepare(json.loads(json.dumps(r)), day)
             return ""
         except content_mod.ContentError as e:
             return str(e)
-    same = json.loads(json.dumps(raw))
-    same["cards"]["cover"]["pose"] = prev[1]
-    expect("cards.cover.pose" in err(same), "지난 호와 같은 표지 H 자세를 막지 않는다")
-    other = "thinking" if prev[1] != "thinking" else "wink"
+
+    # 1) 표지 H 자세 — 바로 전 정규 호가 사진 표지인 날(11/30, 전 호 11/29)
+    pday = "2026-11-30"
+    prev = content_mod._previous_cover(pday)
+    expect(prev and prev[0] == "2026-11-29", f"11/29 호 표지 자세를 못 읽는다: {prev}")
+    saved = cards.COVER_POSE_ROTATE_FROM
+    try:
+        cards.COVER_POSE_ROTATE_FROM = pday
+        raw = json.loads(json.dumps(base))
+        raw["date"] = pday
+        same = json.loads(json.dumps(raw))
+        same["cards"]["cover"]["pose"] = prev[1]
+        expect("cards.cover.pose" in err(same, pday), "지난 호와 같은 표지 H 자세를 막지 않는다")
+        other = "thinking" if prev[1] != "thinking" else "wink"
+        raw["cards"]["cover"]["pose"] = other
+        expect("cards.cover.pose" not in err(raw, pday), f"다른 자세({other})를 막았다")
+    finally:
+        cards.COVER_POSE_ROTATE_FROM = saved
+    expect("cards.cover.pose" not in err(same, "2026-11-30"), "시작일(12/02) 전 날짜를 막았다")
+
+    # 2) H PICK 숫자 설명 — 12/02~ 매일
+    day = "2026-12-02"
+    raw = json.loads(json.dumps(base))
+    raw["date"] = day
     raw["cards"]["cover"]["pose"] = other
-    expect("cards.cover.pose" not in err(raw), f"다른 자세({other})를 막았다")
     nolabel = json.loads(json.dumps(raw))
     nolabel["cards"]["issues"][0].pop("number_label")
-    expect("cards.issues[1].number_label" in err(nolabel), "H PICK 숫자 설명이 없는데 막지 않는다")
+    expect("cards.issues[1].number_label" in err(nolabel, day), "H PICK 숫자 설명이 없는데 막지 않는다")
+    expect("cards.issues[1].number_label" not in err(nolabel, "2026-12-01"), "12/01(시작일 전)을 막았다")
     raw["cards"]["issues"][0]["number_label"] = "삼성전자 주당 분기 배당금"
-    got = err(raw)
+    got = err(raw, day)
     expect("number_label" not in got and "cards.cover.pose" not in got, f"숫자 설명·다른 자세인데 막았다: {got[:120]}")
     if not got:
         d = content_mod.prepare(json.loads(json.dumps(raw)), day)
         card = cards.issue_card_v4(d["card_issues"][0], 1, day)
         expect("삼성전자 주당 분기 배당금" in card, "H PICK 장에 숫자 설명이 그려지지 않는다")
-    return f"지난 호({prev[0]}) 자세 '{prev[1]}' 그대로면 막음 · H PICK 숫자 설명 없으면 막음 · 있으면 장에 그림 · 11/28 호 그대로"
+    return f"지난 호(11/29) 자세 '{prev[1]}' 그대로면 막음 · H PICK 숫자 설명 없으면 막음(12/02~) · 있으면 장에 그림 · 11/28 호 그대로"
+
+
 def t_card_repeat():
-    """11/28~ 카드 묶음 되풀이 막기(14:10 휴대폰 화면 점검 — 장부 #5·#7): 표지 제목 = H PICK 장 제목, '5가지 한눈에' 같은 첫 아이콘. 11/27 호는 그대로."""
+    """12/02~ 카드 묶음 되풀이 막기(14:10 휴대폰 화면 점검 — 장부 #5·#7): 표지 제목 = H PICK 장 제목, '5가지 한눈에' 같은 첫 아이콘. 11/27 호는 그대로."""
     import copy
     from edith import content as content_mod
     d = content_mod.load("2026-11-27")   # 지난 호 — 날짜 전이라 그대로 빌드된다
     expect(content_mod.card_repeat_problems(d, "2026-11-27") == [], "11/27 호(지난 호)가 막혔다")
-    got = content_mod.card_repeat_problems(d, "2026-11-28")
-    expect(len(got) == 2 and "표지 제목과 같은 말" in got[0] and "robot(4·5번)" in got[1], f"11/27 호를 11/28 로 보면 두 가지 다 막혀야: {got}")
+    got = content_mod.card_repeat_problems(d, "2026-12-02")
+    expect(len(got) == 2 and "표지 제목과 같은 말" in got[0] and "robot(4·5번)" in got[1], f"11/27 호를 12/02 로 보면 두 가지 다 막혀야: {got}")
     d2 = copy.deepcopy(d)
     d2["card_issues"][0]["headline"] = "기준금리 3.25%, 올해 세 번째 인상"
     d2["card_issues"][4]["icons"] = ["chart_increasing", "robot"]
-    expect(content_mod.card_repeat_problems(d2, "2026-11-28") == [], "제목·아이콘을 고치면 통과")
+    expect(content_mod.card_repeat_problems(d2, "2026-12-02") == [], "제목·아이콘을 고치면 통과")
     d3 = copy.deepcopy(d)
     d3["rewind"] = True
-    expect(content_mod.card_repeat_problems(d3, "2026-11-28") == [], "예비 호는 묻지 않는다")
+    expect(content_mod.card_repeat_problems(d3, "2026-12-02") == [], "예비 호는 묻지 않는다")
     return "표지=H PICK 제목·겹친 아이콘 막기, 지난 호·예비 호 그대로"
 
 
@@ -4079,14 +4098,14 @@ def t_cards_dedupe():
 
 
 def t_deep_points():
-    """11/30 호~ H PICK 심층 장(v4)에 요점 2~3줄 — 11/28·11/29 호는 할 일 상자가 중복 줄이기로 빠져 화면 약 60% 가 비었다(11/29 휴대폰 화면 점검). 지난 호는 그대로."""
+    """12/02 호~ H PICK 심층 장(v4)에 요점 2~3줄 — 11/28·11/29 호는 할 일 상자가 중복 줄이기로 빠져 화면 약 60% 가 비었다(11/29 휴대폰 화면 점검). 지난 호는 그대로."""
     import copy
     from edith import cards, content as content_mod
     d = content_mod.load("2026-11-29")
     old = cards.deep_card_v4(d)
     expect("하루치만 본 숫자라" not in old and "font-size:" in old, "11/29 호(지난 호) 심층 장이 바뀌었다")
     d2 = copy.deepcopy(d)
-    d2["date"] = "2026-11-30"
+    d2["date"] = "2026-12-02"
     page = cards.deep_card_v4(d2)
     expect("오늘 챙길 것" not in page, "11/29 할 일은 모두 소식 장과 겹친다(상자 없음)")
     expect(all(t in page for t in ("조합", "구멍", "하루치만 본 숫자라")), "할 일 상자가 없으면 요점 3줄")
@@ -4667,10 +4686,10 @@ def main():
     check("공시 원문(DART, 키 없이)", t_fetch_disclosure)
     check("메일 끝 중복 줄이기(11/27~)", t_tail_v2)
     check("메일 중복 줄이기 2(11/27~)", t_nl_dedupe)
-    check("카드 묶음 되풀이 막기(11/28~)", t_card_repeat)
+    check("카드 묶음 되풀이 막기(12/02~)", t_card_repeat)
     check("카드 중복 줄이기(11/27~)", t_cards_dedupe)
-    check("H PICK 숫자 설명·표지 H 자세 돌리기(11/30~)", t_pick_label_pose)
-    check("심층 장 요점(11/30~)", t_deep_points)
+    check("H PICK 숫자 설명·표지 H 자세 돌리기(12/02~)", t_pick_label_pose)
+    check("심층 장 요점(12/02~)", t_deep_points)
     check("인스타 캡션 중복 줄이기(11/27~)", t_caption_dedupe)
     check("메일 깊이(11/27~ 본문 280자·insight)", t_deep)
     check("H PICK 누가·앞으로·질문 소제목(11/27~)", t_pick_plus)
