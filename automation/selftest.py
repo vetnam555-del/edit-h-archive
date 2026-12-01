@@ -4659,6 +4659,7 @@ def t_format3():
         "02 소제목·문단 수 다름": lambda r: r["items"][0].__setitem__("body", r["items"][0]["body"].replace("\n\n", " ")),
         "H PICK 질문 소제목 없음": lambda r: r["big_issue"].pop("heads"),
         "카드 요점 4줄": lambda r: r["cards"]["issues"][1].__setitem__("points", ["가", "나", "다", "라"]),
+        "소식 장 사진 = 표지 사진": lambda r: r["cards"]["issues"][2].update({"photo": "assets/photos/lib-warehouse.jpg", "credit": "x"}),
     }
     for name, f in bad.items():
         r = copy.deepcopy(raw)
@@ -4679,6 +4680,7 @@ def t_format3():
     notes = content.format3_notes(dd)
     expect(any("할 일(takeaway)이 5개" in n for n in notes), f"할 일 4개 넘음을 알리지 않는다: {notes}")
     expect(any("'~해 봐요'" in n for n in notes), f"막연한 할 일을 알리지 않는다: {notes}")
+    expect(any(n.startswith("이미지:") for n in notes), f"자동으로 고른 사진을 경고하지 않는다(SPEC 3-3b): {notes}")
     expect(not content.vague_takeaway("12월에 오사카 가는 사람이라면 — 글리코 간판은 내년 봄까지 가림막이에요"), "날짜 있는 할 일을 막연하다고 본다")
     # 지난 호·예비 호는 형식 2 그대로
     for day in ("2026-12-01", "2026-11-28"):

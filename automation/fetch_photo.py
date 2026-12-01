@@ -154,14 +154,19 @@ def library(day, words="", skip=None, any_size=False, recent_days=RECENT_DAYS):
             d = json.loads(f.read_text(encoding="utf-8"))
         except ValueError:
             continue
-        cov = (d.get("cards") or {}).get("cover") or {}
         shown = (d.get("published_at_kst") or f.stem)[:10]   # 지난 날짜로 늦게 낸 예비 호는 실제로 낸 날(Codex 리뷰)
-        if cov.get("photo") not in lib or f.stem == (skip or day) or shown > day:
+        if f.stem == (skip or day) or shown > day:
             continue
-        u = used.setdefault(cov["photo"], {"credit": None, "focus": None, "last": shown})
-        if not d.get("rewind") and not u["credit"]:   # 출처·초점은 처음 쓴 일반 호에서(예비 호는 그걸 다시 쓴 것)
-            u["credit"], u["focus"] = cov.get("credit"), cov.get("focus")
-        u["last"] = max(u["last"], shown)   # 예비 호도 '쓴 날'로 센다(연달아 같은 표지 막기, Codex 리뷰)
+        # 표지 + 형식 3(12/03~) 소식 장 사진(사람이 고른 것 — 자동으로 고른 photo_auto 는 이미 목록 사진)
+        cards = d.get("cards") or {}
+        shots = [cards.get("cover") or {}] + [ci for ci in cards.get("issues") or [] if ci.get("photo") and not ci.get("photo_auto")]
+        for cov in shots:
+            if cov.get("photo") not in lib:
+                continue
+            u = used.setdefault(cov["photo"], {"credit": None, "focus": None, "last": shown})
+            if not d.get("rewind") and not u["credit"]:   # 출처·초점은 처음 쓴 일반 호에서(예비 호는 그걸 다시 쓴 것)
+                u["credit"], u["focus"] = cov.get("credit"), cov.get("focus")
+            u["last"] = max(u["last"], shown)   # 예비 호도 '쓴 날'로 센다(연달아 같은 표지 막기, Codex 리뷰)
     toks = [t.lower() for t in _tokens(words)]   # 'ai'·'it' 도 AI·IT 태그에 맞게(Codex 리뷰)
     out = []
     for photo, meta in lib.items():
@@ -288,6 +293,7 @@ def main():
     ap.add_argument("query", nargs="?", default="", help="영어 검색어가 결과가 많다 (예: 'shopping mall crowd', 'delivery scooter')")
     ap.add_argument("--pick", type=int, help="내려받을 후보 번호")
     ap.add_argument("--date", help="YYYY-MM-DD — 저장 파일명")
+    ap.add_argument("--slot", help="소식 장 번호(01~05) — 형식 3(12/03~) 사진 5장: 저장 파일명이 assets/photos/{날짜}-{번호}.jpg (표지는 빼고 그대로 {날짜}.jpg)")
     ap.add_argument("--allow-sa", action="store_true", help="CC BY-SA 사진도 후보에 넣는다(표지도 같은 라이선스가 될 수 있음)")
     ap.add_argument("--library", metavar="주제어", help="대체 사진 — 지난 호에서 검수한 사진을 한국어 주제어로 고른다")
     ap.add_argument("--use", type=int, help="--library 후보 번호")
@@ -322,7 +328,7 @@ def main():
               "대체 사진: --library \"한국어 주제어\"")
         sys.exit(2)
     ext = ".png" if urllib.parse.urlsplit(url).path.lower().endswith(".png") else ".jpg"
-    dest = ROOT / "assets" / "photos" / f"{args.date}{ext}"
+    dest = ROOT / "assets" / "photos" / (f"{args.date}-{int(args.slot):02d}{ext}" if args.slot else f"{args.date}{ext}")
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(data)
     credit = f"사진 = {c['artist']} / Wikimedia Commons ({c['license']})"

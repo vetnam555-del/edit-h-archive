@@ -757,6 +757,12 @@ def format3_notes(data):
             out.append(f"{no} 할 일 '{plain(tk)[:30]}' — '날짜·대상 — 할 일' 꼴 한 줄로(예 '12월 5일까지 — 올영세일 마지막 날'). 이름표 없이 그대로 나가요")
         if vague_takeaway(tk):
             out.append(f"{no} 할 일 '{plain(tk)[:30]}' — 날짜·금액·장소(앱·센터 이름) 없이 '~해 봐요'로 끝나요. 진짜 할 일이 아니면 빼고 insight 만")
+    auto = [f"{int(ci['no']):02d}" for ci in data.get("card_issues") or [] if ci.get("photo_auto")]
+    if (data.get("cards") or {}).get("cover", {}).get("photo_auto"):
+        auto.insert(0, "표지")
+    if auto:
+        out.append(f"이미지: {'·'.join(auto)} 사진을 대체 목록에서 자동으로 골랐어요 — 사람이 고르지 않은 사진이에요. 사진만 봐도 무슨 소식인지 짐작되게 "
+                   "fetch_photo.py \"영어 검색어\" --pick N --date {날짜} --slot NN 으로 장면·사물 사진을 찾아 넣으세요(RUNBOOK '사진 5장', SPEC 3-3b)")
     # 고르는 기준(10개 중) — tag·제목 낱말로 대략 센다(애매하면 보고 줄만)
     text = [f"{it.get('tag', '')} {plain(str(it.get('title', '')))}" for it in items]
     econ = sum(bool(re.search(r"금리|증시|코스피|코스닥|주가|부동산|아파트|집값|전세|세금|세액|물가|환율|대출|예금|적금|배당|채권|ETF", t)) for t in text)
@@ -838,6 +844,8 @@ def _format3_photos(data, date_str, where):
         cov.update({"photo": c["photo"], "credit": c["credit"], "photo_auto": True, **({"focus": c["focus"]} if c.get("focus") else {})})
     taken = {cov["photo"]}
     for ci in data["card_issues"]:
+        if ci.get("photo") and ci["photo"] in taken:   # SPEC 3-3b — 표지와 같은 사진·한 호에 두 번은 막는다
+            raise ContentError(f"{where}: cards.issues no={ci['no']} photo {ci['photo']} — 표지나 다른 소식 장과 같은 사진이에요. 장마다 다른 사진으로")
         if ci.get("photo"):
             if not (ROOT / ci["photo"]).exists():
                 raise ContentError(f"{where}: cards.issues no={ci['no']} photo 파일이 없습니다 ({ci['photo']})")
