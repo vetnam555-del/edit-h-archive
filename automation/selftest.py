@@ -4712,6 +4712,11 @@ def t_format3_outputs():
     d0["todo"] = []
     d0["send_time_kst"] = "08:00"
     expect("오늘 챙길 것" not in newsletter.render(d0, "https://edit.h.kr", 9), "할 일 없는 날에도 '오늘 챙길 것' 상자를 채운다")
+    from edith import twosource
+    d2 = content.prepare(_f3_sample(), F3_DAY)
+    d2["card_issues"][1]["insight"], d2["items"][0]["short"] = "시험 98765%", "시험 87654%"
+    txt = " ".join(t for _, _, ts in twosource.issue_texts(d2) for _, t in ts)
+    expect("98765" in txt and "87654" in txt, "형식 3 카드 결론·목록 한 줄(insight·short)이 숫자 2곳 대조에서 빠진다")   # PR #244 리뷰
     cap = site.instagram_caption(d, "https://edit.h.kr")
     expect("10. " in cap and "9가지 더" in cap, f"캡션 목록이 10가지가 아니다:\n{cap[:400]}")
     page, files = cards.build(d, font_css())
@@ -4748,6 +4753,9 @@ def t_format3_rewind():
             # 형식 3 호 카드는 할 일이 없어도 insight 로 결론을 빌려 후보가 된다
             keys = {(x[2], int(x[1]["no"])) for x in build_rewind.pool("2026-12-04")}
             expect(any(k[0] == F3_DAY for k in keys), "형식 3 호(12/03) 카드가 예비 호 후보에서 모두 빠진다")
+            long = [(x[2], x[1]["no"]) for x in build_rewind.pool("2026-12-04")
+                    if len(content.plain(str(x[1].get("takeaway") or ""))) > content.CARD_LIMITS["takeaway"]]
+            expect(not long, f"예비 호 후보 카드 결론이 카드 한도(공백 포함)를 넘는다 — 고르면 예비 호가 막힌다: {long}")   # PR #244 리뷰
         finally:
             build_rewind.CONTENT_DIR = saved
     return "예비 호 " + "·".join(out) + " 통과 · 형식 3 호 카드도 후보"

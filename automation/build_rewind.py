@@ -247,7 +247,7 @@ def pool(date):
             for n in list(specs):
                 st = stories.get(n) or {}
                 tk = specs[n].get("takeaway") or st.get("takeaway") or st.get("insight")
-                if not tk or len(re.sub(r"\s|==|\*\*", "", str(tk))) > content.CARD_LIMITS["takeaway"]:
+                if not tk or len(content.plain(str(tk))) > content.CARD_LIMITS["takeaway"]:   # 카드 검증(_len_check)과 같은 셈 — 공백도 센다(PR #244 리뷰)
                     specs.pop(n)
                     continue
                 specs[n] = {**specs[n], "takeaway": tk}
