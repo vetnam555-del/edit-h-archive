@@ -8,7 +8,7 @@
 2. 읽기: `automation/learnings.md`(맨 위 규칙 포함), `automation/metrics/summary.md`, 오늘 `content/{날짜}.json` 과 최근 3호의 content,
    `automation/sent/{날짜}.json`·`automation/ig_posted/{날짜}.json`, 있으면 `automation/alerts/{날짜}.json`.
    (2026-11-28 호~) 오늘 content `trends`(제작 때 본 흐름 후보와 고른 자리·뺀 이유)를 안장 '안장만' 줄과 견줘 '놓친 흐름' — 후보에도 없던 흐름 소식 — 을 회고 '약했던 것'에 한 줄.
-   `python3 automation/compare_anjang.py --date {날짜}` 의 안장 비교·큰 소식 줄도 본다(fallback 호면 '안장 칸 N/5' 안내 줄대로 메인 5가지 중
+   `python3 automation/compare_anjang.py --date {날짜}` 의 안장 비교·큰 소식 줄도 본다(fallback 호면 '안장 칸 N/5' 안내 줄대로(형식 3 호(12/03~)는 '안장 겹침 N/10 — 5 이하'와 6단계 보고 '기준:' 줄을 본다) 메인 5가지 중
    RUNBOOK 1-4 의 7 ①~③ 칸에 드는 수를 눈으로 세어 회고에 한 줄).
    **편집 성적표 한 줄(2026-11-16~, 운영자 '매일 개선한다면서 왜 계속 고칠 게 생기나')** — 회고 기록 맨 앞에
    `성적표: 안장 겹침 N/10 · 큰 소식 다룸 N/M · 트렌드 N/5 · H PICK 임팩트 N/4 · 공지·규제·사고 N/5`(RUNBOOK 1-4 8번 기준, 눈으로 센다).

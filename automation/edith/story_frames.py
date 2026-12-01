@@ -119,18 +119,18 @@ def _v5_head(d, label, dark=True):
             f'<span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:{ACC};margin-right:14px;vertical-align:3px;"></span>{esc(label)}</div>')
 
 
-def _v5_story_block(d, it, dark):
+def _v5_story_block(d, it, dark, k=1.0):
     from .cards import _v5_bars, _v5_hero, _v5_sources, _v5_why
     val, label, _ = _v5_hero(it)
     why_label, why = _v5_why(d, it)
     sub = "rgba(255,255,255,.75)" if dark else "#3A3631"
     color = "#FFFFFF" if dark else INK
-    bars = _v5_bars(it["headline"], [("#FFFFFF", INK) if dark else (INK, "#FFFFFF"), (ACC, "#FFFFFF")], 68, width=900)
+    bars = _v5_bars(it["headline"], [("#FFFFFF", INK) if dark else (INK, "#FFFFFF"), (ACC, "#FFFFFF")], int(68 * k), width=900)
     return f"""<div style="margin-top:36px;">{bars}</div>
   <div style="margin-top:34px;display:flex;align-items:flex-end;gap:26px;border-bottom:2px solid {color};padding-bottom:20px;">
-    <div style="flex:none;font-weight:900;font-size:{fs(min(104, fit_size(val, 104)))};line-height:.9;letter-spacing:-0.05em;color:{ACC};white-space:nowrap;">{esc(val)}</div>
-    <div class="bal" style="font-weight:700;font-size:{fs(34)};line-height:1.3;color:{color};">{plain(label)}</div></div>
-  <div style="margin-top:22px;font-weight:700;font-size:{fs(34)};line-height:1.45;color:{color};"><span style="color:{ACC};">{esc(why_label)}</span> {plain(why)}</div>
+    <div style="flex:none;font-weight:900;font-size:{fs(min(int(104 * k), fit_size(val, int(104 * k))))};line-height:.9;letter-spacing:-0.05em;color:{ACC};white-space:nowrap;">{esc(val)}</div>
+    <div class="bal" style="font-weight:700;font-size:{fs(int(34 * k))};line-height:1.3;color:{color};">{plain(label)}</div></div>
+  <div style="margin-top:22px;font-weight:700;font-size:{fs(int(34 * k))};line-height:1.45;color:{color};"><span style="color:{ACC};">{esc(why_label)}</span> {plain(why)}</div>
   <div style="margin-top:18px;font-weight:600;font-size:{fs(28)};color:{sub};">{esc(_v5_sources(d, it))}</div>"""
 
 
@@ -139,7 +139,7 @@ def _v5_pick(d):
     return f"""<section class="card story v5" style="background:{INK};">
 <div class="body" style="justify-content:center;color:#FFFFFF;">
   {_v5_head(d, f"TODAY'S PICK · {it['tag']}")}
-  {_v5_story_block(d, it, True)}
+  {_v5_story_block(d, it, True, 1.3)}
 </div></section>"""
 
 
@@ -155,9 +155,9 @@ def _v5_news(d, chunk):
 
 def _v5_rest(d):
     rows = "".join(
-        f'<div style="display:flex;gap:26px;align-items:baseline;padding:26px 0;border-bottom:1px solid rgba(255,255,255,.16);">'
-        f'<span style="flex:none;font-weight:900;font-size:{fs(44)};color:{ACC};">{r["no"]}</span>'
-        f'<span style="font-weight:700;font-size:{fs(42)};line-height:1.35;color:#FFFFFF;">{esc(r["title"])}</span></div>'
+        f'<div style="display:flex;gap:26px;align-items:baseline;padding:34px 0;border-bottom:1px solid rgba(255,255,255,.16);">'
+        f'<span style="flex:none;font-weight:900;font-size:{fs(54)};color:{ACC};">{r["no"]}</span>'
+        f'<span style="font-weight:700;font-size:{fs(50)};line-height:1.35;color:#FFFFFF;">{esc(r["title"])}</span></div>'
         for r in (d.get("today10") or [])[5:])
     return f"""<section class="card story v5" style="background:{INK};">
 <div class="body" style="justify-content:center;color:#FFFFFF;">

@@ -57,6 +57,8 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
 - 소스(RUNBOOK 1-1~1-3): 안장출근길(`fetch_anjang.py`, 평일 — 07:30 까지만 기다린다. 없으면 먼저 대체 소스로) · 보도자료 원문(`fetch_releases.py`) · 큰 소식(`fetch_headlines.py --save`) · 트렌드·업계지(`fetch_trends.py --save`, 2026-12-01~ 메인 1개 이상 — 운영자 11/30 '맨날 같은 소스로 하지 말고') · 원 기사(`read_article.py`).
   숫자·날짜·고유명사는 **서로 다른 출처 2건** 이상, 통신사 2건으로 채우지 않는다. 확인 못 한 사실은 쓰지 않는다.
   빌드 전에 `python3 automation/check_sources.py`(숫자 2곳 대조, 2026-11-05 호~) — 원 기사 한 곳에만 있는 숫자는 빌드(`build_issue.py`)가 막는다(RUNBOOK 3단계).
+- **2026-12-03 호~ 형식 3**(운영자 12/01): 메인 10가지(H PICK + items 9, 한 줄 뉴스 없음) · 10개 모두 출처 2곳 · '왜 중요해?'(insight) 모두 · '할 일'(takeaway)은 진짜 있을 때만 ·
+  카드 v5 9장(캐릭터 없음). 견본 `automation/examples/format3.json`, 설계 `automation/reviews/2026-12-01-redesign/SPEC.md`.
 - 마지막에 RUNBOOK 6단계 형식으로 보고.
 
 ### 2-2. 08:20 점검
@@ -77,7 +79,7 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
 ### 2-4. 22:00 편집 회고
 1. main 최신으로. `python3 automation/request_metrics.py`(성과표가 오늘 21:00 이후 것이 아니면 수집을 요청하고 최대 9분 기다린다 — 코드 0 최신, 2 기존 것으로 진행).
 2. 읽기: `automation/learnings.md`(맨 위 규칙 포함), `automation/metrics/summary.md`, 오늘·최근 3호 `content/*.json`, 오늘 `sent`·`ig_posted`, 있으면 `automation/alerts/{날짜}.json`.
-   `python3 automation/compare_anjang.py --date {날짜}` 의 안장 비교·큰 소식 줄도 본다(fallback 호면 '안장 칸 N/5' 안내 줄대로 메인 5가지 중
+   `python3 automation/compare_anjang.py --date {날짜}` 의 안장 비교·큰 소식 줄도 본다(fallback 호면 '안장 칸 N/5' 안내 줄대로(형식 3 호(12/03~)는 '안장 겹침 N/10 — 5 이하'와 6단계 보고 '기준:' 줄을 본다) 메인 5가지 중
    RUNBOOK 1-4 의 7 ①~③ 칸에 드는 수를 눈으로 세어 회고에 한 줄, 2026-11-08 호~).
 3. **`automation/learnings.md` 만 고친다**: '회고 기록' 맨 위에 `### {날짜} — VOL.{vol} 「제목」` + 잘된 것 / 약했던 것 / 내일 시도할 것.
    '지금 원칙'은 같은 방향 근거가 3호 이상일 때만 바꾼다. 실패·반복 불편은 '시스템 개선 요청'에 한 줄(코드는 고치지 않는다).

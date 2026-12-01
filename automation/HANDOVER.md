@@ -54,6 +54,7 @@
 | 11/22 | **힉스필드 EDIT H 몫 한 달 1,500**(친구와 나눠 씀) — 만들기 전 `check`, 쓴 뒤 `add` | `higgsfield_budget.py`, `credits/higgsfield.jsonl` |
 | 11/22 | **금요일 주간 특집 퀴즈형**(11/27~ '몇 개 맞힐까요?' + ?? 스티커, 정답은 소식 카드 글에 있어야) | `edith/weekly.quiz_rows`, RUNBOOK 4-1, E27 |
 | 11/22 | **캐릭터 H**: 반응 표정 6·빨간 펜·성격(말버릇 '그래서 나는?')·표지만 3D(작은 H·프로필은 2D) | `assets/mascot/README.md`, `cards.POSE_V2_FROM`·`MASCOT_3D_FROM`, E28 |
+| 12/01 | **형식 3(12/03 호~)**: 메인 10가지(H PICK + 9, 한 줄 뉴스 없음, 모두 출처 2곳) · 카드에서 캐릭터 빼고 v5 9장(표지 A-1·오늘의 10가지·A-2/B-2 번갈아·사진 자동 듀오톤) · '그래서 나는?' → '왜 중요해?'(모두)·'할 일'(있을 때만 3개 이하) · send_to·표지 혼잣말·아이콘 필수 없앰 | `reviews/2026-12-01-redesign/SPEC.md`, `content.FORMAT3_FROM`, `cards.CARDS_V5_FROM`, RUNBOOK 1-4·카드뉴스 |
 | 11/22 | **프로필 링크를 리틀리로**(https://litt.ly/edit.h — 11/22 밤 채움·확인, 인스타 프로필 링크 바꾸기는 운영자) | `assets/littly/README.md`, OWNER_TODO |
 | 11/17 | **AI 영상 릴스는 주 1회 월요일 아침(4주 시험 E23), 화~일은 웹툰만 · 대신 품질(내용·소스 전체)을 더 높게** · 드롭샷 충전은 운영자가 말하기 전까지 보류(별도 액션 금지) | `config.instagram.ai_video_weekly`, `RUNBOOK_REEL.md` (Q)·크레딧 계획 |
 
