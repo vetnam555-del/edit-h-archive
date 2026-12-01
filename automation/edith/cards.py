@@ -287,11 +287,21 @@ def cover_h_on(d):
     return str((d or {}).get("date") or "")[:10] >= COVER_H_FROM
 
 
+# 사진 표지 H 자세가 어제 호와 같으면 빌드가 막는다(2026-11-30 호~). 11/26·11/27·11/28 세 호 모두 'sweat'(식은땀·두 손 모음) —
+# 같은 자리·같은 표정이라 인스타 피드에서 세 장이 한 장처럼 보였다(14:10 휴대폰 화면 점검, 운영자 피드백 장부 #1 '재미·후킹').
+COVER_POSE_ROTATE_FROM = "2026-12-02"   # PR #241 — 머지가 12/01 로 늦어 11/29~12/01 호는 이 규칙 없이 나갔다
+
+
+def cover_h_pose(cov, date, hero_title=""):
+    """사진 표지 3D H 의 자세 — 원고 pose, 없으면 표지 제목 글자로(_cover_h 와 같은 판단)."""
+    l1, *rest = str(cov.get("title") or hero_title or "").split("\n")
+    pose = cov.get("pose") or mascot_pose(f"{l1} {' '.join(rest)}", "surprised", date)
+    return pose if pose in _COVER_H_POSES else "surprised"
+
+
 def _cover_h(d, cov, l1, l2):
     """사진 표지 오른쪽 아래 3D H + 혼잣말 말풍선(say 가 있을 때). 출처 줄·넘김 안내를 가리지 않게 아래 96px 위에 둔다."""
-    pose = cov.get("pose") or mascot_pose(f"{l1} {l2}", "surprised", d["date"])
-    if pose not in _COVER_H_POSES:
-        pose = "surprised"
+    pose = cover_h_pose({**cov, "title": f"{l1}\n{l2}"}, d["date"])
     say = str(cov.get("say") or "").strip()
     bubble_html = ""
     if say:
@@ -654,6 +664,10 @@ def issue_card(it, n, date=None):
 # 인스타가 다시 보여 주는 두 번째 표지) ② H PICK 3장 → 2장(심층 + 오늘 챙길 것을 한 장으로) ③ 소식 장은 3D 아이콘 장면(Fluent Emoji 3D, MIT — assets/icons3d)
 # + 우리 3D H, 그 아래 큰 숫자·제목·답 한 줄만(본문·'그래서 뭐가 달라져?' 질문은 캡션·뉴스레터로). 10장 → 9장. 힉스필드 크레딧은 쓰지 않는다.
 CARDS_V4_FROM = "2026-11-25"
+# H PICK 장 큰 숫자 밑 '무엇의 숫자인지' 한 줄(number_label, 2026-11-30 호~ — 매일, 빠지면 빌드가 막는다). v4 소식 장 2~5 는 11/19~ 매일 썼는데
+# H PICK 은 '검정 카드에 자리가 없다'던 옛 규칙에 막혀 11/25~11/28 네 호 모두 '4278억원'·'67곳'·'3.25%'·'4601원'만 덩그러니 나갔다
+# — 하루 중 가장 중요한 장의 숫자가 1초 안에 무슨 숫자인지 안 읽혔다(14:10 휴대폰 화면 점검, 운영자 피드백 장부 #2 '잘 안 보인다').
+PICK_LABEL_FROM = "2026-12-02"   # 머지가 늦어 12/01 호까지는 이 규칙 없이 나갔다(#241)
 # 2026-11-26 운영자 '카드뉴스도 중복 없는지 체크해 줘' — 11/26 호 9장을 다시 보니 ① 4번째 장 '오늘 챙길 것' 3줄 중 2줄이 바로 앞 H PICK 장·다음 장의
 # '그래서 나는?' 답과 같은 말(홈플러스 장 볼 곳·변동금리 변경일 — 메일과 같은 겹침) ② 마무리 장 숫자 줄 '5개 이슈 전문 · 5장 핵심 카드 · 155호 누적 발행'은
 # 표지 '#155'와 같은 말에 카드 수는 틀림(9장), 아래 줄 '이슈 5개 전문＋출처는 매일 아침 뉴스레터로'는 바로 위 소개 문장('매일 아침 8시…5가지')과 같은 말.
@@ -735,7 +749,7 @@ def issue_card_v4(it, n, date):
     top, ph = (120, 440) if pick else (0, 600)
     cmp = it.get("compare")
     hero = compare_box(cmp, False, big=pick) if cmp else marked_number(it["number"])
-    label = (f'<div style="flex:none;margin-top:6px;font-weight:700;font-size:{fs(30)};line-height:1.3;color:{SUB};">{esc(it["number_label"])}</div>'
+    label = (f'<div style="flex:none;margin-top:6px;font-weight:700;font-size:{fs(36 if pick else 30)};line-height:1.3;color:{SUB};">{esc(it["number_label"])}</div>'
              if it.get("number_label") and not cmp else "")
     chip = ("" if pick else
             f'<div style="flex:none;display:inline-flex;align-items:center;gap:12px;margin-bottom:{22 if cmp else 12}px;">'
@@ -776,14 +790,38 @@ def summary_v4(d):
 </div>""")
 
 
+# 심층 장 요점 되살리기(2026-11-30 호~, 11/29 14:10 휴대폰 화면 점검) — 11/28·11/29 호 4번째 장이 제목 한 줄 + 숫자 상자 3개뿐이라 화면의 약 60% 가 비었다.
+# v4 가 '오늘 챙길 것' 상자로 아래를 채우게 했는데, 11/27~ 중복 줄이기(CARDS_DEDUPE_FROM)가 소식 장 답과 겹친 할 일을 빼면서 이틀 모두 상자가 통째로 빠졌고,
+# 제작이 매일 쓰는 `cards.deep.points`('왜 중요한지' 요점 2~3개 — v3 까지 이 장에 있었다)는 v4 에서 그리지 않았다. 숫자 상자 라벨 25px(휴대폰 9px)도 작은 글자 바닥(28px) 아래였다.
+# 이 날짜 호부터: 숫자 상자(또는 차트) 아래에 요점 2~3줄(`A — B` 의 A 를 굵게)을 늘 넣고, 숫자 상자 라벨은 SMALL_TEXT_MIN. 할 일 상자가 있으면 요점은 2줄까지(한 장에 넘치지 않게). 지난 호는 그대로.
+DEEP_POINTS_FROM = "2026-12-02"
+
+
+def deep_points_on(date):
+    return str(date or "")[:10] >= DEEP_POINTS_FROM
+
+
+def deep_points_v4(points):
+    rows = []
+    for pt in points:
+        head, sep, rest = str(pt).partition(" — ")
+        text = (f'<span style="font-weight:800;color:{ACC_INK};">{esc(head)}</span> {mk(rest)}' if sep else mk(pt))
+        rows.append(f'<div style="display:flex;gap:20px;align-items:flex-start;padding:26px 0;border-bottom:2px solid #EAEAEA;">'
+                    f'<div style="flex:none;margin-top:14px;width:16px;height:16px;border-radius:50%;background:{ACC_INK};"></div>'
+                    f'<div class="bal" style="font-weight:600;font-size:{fs(40)};line-height:1.45;color:{TEXT};text-align:left;">{text}</div></div>')
+    return f'<div style="flex:none;margin-top:36px;width:100%;border-top:3px solid {TEXT};">{"".join(rows)}</div>' if rows else ""
+
+
 def deep_card_v4(d):
-    """11/25~ H PICK 두 번째 장 — 심층(제목 + 숫자 상자 또는 차트) + 오늘 챙길 것(체크리스트)을 한 장에. 예전 '심층'·'에디터 H 노트' 두 장을 합쳤다."""
+    """11/25~ H PICK 두 번째 장 — 심층(제목 + 숫자 상자 또는 차트) + 오늘 챙길 것(체크리스트)을 한 장에. 예전 '심층'·'에디터 H 노트' 두 장을 합쳤다.
+    11/30 호~(DEEP_POINTS_FROM) 숫자 상자 아래 요점 2~3줄."""
     b, deep = d["big_issue"], d["cards"]["deep"]
     chart = deep.get("chart") if _on(d, "chart_card_from") else None
+    with_points = deep_points_on(d.get("date"))
     tiles = "".join(
         f'<div style="flex:1;min-width:0;background:{BOX};border-radius:24px;padding:24px 14px;text-align:center;">'
         f'<div style="font-weight:800;font-size:{fs(52)};line-height:1.1;letter-spacing:-1px;color:{TEXT};white-space:nowrap;">{esc(n["value"])}</div>'
-        f'<div style="font-weight:500;font-size:{fs(25)};line-height:1.35;margin-top:10px;color:{SUB};">{esc(n["label"])}</div></div>'
+        f'<div style="font-weight:500;font-size:{fs(SMALL_TEXT_MIN if with_points else 25)};line-height:1.35;margin-top:10px;color:{SUB};">{esc(n["label"])}</div></div>'
         for n in b["numbers"])
     todo = card_todo(d)
     checks = "".join(
@@ -796,11 +834,13 @@ def deep_card_v4(d):
            f'<div style="font-weight:800;font-size:{fs(32)};line-height:1;color:{ACC_INK};">오늘 챙길 것 · 저장해 두고 체크</div></div>{checks}</div>'
            if todo else "")
     src = d["card_issues"][0]["source"]
+    points = deep_points_v4([p for p in deep.get("points") or [] if str(p).strip()][:2 if (todo or chart) else 3]) if with_points else ""
     return _frame(f"""
 <div class="body" style="padding:110px 70px 130px;justify-content:center;">
   <div style="text-align:center;">{bubble(deep.get("ask") or "왜 중요해?")}</div>
   <div class="bal" style="text-align:center;font-weight:800;font-size:{fs(70)};line-height:1.3;letter-spacing:-1.5px;color:{TEXT};">{mk(deep["headline"])}</div>
   {chart_box(chart, big=True) if chart else f'<div style="flex:none;display:flex;gap:14px;width:100%;margin-top:40px;">{tiles}</div>'}
+  {points}
   {box}
 </div>
 <div style="position:absolute;left:60px;right:60px;bottom:60px;text-align:center;font-size:26px;line-height:1.4;color:{SRC_LIGHT};">H PICK 심층 · 출처 · {esc(src)}</div>""")
