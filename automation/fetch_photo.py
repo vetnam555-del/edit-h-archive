@@ -228,8 +228,10 @@ def story_photo(day, words="", taken=()):
              if c["photo"] not in set(taken) and not cover_photo_problem(str(ROOT / c["photo"]), STORY_PHOTO_H)]
     if not cands:
         return None
-    cands.sort(key=lambda c: (c["photo"] in recent, -c["score"], c["ai"], not c["neutral"],
-                              -(c["ago"] if c["ago"] is not None else 10 ** 6)))
+    def rank(c):   # 맞는 사진 → 중립 사진 → (최근 7일 안) 맞는 사진 → 중립 → 주제와 상관없는 사진 — 풀사진이라 엉뚱한 사진(친환경 소식에 송편)이 가장 나쁘다
+        old = c["photo"] not in recent
+        return (0 if c["score"] and old else 1 if c["neutral"] and old else 2 if c["score"] else 3 if c["neutral"] else 4)
+    cands.sort(key=lambda c: (rank(c), -c["score"], c["ai"], -(c["ago"] if c["ago"] is not None else 10 ** 6)))
     return cands[0]
 
 
