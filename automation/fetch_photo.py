@@ -135,7 +135,7 @@ def _tokens(text):
     return re.findall(r"[0-9A-Za-z]+|[가-힣]+", text or "")
 
 
-def library(day, words="", skip=None, any_size=False):
+def library(day, words="", skip=None, any_size=False, recent_days=RECENT_DAYS):
     """대체 표지 후보 [{photo, credit, focus, subject, tags, last, score}] — 주제어가 많이 맞는 순, 같으면 오래전에 쓴 순(아직 안 쓴 사진이 먼저).
     library.json 에 있고, 발행한 일반 호가 실제로 표지로 쓴 사진(출처·초점은 그 호의 content JSON) 또는 개선 루틴이 미리 눈으로 검수해
     출처(credit·photo_source)를 목록에 적어 둔 아직 안 쓴 사진(2026-10-19 — 돈 사진이 하나뿐이라 10/18 에 쓰자 10/19 '예금' 호가 핵심어 표지로 나갔다).
@@ -154,14 +154,19 @@ def library(day, words="", skip=None, any_size=False):
             d = json.loads(f.read_text(encoding="utf-8"))
         except ValueError:
             continue
-        cov = (d.get("cards") or {}).get("cover") or {}
         shown = (d.get("published_at_kst") or f.stem)[:10]   # 지난 날짜로 늦게 낸 예비 호는 실제로 낸 날(Codex 리뷰)
-        if cov.get("photo") not in lib or f.stem == (skip or day) or shown > day:
+        if f.stem == (skip or day) or shown > day:
             continue
-        u = used.setdefault(cov["photo"], {"credit": None, "focus": None, "last": shown})
-        if not d.get("rewind") and not u["credit"]:   # 출처·초점은 처음 쓴 일반 호에서(예비 호는 그걸 다시 쓴 것)
-            u["credit"], u["focus"] = cov.get("credit"), cov.get("focus")
-        u["last"] = max(u["last"], shown)   # 예비 호도 '쓴 날'로 센다(연달아 같은 표지 막기, Codex 리뷰)
+        # 표지 + 형식 3(12/03~) 소식 장 사진(사람이 고른 것 — 자동으로 고른 photo_auto 는 이미 목록 사진)
+        cards = d.get("cards") or {}
+        shots = [cards.get("cover") or {}] + [ci for ci in cards.get("issues") or [] if ci.get("photo") and not ci.get("photo_auto")]
+        for cov in shots:
+            if cov.get("photo") not in lib:
+                continue
+            u = used.setdefault(cov["photo"], {"credit": None, "focus": None, "last": shown})
+            if not d.get("rewind") and not u["credit"]:   # 출처·초점은 처음 쓴 일반 호에서(예비 호는 그걸 다시 쓴 것)
+                u["credit"], u["focus"] = cov.get("credit"), cov.get("focus")
+            u["last"] = max(u["last"], shown)   # 예비 호도 '쓴 날'로 센다(연달아 같은 표지 막기, Codex 리뷰)
     toks = [t.lower() for t in _tokens(words)]   # 'ai'·'it' 도 AI·IT 태그에 맞게(Codex 리뷰)
     out = []
     for photo, meta in lib.items():
@@ -174,7 +179,7 @@ def library(day, words="", skip=None, any_size=False):
         if not any_size and cover_photo_problem(str(ROOT / photo), height):   # 이 호의 표지 크기엔 작다(흐려진다)
             continue
         ago = (today - dt.date.fromisoformat(u["last"])).days if u["last"] else None
-        if ago is not None and ago <= RECENT_DAYS:   # 'RECENT_DAYS 안에 쓴 사진은 뺀다' — 그날 전 사진까지 뺀다(Codex 리뷰)
+        if recent_days is not None and ago is not None and ago <= recent_days:   # 'RECENT_DAYS 안에 쓴 사진은 뺀다' — 그날 전 사진까지 뺀다(Codex 리뷰)
             continue
         tags = meta.get("tags", [])
         low = [g.lower() for g in tags]
@@ -190,6 +195,49 @@ def library(day, words="", skip=None, any_size=False):
     # 핵심어 표지 대신 쓰는 마지막 대안(2026-10-25 — 6일 사이 세 번 핵심어 표지, 10/23·10/24 회고).
     # 점수가 같으면 실사 사진을 AI 생성 사진(ai-*.jpg, 2026-11-01~ — 10/31 회고 '대체 사진이 바닥')보다 먼저 — 진짜 사진이 기본이다
     return sorted(out, key=lambda c: (-c["score"], c["ai"], not c["neutral"], -(c["ago"] if c["ago"] is not None else 10 ** 6)))
+
+
+# 형식 3(2026-12-03~) 소식 장 사진(카드 v5 03·05~08) — 원고 cards.issues[].photo 가 비면 빌드가 이 목록에서 고른다(SPEC 3-3).
+# 목록이 41장뿐이라 표지처럼 30일을 막으면 하루 다섯 장을 못 채운다 → 소식 장은 최근 7일 안에 쓴 사진만 피하고(표지·소식 장 모두 센다),
+# 같은 호 안에서 겹치지 않게, 표지와 같은 사진은 쓰지 않는다. 맞는 사진이 없으면 중립 사진. 카드(1080×1440)를 10% 넘게 늘려야 하는 사진은 뺀다(D 풀사진 — 12/01 오후).
+STORY_RECENT_DAYS = 7
+STORY_PHOTO_H = 1440   # 카드 v5 D-2 는 사진이 카드 가득(1080×1440) — 표지와 같은 해상도 검사
+
+
+def story_used(day):
+    """{사진: day 전 STORY_RECENT_DAYS 일 안에 소식 장·표지로 마지막으로 쓴 날} — 원고(content)에 적힌 것만 센다."""
+    import datetime as dt
+    today = dt.date.fromisoformat(day)
+    out = {}
+    for f in sorted((ROOT / "content").glob("20*.json")):
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", f.stem) or f.stem >= day:
+            continue
+        if (today - dt.date.fromisoformat(f.stem)).days > STORY_RECENT_DAYS:
+            continue
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        cards = d.get("cards") or {}
+        for p in [(cards.get("cover") or {}).get("photo")] + [ci.get("photo") for ci in cards.get("issues") or []]:
+            if p:
+                out[p] = max(out.get(p, ""), f.stem)
+    return out
+
+
+def story_photo(day, words="", taken=()):
+    """소식 장 사진 하나 {photo, credit, focus, subject, score} — 없으면 None. taken = 이 호에서 이미 쓴 사진(표지 포함)."""
+    from edith.common import cover_photo_problem
+    recent = story_used(day)
+    cands = [c for c in library(day, words, any_size=True, recent_days=None)
+             if c["photo"] not in set(taken) and not cover_photo_problem(str(ROOT / c["photo"]), STORY_PHOTO_H)]
+    if not cands:
+        return None
+    def rank(c):   # 맞는 사진 → 중립 사진 → (최근 7일 안) 맞는 사진 → 중립 → 주제와 상관없는 사진 — 풀사진이라 엉뚱한 사진(친환경 소식에 송편)이 가장 나쁘다
+        old = c["photo"] not in recent
+        return (0 if c["score"] and old else 1 if c["neutral"] and old else 2 if c["score"] else 3 if c["neutral"] else 4)
+    cands.sort(key=lambda c: (rank(c), -c["score"], c["ai"], -(c["ago"] if c["ago"] is not None else 10 ** 6)))
+    return cands[0]
 
 
 def last_used(photo, day):
@@ -245,6 +293,7 @@ def main():
     ap.add_argument("query", nargs="?", default="", help="영어 검색어가 결과가 많다 (예: 'shopping mall crowd', 'delivery scooter')")
     ap.add_argument("--pick", type=int, help="내려받을 후보 번호")
     ap.add_argument("--date", help="YYYY-MM-DD — 저장 파일명")
+    ap.add_argument("--slot", help="소식 장 번호(01~05) — 형식 3(12/03~) 사진 5장: 저장 파일명이 assets/photos/{날짜}-{번호}.jpg (표지는 빼고 그대로 {날짜}.jpg)")
     ap.add_argument("--allow-sa", action="store_true", help="CC BY-SA 사진도 후보에 넣는다(표지도 같은 라이선스가 될 수 있음)")
     ap.add_argument("--library", metavar="주제어", help="대체 사진 — 지난 호에서 검수한 사진을 한국어 주제어로 고른다")
     ap.add_argument("--use", type=int, help="--library 후보 번호")
@@ -279,7 +328,7 @@ def main():
               "대체 사진: --library \"한국어 주제어\"")
         sys.exit(2)
     ext = ".png" if urllib.parse.urlsplit(url).path.lower().endswith(".png") else ".jpg"
-    dest = ROOT / "assets" / "photos" / f"{args.date}{ext}"
+    dest = ROOT / "assets" / "photos" / (f"{args.date}-{int(args.slot):02d}{ext}" if args.slot else f"{args.date}{ext}")
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(data)
     credit = f"사진 = {c['artist']} / Wikimedia Commons ({c['license']})"

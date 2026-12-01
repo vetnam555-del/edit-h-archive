@@ -105,8 +105,8 @@ def card_rule_problems(it, day, w="cards.issues[?]"):
 
 def read_through(d):
     """카드마다 '제목 → 그래서 나는?' 한 줄(①~⑤) — 빌드가 끝에 보여 주어 제작이 '그래서'로 이어지는지 다시 읽게 한다(2026-11-06~)."""
-    if d.get("format") != 2 or d.get("rewind") or str(d.get("date", ""))[:10] < TAKEAWAY_TOPIC_FROM:
-        return []
+    if d.get("format") != 2 or d.get("rewind") or d.get("format3") or str(d.get("date", ""))[:10] < TAKEAWAY_TOPIC_FROM:
+        return []   # 형식 3 은 '그래서 나는?' 대신 '왜 중요해?'(모든 소식)·'할 일'(있을 때만)
     marks = "①②③④⑤⑥⑦⑧⑨⑩"
     return [f"{marks[(int(it.get('no') or i) - 1) % 10]} {_headline_text(it)} → {it.get('takeaway') or ''}"
             for i, it in enumerate(d.get("card_issues") or [], 1)]
@@ -208,10 +208,11 @@ def _outlets(story):
     return out
 
 
-def _strict_checks(data, items, briefs, date_str, where):
-    """STRICT_FROM 부터 형식 2 정규 호: 짧은 소식 개수(평일 5·주말·공휴일 3)와 H PICK 중복을 빌드 전에 막는다."""
+def _strict_checks(data, items, briefs, date_str, where, f3=False):
+    """STRICT_FROM 부터 형식 2 정규 호: 짧은 소식 개수(평일 5·주말·공휴일 3)와 H PICK 중복을 빌드 전에 막는다.
+    형식 3(12/03~)은 짧은 소식이 없고, 출처 2곳 검사가 10개 모두로 넓어진다."""
     from .style import _rest_day
-    need = BRIEFS_MIN_OK if _rest_day(date_str) else BRIEFS_TARGET
+    need = 0 if f3 else BRIEFS_MIN_OK if _rest_day(date_str) else BRIEFS_TARGET
     raw = data.get("briefs_short_reason")
     reason = raw.strip() if isinstance(raw, str) else ""
     if raw is not None and (not reason or "\n" in reason):   # 막는 점검을 푸는 칸이라 한 줄 문장만 받는다(Codex 리뷰)
@@ -233,7 +234,7 @@ def _strict_checks(data, items, briefs, date_str, where):
         for label, story in [("H PICK", data.get("big_issue") or {})] + [(f"메인 「{str(it.get('title', ''))[:24]}」", it) for it in items]:
             got = _outlets(story)
             if len(got) < MAIN_SOURCES_MIN:
-                raise ContentError(f"{where}: {label} — 출처가 {len(got)}곳({'·'.join(sorted(got)) or '없음'})이에요. 메인 5가지는 서로 다른 매체·기관 "
+                raise ContentError(f"{where}: {label} — 출처가 {len(got)}곳({'·'.join(sorted(got)) or '없음'})이에요. {'10가지 모두' if f3 else '메인 5가지는'} 서로 다른 매체·기관 "
                                    f"{MAIN_SOURCES_MIN}곳 이상에서 확인한 소식만 씁니다(11/20 '수능 AI' 한 곳뿐). "
                                    "`read_article.py --search` 로 다른 매체 기사를 찾아 더하고, 없으면 짧은 소식으로 내리거나 다른 주제로 바꾸세요")
     big = _urls(data.get("big_issue") or {})
@@ -294,8 +295,16 @@ def _card_issues(data, where):
         if no in seen:
             raise ContentError(f"{w}: no={no} 이슈가 두 번 들어갔습니다")
         seen.add(no)
-        for key in ("headline", "body", "takeaway"):
+        for key in ("headline", "body") if data.get("format3") else ("headline", "body", "takeaway"):
             _need(ci, key, w)
+        if data.get("format3") and ci.get("send_to"):
+            raise ContentError(f"{w}: send_to('○○에게 보내 주세요')는 형식 3(2026-12-03~)부터 쓰지 않습니다 — 10/20 E6 판정(권유 한 줄 효과 0)")
+        pts = ci.get("points")
+        if data.get("format3") and pts is not None and (not isinstance(pts, list) or not CARD_POINTS[0] <= len(pts) <= CARD_POINTS[1]
+                                                        or any(not isinstance(p, str) or not 1 <= len(plain(p).strip()) <= CARD_POINT_MAX for p in pts)):
+            raise ContentError(f"{w}: points(카드 요점)는 {CARD_POINTS[0]}~{CARD_POINTS[1]}줄, 줄마다 {CARD_POINT_MAX}자 이하")
+        if data.get("format3") and ci.get("insight") is not None and not 1 <= len(plain(str(ci["insight"])).strip()) <= CARD_INSIGHT_MAX:
+            raise ContentError(f"{w}: insight(카드 '왜 중요해?' 한 줄)는 1~{CARD_INSIGHT_MAX}자 — 비우면 그 소식 insight 를 씁니다")
         if ci.get("ask") is not None:
             _ask(ci["ask"], f"{w}.ask")
         cmp = ci.get("compare")
@@ -621,8 +630,8 @@ def _icon_problems(it, data, date_str, where):
     """카드 v4(2026-11-25~ cards.CARDS_V4_FROM): 소식마다 3D 아이콘 2~3개(assets/icons3d/index.json 이름) — 그 장 장면과 '5가지 한눈에' 줄 아이콘.
     예비 호·딥다이브 날은 v4 카드가 아니라 묻지 않는다."""
     from .cards import CARDS_V4_FROM, _COVER_H_POSES, icon_names
-    if date_str < CARDS_V4_FROM or data.get("rewind") or (data.get("cards") or {}).get("dive"):
-        return []
+    if date_str < CARDS_V4_FROM or data.get("rewind") or (data.get("cards") or {}).get("dive") or data.get("format3"):
+        return []   # 형식 3(12/03~) 카드 v5 엔 3D 아이콘이 없다
     icons, out = it.get("icons"), []
     if not isinstance(icons, list) or not 2 <= len(icons) <= 3:
         out.append(f"{where}.icons: 3D 아이콘 이름 2~3개가 필요하다(assets/icons3d/index.json — 소식 장면·'5가지 한눈에' 줄 아이콘, RUNBOOK cards.issues)")
@@ -653,7 +662,7 @@ def card_repeat_problems(data, date_str):
     if issues and _same_words(issues[0].get("headline"), cover):
         out.append("cards.issues[1].headline: 표지 제목과 같은 말 — 표지 → '5가지 한눈에' → H PICK 장에서 같은 문장이 세 번 읽힌다(11/27 호). "
                    "H PICK 장 제목은 더 구체적으로(날짜·범위·숫자 — 예: '내일부터 홈플러스 마트 전 점포 휴업')")
-    firsts = [(it.get("icons") or [None])[0] for it in issues]
+    firsts = [] if data.get("format3") else [(it.get("icons") or [None])[0] for it in issues]
     dup = sorted({x for x in firsts if x and firsts.count(x) > 1})
     if dup:
         rows = ", ".join(f"{x}({'·'.join(str(i) for i, f in enumerate(firsts, 1) if f == x)}번)" for x in dup)
@@ -685,6 +694,174 @@ TRENDS_MIN, TRENDS_MAX, TRENDS_PICKED = 3, 5, 2
 NEXT_MAX = 160
 WHO_TEXT_MAX = 80
 
+# ── 형식 3(2026-12-03 호~, 운영자 12/01 결정 — automation/reviews/2026-12-01-redesign/SPEC.md) ─────────────────────────
+# '우리 소스가 부족한 것 같아' · '기존 5개에서 10개로 늘리자' → 메인 소식 10개(H PICK 1 + items 9), 한 줄 뉴스(briefs)는 없앤다. 10개 모두 출처 2곳.
+# 02~05 는 지금처럼 깊게(본문 280자 이상), 06~10 은 2~3문장 120~220자(숫자 1개 이상). 모든 소식에 insight('왜 중요해?' 한 줄).
+# takeaway('할 일')는 진짜 할 일이 있을 때만(하루 3개 이하 — 빌드 경고). '그래서 나는?'을 모든 소식에 쓰게 하던 규칙은 억지 할 일 10개를 낳았다
+# (11/28·11/29·12/01 15개 중 쓸모 있던 건 5개). send_to·표지 H 혼잣말·자세·3D 아이콘 필수 규칙은 이 날부터 없다(카드 v5 에 캐릭터 없음).
+# 지난 호·예비 호(rewind)는 형식 2 규칙 그대로 — 예비 호는 지난 형식 2 호에서 고른다.
+FORMAT3_FROM = "2026-12-03"
+FORMAT3_ITEMS, FORMAT3_DEEP = 9, 4          # items 9개 중 앞 4개(02~05)가 깊게
+SHORT_BODY_MIN, SHORT_BODY_MAX = 120, 220   # 06~10 본문(2~3문장)
+TAKEAWAY_DAY_MAX = 3                        # '할 일'(takeaway)은 하루 3개 이하 — 넘으면 경고
+HEADS_RANGE, HEAD_MAX = (1, 2), 20             # 02~05 메일 질문 소제목(items[].heads) — 12/01 오후 운영자 '이름표 짜치지 않아?'
+CARD_POINTS, CARD_POINT_MAX = (2, 3), 40      # 카드 D-2 요점(cards.issues[].points, 선택 — 없으면 body 를 나눈다)
+TODAY_TITLE_MAX = 24                        # 카드 '오늘의 10가지' 목록 한 줄(short) — 넘으면 short 를 쓰게 막는다
+CARD_INSIGHT_MAX = 90                       # 카드 '왜 중요해?' 한 줄(없으면 그 소식 insight)
+# 막연한 할 일 — 숫자·날짜·장소 없이 '한 번 ~해 봐요' 꼴(12/01 '음원 앱 곡 소개란을 열어 봐요'·'종사자 수가 느는지 견줘 봐요')
+VAGUE_TODO = re.compile(r"(한\s*번\s*\S+\s*봐요|부터\s*봐요|비교해\s*봐요|견줘\s*봐요|확인해\s*봐요)\s*[.!]?$")
+_TODO_ANCHOR = re.compile(r"\d|월|일|앱|센터|홈페이지|사이트|누리집|정부24|홈택스|창구|매장|고객센터")
+
+
+def is_format3(data, date_str=None):
+    """형식 3 정규 호인가 — FORMAT3_FROM 이후 날짜의 형식 2 꼴(items) 원고이고 예비 호가 아님."""
+    day = str(date_str or data.get("date") or "")[:10]
+    return day >= FORMAT3_FROM and "items" in data and "sections" not in data and not data.get("rewind")
+
+
+def _sentences(text):
+    return [s for s in re.split(r"[.!?][\"'”’」』)\]]*\s+", plain(str(text or "")).strip()) if s.strip()]
+
+
+def vague_takeaway(text):
+    """숫자·날짜·장소 없이 '한 번 ~해 봐요'로 끝나는 막연한 할 일인가."""
+    t = plain(str(text or "")).strip()
+    return bool(t and VAGUE_TODO.search(t) and not _TODO_ANCHOR.search(t))
+
+
+def today_rows(data):
+    """카드 '오늘의 10가지'·캡션·스토리 목록 — [{no, tag, title, pick}] (01 H PICK + 02~10). title = short → 카드 제목(01~05) → 제목."""
+    cards = {int(ci["no"]): ci for ci in data.get("card_issues") or []}
+    out = []
+    for it in data.get("all_items") or []:
+        no = int(it["no"])
+        ci = cards.get(no) or {}
+        raw = it.get("short") or ci.get("short") or ci.get("headline") or it.get("title") or ""
+        title = re.sub(r"\s+", " ", plain(str(raw)).replace("\n", " ")).strip()
+        out.append({"no": f"{no:02d}", "tag": ci.get("tag") or it.get("tag") or "", "title": title, "pick": no == 1})
+    return out
+
+
+def format3_notes(data):
+    """형식 3 빌드 경고(막지 않음) — 고르는 기준 표(SPEC 2-2)·할 일 개수·막연한 할 일. 6단계 보고에 한 줄씩."""
+    if not data.get("format3"):
+        return []
+    out = []
+    items = data.get("all_items") or []
+    tks = [(it["no"], it.get("takeaway")) for it in items if str(it.get("takeaway") or "").strip()]
+    if len(tks) > TAKEAWAY_DAY_MAX:
+        out.append(f"할 일(takeaway)이 {len(tks)}개 — 하루 {TAKEAWAY_DAY_MAX}개 이하(진짜 할 일이 있는 소식만, 나머지는 '왜 중요해?'만). "
+                   f"지금: {', '.join(no for no, _ in tks)}")
+    for no, tk in tks:
+        if " — " not in plain(str(tk)):
+            out.append(f"{no} 할 일 '{plain(tk)[:30]}' — '날짜·대상 — 할 일' 꼴 한 줄로(예 '12월 5일까지 — 올영세일 마지막 날'). 이름표 없이 그대로 나가요")
+        if vague_takeaway(tk):
+            out.append(f"{no} 할 일 '{plain(tk)[:30]}' — 날짜·금액·장소(앱·센터 이름) 없이 '~해 봐요'로 끝나요. 진짜 할 일이 아니면 빼고 insight 만")
+    auto = [f"{int(ci['no']):02d}" for ci in data.get("card_issues") or [] if ci.get("photo_auto")]
+    if (data.get("cards") or {}).get("cover", {}).get("photo_auto"):
+        auto.insert(0, "표지")
+    if auto:
+        out.append(f"이미지: {'·'.join(auto)} 사진을 대체 목록에서 자동으로 골랐어요 — 사람이 고르지 않은 사진이에요. 사진만 봐도 무슨 소식인지 짐작되게 "
+                   "fetch_photo.py \"영어 검색어\" --pick N --date {날짜} --slot NN 으로 장면·사물 사진을 찾아 넣으세요(RUNBOOK '사진 5장', SPEC 3-3b)")
+    # 고르는 기준(10개 중) — tag·제목 낱말로 대략 센다(애매하면 보고 줄만)
+    text = [f"{it.get('tag', '')} {plain(str(it.get('title', '')))}" for it in items]
+    econ = sum(bool(re.search(r"금리|증시|코스피|코스닥|주가|부동산|아파트|집값|전세|세금|세액|물가|환율|대출|예금|적금|배당|채권|ETF", t)) for t in text)
+    trend = sum(bool(re.search(r"트렌드|소비|쇼핑|마케팅|광고|브랜드|유통|커머스|구매|선물|팝업|MZ|Z세대|콘텐츠|음악|영상|여행|외식|패션|뷰티", t)) for t in text)
+    event = sum(bool(re.search(r"유출|금지|시행|소송|사고|제재|과징금|해킹|규제|파업|리콜", t)) for t in text)
+    try:
+        import fetch_trends
+        trade = sum(any(fetch_trends.is_trade(s) for s in it.get("sources") or [] if isinstance(s, dict)) for it in items)
+    except Exception:  # noqa: BLE001 — 경고 줄은 덤
+        trade = None
+    if econ > 4:
+        out.append(f"고르는 기준: 경제·재테크 {econ}/10 — 4개 이하로(SPEC 2-2)")
+    if trend < 3:
+        out.append(f"고르는 기준: 트렌드·소비·마케팅 {trend}/10 — 3개 이상으로")
+    if trade is not None and trade < 2:
+        out.append(f"고르는 기준: 업계지 출처 {trade}/10 — 2개 이상(fetch_trends.py)")
+    if event > 3:
+        out.append(f"고르는 기준: 사건·규제·사고 {event}/10 — 3개 이하로")
+    return out
+
+
+def _format3_items(items, where):
+    """형식 3 items 검사 — 정확히 9개, 02~05 깊게(지금 규칙), 06~10 짧게(2~3문장 120~220자·숫자), 모두 insight."""
+    if len(items) != FORMAT3_ITEMS:
+        raise ContentError(f"{where}: 형식 3(2026-12-03~)은 items 가 정확히 {FORMAT3_ITEMS}개(02~10)여야 합니다. 지금 {len(items)}개 — "
+                           "H PICK 1 + 소식 9 = 10가지, 한 줄 뉴스(briefs)는 없어요(RUNBOOK 2단계)")
+    for i, it in enumerate(items):
+        w = f"{where} items[{i + 2:02d}] '{str(it.get('title', '?'))[:20]}'"
+        n = len(plain(str(it.get("body") or "")))
+        if i < FORMAT3_DEEP:
+            if n < DEEP_BODY_MIN:
+                raise ContentError(f"{w}: body {n}자 — 02~05 는 4~6문장 {DEEP_BODY_MIN}자 이상(무슨 일 → 왜·배경 숫자 → 누가 어떻게 움직이나)")
+            # 메일 질문 소제목(운영자 12/01 오후 — 고정 이름표 대신 소식마다 다른 질문, 뉴닉·토스피드·캐릿 방식)
+            heads, paras = it.get("heads"), [p for p in str(it.get("body") or "").split("\n\n") if p.strip()]
+            if (not isinstance(heads, list) or not HEADS_RANGE[0] <= len(heads) <= HEADS_RANGE[1]
+                    or any(not isinstance(h, str) or not 1 <= len(plain(h).strip()) <= HEAD_MAX for h in heads)):
+                raise ContentError(f"{w}: heads(메일 질문 소제목 {HEADS_RANGE[0]}~{HEADS_RANGE[1]}개, 각 {HEAD_MAX}자 — 예 [\"영상 보다가 바로 산다고?\", "
+                                   "\"티빙까지 쇼핑을 여는 이유는?\"])가 필요해요(형식 3 02~05)")
+            if len(paras) != len(heads):
+                raise ContentError(f"{w}: body 문단 {len(paras)}개 ≠ heads {len(heads)}개 — body 를 빈 줄(\\n\\n)로 나눠 소제목마다 한 문단")
+        else:
+            if not SHORT_BODY_MIN <= n <= SHORT_BODY_MAX:
+                raise ContentError(f"{w}: body {n}자 — 06~10 은 2~3문장 {SHORT_BODY_MIN}~{SHORT_BODY_MAX}자(무엇이·얼마나·언제)")
+            if not re.search(r"\d", plain(str(it.get("body") or ""))):
+                raise ContentError(f"{w}: body 에 숫자가 없어요 — 06~10 도 숫자 1개 이상(서로 다른 출처 2곳에서 확인한 것)")
+            if not 2 <= len(_sentences(it.get("body"))) <= 3:
+                raise ContentError(f"{w}: body {len(_sentences(it.get('body')))}문장 — 06~10 은 2~3문장")
+        ins = plain(str(it.get("insight") or "")).strip()
+        if not ins:
+            raise ContentError(f"{w}: insight('왜 중요해?' 한 줄 — 출처에 있는 사실·분석으로만)가 없어요. 형식 3 은 10개 모두 씁니다")
+        if len(ins) > INSIGHT_MAX:
+            raise ContentError(f"{w}: insight {len(ins)}자 — {INSIGHT_MAX}자 이하 한 줄로")
+        if it.get("short") is not None and not 1 <= len(plain(str(it["short"])).strip()) <= TODAY_TITLE_MAX:
+            raise ContentError(f"{w}: short(오늘의 10가지 목록 한 줄)는 1~{TODAY_TITLE_MAX}자")
+
+
+def _story_photo_words(it, ci):
+    return " ".join(str(x) for x in (it.get("tag"), plain(str(it.get("title") or "")), plain(str(ci.get("headline") or "")),
+                                      plain(str(ci.get("body") or ""))) if x)
+
+
+def _format3_photos(data, date_str, where):
+    """형식 3 표지·소식 장 사진 — 비었으면 대체 사진 목록(assets/photos/library.json)에서 자동으로 고른다(SPEC 3-3).
+    고른 것은 photo_auto=True 로 표시해 build_issue 가 원고에 적어 둔다(다시 빌드해도 같고, 다음 날 '최근 7일' 판정에 쓰인다)."""
+    import sys
+    if str(AUTOMATION) not in sys.path:
+        sys.path.insert(0, str(AUTOMATION))
+    import fetch_photo
+    cards = data["cards"]
+    cov = cards.setdefault("cover", {})
+    if not cov.get("photo"):
+        words = " ".join(str(x) for x in (data.get("title"), cov.get("title"), cov.get("keyword"), (data.get("big_issue") or {}).get("tag")) if x)
+        cands = fetch_photo.library(date_str, words)
+        best = ([c for c in cands if c["score"]] or [c for c in cands if c.get("neutral")] or cands)[:1]
+        if not best:
+            raise ContentError(f"{where}: 표지 사진(cards.cover.photo)이 없고 대체 사진 목록에도 쓸 사진이 없어요 — 형식 3 표지는 사진이 꼭 있어야 해요"
+                               "(python3 automation/fetch_photo.py 로 위키미디어에서 찾기)")
+        c = best[0]
+        cov.update({"photo": c["photo"], "credit": c["credit"], "photo_auto": True, **({"focus": c["focus"]} if c.get("focus") else {})})
+    taken = {cov["photo"]}
+    for ci in data["card_issues"]:
+        if ci.get("photo") and ci["photo"] in taken:   # SPEC 3-3b — 표지와 같은 사진·한 호에 두 번은 막는다
+            raise ContentError(f"{where}: cards.issues no={ci['no']} photo {ci['photo']} — 표지나 다른 소식 장과 같은 사진이에요. 장마다 다른 사진으로")
+        if ci.get("photo"):
+            if not (ROOT / ci["photo"]).exists():
+                raise ContentError(f"{where}: cards.issues no={ci['no']} photo 파일이 없습니다 ({ci['photo']})")
+            if not ci.get("credit"):
+                raise ContentError(f"{where}: cards.issues no={ci['no']} 사진을 쓰면 credit(출처·라이선스)이 필요합니다")
+            taken.add(ci["photo"])
+    by_no = {int(it["no"]): it for it in data["all_items"]}
+    for ci in data["card_issues"]:
+        if ci.get("photo"):
+            continue
+        pick = fetch_photo.story_photo(date_str, _story_photo_words(by_no[int(ci["no"])], ci), taken)
+        if not pick:
+            raise ContentError(f"{where}: cards.issues no={ci['no']} — 소식 장 사진을 자동으로 고르지 못했어요(대체 사진 목록이 비었나요?)")
+        ci.update({"photo": pick["photo"], "credit": pick["credit"], "photo_auto": True, **({"focus": pick["focus"]} if pick.get("focus") else {})})
+        taken.add(pick["photo"])
+
 
 def prepare(data, date_str):
     where = f"content/{date_str}.json"
@@ -693,6 +870,8 @@ def prepare(data, date_str):
     d = parse_date(date_str)
     fmt = 2 if "items" in data and "sections" not in data else 1
     data["format"] = fmt
+    f3 = fmt == 2 and is_format3(data, date_str)
+    data["format3"] = f3   # 형식 3(12/03~)도 format 은 2 — H PICK·items 꼴은 같고, 개수·필수 칸·카드가 다르다
     for key in ("title", "subtitle", "lead", "observation", "big_issue", "question", "sections" if fmt == 1 else "items"):
         _need(data, key, where)
 
@@ -702,8 +881,23 @@ def prepare(data, date_str):
             raise ContentError(f"{where}: three_lines 는 정확히 3개여야 합니다")
 
     big = data["big_issue"]
-    for key in ("tag", "paragraphs", "stat", "takeaway") + (("why", "numbers") if fmt == 2 else ()):
+    for key in ("tag", "paragraphs", "stat") + (() if f3 else ("takeaway",)) + (("why", "numbers") if fmt == 2 else ()):
         _need(big, key, f"{where} big_issue")
+    if f3:
+        ins = plain(str(big.get("insight") or "")).strip()
+        if not ins:
+            raise ContentError(f"{where} big_issue: insight('왜 중요해?' 한 줄 — H PICK 장·메일에 나가요)가 없어요(형식 3, 2026-12-03~)")
+        if len(ins) > INSIGHT_MAX:
+            raise ContentError(f"{where} big_issue: insight {len(ins)}자 — {INSIGHT_MAX}자 이하 한 줄로")
+        bh = big.get("heads")
+        if not isinstance(bh, dict) or not all(str(bh.get(k) or "").strip() for k in ("what", "why")):
+            raise ContentError(f"{where} big_issue: heads({{\"what\": \"뭐가 막혀?\", \"why\": \"쿠팡은 왜 막아?\"}} — 그날 독자 질문 소제목)가 필요해요. "
+                               "형식 3 은 '무슨 일이야?·왜 중요해?' 같은 고정 이름표를 쓰지 않아요(운영자 12/01)")
+        if (data.get("cards") or {}).get("dive"):
+            raise ContentError(f"{where}: 형식 3(2026-12-03~)엔 딥다이브 카드(cards.dive)를 쓰지 않습니다 — 카드는 v5 9장 하나")
+        for k in ("briefs", "briefs_short_reason"):
+            if data.get(k) not in (None, [], ""):
+                raise ContentError(f"{where}: {k} — 형식 3(2026-12-03~)엔 한 줄 뉴스가 없어요. 짧은 소식은 items 06~10(2~3문장·출처 2곳)으로")
     if fmt == 2 and date_str >= TRENDS_FROM and not data.get("rewind"):
         tr = data.get("trends")
         if not isinstance(tr, list) or not TRENDS_MIN <= len(tr) <= TRENDS_MAX:
@@ -715,8 +909,9 @@ def prepare(data, date_str):
                 raise ContentError(f"{where} trends[{i}]: title(후보 소식 제목)이 필요해요")
             pick = str(t.get("pick") or "").strip()
             if pick:
-                if pick not in ("01", "02", "03", "04", "05"):
-                    raise ContentError(f"{where} trends[{i}]: pick 은 메인 자리 '01'(H PICK)~'05' — 지금 {pick!r}")
+                slots = [f"{n:02d}" for n in range(1, 11 if f3 else 6)]
+                if pick not in slots:
+                    raise ContentError(f"{where} trends[{i}]: pick 은 메인 자리 '01'(H PICK)~'{slots[-1]}' — 지금 {pick!r}")
                 picked.add(pick)
             elif not str(t.get("why") or "").strip():
                 raise ContentError(f"{where} trends[{i}] '{t['title']}': 고르지 않았으면 why(뺀 이유 한 줄)를 적어요")
@@ -746,7 +941,7 @@ def prepare(data, date_str):
             raise ContentError(f"{where} big_issue: numbers 는 value·label 을 갖춘 2~3개여야 합니다('숫자로 보면')")
 
     def _item_ok(it, w):
-        for key in ("tag", "title", "body", "takeaway"):
+        for key in ("tag", "title", "body") if f3 else ("tag", "title", "body", "takeaway"):
             _need(it, key, w)
         _check_sources(it.get("sources"), w)
 
@@ -761,7 +956,7 @@ def prepare(data, date_str):
     else:
         for it in data["items"]:
             _item_ok(it, f"{where} items '{it.get('title', '?')}'")
-            if date_str >= DEEP_FROM and not data.get("rewind"):
+            if date_str >= DEEP_FROM and not data.get("rewind") and not f3:   # 형식 3 은 _format3_items 가 본다(02~05 깊게·06~10 짧게)
                 w = f"{where} items '{it.get('title', '?')}'"
                 n = len(plain(str(it.get("body") or "")))
                 if n < DEEP_BODY_MIN:
@@ -774,7 +969,9 @@ def prepare(data, date_str):
                 if len(ins) > INSIGHT_MAX:
                     raise ContentError(f"{w}: insight {len(ins)}자 — {INSIGHT_MAX}자 이하 한 줄로")
             items.append(it)
-    if len(items) != ITEMS[fmt]:
+    if f3:
+        _format3_items(items, where)
+    elif len(items) != ITEMS[fmt]:
         what = "섹션 아이템은 모두 9개(빅이슈 01 + 02~10)" if fmt == 1 else "items 는 정확히 4개(H PICK 01 + 02~05)"
         raise ContentError(f"{where}: {what}여야 합니다. 지금 {len(items)}개")
     briefs = data.get("briefs") or []
@@ -785,7 +982,7 @@ def prepare(data, date_str):
             for key in ("title", "body", "source", "url"):
                 _need(b, key, f"{where} briefs[{i}]")
         if date_str >= STRICT_FROM and not data.get("rewind"):
-            _strict_checks(data, items, briefs, date_str, where)
+            _strict_checks(data, items, briefs, date_str, where, f3)
         todo = data.get("todo")
         if todo is not None and (not isinstance(todo, list) or len(todo) > TODO_MAX or not all(isinstance(x, str) and x.strip() for x in todo)):
             raise ContentError(f"{where}: todo(오늘 챙길 것)는 {TODO_MAX}줄 이하의 문장 목록이어야 합니다")
@@ -822,7 +1019,7 @@ def prepare(data, date_str):
             if re.search(r"오늘\s*(이\s*)?주말", plain(str(text or ""))):
                 raise ContentError(f"{where} {path}: '오늘 주말'이라고 썼는데 이 호는 {data['weekday']}요일이에요 — '이번 주말'처럼 고치기")
     data.setdefault("briefs", [])
-    data.setdefault("read_minutes", 7 if fmt == 1 or (date_str >= DEEP_FROM and not data.get("rewind")) else (5 if len(data["briefs"]) > 2 else 4))
+    data.setdefault("read_minutes", 8 if f3 else 7 if fmt == 1 or (date_str >= DEEP_FROM and not data.get("rewind")) else (5 if len(data["briefs"]) > 2 else 4))
     data.setdefault("emoji", "🧭")
     data.setdefault("keywords", [big["tag"]] + [it["tag"] for it in items[:4]])
     if "hero_title" not in data:
@@ -833,6 +1030,13 @@ def prepare(data, date_str):
     data["all_items"] = [big] + items
 
     data["card_issues"] = _card_issues(data, where)
+    if f3:
+        _format3_photos(data, date_str, where)
+        data["today10"] = today_rows(data)
+        long = [f"{r['no']} '{r['title']}'({len(r['title'])}자)" for r in data["today10"] if len(r["title"]) > TODAY_TITLE_MAX]
+        if long:
+            raise ContentError(f"{where}: 카드 '오늘의 10가지' 목록 줄이 길어요 — {', '.join(long)}. 그 소식에 short(목록 한 줄, "
+                               f"{TODAY_TITLE_MAX}자 안 — 예 '자발적 이직 1년 새 30.2%↑')를 쓰세요")
     _series(data, where)
     if data.get("series") and data["card_issues"]:
         data["card_issues"][0]["series_label"] = data["series"]["label"]
@@ -870,16 +1074,17 @@ def prepare(data, date_str):
 
     problems = []
     _len_check(cards["cover"]["title"], CARD_LIMITS["cover_title"], "cards.cover.title(없으면 hero_title)", problems)
-    _len_check(cards["cover"]["keyword"], CARD_LIMITS["keyword"], "cards.cover.keyword(없으면 hero_title 의 ==강조==)", problems)
+    if not f3:   # 카드 v5 표지엔 핵심어 칸이 없다
+        _len_check(cards["cover"]["keyword"], CARD_LIMITS["keyword"], "cards.cover.keyword(없으면 hero_title 의 ==강조==)", problems)
     cov = cards["cover"]
     from .cards import COVER_H_FROM
-    if cov.get("photo") and not data.get("rewind") and date_str >= COVER_H_FROM and not str(cov.get("say") or "").strip():
+    if cov.get("photo") and not data.get("rewind") and not f3 and date_str >= COVER_H_FROM and not str(cov.get("say") or "").strip():
         problems.append("cards.cover.say 가 없다 — 사진 표지 H 혼잣말 14자 이하를 쓴다(RUNBOOK 2-0 ⑥ 재미 점검: 독자가 제목 보고 속으로 할 말)")
     from .cards import MASCOT_SAY_FROM
-    if not cov.get("photo") and not data.get("rewind") and date_str >= MASCOT_SAY_FROM and not str(cov.get("say") or "").strip():
+    if not cov.get("photo") and not data.get("rewind") and not f3 and date_str >= MASCOT_SAY_FROM and not str(cov.get("say") or "").strip():
         problems.append("cards.cover.say 가 없다 — 사진 없는 표지도 큰 말풍선은 H 혼잣말 14자 이하(용어 keyword 는 작은 스티커로 간다, "
                         "운영자 피드백 장부 #1 — 11/23 '증안펀드')")
-    if cov.get("say") or cov.get("pose"):   # 사진 표지 H 혼잣말(2026-11-24~ cards.COVER_H_FROM) — 숫자는 표지 제목에 있는 것만
+    if (cov.get("say") or cov.get("pose")) and not f3:   # 사진 표지 H 혼잣말(2026-11-24~ cards.COVER_H_FROM) — 숫자는 표지 제목에 있는 것만
         from .cards import COVER_SAY_MAX, _COVER_H_POSES
         _len_check(cov.get("say") or "", COVER_SAY_MAX, "cards.cover.say(H 혼잣말)", problems)
         stray = [n for n in re.findall(r"\d[\d,.]*", plain(cov.get("say") or "")) if n not in plain(cov["title"])]
@@ -888,7 +1093,7 @@ def prepare(data, date_str):
         if cov.get("pose") and cov["pose"] not in _COVER_H_POSES:
             problems.append(f"cards.cover.pose: '{cov['pose']}' 는 3D H 자세가 아니다 — {', '.join(_COVER_H_POSES)}")
     from .cards import COVER_POSE_ROTATE_FROM, PICK_LABEL_FROM, _COVER_H_POSES as _poses, cover_h_pose
-    if cov.get("photo") and not data.get("rewind") and date_str >= COVER_POSE_ROTATE_FROM:
+    if cov.get("photo") and not data.get("rewind") and not f3 and date_str >= COVER_POSE_ROTATE_FROM:
         prev = _previous_cover(date_str)
         if prev and prev[1] == cover_h_pose(cov, date_str, data.get("hero_title", "")):
             problems.append(f"cards.cover.pose: 표지 H 자세 '{prev[1]}' 가 지난 호({prev[0]})와 같다 — 피드에서 두 장이 한 장처럼 보인다. "
@@ -896,7 +1101,9 @@ def prepare(data, date_str):
     problems += card_repeat_problems(data, date_str)
     for i, it in enumerate(data["card_issues"], 1):
         w = f"cards.issues[{i}]"
-        if (it.get("accent") and not it.get("compare") and not data.get("rewind") and not cards.get("dive")
+        if f3 and not it.get("compare") and not str(it.get("number_label") or "").strip():
+            problems.append(f"{w}.number_label 이 없다 — 큰 숫자 '{it.get('number', '')}' 바로 밑 '무엇의 숫자인지' 한 줄(22자 이하) — 카드 v5 는 모든 소식 장에 나간다")
+        elif (it.get("accent") and not it.get("compare") and not data.get("rewind") and not cards.get("dive")
                 and date_str >= PICK_LABEL_FROM and not str(it.get("number_label") or "").strip()):
             problems.append(f"{w}.number_label 이 없다 — H PICK 큰 숫자 '{it.get('number', '')}' 바로 밑 '무엇의 숫자인지' 한 줄(22자 이하, "
                             "예 '삼성전자 주당 분기 배당금'·'한국은행 기준금리') — 숫자만 덩그러니면 1초 안에 안 읽힌다(운영자 피드백 장부 #2)")
@@ -904,7 +1111,8 @@ def prepare(data, date_str):
             _len_check(it["number"], CARD_LIMITS["number"], f"{w}.number", problems)
         _len_check(it["headline"], CARD_LIMITS["headline"], f"{w}.headline", problems)
         _len_check(it["body"], CARD_LIMITS["body"], f"{w}.body", problems)
-        _len_check(it["takeaway"], CARD_LIMITS["takeaway"], f"{w}.takeaway", problems)
+        if it.get("takeaway"):
+            _len_check(it["takeaway"], CARD_LIMITS["takeaway"], f"{w}.takeaway", problems)
         problems += card_rule_problems(it, data.get("date", ""), w)
         problems += _icon_problems(it, data, date_str, w)
         for j, m in enumerate(it.get("metrics") or [], 1):
@@ -914,7 +1122,7 @@ def prepare(data, date_str):
             _len_check(it["ask"], CARD_LIMITS["ask"], f"{w}.ask", problems)
         if it.get("number_label"):
             _len_check(it["number_label"], CARD_LIMITS["number_label"], f"{w}.number_label", problems)
-        if it.get("send_to"):
+        if it.get("send_to") and not f3:
             _len_check(it["send_to"], CARD_LIMITS["send_to"], f"{w}.send_to", problems)
     _len_check(cta["headline"], CARD_LIMITS["cta_headline"], "cards.cta.headline(없으면 question.text)", problems)
     _len_check(data["observation"], CARD_LIMITS["observation"], "observation(관찰 카드)", problems)

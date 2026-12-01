@@ -136,6 +136,15 @@ def print_style(d):
             print(f"      {n}")
 
 
+def print_format3(d):
+    """형식 3(12/03~) 고르는 기준·할 일 경고 — 막지 않는다. 6단계 보고 '기준:' 줄에 옮긴다(RUNBOOK 1-4)."""
+    notes = content.format3_notes(d)
+    if notes:
+        print("  ↘ 형식 3 점검(RUNBOOK 1-4 고르는 기준·2-3 할 일) — 고칠 수 있으면 고쳐서 다시 빌드, 아니면 보고에 한 줄:")
+        for n in notes:
+            print(f"      {n}")
+
+
 def print_read_through(d):
     """카드마다 '제목 → 그래서 나는?'(2026-11-06~) — 11/05 운영자 '소식과 그 결과로 적합한지 전체적으로 검토한 거 맞아?'.
     제목에 없는 기관·생활 팁은 content 가 막고, 그 밖의 어긋남은 제작이 이 줄을 읽고 고친다(RUNBOOK 3단계)."""
@@ -200,6 +209,28 @@ def source_check_problem(d, now=None, cache=None):
     return res["blocked"], res["warnings"]
 
 
+def record_auto_photos(d):
+    """형식 3: 빌드가 자동으로 고른 표지·소식 장 사진을 원고(content/{날짜}.json)에 적어 둔다 — 다시 빌드해도 같은 사진이고,
+    다음 호가 '최근 7일 안에 쓴 사진'을 원고로 센다(fetch_photo.story_used). 손으로 넣은 사진은 건드리지 않는다."""
+    path = content.CONTENT_DIR / f"{d['date']}.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    cards_raw = raw.setdefault("cards", {})
+    picked = []
+    cov, cov_raw = d["cards"]["cover"], cards_raw.setdefault("cover", {})
+    if cov.get("photo_auto") and not cov_raw.get("photo"):
+        cov_raw.update({k: cov[k] for k in ("photo", "credit", "focus", "photo_auto") if cov.get(k)})
+        picked.append(f"표지 {cov['photo']}")
+    by_no = {int(ci.get("no", 0)): ci for ci in cards_raw.get("issues") or []}
+    for ci in d["card_issues"]:
+        tgt = by_no.get(int(ci["no"]))
+        if ci.get("photo_auto") and tgt is not None and not tgt.get("photo"):
+            tgt.update({k: ci[k] for k in ("photo", "credit", "focus", "photo_auto") if ci.get(k)})
+            picked.append(f"{int(ci['no']):02d} {ci['photo']}")
+    if picked:
+        path.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"  사진 자동 고름(원고에 적어 둠 — 바꾸려면 photo·credit 을 직접 쓰고 다시 빌드): {' · '.join(picked)}")
+
+
 def market_for(date):
     """뉴스레터 맨 위 시세판(2026-11-22~) — automation/market/{날짜}.json, 없으면 네이버 증권에서 받아 저장한다.
     받지 못하면 None(시세판만 빠지고 빌드는 계속 — 틀린 숫자를 싣느니 비운다). 한 번 받은 파일은 다시 빌드해도 그대로 쓴다(기록)."""
@@ -232,9 +263,10 @@ def main():
     except content.ContentError as e:
         raise SystemExit(f"✗ 콘텐츠 검증 실패\n{e}")
     if args.check:
-        print(f"✓ content/{args.date}.json 검증 통과 (VOL.{d['vol']}, 아이템 {len(d['all_items'])}개)")
+        print(f"✓ content/{args.date}.json 검증 통과 (VOL.{d['vol']}, 아이템 {len(d['all_items'])}개{', 형식 3' if d.get('format3') else ''})")
         print_style(d)
         print_read_through(d)
+        print_format3(d)
         return
 
     wait = anjang_wait_problem(d)
@@ -252,13 +284,15 @@ def main():
         sys.exit(5)
 
     site_url = args.site_url or cfg["site_url"]
+    if d.get("format3"):
+        record_auto_photos(d)
     if args.date >= newsletter.NL_PLUS_FROM:
         d["market"] = market_for(args.date)
     rep = newsletter.repeated_numbers(d) if args.date >= newsletter.H_VOICE_FROM else []
     if rep:
         print("  ⚠ 같은 숫자 되풀이 — 그래프는 새 비교로(RUNBOOK cards.deep.chart): "
               + " · ".join(f"그래프 '{lab}' {v} = {where}" for lab, v, where in rep))
-    if args.date >= newsletter.H_VOICE_FROM and not d.get("rewind") and not ((d.get("cards") or {}).get("deep") or {}).get("chart"):
+    if args.date >= newsletter.H_VOICE_FROM and not d.get("rewind") and not d.get("format3") and not ((d.get("cards") or {}).get("deep") or {}).get("chart"):
         print("  ⚠ 오늘의 그래프(cards.deep.chart)가 없다 — 2026-11-22~ 매일 넣는 칸(RUNBOOK). H PICK·다른 4가지에서 같은 잣대 숫자 3개를 찾아 보기")
     for line in (newsletter.todo_repeats(d) if args.date >= newsletter.H_VOICE_FROM else []):
         print(f"  ⚠ '오늘 챙길 것'이 '그래서 뭐가 달라져?'와 거의 같은 말 — 더 구체적인 행동·날짜로 바꾸기(RUNBOOK todo): {line}")
@@ -318,6 +352,7 @@ def main():
         print(f"  ↘ {n}")
     print_style(d)
     print_read_through(d)
+    print_format3(d)
     if (d.get("format") == 2 and not d.get("rewind") and len(d["briefs"]) < content.BRIEFS_TARGET
             and str(d["date"]) < content.BRIEFS_FROM):   # 10/16~ 는 style.brief_check 가 알린다(주말·공휴일 3개 허용 — Codex 리뷰)
         # 2026-10-03 회고: '괜찮아요'라고 알려 줘서 10/2·10/3 이틀 연속 3개로 나갔다 — 원칙 1(5개)을 분명히 한다
@@ -329,7 +364,7 @@ def main():
     if d.get("format") == 2 and not d.get("rewind") and thin:
         print(f"  ↘ 출처 1건뿐인 이야기: {', '.join(thin)} — 원칙 2(원 기사 2건 이상). 두 번째 원 기사를 찾아 sources 에 더하세요")
     cover = (d.get("cards") or {}).get("cover") or {}
-    if d.get("format") == 2 and not d.get("rewind") and files and not cover.get("photo"):
+    if d.get("format") == 2 and not d.get("rewind") and not d.get("format3") and files and not cover.get("photo"):
         # 2026-10-05 호가 이 경고에도 사진 없이 나갔다(캐러셀 도달 10, 실사 평균 14) — 바로 쓸 대체 사진을 함께 알려 준다
         import fetch_photo
         words = " ".join(str(x) for x in (d.get("title"), cover.get("title"), cover.get("keyword"), d.get("hero_title")) if x)

@@ -139,8 +139,8 @@ def brief_check(d):
 def todo_check(d):
     """오늘 챙길 것(2026-10-16~): content.todo 3줄을 직접 쓰게 — 없으면 결론 문장 앞 3개로 채워져 길고 겹친다."""
     from .content import TODO_FROM, TODO_MAX
-    if str(d.get("date", ""))[:10] < TODO_FROM or d.get("rewind") or d.get("format") != 2:
-        return []
+    if str(d.get("date", ""))[:10] < TODO_FROM or d.get("rewind") or d.get("format") != 2 or d.get("format3"):
+        return []   # 형식 3(12/03~)은 할 일이 있는 날만 0~3줄 — 비워도 된다(자동으로 채우지 않는다)
     todo = [x for x in d.get("todo") or [] if str(x).strip()]
     if not todo:
         return ["오늘 챙길 것(todo)이 없어 결론 문장 앞 3개로 채웠어요 — 10가지 중 오늘 할 일 3줄(마감·신청·확인, 40자 안)을 직접 쓰세요"]
