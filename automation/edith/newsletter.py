@@ -206,6 +206,14 @@ def _note_v3(d, site=None):
             + (_div(f"font-size:15px;font-weight:800;line-height:1.45;color:{INK};",
                     f'<span style="background-color:{HL};padding:0 3px;">{esc(num)}</span>') if num else "")
             + "</td></tr>")
+    if d.get("format3"):   # 12/03~ 형식 3: 06~10 도 메인 — 제목(목록 한 줄)만, 숫자 없이
+        for r in (d.get("today10") or [])[len(rows):]:
+            rows.append(
+                f'<tr><td valign="top" style="width:28px;padding:9px 0;border-bottom:1px solid {RULE};"><div style="width:20px;height:20px;border-radius:5px;'
+                f'background:{INK};color:#FFFFFF;text-align:center;font-family:{F};font-size:11px;font-weight:700;line-height:20px;">{int(r["no"])}</div></td>'
+                f'<td valign="top" colspan="2" style="padding:9px 8px 9px 2px;border-bottom:1px solid {RULE};">'
+                + _div(f"font-size:15px;font-weight:700;line-height:1.45;color:{INK};", esc(r["title"]))
+                + "</td></tr>")
     for n, b in enumerate(d["briefs"], len(rows) + 1):
         rows.append(
             f'<tr><td valign="top" style="width:28px;padding:5px 0;"><div style="width:20px;height:20px;text-align:center;font-family:{F};'
@@ -237,8 +245,18 @@ def _item_v3(it, d=None):
 <tr><td class="px" style="padding:30px 36px 0;">{chip}
   {_div(f"font-size:20px;font-weight:700;line-height:1.45;color:{INK};margin-top:12px;", md(it['title']))}
   {_body(it['body'], "16px", "1.75", 12)}
-  {_insight_box(d, it) if (d and it.get('insight') and _deep_on(d)) else _takeaway_box(d or {}, it['takeaway'], f"font-size:14.5px;font-weight:600;line-height:1.65;color:{INK};margin-top:8px;")}
+  {_f3_boxes(d, it) if (d and d.get('format3')) else _insight_box(d, it) if (d and it.get('insight') and _deep_on(d)) else _takeaway_box(d or {}, it['takeaway'], f"font-size:14.5px;font-weight:600;line-height:1.65;color:{INK};margin-top:8px;")}
   {_sources(it['sources'])}</td></tr>"""
+
+
+def _f3_boxes(d, it):
+    """형식 3(12/03~) 소식 아래 — '왜 중요해?'(insight, 모든 소식) + 진짜 할 일이 있을 때만 '할 일'(takeaway)."""
+    out = _box(_div(f"font-size:12.5px;font-weight:700;line-height:1.3;color:{INK};", "왜 중요해?")
+               + _div(f"font-size:14.5px;font-weight:600;line-height:1.65;color:{INK};margin-top:8px;", md(it.get("insight") or "", BOLD)))
+    if str(it.get("takeaway") or "").strip():
+        out += _box(_div(f"font-size:12.5px;font-weight:700;line-height:1.3;color:{CHIP_FG};", "할 일")
+                    + _div(f"font-size:14.5px;font-weight:600;line-height:1.65;color:{INK};margin-top:8px;", md(it["takeaway"], BOLD)), mt=8)
+    return out
 
 
 def _section_head(i, sec):
@@ -397,7 +415,7 @@ def _label(text, mt=22):
 def todo_lines(d):
     """오늘 챙길 것 — 원고의 todo(최대 3줄), 없으면 H PICK·메인의 '그래서 뭐가 달라져'(takeaway) 앞 3개."""
     lines = [x for x in d.get("todo") or [] if str(x).strip()]
-    if not lines:
+    if not lines and not d.get("format3"):   # 형식 3 은 할 일이 없는 날 비워 둔다(상자도 빠진다)
         lines = [it["takeaway"] for it in d.get("all_items") or [] if it.get("takeaway")]
     return lines[:TODO_MAX]
 
@@ -841,9 +859,9 @@ def _pick(d):
   {_numbers(b["numbers"])}
   {_chart_block(chart) if chart else ""}
   {_label(_head(d, "why", "왜 중요해?"))}
-  {why}
+  {_div(f"font-size:16px;font-weight:700;line-height:1.7;color:{INK};margin-top:8px;", md(b['insight'], BOLD)) if d.get('format3') and b.get('insight') else ""}{why}
   {_who_next(d)}
-  {_takeaway_box(d, b['takeaway'], f"font-size:14.5px;font-weight:400;line-height:1.75;color:{BODY};margin-top:8px;", mt=20)}
+  {(_box(_div(f"font-size:12.5px;font-weight:700;line-height:1.3;color:{CHIP_FG};", "할 일") + _div(f"font-size:14.5px;font-weight:600;line-height:1.65;color:{INK};margin-top:8px;", md(b['takeaway'], BOLD)), mt=20) if b.get('takeaway') else "") if d.get('format3') else _takeaway_box(d, b['takeaway'], f"font-size:14.5px;font-weight:400;line-height:1.75;color:{BODY};margin-top:8px;", mt=20)}
   {check}
   {_sources(b['sources'])}</td></tr>"""
 
@@ -994,7 +1012,13 @@ def render(d, site, n_cards):
         body = [_header(d)] + top + [
             _divider(), _note_v3(d, site) if v3 else _note(d, site), _divider(30), _pick(d), _divider(0),
             f'<tr><td class="px" style="padding:30px 36px 0;">{_chips([("02–05", True), ("함께 볼 4가지", False)], "left" if v3 else "center")}</td></tr>']
-        body.extend(_item_v3(it, d) if v3 else _item(it) for it in d["items"])
+        if d.get("format3"):   # 12/03~ 형식 3: 02~05 깊게 + 06~10 짧게(같은 꼴, 본문만 짧다)
+            from .content import FORMAT3_DEEP
+            body.extend(_item_v3(it, d) for it in d["items"][:FORMAT3_DEEP])
+            body.append(_divider(0) + f'<tr><td class="px" style="padding:30px 36px 0;">{_chips([("06–10", True), ("짧게 볼 5가지", False)], "left")}</td></tr>')
+            body.extend(_item_v3(it, d) for it in d["items"][FORMAT3_DEEP:])
+        else:
+            body.extend(_item_v3(it, d) if v3 else _item(it) for it in d["items"])
         body.append(_briefs(d, "짧게 읽는 소식" if str(d.get("date", "")) >= BRIEFS_FROM else "한 줄 뉴스", start=len(d["all_items"]) + 1))
         if d.get("quiz"):
             body.append(_quiz_block(d, site))

@@ -240,6 +240,17 @@ def pool(date):
         specs = {int(ci["no"]): ci for ci in (c.get("cards") or {}).get("issues") or []
                  if not content.card_rule_problems(ci, date)}
         items = c["items"] if fmt2 else [it for sec in c.get("sections") or [] for it in sec.get("items") or []]
+        if fmt2 and len(items) == content.FORMAT3_ITEMS:
+            # 형식 3 호(12/03~) — 할 일(takeaway)이 있는 소식만 남아 있다. 예비 호는 형식 2 규칙(카드·소식마다 결론 한 줄)으로 빌드되므로
+            # 할 일이 없으면 '왜 중요해?'(insight)를 결론으로 빌려 오고, 카드 한도(60자)를 넘으면 그 카드는 고르지 않는다. 06~10 은 카드가 없어 안 고른다.
+            stories = {1: c["big_issue"], **{n: it for n, it in enumerate(items, 2)}}
+            for n in list(specs):
+                st = stories.get(n) or {}
+                tk = specs[n].get("takeaway") or st.get("takeaway") or st.get("insight")
+                if not tk or len(re.sub(r"\s|==|\*\*", "", str(tk))) > content.CARD_LIMITS["takeaway"]:
+                    specs.pop(n)
+                    continue
+                specs[n] = {**specs[n], "takeaway": tk}
         if fmt2 and 1 in specs and (c.get("cards") or {}).get("deep") and c["big_issue"].get("why"):
             out.append((c["big_issue"], specs[1], day, True, c))
         for n, it in enumerate(items, 2):
@@ -382,6 +393,7 @@ def build(date):
     on = max(date, now.date().isoformat())   # 독자가 이 호를 받는 날 — 지난 날짜로 늦게 내면 오늘
     top, items, by_score = pick(date, on)
     big = copy.deepcopy(top[0])
+    big.setdefault("takeaway", big.get("insight") or top[1].get("takeaway"))   # 형식 3 H PICK 은 할 일이 없을 수 있다
     big["title"] = top[4]["title"]   # H PICK 제목은 원래 호의 제목(예비 호 자체 제목은 '다시 볼 만한 5가지')
     if big.get("checklist"):   # 이미 지난 날짜의 할 일 줄은 빼고 싣는다(2026-10-10 회고)
         big["checklist"] = _live_checklist(big["checklist"], top[2], on)
@@ -392,7 +404,8 @@ def build(date):
     spec["no"] = 1
     card_issues.append(spec)
     for n, (story, sp, _, _, _) in enumerate(items, 2):
-        content_items.append({k: copy.deepcopy(story[k]) for k in ("tag", "title", "body", "takeaway", "sources")})
+        content_items.append({**{k: copy.deepcopy(story[k]) for k in ("tag", "title", "body", "sources")},
+                              "takeaway": story.get("takeaway") or story.get("insight") or sp.get("takeaway")})   # 형식 3 소식은 할 일이 없을 수 있다
         sp = copy.deepcopy(sp)
         sp["no"] = n
         sp.pop("accent", None)

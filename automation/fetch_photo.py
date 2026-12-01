@@ -135,7 +135,7 @@ def _tokens(text):
     return re.findall(r"[0-9A-Za-z]+|[가-힣]+", text or "")
 
 
-def library(day, words="", skip=None, any_size=False):
+def library(day, words="", skip=None, any_size=False, recent_days=RECENT_DAYS):
     """대체 표지 후보 [{photo, credit, focus, subject, tags, last, score}] — 주제어가 많이 맞는 순, 같으면 오래전에 쓴 순(아직 안 쓴 사진이 먼저).
     library.json 에 있고, 발행한 일반 호가 실제로 표지로 쓴 사진(출처·초점은 그 호의 content JSON) 또는 개선 루틴이 미리 눈으로 검수해
     출처(credit·photo_source)를 목록에 적어 둔 아직 안 쓴 사진(2026-10-19 — 돈 사진이 하나뿐이라 10/18 에 쓰자 10/19 '예금' 호가 핵심어 표지로 나갔다).
@@ -174,7 +174,7 @@ def library(day, words="", skip=None, any_size=False):
         if not any_size and cover_photo_problem(str(ROOT / photo), height):   # 이 호의 표지 크기엔 작다(흐려진다)
             continue
         ago = (today - dt.date.fromisoformat(u["last"])).days if u["last"] else None
-        if ago is not None and ago <= RECENT_DAYS:   # 'RECENT_DAYS 안에 쓴 사진은 뺀다' — 그날 전 사진까지 뺀다(Codex 리뷰)
+        if recent_days is not None and ago is not None and ago <= recent_days:   # 'RECENT_DAYS 안에 쓴 사진은 뺀다' — 그날 전 사진까지 뺀다(Codex 리뷰)
             continue
         tags = meta.get("tags", [])
         low = [g.lower() for g in tags]
@@ -190,6 +190,47 @@ def library(day, words="", skip=None, any_size=False):
     # 핵심어 표지 대신 쓰는 마지막 대안(2026-10-25 — 6일 사이 세 번 핵심어 표지, 10/23·10/24 회고).
     # 점수가 같으면 실사 사진을 AI 생성 사진(ai-*.jpg, 2026-11-01~ — 10/31 회고 '대체 사진이 바닥')보다 먼저 — 진짜 사진이 기본이다
     return sorted(out, key=lambda c: (-c["score"], c["ai"], not c["neutral"], -(c["ago"] if c["ago"] is not None else 10 ** 6)))
+
+
+# 형식 3(2026-12-03~) 소식 장 사진(카드 v5 03·05~08) — 원고 cards.issues[].photo 가 비면 빌드가 이 목록에서 고른다(SPEC 3-3).
+# 목록이 41장뿐이라 표지처럼 30일을 막으면 하루 다섯 장을 못 채운다 → 소식 장은 최근 7일 안에 쓴 사진만 피하고(표지·소식 장 모두 센다),
+# 같은 호 안에서 겹치지 않게, 표지와 같은 사진은 쓰지 않는다. 맞는 사진이 없으면 중립 사진. 사진 칸(1080×700)을 10% 넘게 늘려야 하면 뺀다.
+STORY_RECENT_DAYS = 7
+STORY_PHOTO_H = 700
+
+
+def story_used(day):
+    """{사진: day 전 STORY_RECENT_DAYS 일 안에 소식 장·표지로 마지막으로 쓴 날} — 원고(content)에 적힌 것만 센다."""
+    import datetime as dt
+    today = dt.date.fromisoformat(day)
+    out = {}
+    for f in sorted((ROOT / "content").glob("20*.json")):
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", f.stem) or f.stem >= day:
+            continue
+        if (today - dt.date.fromisoformat(f.stem)).days > STORY_RECENT_DAYS:
+            continue
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        cards = d.get("cards") or {}
+        for p in [(cards.get("cover") or {}).get("photo")] + [ci.get("photo") for ci in cards.get("issues") or []]:
+            if p:
+                out[p] = max(out.get(p, ""), f.stem)
+    return out
+
+
+def story_photo(day, words="", taken=()):
+    """소식 장 사진 하나 {photo, credit, focus, subject, score} — 없으면 None. taken = 이 호에서 이미 쓴 사진(표지 포함)."""
+    from edith.common import cover_photo_problem
+    recent = story_used(day)
+    cands = [c for c in library(day, words, any_size=True, recent_days=None)
+             if c["photo"] not in set(taken) and not cover_photo_problem(str(ROOT / c["photo"]), STORY_PHOTO_H)]
+    if not cands:
+        return None
+    cands.sort(key=lambda c: (c["photo"] in recent, -c["score"], c["ai"], not c["neutral"],
+                              -(c["ago"] if c["ago"] is not None else 10 ** 6)))
+    return cands[0]
 
 
 def last_used(photo, day):

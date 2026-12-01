@@ -4616,6 +4616,152 @@ def t_friday_quiz():
            "제작 커밋 경로에 quiz/(폴더가 늘 있어 git add 가 멈추지 않게)")
 
 
+# ── 형식 3(2026-12-03 호~, 운영자 12/01 — reviews/2026-12-01-redesign/SPEC.md) ─────────────────────────────
+F3_DAY = "2026-12-03"
+
+
+def _f3_sample(day=F3_DAY):
+    raw = json.loads((AUTOMATION / "examples" / "format3.json").read_text(encoding="utf-8"))
+    raw["date"] = day
+    return raw
+
+
+def _f3_err(raw, day=F3_DAY):
+    from edith import content
+    try:
+        content.prepare(raw, day)
+        return None
+    except content.ContentError as e:
+        return str(e)
+
+
+def t_format3():
+    """형식 3 원고 — 10가지(items 9)·briefs 금지·10개 모두 출처 2곳·insight·send_to 금지·할 일 경고·사진 자동 고르기, 지난 호는 그대로."""
+    import copy
+    from edith import content
+    raw = _f3_sample()
+    d = content.prepare(copy.deepcopy(raw), F3_DAY)
+    expect(d["format3"] and d["format"] == 2 and len(d["all_items"]) == 10 and d["read_minutes"] == 8, "견본이 형식 3 10가지로 읽히지 않는다")
+    expect(len(d.get("today10") or []) == 10 and d["today10"][0]["pick"], "오늘의 10가지 목록이 10줄이 아니다")
+    photos = [ci.get("photo") for ci in d["card_issues"]]
+    cover = d["cards"]["cover"]["photo"]
+    expect(all(photos) and len(set(photos)) == 5 and cover not in photos, f"소식 장 사진 자동 고르기 — 비었거나 겹친다: {photos} / 표지 {cover}")
+    bad = {
+        "items 8개": lambda r: r["items"].pop(),
+        "briefs": lambda r: r.__setitem__("briefs", [{"title": "가", "body": "나 1", "source": "다", "url": "https://a.b"}]),
+        "06 한 매체": lambda r: r["items"][4].__setitem__("sources", r["items"][4]["sources"][:1]),
+        "06 insight 없음": lambda r: r["items"][4].pop("insight"),
+        "H PICK insight 없음": lambda r: r["big_issue"].pop("insight"),
+        "06 본문 숫자 없음": lambda r: r["items"][4].__setitem__("body", re.sub(r"\d", "몇", r["items"][4]["body"])),
+        "send_to": lambda r: r["cards"]["issues"][1].__setitem__("send_to", "친구에게"),
+        "02 본문 짧음": lambda r: r["items"][0].__setitem__("body", "짧아요 1개."),
+    }
+    for name, f in bad.items():
+        r = copy.deepcopy(raw)
+        f(r)
+        expect(_f3_err(r), f"형식 3 원고가 '{name}'인데 막지 않는다")
+    # 막지 않는 것 — 할 일 없는 날·todo 비움·cover.say/pose/icons 없음(카드에 캐릭터 없음)
+    r = copy.deepcopy(raw)
+    r["big_issue"].pop("takeaway", None)
+    r["items"][8].pop("takeaway", None)
+    r["cards"]["issues"][0].pop("takeaway", None)
+    r["todo"] = []
+    expect(not _f3_err(r), f"할 일이 하나도 없는 형식 3 원고를 막는다: {_f3_err(r)}")
+    # 할 일 4개 → 경고, 막연한 할 일 → 경고
+    r = copy.deepcopy(raw)
+    for it in r["items"][:3]:
+        it["takeaway"] = "요즘 듣는 노래가 궁금하면 — 곡 소개란을 한 번 열어 봐요"
+    dd = content.prepare(r, F3_DAY)
+    notes = content.format3_notes(dd)
+    expect(any("할 일(takeaway)이 5개" in n for n in notes), f"할 일 4개 넘음을 알리지 않는다: {notes}")
+    expect(any("'~해 봐요'" in n for n in notes), f"막연한 할 일을 알리지 않는다: {notes}")
+    expect(not content.vague_takeaway("12월에 오사카 가는 사람이라면 — 글리코 간판은 내년 봄까지 가림막이에요"), "날짜 있는 할 일을 막연하다고 본다")
+    # 지난 호·예비 호는 형식 2 그대로
+    for day in ("2026-12-01", "2026-11-28"):
+        old = content.load(day)
+        expect(not old["format3"] and len(old["all_items"]) == 5, f"{day} 호가 형식 3 으로 읽힌다")
+    rw = copy.deepcopy(raw)
+    rw["rewind"] = True
+    expect(not content.is_format3(rw), "예비 호를 형식 3 으로 본다")
+    return f"10가지·막는 경우 {len(bad)}가지·할 일 경고 · 사진 {len(set(photos))}장 자동"
+
+
+def t_format3_outputs():
+    """형식 3 메일·캡션·카드 HTML·스토리 — '왜 중요해?'·06~10·캐릭터 없음·저장 권유 없음."""
+    from edith import cards, content, newsletter, site, story_frames
+    from edith.fonts import font_css
+    d = content.prepare(_f3_sample(), F3_DAY)
+    d["send_time_kst"] = "08:00"
+    html = newsletter.render(d, "https://edit.h.kr", 9)
+    expect("왜 중요해?" in html and "06–10" in html and "그래서 뭐가 달라져?" not in html, "형식 3 메일에 '왜 중요해?'·06–10 이 없거나 예전 상자가 남았다")
+    expect(html.count("할 일</div>") >= 1, "할 일이 있는 소식에 '할 일' 상자가 없다")
+    for it in d["items"][4:]:
+        expect(f">{it['tag']}<" in html, f"메일에 06~10 소식이 없다: {it['tag']}")
+    d0 = content.prepare(_f3_sample(), F3_DAY)
+    d0["todo"] = []
+    d0["send_time_kst"] = "08:00"
+    expect("오늘 챙길 것" not in newsletter.render(d0, "https://edit.h.kr", 9), "할 일 없는 날에도 '오늘 챙길 것' 상자를 채운다")
+    cap = site.instagram_caption(d, "https://edit.h.kr")
+    expect("10. " in cap and "9가지 더" in cap, f"캡션 목록이 10가지가 아니다:\n{cap[:400]}")
+    page, files = cards.build(d, font_css())
+    expect(files and len(files) == 9 and files[1].endswith("_today.png") and files[-1].endswith("_follow.png"), f"카드 v5 9장 순서가 아니다: {files}")
+    expect("assets/mascot" not in page and "mascot" not in page and "저장" not in page, "카드 v5 에 마스코트 이미지나 '저장' 문구가 있다")
+    sp, sf = story_frames.build_briefing(d, True, font_css())
+    expect(sf and "mascot" not in sp, f"형식 3 아침 스토리에 캐릭터가 있거나 못 만든다: {sf}")
+    return "메일 왜 중요해?·06–10 · 캡션 10가지 · 카드 9장(캐릭터·저장 없음) · 스토리 " + str(len(sf)) + "장"
+
+
+def t_format3_rewind():
+    """12/03 이후 날짜의 예비 호 — 형식 3 호가 섞인 3주에서 골라도 형식 2 규칙으로 빌드가 통과한다(11/30 예비 호 사고 재발 방지)."""
+    import build_rewind
+    from edith import content
+    saved = build_rewind.CONTENT_DIR
+    with tempfile.TemporaryDirectory() as tmp:
+        for p in CONTENT_DIR.glob("2026-1[12]-*.json"):
+            shutil.copy(p, tmp)
+        (Path(tmp) / f"{F3_DAY}.json").write_text(json.dumps(_f3_sample(), ensure_ascii=False), encoding="utf-8")
+        build_rewind.CONTENT_DIR = Path(tmp)
+        out = []
+        try:
+            for day in ("2026-12-04", "2026-12-05"):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    rw = build_rewind.build(day)
+                try:
+                    d = content.prepare(rw, day)
+                    ok = not d["format3"]
+                except content.ContentError as e:
+                    ok = str(e)
+                expect(ok is True, f"{day} 예비 호가 검증에 막힌다: {ok}")
+                out.append(day[5:])
+            # 형식 3 호 카드는 할 일이 없어도 insight 로 결론을 빌려 후보가 된다
+            keys = {(x[2], int(x[1]["no"])) for x in build_rewind.pool("2026-12-04")}
+            expect(any(k[0] == F3_DAY for k in keys), "형식 3 호(12/03) 카드가 예비 호 후보에서 모두 빠진다")
+        finally:
+            build_rewind.CONTENT_DIR = saved
+    return "예비 호 " + "·".join(out) + " 통과 · 형식 3 호 카드도 후보"
+
+
+def t_format3_render():
+    """형식 3 카드 v5 9장·스토리를 실제로 렌더링 — 넘침 없음(node·Playwright)."""
+    from edith import cards, content, story_frames
+    from edith.fonts import font_css
+    d = content.prepare(_f3_sample(), F3_DAY)
+    d["send_time_kst"] = "08:00"
+    out = []
+    for name, (page, files) in (("카드", cards.build(d, font_css())), ("스토리", story_frames.build_briefing(d, True, font_css()))):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "c.html").write_text(page, encoding="utf-8")
+            proc = subprocess.run(["node", str(AUTOMATION / "render_cards.cjs"), str(Path(tmp) / "c.html"), tmp, *files], capture_output=True, text=True)
+        expect(proc.returncode == 0, f"{name} 렌더링 실패: {proc.stderr[-300:]}")
+        rep = json.loads(proc.stdout.strip().splitlines()[-1])["cards"]
+        bad = [c["file"] for c in rep if c["overflow"]]
+        expect(not bad, f"형식 3 {name}가 넘친다: {bad}")
+        small = [c["file"] for c in rep if (c.get("minFont") or {}).get("px", 99) < 20]
+        expect(not small, f"형식 3 {name}에 20px 아래 글자: {small}")
+        out.append(f"{name} {len(rep)}장 최소 배율 {min(c['k'] for c in rep)}")
+    return " · ".join(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="다시 빌드 생략")
@@ -4703,7 +4849,11 @@ def main():
     check("금요일 주간 특집 퀴즈형(11/27~)", t_weekly_quiz)
     check("오늘 호 바로 가기 latest.html(11/22~)", t_latest_page)
     check("캡션 오늘 호 전문은 프로필 링크(11/23~)", t_today_link)
+    check("형식 3 원고 — 10가지·출처 2곳·왜 중요해?·할 일(12/03~)", t_format3)
+    check("형식 3 메일·캡션·카드 v5·스토리(12/03~)", t_format3_outputs)
+    check("형식 3 날짜 예비 호 빌드(12/03~)", t_format3_rewind)
     if not args.quick:
+        check("형식 3 카드 v5 9장·스토리 렌더링(넘침 없음)", t_format3_render)
         check("딥다이브 카드 글자 한도 렌더링(넘침 없음)", t_dive_render)
         check("웹툰 두 컷 장 글자 한도 렌더링(넘침 없음·넘침 잡음)", t_webtoon_render)
         rebuild(daily_issues(args.issues), args.strict)
