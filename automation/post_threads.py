@@ -89,7 +89,7 @@ def compose(c, site_url):
     tags = " · ".join(it["tag"] for it in c.get("items") or [])
     ask = _plain((c.get("instagram") or {}).get("ask") or (c.get("question") or {}).get("text"))
     lines = [_plain(c["title"]), "", f"{head}" + (f" — {number}" if number and number not in head else ""),
-             f"그래서? {takeaway}" if takeaway else f"왜 중요해? {insight}" if insight else "", "", f"오늘 나머지: {tags}" if tags else "", "", ask]
+             f"그래서? {takeaway}" if takeaway else insight, "", f"오늘 나머지: {tags}" if tags else "", "", ask]
     text = "\n".join(lines).strip()
     text = re.sub(r"\n{3,}", "\n\n", text)
     if len(text) > MAX_TEXT:

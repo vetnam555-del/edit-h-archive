@@ -299,6 +299,10 @@ def _card_issues(data, where):
             _need(ci, key, w)
         if data.get("format3") and ci.get("send_to"):
             raise ContentError(f"{w}: send_to('○○에게 보내 주세요')는 형식 3(2026-12-03~)부터 쓰지 않습니다 — 10/20 E6 판정(권유 한 줄 효과 0)")
+        pts = ci.get("points")
+        if data.get("format3") and pts is not None and (not isinstance(pts, list) or not CARD_POINTS[0] <= len(pts) <= CARD_POINTS[1]
+                                                        or any(not isinstance(p, str) or not 1 <= len(plain(p).strip()) <= CARD_POINT_MAX for p in pts)):
+            raise ContentError(f"{w}: points(카드 요점)는 {CARD_POINTS[0]}~{CARD_POINTS[1]}줄, 줄마다 {CARD_POINT_MAX}자 이하")
         if data.get("format3") and ci.get("insight") is not None and not 1 <= len(plain(str(ci["insight"])).strip()) <= CARD_INSIGHT_MAX:
             raise ContentError(f"{w}: insight(카드 '왜 중요해?' 한 줄)는 1~{CARD_INSIGHT_MAX}자 — 비우면 그 소식 insight 를 씁니다")
         if ci.get("ask") is not None:
@@ -700,6 +704,8 @@ FORMAT3_FROM = "2026-12-03"
 FORMAT3_ITEMS, FORMAT3_DEEP = 9, 4          # items 9개 중 앞 4개(02~05)가 깊게
 SHORT_BODY_MIN, SHORT_BODY_MAX = 120, 220   # 06~10 본문(2~3문장)
 TAKEAWAY_DAY_MAX = 3                        # '할 일'(takeaway)은 하루 3개 이하 — 넘으면 경고
+HEADS_RANGE, HEAD_MAX = (1, 2), 20             # 02~05 메일 질문 소제목(items[].heads) — 12/01 오후 운영자 '이름표 짜치지 않아?'
+CARD_POINTS, CARD_POINT_MAX = (2, 3), 40      # 카드 D-2 요점(cards.issues[].points, 선택 — 없으면 body 를 나눈다)
 TODAY_TITLE_MAX = 24                        # 카드 '오늘의 10가지' 목록 한 줄(short) — 넘으면 short 를 쓰게 막는다
 CARD_INSIGHT_MAX = 90                       # 카드 '왜 중요해?' 한 줄(없으면 그 소식 insight)
 # 막연한 할 일 — 숫자·날짜·장소 없이 '한 번 ~해 봐요' 꼴(12/01 '음원 앱 곡 소개란을 열어 봐요'·'종사자 수가 느는지 견줘 봐요')
@@ -747,6 +753,8 @@ def format3_notes(data):
         out.append(f"할 일(takeaway)이 {len(tks)}개 — 하루 {TAKEAWAY_DAY_MAX}개 이하(진짜 할 일이 있는 소식만, 나머지는 '왜 중요해?'만). "
                    f"지금: {', '.join(no for no, _ in tks)}")
     for no, tk in tks:
+        if " — " not in plain(str(tk)):
+            out.append(f"{no} 할 일 '{plain(tk)[:30]}' — '날짜·대상 — 할 일' 꼴 한 줄로(예 '12월 5일까지 — 올영세일 마지막 날'). 이름표 없이 그대로 나가요")
         if vague_takeaway(tk):
             out.append(f"{no} 할 일 '{plain(tk)[:30]}' — 날짜·금액·장소(앱·센터 이름) 없이 '~해 봐요'로 끝나요. 진짜 할 일이 아니면 빼고 insight 만")
     # 고르는 기준(10개 중) — tag·제목 낱말로 대략 센다(애매하면 보고 줄만)
@@ -781,6 +789,14 @@ def _format3_items(items, where):
         if i < FORMAT3_DEEP:
             if n < DEEP_BODY_MIN:
                 raise ContentError(f"{w}: body {n}자 — 02~05 는 4~6문장 {DEEP_BODY_MIN}자 이상(무슨 일 → 왜·배경 숫자 → 누가 어떻게 움직이나)")
+            # 메일 질문 소제목(운영자 12/01 오후 — 고정 이름표 대신 소식마다 다른 질문, 뉴닉·토스피드·캐릿 방식)
+            heads, paras = it.get("heads"), [p for p in str(it.get("body") or "").split("\n\n") if p.strip()]
+            if (not isinstance(heads, list) or not HEADS_RANGE[0] <= len(heads) <= HEADS_RANGE[1]
+                    or any(not isinstance(h, str) or not 1 <= len(plain(h).strip()) <= HEAD_MAX for h in heads)):
+                raise ContentError(f"{w}: heads(메일 질문 소제목 {HEADS_RANGE[0]}~{HEADS_RANGE[1]}개, 각 {HEAD_MAX}자 — 예 [\"영상 보다가 바로 산다고?\", "
+                                   "\"티빙까지 쇼핑을 여는 이유는?\"])가 필요해요(형식 3 02~05)")
+            if len(paras) != len(heads):
+                raise ContentError(f"{w}: body 문단 {len(paras)}개 ≠ heads {len(heads)}개 — body 를 빈 줄(\\n\\n)로 나눠 소제목마다 한 문단")
         else:
             if not SHORT_BODY_MIN <= n <= SHORT_BODY_MAX:
                 raise ContentError(f"{w}: body {n}자 — 06~10 은 2~3문장 {SHORT_BODY_MIN}~{SHORT_BODY_MAX}자(무엇이·얼마나·언제)")
@@ -865,6 +881,10 @@ def prepare(data, date_str):
             raise ContentError(f"{where} big_issue: insight('왜 중요해?' 한 줄 — H PICK 장·메일에 나가요)가 없어요(형식 3, 2026-12-03~)")
         if len(ins) > INSIGHT_MAX:
             raise ContentError(f"{where} big_issue: insight {len(ins)}자 — {INSIGHT_MAX}자 이하 한 줄로")
+        bh = big.get("heads")
+        if not isinstance(bh, dict) or not all(str(bh.get(k) or "").strip() for k in ("what", "why")):
+            raise ContentError(f"{where} big_issue: heads({{\"what\": \"뭐가 막혀?\", \"why\": \"쿠팡은 왜 막아?\"}} — 그날 독자 질문 소제목)가 필요해요. "
+                               "형식 3 은 '무슨 일이야?·왜 중요해?' 같은 고정 이름표를 쓰지 않아요(운영자 12/01)")
         if (data.get("cards") or {}).get("dive"):
             raise ContentError(f"{where}: 형식 3(2026-12-03~)엔 딥다이브 카드(cards.dive)를 쓰지 않습니다 — 카드는 v5 9장 하나")
         for k in ("briefs", "briefs_short_reason"):

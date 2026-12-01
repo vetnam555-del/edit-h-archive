@@ -4655,6 +4655,10 @@ def t_format3():
         "06 본문 숫자 없음": lambda r: r["items"][4].__setitem__("body", re.sub(r"\d", "몇", r["items"][4]["body"])),
         "send_to": lambda r: r["cards"]["issues"][1].__setitem__("send_to", "친구에게"),
         "02 본문 짧음": lambda r: r["items"][0].__setitem__("body", "짧아요 1개."),
+        "02 질문 소제목 없음": lambda r: r["items"][0].pop("heads"),
+        "02 소제목·문단 수 다름": lambda r: r["items"][0].__setitem__("body", r["items"][0]["body"].replace("\n\n", " ")),
+        "H PICK 질문 소제목 없음": lambda r: r["big_issue"].pop("heads"),
+        "카드 요점 4줄": lambda r: r["cards"]["issues"][1].__setitem__("points", ["가", "나", "다", "라"]),
     }
     for name, f in bad.items():
         r = copy.deepcopy(raw)
@@ -4686,6 +4690,11 @@ def t_format3():
     return f"10가지·막는 경우 {len(bad)}가지·할 일 경고 · 사진 {len(set(photos))}장 자동"
 
 
+def plain_text(s):
+    import html as _h
+    return re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", " ", str(s)))).replace("\u2060", "")
+
+
 def t_format3_outputs():
     """형식 3 메일·캡션·카드 HTML·스토리 — '왜 중요해?'·06~10·캐릭터 없음·저장 권유 없음."""
     from edith import cards, content, newsletter, site, story_frames
@@ -4693,8 +4702,10 @@ def t_format3_outputs():
     d = content.prepare(_f3_sample(), F3_DAY)
     d["send_time_kst"] = "08:00"
     html = newsletter.render(d, "https://edit.h.kr", 9)
-    expect("왜 중요해?" in html and "06–10" in html and "그래서 뭐가 달라져?" not in html, "형식 3 메일에 '왜 중요해?'·06–10 이 없거나 예전 상자가 남았다")
-    expect(html.count("할 일</div>") >= 1, "할 일이 있는 소식에 '할 일' 상자가 없다")
+    labels = ("왜 중요해?", "그래서 나는?", "그래서 뭐가 달라져?", "무슨 일이야?")
+    expect("06–10" in html and not [x for x in labels if x in html], f"형식 3 메일에 고정 이름표가 남았다: {[x for x in labels if x in html]}")
+    expect(d["items"][0]["heads"][0] in html and d["big_issue"]["heads"]["why"] in html, "메일에 질문 소제목(heads)이 없다")
+    expect(plain_text(d["items"][-1]["takeaway"])[:10] in plain_text(html), "할 일이 있는 소식에 할 일 줄이 없다")
     for it in d["items"][4:]:
         expect(f">{it['tag']}<" in html, f"메일에 06~10 소식이 없다: {it['tag']}")
     d0 = content.prepare(_f3_sample(), F3_DAY)
@@ -4706,9 +4717,10 @@ def t_format3_outputs():
     page, files = cards.build(d, font_css())
     expect(files and len(files) == 9 and files[1].endswith("_today.png") and files[-1].endswith("_follow.png"), f"카드 v5 9장 순서가 아니다: {files}")
     expect("assets/mascot" not in page and "mascot" not in page and "저장" not in page, "카드 v5 에 마스코트 이미지나 '저장' 문구가 있다")
+    expect(not [x for x in labels if x in page], f"카드 v5 에 고정 이름표가 있다: {[x for x in labels if x in page]}")
     sp, sf = story_frames.build_briefing(d, True, font_css())
-    expect(sf and "mascot" not in sp, f"형식 3 아침 스토리에 캐릭터가 있거나 못 만든다: {sf}")
-    return "메일 왜 중요해?·06–10 · 캡션 10가지 · 카드 9장(캐릭터·저장 없음) · 스토리 " + str(len(sf)) + "장"
+    expect(sf and "mascot" not in sp and not [x for x in labels if x in sp], f"형식 3 아침 스토리에 캐릭터·이름표가 있거나 못 만든다: {sf}")
+    return "메일 질문 소제목·06–10·이름표 없음 · 캡션 10가지 · 카드 9장(캐릭터·저장·이름표 없음) · 스토리 " + str(len(sf)) + "장"
 
 
 def t_format3_rewind():
@@ -4849,7 +4861,7 @@ def main():
     check("금요일 주간 특집 퀴즈형(11/27~)", t_weekly_quiz)
     check("오늘 호 바로 가기 latest.html(11/22~)", t_latest_page)
     check("캡션 오늘 호 전문은 프로필 링크(11/23~)", t_today_link)
-    check("형식 3 원고 — 10가지·출처 2곳·왜 중요해?·할 일(12/03~)", t_format3)
+    check("형식 3 원고 — 10가지·출처 2곳·결론 한 문장·할 일·질문 소제목(12/03~)", t_format3)
     check("형식 3 메일·캡션·카드 v5·스토리(12/03~)", t_format3_outputs)
     check("형식 3 날짜 예비 호 빌드(12/03~)", t_format3_rewind)
     if not args.quick:

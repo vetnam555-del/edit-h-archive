@@ -244,18 +244,45 @@ def _item_v3(it, d=None):
 <!-- 이슈 {it['no']} -->
 <tr><td class="px" style="padding:30px 36px 0;">{chip}
   {_div(f"font-size:20px;font-weight:700;line-height:1.45;color:{INK};margin-top:12px;", md(it['title']))}
-  {_body(it['body'], "16px", "1.75", 12)}
+  {_f3_body(it) if (d and d.get('format3')) else _body(it['body'], "16px", "1.75", 12)}
   {_f3_boxes(d, it) if (d and d.get('format3')) else _insight_box(d, it) if (d and it.get('insight') and _deep_on(d)) else _takeaway_box(d or {}, it['takeaway'], f"font-size:14.5px;font-weight:600;line-height:1.65;color:{INK};margin-top:8px;")}
   {_sources(it['sources'])}</td></tr>"""
 
 
+ACC_BAR = "#FF5233"
+
+
+def _f3_end(text, mt=18):
+    """형식 3 결론 한 문장(insight) — 이름표 없이 왼쪽 주황 줄 + 굵은 글(운영자 12/01 오후 '그래서 나는?·왜 중요해? 이것도 짜치지 않아?', 시안 nl_after)."""
+    return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:{mt}px;"><tr>'
+            f'<td style="width:4px;background:{ACC_BAR};font-size:0;line-height:0;">&nbsp;</td>'
+            f'<td style="padding:4px 0 4px 14px;">' + _div(f"font-size:16px;font-weight:700;line-height:1.6;color:{INK};", md(text, BOLD)) + "</td></tr></table>")
+
+
+def _f3_todo(text):
+    """할 일(takeaway, 있을 때만) — 이름표 없이 '날짜 — 할 일' 한 줄."""
+    return _div(f"font-size:14.5px;font-weight:700;line-height:1.6;color:{CHIP_FG};margin-top:10px;", "→ " + md(text, BOLD))
+
+
 def _f3_boxes(d, it):
-    """형식 3(12/03~) 소식 아래 — '왜 중요해?'(insight, 모든 소식) + 진짜 할 일이 있을 때만 '할 일'(takeaway)."""
-    out = _box(_div(f"font-size:12.5px;font-weight:700;line-height:1.3;color:{INK};", "왜 중요해?")
-               + _div(f"font-size:14.5px;font-weight:600;line-height:1.65;color:{INK};margin-top:8px;", md(it.get("insight") or "", BOLD)))
+    """형식 3(12/03~) 소식 아래 — 결론 한 문장(insight) + 진짜 할 일이 있을 때만 '날짜 — 할 일' 한 줄."""
+    out = _f3_end(it.get("insight") or "")
     if str(it.get("takeaway") or "").strip():
-        out += _box(_div(f"font-size:12.5px;font-weight:700;line-height:1.3;color:{CHIP_FG};", "할 일")
-                    + _div(f"font-size:14.5px;font-weight:600;line-height:1.65;color:{INK};margin-top:8px;", md(it["takeaway"], BOLD)), mt=8)
+        out += _f3_todo(it["takeaway"])
+    return out
+
+
+def _f3_body(it):
+    """02~05 본문 — 질문 소제목(items[].heads)마다 한 문단(주황 점 + 굵은 질문). 06~10 은 소제목 없이."""
+    heads = it.get("heads") or []
+    paras = [p for p in str(it.get("body") or "").split("\n\n") if p.strip()]
+    if not heads or len(heads) != len(paras):
+        return _body(it["body"], "16px", "1.75", 12)
+    out = ""
+    for i, (h, p) in enumerate(zip(heads, paras)):
+        out += _div(f"font-size:16px;font-weight:700;line-height:1.5;color:{INK};margin-top:{16 if i == 0 else 22}px;",
+                    f'<span style="color:{ACC_BAR};">●</span>&nbsp; {esc(plain(h))}')
+        out += _body(p, "16px", "1.75", 8)
     return out
 
 
@@ -859,9 +886,9 @@ def _pick(d):
   {_numbers(b["numbers"])}
   {_chart_block(chart) if chart else ""}
   {_label(_head(d, "why", "왜 중요해?"))}
-  {_div(f"font-size:16px;font-weight:700;line-height:1.7;color:{INK};margin-top:8px;", md(b['insight'], BOLD)) if d.get('format3') and b.get('insight') else ""}{why}
+  {why}
   {_who_next(d)}
-  {(_box(_div(f"font-size:12.5px;font-weight:700;line-height:1.3;color:{CHIP_FG};", "할 일") + _div(f"font-size:14.5px;font-weight:600;line-height:1.65;color:{INK};margin-top:8px;", md(b['takeaway'], BOLD)), mt=20) if b.get('takeaway') else "") if d.get('format3') else _takeaway_box(d, b['takeaway'], f"font-size:14.5px;font-weight:400;line-height:1.75;color:{BODY};margin-top:8px;", mt=20)}
+  {(_f3_end(b.get('insight') or '', 22) + (_f3_todo(b['takeaway']) if b.get('takeaway') else "")) if d.get('format3') else _takeaway_box(d, b['takeaway'], f"font-size:14.5px;font-weight:400;line-height:1.75;color:{BODY};margin-top:8px;", mt=20)}
   {check}
   {_sources(b['sources'])}</td></tr>"""
 

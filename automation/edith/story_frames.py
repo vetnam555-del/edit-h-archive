@@ -122,7 +122,7 @@ def _v5_head(d, label, dark=True):
 def _v5_story_block(d, it, dark, k=1.0):
     from .cards import _v5_bars, _v5_hero, _v5_sources, _v5_why
     val, label, _ = _v5_hero(it)
-    why_label, why = _v5_why(d, it)
+    kind, why = _v5_why(d, it)   # 이름표 없이 — 결론은 주황 짧은 줄 + 굵은 글, 할 일은 '→' 한 줄
     sub = "rgba(255,255,255,.75)" if dark else "#3A3631"
     color = "#FFFFFF" if dark else INK
     bars = _v5_bars(it["headline"], [("#FFFFFF", INK) if dark else (INK, "#FFFFFF"), (ACC, "#FFFFFF")], int(68 * k), width=900)
@@ -130,7 +130,8 @@ def _v5_story_block(d, it, dark, k=1.0):
   <div style="margin-top:34px;display:flex;align-items:flex-end;gap:26px;border-bottom:2px solid {color};padding-bottom:20px;">
     <div style="flex:none;font-weight:900;font-size:{fs(min(int(104 * k), fit_size(val, int(104 * k))))};line-height:.9;letter-spacing:-0.05em;color:{ACC};white-space:nowrap;">{esc(val)}</div>
     <div class="bal" style="font-weight:700;font-size:{fs(int(34 * k))};line-height:1.3;color:{color};">{plain(label)}</div></div>
-  <div style="margin-top:22px;font-weight:700;font-size:{fs(int(34 * k))};line-height:1.45;color:{color};"><span style="color:{ACC};">{esc(why_label)}</span> {plain(why)}</div>
+  <div style="margin-top:24px;width:56px;height:6px;background:{ACC};"></div>
+  <div style="margin-top:14px;font-weight:800;font-size:{fs(int(34 * k))};line-height:1.45;color:{color};">{'→ ' if kind == 'todo' else ''}{plain(why)}</div>
   <div style="margin-top:18px;font-weight:600;font-size:{fs(28)};color:{sub};">{esc(_v5_sources(d, it))}</div>"""
 
 

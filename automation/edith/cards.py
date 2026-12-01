@@ -1398,15 +1398,13 @@ def build(d, font_css):
 # ── 카드 v5(형식 3, 2026-12-03 호~) ─────────────────────────────────────────────────────────────────────────────
 # 운영자 12/01 '카드뉴스는 캐릭터 들어가니까 유치한 것 같아' + 레퍼런스(매일일보·머니그라피·캐릿) → 캐러셀에서 H 캐릭터를 뺀다.
 # 시안 비교 뒤(automation/reviews/2026-12-01-redesign — v7 표지 A-1·소식 A-2/B-2) 9장:
-#   01 표지 A-1(사진 가득 + 두 줄 띠 제목) → 02 오늘의 10가지(검정 목록, 01 PICK 주황) → 03 H PICK(A-2 꼴) → 04 심층(검정: 요점 + 숫자/그래프)
-#   → 05·07 소식 A-2(사진 위 절반 + 띠 제목 + 큰 숫자) / 06·08 소식 B-2(종이 바탕·둥근 사진·형광펜 제목·숫자 상자) → 09 마무리(워드마크·내일 예고·프로필 링크).
-# 소식 장 사진은 흑백 + 브랜드 색 곱하기(듀오톤)로 톤을 맞춘다 — 대체 사진 목록(41장)이 소식과 느슨하게만 맞는 날이 많다. 어두운 소식은 남색.
+#   01 표지 D-1(사진 가득 + 가운데 두 줄 띠 제목) → 02 오늘의 10가지(검정 목록, 01 PICK 주황) → 03 H PICK(D-2) → 04 심층(검정: 요점 + 숫자/그래프)
+#   → 05~08 소식 02~05(D-2: 사진 가득 + 왼쪽 띠 제목 + 큰 숫자 + 요점 2~3줄 + 결론 한 문장) → 09 마무리(워드마크·내일 예고·프로필 링크).
+# 운영자 12/01 오후 '그냥 D안이 좋을 것 같다'(mockups/d_cover·d_story — A-1·A-2·B-2·듀오톤은 쓰지 않음), 고정 이름표('왜 중요해?' 등)도 빼고 결론은 주황 줄 + 굵은 글.
 # 카드 HTML 에 마스코트 이미지(assets/mascot)를 넣지 않는다(selftest 가 본다). '저장' 권유 문구도 쓰지 않는다.
 CARDS_V5_FROM = "2026-12-03"
 CARD_NAMES_5 = ["cover", "today", "pick", "deep", "issue2", "issue3", "issue4", "issue5", "follow"]
 V5_M, V5_SUB, V5_GRAY = 64, "#8C877D", "#6B665E"
-DUO_LIGHT, DUO_DARK = "#F2A07E", "#1F3A8A"
-_DARK_NEWS = re.compile(r"유출|해킹|사고|사망|화재|하락|급락|폭락|적자|감소|위기|파산|연체|소송|제재|과징금|피해|사기|폭염|한파|지진|붕괴|해고|감원|휴업|폐업")
 V5_CSS = """
 .v5{letter-spacing:-0.035em;}
 .v5 .a{position:absolute;}
@@ -1491,20 +1489,9 @@ def _v5_marked(text, max_px, width=952, color=INK, mark=None, dark=False):
             + "<br>".join(html_rows) + "</div>")
 
 
-def _v5_photo(path, focus=None, duo=None, extra=""):
-    """사진 칸 — duo 가 있으면 흑백 + 그 색 곱하기(듀오톤)."""
-    pos = focus or "center"
-    if not duo:
-        return f'<div class="a" style="inset:0;background:url(\'{_photo_uri(path)}\') {pos}/cover no-repeat;{extra}"></div>'
-    alpha = ".78" if duo == DUO_DARK else "1"
-    return (f'<div class="a" style="inset:0;background:url(\'{_photo_uri(path)}\') {pos}/cover no-repeat;'
-            f'filter:grayscale(1) contrast(1.12) brightness(1.06);{extra}"></div>'
-            f'<div class="a" style="inset:0;background:{duo};opacity:{alpha};mix-blend-mode:multiply;"></div>')
-
-
-def _duo_for(d, it):
-    text = " ".join(str(x or "") for x in (it.get("tag"), it.get("headline"), (_story(d, it) or {}).get("title")))
-    return DUO_DARK if _DARK_NEWS.search(text) else DUO_LIGHT
+def _v5_photo(path, focus=None, extra=""):
+    """사진 칸 — 제 색 그대로(운영자 12/01 D 시안은 원색 사진, 듀오톤 쓰지 않음)."""
+    return f'<div class="a" style="inset:0;background:url(\'{_photo_uri(path)}\') {focus or "center"}/cover no-repeat;{extra}"></div>'
 
 
 def _story(d, it):
@@ -1527,12 +1514,12 @@ def _v5_sources(d, it):
 
 
 def _v5_why(d, it):
-    """('왜 중요해?', 글) 또는 할 일이 있으면 ('할 일', 글)."""
+    """('todo', 할 일) 또는 ('insight', 결론 한 문장) — 이름표 없이 나간다(운영자 12/01 '그래서 나는?·왜 중요해? 이것도 짜치지 않아?')."""
     story = _story(d, it) or {}
     tk = it.get("takeaway") or story.get("takeaway")
     if tk:
-        return "할 일", str(tk)
-    return "왜 중요해?", str(it.get("insight") or story.get("insight") or "")
+        return "todo", str(tk)
+    return "insight", str(it.get("insight") or story.get("insight") or "")
 
 
 def _v5_hero(it):
@@ -1551,22 +1538,35 @@ def _credit(text, color="rgba(255,255,255,.75)", style=""):
 
 
 def v5_cover(d):
-    """01 표지 A-1 — 사진 가득(제 색) + 아래쪽 어둡게 + 꼬리표 + 두 줄 띠 제목 + 한 줄 요약."""
+    """01 표지 D-1 — 사진 가득(제 색) + 위·아래 그늘 + 가운데 'EDIT H.'·날짜 + 가운데 두 줄 띠 제목 + 한 줄 설명."""
     cov = d["cards"]["cover"]
     first = d["card_issues"][0]
-    kick = f"{d['series']['label']} · {first['tag']}" if d.get("series") else f"TODAY'S PICK · {first['tag']}"
-    sub = plain(str(cov.get("sub") or first.get("body") or ""))  # 이미 이스케이프됨
+    date = parse_date(str(d["date"])[:10])
+    sub = plain(str(cov.get("sub") or first.get("body") or ""))
+    rows = _lines(cov.get("title") or d.get("hero_title"))
+    marked = re.findall(r"==(.+?)==", str(cov.get("title") or d.get("hero_title") or ""))
+    size = min(_fit(r, 92, 900, 56) for r in rows)
+    bars = []
+    for i, r in enumerate(rows):
+        first_row = i == 0 and len(rows) > 1
+        txt = esc(r)
+        for m in marked:   # 둘째 줄의 ==강조== 는 주황 글자(시안 d_cover)
+            if not first_row and m.strip() and esc(m.strip()) in txt:
+                txt = txt.replace(esc(m.strip()), f'<span style="color:{ACC};">{esc(m.strip())}</span>', 1)
+        bg, fg = (INK, "#FFFFFF") if first_row else ("#FFFFFF", INK)
+        bars.append(f'<span class="bar" style="background:{bg};color:{fg};font-size:{fs(size)};">{txt}</span>')
+    head = f"{d['series']['label']} · 오늘의 10가지" if d.get("series") else f"{date.month}월 {date.day}일 {WEEKDAY_FULL.get(d['weekday'], d['weekday'])} · 오늘의 10가지"
     return f"""<section class="card v5" style="background:{INK};">
 {_v5_photo(cov["photo"], cov.get("focus"))}
-<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(13,12,10,.5) 0%,rgba(13,12,10,0) 20%,rgba(13,12,10,.1) 45%,rgba(13,12,10,.9) 76%);"></div>
-{_v5_masthead(d, 1)}
-<div class="body" style="justify-content:flex-end;padding:0 {V5_M}px 150px;z-index:2;">
-  {_v5_kicker(kick)}
-  <div style="margin-top:20px;">{_v5_bars(cov.get("title") or d.get("hero_title"), [("#FFFFFF", INK), (ACC, "#FFFFFF")], 100)}</div>
-  <div class="bal" style="margin-top:26px;font-weight:600;font-size:{fs(38)};line-height:1.42;color:rgba(255,255,255,.92);">{sub}</div>
+<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(13,12,10,.55) 0%,rgba(13,12,10,.15) 28%,rgba(13,12,10,.3) 52%,rgba(13,12,10,.88) 100%);"></div>
+<div class="a" style="left:0;right:0;top:56px;text-align:center;font-weight:900;font-size:40px;color:#FFFFFF;z-index:3;">EDIT H<span style="color:{ACC};">.</span></div>
+<div class="a" style="left:0;right:0;top:112px;text-align:center;font-weight:700;font-size:28px;color:rgba(255,255,255,.88);z-index:3;">{esc(head)}</div>
+<div class="body" style="justify-content:flex-end;align-items:center;text-align:center;padding:0 60px 170px;z-index:2;">
+  <div>{"<br>".join(bars)}</div>
+  <div class="bal" style="margin-top:30px;font-weight:700;font-size:{fs(36)};line-height:1.42;color:#FFFFFF;text-shadow:0 2px 8px rgba(0,0,0,.5);">{sub}</div>
 </div>
-<div class="a" style="left:{V5_M}px;bottom:52px;font-weight:800;font-size:32px;color:#FFFFFF;z-index:3;">넘겨서 10가지 보기 →</div>
-{_credit(cov.get("credit"), style=f"right:{V5_M}px;bottom:18px;text-align:right;")}
+<div class="a" style="left:0;right:0;bottom:62px;text-align:center;font-weight:800;font-size:32px;color:#FFFFFF;z-index:3;">넘겨서 10가지 보기 →</div>
+{_credit(cov.get("credit"), style=f"right:{V5_M}px;bottom:22px;text-align:right;")}
 </section>"""
 
 
@@ -1593,63 +1593,48 @@ def v5_today(d):
 </section>"""
 
 
-def _v5_number_row(val, label, color=INK, rule=INK):
-    size = _fit(val, 124, 520, 72)
-    return (f'<div style="display:flex;align-items:flex-end;gap:28px;border-bottom:2px solid {rule};padding-bottom:22px;">'
-            f'<div style="flex:none;font-weight:900;font-size:{fs(size)};color:{ACC};letter-spacing:-0.06em;line-height:.9;white-space:nowrap;">{esc(val)}</div>'
-            f'<div class="bal" style="font-weight:700;font-size:{fs(32)};color:{color};line-height:1.3;">{(plain(label))}</div></div>')
+def _v5_points(it):
+    """요점 2~3줄 — cards.issues[].points, 없으면 body 를 문장으로 나눈다."""
+    pts = it.get("points")
+    if pts:
+        return [str(p) for p in pts]
+    return [s for s in re.split(r"(?<=[.!?])\s+", plain(str(it.get("body") or "")).strip()) if s.strip()][:3]
 
 
-def _v5_why_line(d, it, color=INK, size=34):
-    label, text = _v5_why(d, it)
+def _v5_end(d, it, size=34):
+    """결론 한 문장(insight) — 이름표 없이 주황 짧은 줄 + 굵은 흰 글자. 할 일이 있는 장은 '날짜 — 할 일' 한 줄."""
+    kind, text = _v5_why(d, it)
     if not text:
         return ""
-    return (f'<div style="font-weight:700;font-size:{fs(size)};line-height:1.5;color:{color};">'
-            f'<span style="color:{ACC};">{esc(label)}</span> {plain(text)}</div>')
+    if kind == "todo":
+        return (f'<div style="border:3px solid #FFFFFF;padding:16px 22px;font-weight:800;font-size:{fs(size - 2)};line-height:1.45;color:#FFFFFF;">'
+                f'<span style="color:{ACC};">→</span> {plain(text)}</div>')
+    return (f'<div style="width:64px;height:6px;background:{ACC};"></div>'
+            f'<div class="bal" style="margin-top:16px;font-weight:800;font-size:{fs(size)};line-height:1.45;color:#FFFFFF;">{plain(text)}</div>')
 
 
-def v5_a2(d, it, page, kicker=None, points=None):
-    """소식 A-2 — 사진 위(듀오톤) + 경계에 걸친 띠 제목 + 꼬리표 + 큰 숫자·설명 + (요점) + 왜 중요해?/할 일 + 출처."""
+def v5_d2(d, it, page, tag=None):
+    """H PICK·소식 D-2 — 사진 가득(제 색) + 위·아래 그늘 + 오른쪽 위 꼬리표 상자 + 왼쪽 띠 제목 + 큰 숫자·설명(있으면) + 요점 2~3줄 + 결론 한 문장 + 출처."""
     val, label, _ = _v5_hero(it)
-    pts = "".join(f'<div style="margin-top:{fs(10)};font-weight:600;font-size:{fs(32)};line-height:1.45;color:#2A2724;">{(plain(p))}</div>'
-                  for p in points or [])
-    return f"""<section class="card v5" style="background:#FFFFFF;">
-<div class="a" style="left:0;top:0;width:1080px;height:700px;overflow:hidden;">{_v5_photo(it["photo"], it.get("focus"), _duo_for(d, it))}</div>
-<div class="a" style="left:0;top:0;width:1080px;height:240px;background:linear-gradient(180deg,rgba(13,12,10,.72),rgba(13,12,10,0));"></div>
-{_v5_masthead(d, page, pcolor=INK)}
-{_credit(it.get("credit"), style=f"right:{V5_M}px;top:128px;text-align:right;")}
+    pts = "".join(f'<div style="margin-top:{fs(8)};font-weight:700;font-size:{fs(34)};line-height:1.45;color:#FFFFFF;">· {plain(p)}</div>'
+                  for p in _v5_points(it))
+    num = (f'<div style="margin-top:{fs(26)};display:flex;align-items:flex-end;gap:24px;">'
+           f'<div style="flex:none;font-weight:900;font-size:{fs(_fit(val, 104, 520, 64))};color:{ACC};letter-spacing:-0.05em;line-height:.9;white-space:nowrap;">{esc(val)}</div>'
+           f'<div class="bal" style="font-weight:700;font-size:{fs(30)};line-height:1.3;color:rgba(255,255,255,.9);">{plain(label)}</div></div>') if val else ""
+    return f"""<section class="card v5" style="background:{INK};">
+{_v5_photo(it["photo"], it.get("focus"))}
+<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(13,12,10,.5) 0%,rgba(13,12,10,0) 22%,rgba(13,12,10,.25) 40%,rgba(13,12,10,.9) 66%,rgba(13,12,10,.94) 100%);"></div>
+<div class="a" style="left:{V5_M}px;top:56px;font-weight:900;font-size:40px;color:#FFFFFF;z-index:3;">EDIT H<span style="color:{ACC};">.</span></div>
+<div class="a" style="right:{V5_M}px;top:56px;background:{ACC};color:#FFFFFF;font-weight:800;font-size:30px;padding:8px 18px;z-index:3;">{esc(tag or f"{int(it['no']):02d} · {it['tag']}")}</div>
+<div class="a" style="right:{V5_M}px;bottom:52px;font-weight:700;font-size:26px;color:rgba(255,255,255,.75);letter-spacing:0.04em;z-index:3;">{page:02d}/{len(CARD_NAMES_5):02d}</div>
 <div class="body" style="justify-content:flex-end;padding:0 {V5_M}px 120px;z-index:2;">
-  <div>{_v5_bars(it["headline"], [(INK, "#FFFFFF"), (ACC, "#FFFFFF")], 80)}</div>
-  <div style="margin-top:{fs(48)};">{_v5_kicker(kicker or f"{int(it['no']):02d} · {it['tag']}", INK)}</div>
-  <div style="margin-top:{fs(26)};">{_v5_number_row(val, label)}</div>
-  {f'<div style="margin-top:{fs(14)};">{pts}</div>' if pts else ""}
-  <div style="margin-top:{fs(30)};">{_v5_why_line(d, it)}</div>
+  <div>{_v5_bars(it["headline"], [("#FFFFFF", INK), (ACC, "#FFFFFF")], 80)}</div>
+  {num}
+  <div style="margin-top:{fs(26)};">{pts}</div>
+  <div style="margin-top:{fs(34)};">{_v5_end(d, it)}</div>
 </div>
-<div class="a" style="left:{V5_M}px;bottom:52px;font-weight:600;font-size:24px;color:{V5_SUB};z-index:3;">{esc(_v5_sources(d, it))}</div>
-</section>"""
-
-
-def _v5_box(val, label, color):
-    return (f'<div style="flex:1;min-width:0;background:#FFFFFF;border-radius:24px;padding:24px 28px;">'
-            f'<div style="font-weight:900;font-size:{fs(_fit(val, 72, 380, 44))};color:{color};letter-spacing:-0.05em;line-height:1;white-space:nowrap;">{esc(val)}</div>'
-            f'<div style="font-weight:700;font-size:{fs(28)};line-height:1.35;color:{INK};margin-top:12px;">{(plain(label))}</div></div>')
-
-
-def v5_b2(d, it, page):
-    """소식 B-2 — 종이 바탕 + 둥근 사진(듀오톤) + 꼬리표 알약 + 형광펜 제목 + 숫자 상자 + 왜 중요해?/할 일 + 출처."""
-    val, label, second = _v5_hero(it)
-    boxes = _v5_box(val, label, ACC) + (_v5_box(second[0], second[1], INK) if second else "")
-    return f"""<section class="card v5" style="background:{PAPER};">
-{_v5_masthead(d, page, INK, "rgba(13,12,10,.25)")}
-<div class="a" style="left:{V5_M}px;right:{V5_M}px;top:150px;height:560px;border-radius:36px;overflow:hidden;">{_v5_photo(it["photo"], it.get("focus"), _duo_for(d, it))}
-  {_credit(it.get("credit"), style="right:22px;bottom:16px;text-align:right;")}</div>
-<div class="a" style="left:{V5_M + 24}px;top:174px;background:#FFFFFF;color:{INK};font-weight:800;font-size:28px;padding:8px 18px;border-radius:999px;z-index:3;">{int(it['no']):02d} · {esc(it['tag'])}</div>
-<div class="body" style="padding:752px {V5_M}px 120px;">
-  {_v5_marked(it["headline"], 90)}
-  <div style="margin-top:{fs(36)};display:flex;gap:20px;">{boxes}</div>
-  <div style="margin-top:{fs(34)};">{_v5_why_line(d, it, size=32)}</div>
-</div>
-<div class="a" style="left:{V5_M}px;bottom:52px;font-weight:600;font-size:24px;color:{V5_SUB};">{esc(_v5_sources(d, it))}</div>
+<div class="a" style="left:{V5_M}px;bottom:52px;font-weight:600;font-size:24px;color:rgba(255,255,255,.7);z-index:3;">{esc(_v5_sources(d, it))}</div>
+{_credit(it.get("credit"), style=f"right:{V5_M}px;bottom:24px;text-align:right;")}
 </section>"""
 
 
@@ -1690,7 +1675,7 @@ def v5_deep(d):
             f'<div style="font-weight:600;font-size:{fs(28)};line-height:1.35;color:rgba(255,255,255,.7);margin-top:10px;">{(plain(n["label"]))}</div></div>'
             for i, n in enumerate(nums)) + "</div>")
     first = d["card_issues"][0]
-    kick = f"01 · {deep.get('ask') or '왜 중요해?'}"
+    kick = f"01 · {deep.get('ask') or '한 걸음 더'}"
     return f"""<section class="card v5" style="background:{INK};">
 {_v5_masthead(d, 4)}
 <div class="body" style="justify-content:center;padding:150px {V5_M}px 120px;">
@@ -1739,14 +1724,10 @@ def v5_follow(d):
 
 
 def build_v5(d):
-    """(카드 HTML 목록, 이름 목록) — 형식 3 카드 9장."""
+    """(카드 HTML 목록, 이름 목록) — 형식 3 카드 9장(D 풀사진형 — 운영자 12/01 '그냥 D안이 좋을 것 같다')."""
     issues = d["card_issues"]
-    pick, rest = issues[0], issues[1:]
-    pick_pts = [pick["body"]] if pick.get("body") else []
-    cards = [v5_cover(d), v5_today(d),
-             v5_a2(d, pick, 3, kicker=f"TODAY'S PICK · {pick['tag']}", points=pick_pts), v5_deep(d)]
-    for i, it in enumerate(rest):
-        page = 5 + i
-        cards.append(v5_a2(d, it, page) if i % 2 == 0 else v5_b2(d, it, page))
+    pick = issues[0]
+    cards = [v5_cover(d), v5_today(d), v5_d2(d, pick, 3, tag=f"PICK · {pick['tag']}"), v5_deep(d)]
+    cards += [v5_d2(d, it, 5 + i) for i, it in enumerate(issues[1:])]
     cards.append(v5_follow(d))
     return cards, CARD_NAMES_5
