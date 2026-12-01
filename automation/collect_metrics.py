@@ -71,7 +71,7 @@ def issue_facts(day):
     cover = (c.get("cards") or {}).get("cover") or {}
     return {
         "title": title,
-        "format": (3 if c.get("date", day) >= "2026-12-03" and not c.get("rewind") and len(c.get("items") or []) == 9 else 2)
+        "format": (3 if c.get("date", day) >= "2026-12-02" and not c.get("rewind") and len(c.get("items") or []) == 9 else 2)
                   if "items" in c and "sections" not in c else 1,   # 형식 3(12/03~ 10가지) — 메인 수로 가른다
         "main": 1 + len(c.get("items") or [c for s in c.get("sections") or [] for c in s.get("items") or []]),
         "pick_tag": (c.get("big_issue") or {}).get("tag"),

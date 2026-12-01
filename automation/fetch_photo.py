@@ -157,7 +157,7 @@ def library(day, words="", skip=None, any_size=False, recent_days=RECENT_DAYS):
         shown = (d.get("published_at_kst") or f.stem)[:10]   # 지난 날짜로 늦게 낸 예비 호는 실제로 낸 날(Codex 리뷰)
         if f.stem == (skip or day) or shown > day:
             continue
-        # 표지 + 형식 3(12/03~) 소식 장 사진(사람이 고른 것 — 자동으로 고른 photo_auto 는 이미 목록 사진)
+        # 표지 + 형식 3(12/02~) 소식 장 사진(사람이 고른 것 — 자동으로 고른 photo_auto 는 이미 목록 사진)
         cards = d.get("cards") or {}
         shots = [cards.get("cover") or {}] + [ci for ci in cards.get("issues") or [] if ci.get("photo") and not ci.get("photo_auto")]
         for cov in shots:
@@ -197,7 +197,7 @@ def library(day, words="", skip=None, any_size=False, recent_days=RECENT_DAYS):
     return sorted(out, key=lambda c: (-c["score"], c["ai"], not c["neutral"], -(c["ago"] if c["ago"] is not None else 10 ** 6)))
 
 
-# 형식 3(2026-12-03~) 소식 장 사진(카드 v5 03·05~08) — 원고 cards.issues[].photo 가 비면 빌드가 이 목록에서 고른다(SPEC 3-3).
+# 형식 3(2026-12-02~) 소식 장 사진(카드 v5 03·05~08) — 원고 cards.issues[].photo 가 비면 빌드가 이 목록에서 고른다(SPEC 3-3).
 # 목록이 41장뿐이라 표지처럼 30일을 막으면 하루 다섯 장을 못 채운다 → 소식 장은 최근 7일 안에 쓴 사진만 피하고(표지·소식 장 모두 센다),
 # 같은 호 안에서 겹치지 않게, 표지와 같은 사진은 쓰지 않는다. 맞는 사진이 없으면 중립 사진. 카드(1080×1440)를 10% 넘게 늘려야 하는 사진은 뺀다(D 풀사진 — 12/01 오후).
 STORY_RECENT_DAYS = 7
@@ -293,7 +293,7 @@ def main():
     ap.add_argument("query", nargs="?", default="", help="영어 검색어가 결과가 많다 (예: 'shopping mall crowd', 'delivery scooter')")
     ap.add_argument("--pick", type=int, help="내려받을 후보 번호")
     ap.add_argument("--date", help="YYYY-MM-DD — 저장 파일명")
-    ap.add_argument("--slot", help="소식 장 번호(01~05) — 형식 3(12/03~) 사진 5장: 저장 파일명이 assets/photos/{날짜}-{번호}.jpg (표지는 빼고 그대로 {날짜}.jpg)")
+    ap.add_argument("--slot", help="소식 장 번호(01~05) — 형식 3(12/02~) 사진 5장: 저장 파일명이 assets/photos/{날짜}-{번호}.jpg (표지는 빼고 그대로 {날짜}.jpg)")
     ap.add_argument("--allow-sa", action="store_true", help="CC BY-SA 사진도 후보에 넣는다(표지도 같은 라이선스가 될 수 있음)")
     ap.add_argument("--library", metavar="주제어", help="대체 사진 — 지난 호에서 검수한 사진을 한국어 주제어로 고른다")
     ap.add_argument("--use", type=int, help="--library 후보 번호")

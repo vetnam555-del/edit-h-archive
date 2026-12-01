@@ -210,7 +210,7 @@ def _outlets(story):
 
 def _strict_checks(data, items, briefs, date_str, where, f3=False):
     """STRICT_FROM 부터 형식 2 정규 호: 짧은 소식 개수(평일 5·주말·공휴일 3)와 H PICK 중복을 빌드 전에 막는다.
-    형식 3(12/03~)은 짧은 소식이 없고, 출처 2곳 검사가 10개 모두로 넓어진다."""
+    형식 3(12/02~)은 짧은 소식이 없고, 출처 2곳 검사가 10개 모두로 넓어진다."""
     from .style import _rest_day
     need = 0 if f3 else BRIEFS_MIN_OK if _rest_day(date_str) else BRIEFS_TARGET
     raw = data.get("briefs_short_reason")
@@ -298,7 +298,7 @@ def _card_issues(data, where):
         for key in ("headline", "body") if data.get("format3") else ("headline", "body", "takeaway"):
             _need(ci, key, w)
         if data.get("format3") and ci.get("send_to"):
-            raise ContentError(f"{w}: send_to('○○에게 보내 주세요')는 형식 3(2026-12-03~)부터 쓰지 않습니다 — 10/20 E6 판정(권유 한 줄 효과 0)")
+            raise ContentError(f"{w}: send_to('○○에게 보내 주세요')는 형식 3(2026-12-02~)부터 쓰지 않습니다 — 10/20 E6 판정(권유 한 줄 효과 0)")
         pts = ci.get("points")
         if data.get("format3") and pts is not None and (not isinstance(pts, list) or not CARD_POINTS[0] <= len(pts) <= CARD_POINTS[1]
                                                         or any(not isinstance(p, str) or not 1 <= len(plain(p).strip()) <= CARD_POINT_MAX for p in pts)):
@@ -631,7 +631,7 @@ def _icon_problems(it, data, date_str, where):
     예비 호·딥다이브 날은 v4 카드가 아니라 묻지 않는다."""
     from .cards import CARDS_V4_FROM, _COVER_H_POSES, icon_names
     if date_str < CARDS_V4_FROM or data.get("rewind") or (data.get("cards") or {}).get("dive") or data.get("format3"):
-        return []   # 형식 3(12/03~) 카드 v5 엔 3D 아이콘이 없다
+        return []   # 형식 3(12/02~) 카드 v5 엔 3D 아이콘이 없다
     icons, out = it.get("icons"), []
     if not isinstance(icons, list) or not 2 <= len(icons) <= 3:
         out.append(f"{where}.icons: 3D 아이콘 이름 2~3개가 필요하다(assets/icons3d/index.json — 소식 장면·'5가지 한눈에' 줄 아이콘, RUNBOOK cards.issues)")
@@ -694,13 +694,13 @@ TRENDS_MIN, TRENDS_MAX, TRENDS_PICKED = 3, 5, 2
 NEXT_MAX = 160
 WHO_TEXT_MAX = 80
 
-# ── 형식 3(2026-12-03 호~, 운영자 12/01 결정 — automation/reviews/2026-12-01-redesign/SPEC.md) ─────────────────────────
+# ── 형식 3(2026-12-02 호~, 운영자 12/01 결정 — automation/reviews/2026-12-01-redesign/SPEC.md) ─────────────────────────
 # '우리 소스가 부족한 것 같아' · '기존 5개에서 10개로 늘리자' → 메인 소식 10개(H PICK 1 + items 9), 한 줄 뉴스(briefs)는 없앤다. 10개 모두 출처 2곳.
 # 02~05 는 지금처럼 깊게(본문 280자 이상), 06~10 은 2~3문장 120~220자(숫자 1개 이상). 모든 소식에 insight('왜 중요해?' 한 줄).
 # takeaway('할 일')는 진짜 할 일이 있을 때만(하루 3개 이하 — 빌드 경고). '그래서 나는?'을 모든 소식에 쓰게 하던 규칙은 억지 할 일 10개를 낳았다
 # (11/28·11/29·12/01 15개 중 쓸모 있던 건 5개). send_to·표지 H 혼잣말·자세·3D 아이콘 필수 규칙은 이 날부터 없다(카드 v5 에 캐릭터 없음).
 # 지난 호·예비 호(rewind)는 형식 2 규칙 그대로 — 예비 호는 지난 형식 2 호에서 고른다.
-FORMAT3_FROM = "2026-12-03"
+FORMAT3_FROM = "2026-12-02"   # 운영자 12/02 0시 "오늘부터 적용해 줘"(처음 계획 12/03)
 FORMAT3_ITEMS, FORMAT3_DEEP = 9, 4          # items 9개 중 앞 4개(02~05)가 깊게
 SHORT_BODY_MIN, SHORT_BODY_MAX = 120, 220   # 06~10 본문(2~3문장)
 TAKEAWAY_DAY_MAX = 3                        # '할 일'(takeaway)은 하루 3개 이하 — 넘으면 경고
@@ -787,7 +787,7 @@ def format3_notes(data):
 def _format3_items(items, where):
     """형식 3 items 검사 — 정확히 9개, 02~05 깊게(지금 규칙), 06~10 짧게(2~3문장 120~220자·숫자), 모두 insight."""
     if len(items) != FORMAT3_ITEMS:
-        raise ContentError(f"{where}: 형식 3(2026-12-03~)은 items 가 정확히 {FORMAT3_ITEMS}개(02~10)여야 합니다. 지금 {len(items)}개 — "
+        raise ContentError(f"{where}: 형식 3(2026-12-02~)은 items 가 정확히 {FORMAT3_ITEMS}개(02~10)여야 합니다. 지금 {len(items)}개 — "
                            "H PICK 1 + 소식 9 = 10가지, 한 줄 뉴스(briefs)는 없어요(RUNBOOK 2단계)")
     for i, it in enumerate(items):
         w = f"{where} items[{i + 2:02d}] '{str(it.get('title', '?'))[:20]}'"
@@ -871,7 +871,7 @@ def prepare(data, date_str):
     fmt = 2 if "items" in data and "sections" not in data else 1
     data["format"] = fmt
     f3 = fmt == 2 and is_format3(data, date_str)
-    data["format3"] = f3   # 형식 3(12/03~)도 format 은 2 — H PICK·items 꼴은 같고, 개수·필수 칸·카드가 다르다
+    data["format3"] = f3   # 형식 3(12/02~)도 format 은 2 — H PICK·items 꼴은 같고, 개수·필수 칸·카드가 다르다
     for key in ("title", "subtitle", "lead", "observation", "big_issue", "question", "sections" if fmt == 1 else "items"):
         _need(data, key, where)
 
@@ -886,7 +886,7 @@ def prepare(data, date_str):
     if f3:
         ins = plain(str(big.get("insight") or "")).strip()
         if not ins:
-            raise ContentError(f"{where} big_issue: insight('왜 중요해?' 한 줄 — H PICK 장·메일에 나가요)가 없어요(형식 3, 2026-12-03~)")
+            raise ContentError(f"{where} big_issue: insight('왜 중요해?' 한 줄 — H PICK 장·메일에 나가요)가 없어요(형식 3, 2026-12-02~)")
         if len(ins) > INSIGHT_MAX:
             raise ContentError(f"{where} big_issue: insight {len(ins)}자 — {INSIGHT_MAX}자 이하 한 줄로")
         bh = big.get("heads")
@@ -894,10 +894,10 @@ def prepare(data, date_str):
             raise ContentError(f"{where} big_issue: heads({{\"what\": \"뭐가 막혀?\", \"why\": \"쿠팡은 왜 막아?\"}} — 그날 독자 질문 소제목)가 필요해요. "
                                "형식 3 은 '무슨 일이야?·왜 중요해?' 같은 고정 이름표를 쓰지 않아요(운영자 12/01)")
         if (data.get("cards") or {}).get("dive"):
-            raise ContentError(f"{where}: 형식 3(2026-12-03~)엔 딥다이브 카드(cards.dive)를 쓰지 않습니다 — 카드는 v5 9장 하나")
+            raise ContentError(f"{where}: 형식 3(2026-12-02~)엔 딥다이브 카드(cards.dive)를 쓰지 않습니다 — 카드는 v5 9장 하나")
         for k in ("briefs", "briefs_short_reason"):
             if data.get(k) not in (None, [], ""):
-                raise ContentError(f"{where}: {k} — 형식 3(2026-12-03~)엔 한 줄 뉴스가 없어요. 짧은 소식은 items 06~10(2~3문장·출처 2곳)으로")
+                raise ContentError(f"{where}: {k} — 형식 3(2026-12-02~)엔 한 줄 뉴스가 없어요. 짧은 소식은 items 06~10(2~3문장·출처 2곳)으로")
     if fmt == 2 and date_str >= TRENDS_FROM and not data.get("rewind"):
         tr = data.get("trends")
         if not isinstance(tr, list) or not TRENDS_MIN <= len(tr) <= TRENDS_MAX:

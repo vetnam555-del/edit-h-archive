@@ -106,7 +106,7 @@ def _news(d, chunk, last):
 </div></section>"""
 
 
-# ── 형식 3(2026-12-03~) — 캐릭터 없이 카드 v5 문법(머리줄·띠 제목·큰 숫자·'왜 중요해?') ──────────────────────────────
+# ── 형식 3(2026-12-02~) — 캐릭터 없이 카드 v5 문법(머리줄·띠 제목·큰 숫자·'왜 중요해?') ──────────────────────────────
 def _v5_head(d, label, dark=True):
     from .cards import _v5_date
     color = "#FFFFFF" if dark else INK
@@ -180,7 +180,7 @@ def build_briefing_v5(d, hook, font_css):
 def build_briefing(d, hook, font_css):
     """(html, 파일명 목록) — 형식 2(H PICK 이 있는) 호의 스토리 전용 화면. 형식이 맞지 않으면 ("", [])."""
     from .cards import cards_v5
-    if cards_v5(d):   # 12/03~ 형식 3 — 캐릭터 없는 v5 문법
+    if cards_v5(d):   # 12/02~ 형식 3 — 캐릭터 없는 v5 문법
         return build_briefing_v5(d, hook, font_css)
     issues = d.get("card_issues") or []
     if d.get("format") != 2 or len(issues) < 2 or not (d.get("cards") or {}).get("deep"):

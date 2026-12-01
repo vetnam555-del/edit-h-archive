@@ -4041,8 +4041,18 @@ def t_pick_label_pose():
         cards.COVER_POSE_ROTATE_FROM = saved
     expect("cards.cover.pose" not in err(same, "2026-11-30"), "시작일(12/02) 전 날짜를 막았다")
 
-    # 2) H PICK 숫자 설명 — 12/02~ 매일
+    # 2) H PICK 숫자 설명 — 12/02~ 형식 2 정규 호(12/02 부터 형식 3 이 되어 형식 2 정규 호는 더 없지만, 규칙 자체는 그대로 시험한다 —
+    #    형식 3 시작일을 잠깐 뒤로 미뤄 12/02 를 형식 2 날로 본다)
     day = "2026-12-02"
+    saved_f3 = content_mod.FORMAT3_FROM
+    content_mod.FORMAT3_FROM = "2099-01-01"
+    try:
+        return _pick_label_part(content_mod, cards, base, err, day, other, prev)
+    finally:
+        content_mod.FORMAT3_FROM = saved_f3
+
+
+def _pick_label_part(content_mod, cards, base, err, day, other, prev):
     raw = json.loads(json.dumps(base))
     raw["date"] = day
     raw["cards"]["cover"]["pose"] = other

@@ -206,7 +206,7 @@ def _note_v3(d, site=None):
             + (_div(f"font-size:15px;font-weight:800;line-height:1.45;color:{INK};",
                     f'<span style="background-color:{HL};padding:0 3px;">{esc(num)}</span>') if num else "")
             + "</td></tr>")
-    if d.get("format3"):   # 12/03~ 형식 3: 06~10 도 메인 — 제목(목록 한 줄)만, 숫자 없이
+    if d.get("format3"):   # 12/02~ 형식 3: 06~10 도 메인 — 제목(목록 한 줄)만, 숫자 없이
         for r in (d.get("today10") or [])[len(rows):]:
             rows.append(
                 f'<tr><td valign="top" style="width:28px;padding:9px 0;border-bottom:1px solid {RULE};"><div style="width:20px;height:20px;border-radius:5px;'
@@ -265,7 +265,7 @@ def _f3_todo(text):
 
 
 def _f3_boxes(d, it):
-    """형식 3(12/03~) 소식 아래 — 결론 한 문장(insight) + 진짜 할 일이 있을 때만 '날짜 — 할 일' 한 줄."""
+    """형식 3(12/02~) 소식 아래 — 결론 한 문장(insight) + 진짜 할 일이 있을 때만 '날짜 — 할 일' 한 줄."""
     out = _f3_end(it.get("insight") or "")
     if str(it.get("takeaway") or "").strip():
         out += _f3_todo(it["takeaway"])
@@ -1039,7 +1039,7 @@ def render(d, site, n_cards):
         body = [_header(d)] + top + [
             _divider(), _note_v3(d, site) if v3 else _note(d, site), _divider(30), _pick(d), _divider(0),
             f'<tr><td class="px" style="padding:30px 36px 0;">{_chips([("02–05", True), ("함께 볼 4가지", False)], "left" if v3 else "center")}</td></tr>']
-        if d.get("format3"):   # 12/03~ 형식 3: 02~05 깊게 + 06~10 짧게(같은 꼴, 본문만 짧다)
+        if d.get("format3"):   # 12/02~ 형식 3: 02~05 깊게 + 06~10 짧게(같은 꼴, 본문만 짧다)
             from .content import FORMAT3_DEEP
             body.extend(_item_v3(it, d) for it in d["items"][:FORMAT3_DEEP])
             body.append(_divider(0) + f'<tr><td class="px" style="padding:30px 36px 0;">{_chips([("06–10", True), ("짧게 볼 5가지", False)], "left")}</td></tr>')
