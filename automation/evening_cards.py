@@ -11,7 +11,7 @@
   date · kind("trend"|"mustknow") · topic · cover{title[2줄], mark(둘째 줄에서 주황으로 칠할 말, 선택), sub, photo, credit, focus}
   · numbers{label, headline, items[3]{value,label}} · why{label, headline, mark, body, conclusion}
   · sources[{name,url,date}] (서로 다른 매체 2곳 이상) · caption{hook, body, question, tags[]}
-결과: instagram/{날짜}-evening/(ig/*.jpg · caption.txt · first_comment.txt · alt_text.json) — post-instagram.yml 을 key={날짜}-evening, only=carousel 로 올린다.
+결과: instagram/{날짜}-evening/(ig/*.jpg · story/s1_cover.jpg(스토리 9:16) · caption.txt · first_comment.txt · alt_text.json) — post-instagram.yml 을 key={날짜}-evening, only=carousel 로 올린다.
 종료 코드: 0 성공 · 2 원고 문제(고쳐서 다시).
 """
 import argparse
@@ -183,6 +183,20 @@ def texts(d):
     return "\n\n".join(parts) + "\n", first + "\n", alt
 
 
+STORY_FRAME = "story/s1_cover.jpg"   # 스토리용 세로 화면(1080×1920) — post_instagram.story_images 가 story/s*.jpg 를 먼저 쓴다
+
+
+def story_frame(card_jpg, dst):
+    """표지 카드(1080×1440)를 스토리 세로 화면(1080×1920) 가운데에 놓는다(위아래 240px 는 바탕색).
+    2026-12-02 첫 저녁 게시 — 스토리에 3:4 카드를 그대로 올려 인스타가 9:16 으로 확대해 좌우 글자가 잘렸다(운영자 '오류 발생한 것 같은데')."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(card_jpg), "-vf",
+                        "scale=1080:1440,pad=1080:1920:0:240:color=0x0D0C0A", "-q:v", "2", str(dst)], capture_output=True, text=True)
+    if r.returncode != 0 or not dst.exists():
+        raise EveningError(f"스토리 세로 화면을 못 만들었어요(ffmpeg): {r.stderr[-300:]}")
+    return dst
+
+
 def build(d, out_root=None):
     probs = check(d)
     if probs:
@@ -202,6 +216,7 @@ def build(d, out_root=None):
     report = json.loads(r.stdout.strip().splitlines()[-1])
     if "Pretendard" not in set(report.get("fontsLoaded") or []):
         raise EveningError("Pretendard 글꼴이 로드되지 않았어요 — 대체 글꼴로 찍혔을 수 있어요")
+    story_frame(jdir / f"01_edit_h_{key}.jpg", out / STORY_FRAME)
     cap, first, alt = texts(d)
     (out / "caption.txt").write_text(cap, encoding="utf-8")
     (out / "first_comment.txt").write_text(first, encoding="utf-8")

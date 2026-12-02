@@ -1053,6 +1053,8 @@ def t_evening_cards():
     must["kind"] = "mustknow"
     must["caption"]["body"] += " 저장해 두세요"
     expect("놓치면 안 될 것" in ec.build_html(must) and any("저장" in x for x in ec.check(must)), "'놓치면 안 될 것' 머리줄 또는 저장 권유 막기가 없다")
+    expect(ec.STORY_FRAME.startswith("story/s") and "pad=1080:1920" in (ROOT / "automation" / "evening_cards.py").read_text(encoding="utf-8"),
+           "스토리용 세로 화면(9:16)을 만들지 않는다 — 3:4 카드를 스토리에 올리면 좌우가 잘린다(12/02)")
     routine = (ROOT / "automation" / "routines" / "evening_pick.md").read_text(encoding="utf-8")
     expect("evening_cards.py" in routine and "only]=carousel" in routine and "금요일" in routine, "저녁 루틴 지시 파일이 도구·게시·쉬는 날을 말하지 않는다")
     return "견본 통과·카드 3장·출처 2곳·저장 권유 막기·놓치면 안 될 것 머리줄"
