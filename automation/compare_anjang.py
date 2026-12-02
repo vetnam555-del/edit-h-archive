@@ -162,6 +162,8 @@ def anjang_report(day, content):
         print(f"  - (안장만) {h}")
     for kind, title, _ in res["ours_only"]:
         print(f"  + (우리만·{kind}) {title.strip()}")
+    if len(content.get("items") or []) == 9 and not content.get("rewind") and len(res["covered"]) > 5:   # 형식 3(12/03~) — 안장은 놓친 게 없나 확인하는 체크리스트
+        print(f"  ⚠ 겹침 {len(res['covered'])}/{n} — 형식 3 은 안장과 겹치는 소식 5개 이하(RUNBOOK 1-1 — 안장은 확인용, 주제는 여러 소스에서)")
     print("회고 기록 한 줄: '안장 비교: 겹침 N/10 · 우리만 M · 놓친 것 중 우리 독자에게 맞았던 것 …' (자동 추정이니 눈으로 고친다)")
     return 0
 

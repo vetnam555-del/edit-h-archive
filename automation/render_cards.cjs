@@ -66,6 +66,7 @@ function loadPlaywright() {
       for (const e of card.querySelectorAll('*')) {
         const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join('');
         if (!own || !e.getClientRects().length) continue;
+        if (e.closest('.credit')) continue;   // 사진 출처(18~22px 허용, 카드 v5 — 2026-12-02~)는 작은 글자 경고에서 뺀다
         const px = Math.round(parseFloat(getComputedStyle(e).fontSize) * 10) / 10;
         if (minFont === null || px < minFont.px) minFont = { px, text: own.slice(0, 20) };
       }

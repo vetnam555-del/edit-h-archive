@@ -251,6 +251,7 @@ _TODAY_LINK = [
 # '프로필 링크'(구독 선물 줄 + 오늘 호 전문 줄). 이 날짜 호부터: 목록은 2번부터 '…가지 더'로, 끝은 한 줄로 합친다. 지난 호는 그대로.
 CAPTION_DEDUPE_FROM = "2026-11-27"
 _LIST_HEAD_REST = ["그리고 카드에 담은 {n}가지 더", "함께 넘겨볼 {n}가지 더", "이 {n}가지도 골랐어요"]
+_LIST_HEAD_REST_10 = ["그리고 오늘 고른 {n}가지 더", "함께 넘겨볼 {n}가지 더", "이 {n}가지도 골랐어요"]   # 형식 3(12/02~) — 카드 목록 장과 같은 10가지
 _TODAY_LINK_SHORT = ["오늘 호 전문도 같은 링크에서 바로 볼 수 있어요.", "오늘 호 전문도 그 링크에 있어요.",
                      "같은 링크에서 오늘 호 전문도 바로 읽을 수 있어요."]
 
@@ -361,7 +362,11 @@ def instagram_caption(d, site):
     ig = d.get("instagram", {})
     issues = d["card_issues"]
     head = (ig.get("caption") or "").strip() or f"{plain(d['title'])}\n\n{plain(d['lead'])}"
-    if caption_dedupe(d["date"]) and len(issues) > 1 and not d.get("rewind"):   # 1번(H PICK)은 위 훅·요약이 이미 말했다(예비 호 도입부는 일반 안내라 목록 전부 — PR #231 리뷰)
+    if d.get("format3") and d.get("today10"):   # 12/02~ 형식 3: 오늘의 10가지(1번 H PICK 은 위 훅·요약이 말했다 — 2번부터 9가지)
+        rest = d["today10"][1:]
+        lines = [head, "", _pick(_LIST_HEAD_REST_10, d).format(n=len(rest))]
+        lines += [f"{int(r['no'])}. {r['title']}" for r in rest]
+    elif caption_dedupe(d["date"]) and len(issues) > 1 and not d.get("rewind"):   # 1번(H PICK)은 위 훅·요약이 이미 말했다(예비 호 도입부는 일반 안내라 목록 전부 — PR #231 리뷰)
         lines = [head, "", _pick(_LIST_HEAD_REST, d).format(n=len(issues) - 1)]
         lines += [f"{i}. {plain(it['headline'])}" for i, it in enumerate(issues[1:], 2)]
     else:

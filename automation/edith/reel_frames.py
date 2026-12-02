@@ -92,6 +92,7 @@ def hook(d):
                     f'{cov.get("focus") or "center"}/cover no-repeat;"></div>'
                     '<div style="position:absolute;inset:0;background:rgba(13,12,10,.74);"></div>')
     kicker = (f"매주 {d['weekday']}요일 연재 · {d['series']['label']}" if d.get("series")
+              else f"오늘의 {10 if d.get('format3') else len(d['card_issues'])}가지 · {d['weekday']}요일 아침" if d.get("format3")
               else f"오늘의 트렌드 {len(d['card_issues'])}가지 · {d['weekday']}요일 아침")
     return _frame(f"""{bg_layer}{_wordmark("#FFFFFF")}
 <div class="body" style="justify-content:center;align-items:center;text-align:center;">

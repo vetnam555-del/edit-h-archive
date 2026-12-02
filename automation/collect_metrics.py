@@ -71,7 +71,9 @@ def issue_facts(day):
     cover = (c.get("cards") or {}).get("cover") or {}
     return {
         "title": title,
-        "format": 2 if "items" in c and "sections" not in c else 1,
+        "format": (3 if c.get("date", day) >= "2026-12-02" and not c.get("rewind") and len(c.get("items") or []) == 9 else 2)
+                  if "items" in c and "sections" not in c else 1,   # 형식 3(12/03~ 10가지) — 메인 수로 가른다
+        "main": 1 + len(c.get("items") or [c for s in c.get("sections") or [] for c in s.get("items") or []]),
         "pick_tag": (c.get("big_issue") or {}).get("tag"),
         "title_style": "질문형" if title.rstrip().endswith("?") else ("숫자형" if re.search(r"\d", title) else "서술형"),
         "cover": cover_kind(cover),
@@ -79,7 +81,7 @@ def issue_facts(day):
         "poll": bool(c.get("poll")),
         "source_mode": c.get("source_mode"),
         # 실험 축(2026-10-02 성장 검토): 독자 축(content.audience)과 릴스 형식·게시 시각(게시 기록)
-        "audience": c.get("audience") or "전체",
+        "audience": {"all": "전체"}.get(c.get("audience"), c.get("audience") or "전체"),   # 11/23~ 연령 한정 없음 — 'all' 도 '전체'로
         "series": (c.get("series") or {}).get("name") or "없음",   # 고정 연재(수요일 'H의 장부', 2026-10-21~)
         **_reel_facts(day),
         **_source_facts(day, c),

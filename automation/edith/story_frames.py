@@ -19,11 +19,11 @@ import html
 from pathlib import Path
 
 from . import reel_frames
-from .cards import ACC, ACC_FILL, ACC_INK, ACC_ON_DARK, CSS, INK, MUTED, PAPER, SUB, TEXT, esc, fit_size, fs, hero_value, mk
+from .cards import ACC, ACC_FILL, ACC_INK, ACC_ON_DARK, CSS, INK, MUTED, PAPER, SUB, TEXT, esc, fit_size, fs, hero_value, mk, plain
 
 W, H = 1080, 1920
 CARD_W = 1000
-ROLES = ("pick", "summary")       # 카드 화면: 훅 다음에 보여 줄 카드(있는 것만, 이 순서로)
+ROLES = ("pick", "summary", "today")       # 카드 화면: 훅 다음에 보여 줄 카드(있는 것만, 이 순서로)
 PER_FRAME = 2                     # 브리핑: 한 장에 소식 두 개
 SAFE_TOP, SAFE_BOTTOM = 250, 300
 
@@ -106,8 +106,82 @@ def _news(d, chunk, last):
 </div></section>"""
 
 
+# ── 형식 3(2026-12-02~) — 캐릭터 없이 카드 v5 문법(머리줄·띠 제목·큰 숫자·'왜 중요해?') ──────────────────────────────
+def _v5_head(d, label, dark=True):
+    from .cards import _v5_date
+    color = "#FFFFFF" if dark else INK
+    rule = "rgba(255,255,255,.45)" if dark else "rgba(13,12,10,.25)"
+    return (f'<div style="display:flex;justify-content:space-between;align-items:baseline;color:{color};">'
+            f'<span style="font-weight:900;font-size:44px;letter-spacing:-0.01em;">EDIT H<span style="color:{ACC};">.</span></span>'
+            f'<span style="font-weight:700;font-size:28px;">{esc(_v5_date(d))}</span></div>'
+            f'<div style="height:2px;background:{rule};margin-top:14px;"></div>'
+            f'<div style="margin-top:40px;font-weight:800;font-size:{fs(34)};letter-spacing:0.04em;color:{color};">'
+            f'<span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:{ACC};margin-right:14px;vertical-align:3px;"></span>{esc(label)}</div>')
+
+
+def _v5_story_block(d, it, dark, k=1.0):
+    from .cards import _v5_bars, _v5_hero, _v5_sources, _v5_why
+    val, label, _ = _v5_hero(it)
+    kind, why = _v5_why(d, it)   # 이름표 없이 — 결론은 주황 짧은 줄 + 굵은 글, 할 일은 '→' 한 줄
+    sub = "rgba(255,255,255,.75)" if dark else "#3A3631"
+    color = "#FFFFFF" if dark else INK
+    bars = _v5_bars(it["headline"], [("#FFFFFF", INK) if dark else (INK, "#FFFFFF"), (ACC, "#FFFFFF")], int(68 * k), width=900)
+    return f"""<div style="margin-top:36px;">{bars}</div>
+  <div style="margin-top:34px;display:flex;align-items:flex-end;gap:26px;border-bottom:2px solid {color};padding-bottom:20px;">
+    <div style="flex:none;font-weight:900;font-size:{fs(min(int(104 * k), fit_size(val, int(104 * k))))};line-height:.9;letter-spacing:-0.05em;color:{ACC};white-space:nowrap;">{esc(val)}</div>
+    <div class="bal" style="font-weight:700;font-size:{fs(int(34 * k))};line-height:1.3;color:{color};">{plain(label)}</div></div>
+  <div style="margin-top:24px;width:56px;height:6px;background:{ACC};"></div>
+  <div style="margin-top:14px;font-weight:800;font-size:{fs(int(34 * k))};line-height:1.45;color:{color};">{'→ ' if kind == 'todo' else ''}{plain(why)}</div>
+  <div style="margin-top:18px;font-weight:600;font-size:{fs(28)};color:{sub};">{esc(_v5_sources(d, it))}</div>"""
+
+
+def _v5_pick(d):
+    it = d["card_issues"][0]
+    return f"""<section class="card story v5" style="background:{INK};">
+<div class="body" style="justify-content:center;color:#FFFFFF;">
+  {_v5_head(d, f"TODAY'S PICK · {it['tag']}")}
+  {_v5_story_block(d, it, True, 1.3)}
+</div></section>"""
+
+
+def _v5_news(d, chunk):
+    blocks = "".join(f'<div style="margin-top:40px;font-weight:800;font-size:{fs(30)};letter-spacing:0.04em;color:{INK};">{int(it["no"]):02d} · {esc(it["tag"])}</div>'
+                     + _v5_story_block(d, it, False) for it in chunk)
+    return f"""<section class="card story v5" style="background:{PAPER};">
+<div class="body" style="justify-content:center;">
+  {_v5_head(d, "오늘의 10가지 중", dark=False)}
+  {blocks}
+</div></section>"""
+
+
+def _v5_rest(d):
+    rows = "".join(
+        f'<div style="display:flex;gap:26px;align-items:baseline;padding:34px 0;border-bottom:1px solid rgba(255,255,255,.16);">'
+        f'<span style="flex:none;font-weight:900;font-size:{fs(54)};color:{ACC};">{r["no"]}</span>'
+        f'<span style="font-weight:700;font-size:{fs(50)};line-height:1.35;color:#FFFFFF;">{esc(r["title"])}</span></div>'
+        for r in (d.get("today10") or [])[5:])
+    return f"""<section class="card story v5" style="background:{INK};">
+<div class="body" style="justify-content:center;color:#FFFFFF;">
+  {_v5_head(d, "그리고 06~10")}
+  <div style="margin-top:30px;border-top:2px solid rgba(255,255,255,.45);">{rows}</div>
+  <div style="margin-top:44px;font-weight:700;font-size:{fs(36)};line-height:1.45;">10가지 전문·원문 링크는 뉴스레터에<br>
+    <span style="font-weight:500;color:rgba(255,255,255,.7);">왼쪽 위 프로필 → 링크에서 받아 보세요</span></div>
+</div></section>"""
+
+
+def build_briefing_v5(d, hook, font_css):
+    issues = d["card_issues"]
+    frames = ([] if hook else [reel_frames.hook(d)]) + [_v5_pick(d), _v5_news(d, issues[1:3]), _v5_news(d, issues[3:5]), _v5_rest(d)]
+    names = ([] if hook else ["hook"]) + ["pick", "news1", "news2", "rest"]
+    from .cards import V5_CSS
+    return _page(frames, font_css, reel_frames.FRAME_CSS + V5_CSS), [f"s{i}_{n}.png" for i, n in enumerate(names, 1)]
+
+
 def build_briefing(d, hook, font_css):
     """(html, 파일명 목록) — 형식 2(H PICK 이 있는) 호의 스토리 전용 화면. 형식이 맞지 않으면 ("", [])."""
+    from .cards import cards_v5
+    if cards_v5(d):   # 12/02~ 형식 3 — 캐릭터 없는 v5 문법
+        return build_briefing_v5(d, hook, font_css)
     issues = d.get("card_issues") or []
     if d.get("format") != 2 or len(issues) < 2 or not (d.get("cards") or {}).get("deep"):
         return "", []

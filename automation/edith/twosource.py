@@ -132,10 +132,10 @@ def issue_texts(d):
     out = []
     for i, it in enumerate(d.get("all_items") or []):
         texts = []
-        for k in ("title", "body", "takeaway", "insight", "next", "who", "heads", "why", "paragraphs", "checklist", "numbers", "stat", "compare", "metrics", "lead"):   # insight: 11/27~ 메일 해석 한 줄(PR #232 리뷰)
+        for k in ("title", "short", "body", "takeaway", "insight", "next", "who", "heads", "why", "paragraphs", "checklist", "numbers", "stat", "compare", "metrics", "lead"):   # short: 형식 3 목록 한 줄(PR #244 리뷰)   # insight: 11/27~ 메일 해석 한 줄(PR #232 리뷰)
             texts += _flat(k, it.get(k))
         card = cards.get(it.get("tag")) or {}
-        for k in ("headline", "body", "number", "takeaway", "metrics", "compare", "number_label", "visual", "send_to"):
+        for k in ("headline", "body", "number", "takeaway", "metrics", "compare", "number_label", "visual", "send_to", "insight", "short", "points"):   # 형식 3 카드 결론·목록·요점(PR #244 리뷰)
             texts += _flat(f"카드 {k}", card.get(k))
         if i == 0:   # 메인 이슈(H PICK)의 깊이 읽기 카드
             texts += _flat("카드 deep", extra.get("deep")) + _flat("카드 dive", extra.get("dive"))

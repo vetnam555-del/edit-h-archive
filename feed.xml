@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>매일 아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Tue, 01 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Wed, 02 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.160 데이터 덜 쓰면, 포인트가 쌓인다</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-02.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-02.html</guid>
+    <pubDate>Wed, 02 Dec 2026 08:00:00 +0900</pubDate>
+    <description>KT 냅냅 단일 요금제·네이버 멤버십 개편·11월 수출 역대 최대·유아차 오픈런·&#x27;모두의 AI&#x27; 15일 출시 외 — 오늘의 10가지</description>
+  </item>
   <item>
     <title>VOL.159 내 AI 비서, 쿠팡엔 못 들어간다?</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-01.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-01.html</guid>
     <pubDate>Sun, 01 Nov 2026 08:30:00 +0900</pubDate>
     <description>BYD 국내 2만137대·인텔 28% 폭락·아이폰 듀오 화면 교체·서울마라톤 버스 우회·샘 올트먼 방한 — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.130 코스피 3.48% 급락, 사이드카 또 울렸다고?</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-10-31.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-10-31.html</guid>
-    <pubDate>Sat, 31 Oct 2026 08:30:00 +0900</pubDate>
-    <description>코스피 3.48% 급락·장기요양보험료 월 1100원 인상·조상 땅 5만7000평·네이버 멤버십 축제·바이낸스 해킹 — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>
