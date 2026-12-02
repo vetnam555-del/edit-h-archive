@@ -1,6 +1,37 @@
 {
- "collected_at": "2026-12-02T07:07+09:00",
+ "collected_at": "2026-12-02T21:30+09:00",
  "issues": {
+  "2026-12-02": {
+   "title": "데이터 덜 쓰면, 포인트가 쌓인다",
+   "format": 3,
+   "main": 10,
+   "pick_tag": "KT 냅냅",
+   "title_style": "서술형",
+   "cover": "그림(AI)",
+   "weekday": "수",
+   "poll": false,
+   "source_mode": "fallback",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null,
+   "src": {
+    "main": 10,
+    "primary": 4,
+    "pick_primary": false,
+    "outlets": 19,
+    "wire": 14,
+    "solo": 0
+   },
+   "big": [
+    7,
+    22,
+    false
+   ]
+  },
   "2026-12-01": {
    "title": "내 AI 비서, 쿠팡엔 못 들어간다?",
    "format": 2,
@@ -375,17 +406,17 @@
   }
  },
  "instagram": {
-  "followers": 167,
-  "media": 169,
+  "followers": 168,
+  "media": 171,
   "insights": true,
   "posts": {
    "2026-11-19": {
     "likes": 1,
     "comments": 0,
-    "reach": 7,
+    "reach": 8,
     "saved": 0,
     "shares": 0,
-    "views": 17,
+    "views": 21,
     "profile_visits": 0,
     "follows": 0,
     "comic": {
@@ -507,12 +538,12 @@
     "reel_ai_x7": {
      "likes": 0,
      "comments": 0,
-     "reach": 121,
+     "reach": 123,
      "saved": 2,
      "shares": 1,
-     "views": 135,
+     "views": 138,
      "seconds": 22.7,
-     "avg_watch_s": 4.6
+     "avg_watch_s": 4.8
     },
     "comic": {
      "likes": 1,
@@ -652,7 +683,7 @@
      "reach": 204,
      "saved": 1,
      "shares": 1,
-     "views": 236,
+     "views": 238,
      "seconds": 22.0,
      "avg_watch_s": 5.9
     },
@@ -670,10 +701,10 @@
    "2026-11-28": {
     "likes": 0,
     "comments": 0,
-    "reach": 6,
+    "reach": 7,
     "saved": 0,
     "shares": 0,
-    "views": 14,
+    "views": 16,
     "profile_visits": 0,
     "follows": 0,
     "story": {
@@ -691,10 +722,10 @@
    "2026-11-29": {
     "likes": 0,
     "comments": 0,
-    "reach": 2,
+    "reach": 5,
     "saved": 0,
     "shares": 0,
-    "views": 9,
+    "views": 12,
     "profile_visits": 0,
     "follows": 0,
     "story": {
@@ -710,12 +741,12 @@
     }
    },
    "2026-12-01": {
-    "likes": 0,
+    "likes": 1,
     "comments": 0,
-    "reach": 4,
+    "reach": 6,
     "saved": 0,
     "shares": 0,
-    "views": 12,
+    "views": 16,
     "profile_visits": 0,
     "follows": 0,
     "story": {
@@ -729,16 +760,38 @@
       10
      ]
     }
+   },
+   "2026-12-02": {
+    "likes": 2,
+    "comments": 0,
+    "reach": 51,
+    "saved": 0,
+    "shares": 1,
+    "views": 96,
+    "profile_visits": 9,
+    "follows": 0,
+    "story": {
+     "reach": 9,
+     "views": 14,
+     "replies": 0,
+     "frames": [
+      9,
+      9,
+      9,
+      8,
+      7
+     ]
+    }
    }
   },
   "weekly": {
    "2026-11-27": {
     "likes": 0,
     "comments": 0,
-    "reach": 5,
+    "reach": 6,
     "saved": 0,
     "shares": 0,
-    "views": 12
+    "views": 13
    },
    "2026-11-20": {
     "likes": 2,
@@ -760,14 +813,14 @@
   "account": {
    "days": 7,
    "reach": {
-    "FOLLOWER": 31,
-    "NON_FOLLOWER": 308
+    "NON_FOLLOWER": 205,
+    "FOLLOWER": 27
    },
    "follows_and_unfollows": {
-    "FOLLOWER": 2,
+    "FOLLOWER": 1,
     "NON_FOLLOWER": 0
    },
-   "accounts_engaged": 4
+   "accounts_engaged": 5
   }
  },
  "mail": {
@@ -783,7 +836,8 @@
    "2026-11-27": 0,
    "2026-11-28": 0,
    "2026-11-29": 0,
-   "2026-12-01": 0
+   "2026-12-01": 0,
+   "2026-12-02": 0
   },
   "signups_14d": 0,
   "unsubs_14d": 0,
