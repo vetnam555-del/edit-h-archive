@@ -41,6 +41,12 @@ FEEDS = [
     ("지디넷코리아", "https://zdnet.co.kr/feed", "IT·플랫폼"),
     ("벤처스퀘어", "https://www.venturesquare.net/feed", "스타트업"),
     ("한국경제 라이프", "https://www.hankyung.com/feed/life", "생활·문화"),
+    # 2026-12-02 운영자 '절대 안장출근길과 비교했을 때 부족하거나 지면 안 된다' — 안장이 자주 고르는 IT·마케팅 전문지를 더한다(이 환경에서 열리는 것만)
+    ("더피알", "https://www.the-pr.co.kr/rss/allArticle.xml", "광고·마케팅"),
+    ("전자신문", "https://rss.etnews.com/Section901.xml", "IT·유통"),
+    ("아이뉴스24", "https://rss.inews24.com/rss/news_it.xml", "IT·플랫폼"),
+    ("테크M", "https://www.techm.kr/rss/allArticle.xml", "IT·플랫폼"),
+    ("이코노믹리뷰", "https://www.econovill.com/rss/allArticle.xml", "산업·유통"),
 ]
 HT = "{https://trends.google.com/trending/rss}"
 
@@ -125,9 +131,9 @@ def collect(hours=36, get=_get, now=None):
 
 
 TREND_FROM = "2026-12-01"   # 이 날 호부터 빌드가 '업계지·트렌드 매체 소재'와 '한 매체 쏠림'을 센다(경고)
-TRADE_HOSTS = ("madtimes.org", "madtimes.co.kr", "mobiinside.co.kr", "opensurvey.co.kr", "foodbank.co.kr", "thinkfood.co.kr",
+TRADE_HOSTS = ("the-pr.co.kr", "etnews.com", "inews24.com", "techm.kr", "econovill.com", "madtimes.org", "madtimes.co.kr", "mobiinside.co.kr", "opensurvey.co.kr", "foodbank.co.kr", "thinkfood.co.kr",
                "digitaltoday.co.kr", "bloter.net", "zdnet.co.kr", "venturesquare.net")
-TRADE_NAMES = ("매드타임스", "모비인사이드", "오픈서베이", "식품외식경제", "싱크푸드", "식품음료신문", "디지털투데이", "블로터",
+TRADE_NAMES = ("더피알", "전자신문", "아이뉴스24", "테크M", "이코노믹리뷰", "매드타임스", "모비인사이드", "오픈서베이", "식품외식경제", "싱크푸드", "식품음료신문", "디지털투데이", "블로터",
                "지디넷", "ZDNet", "벤처스퀘어")
 
 
