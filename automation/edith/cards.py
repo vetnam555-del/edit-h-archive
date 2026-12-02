@@ -1669,9 +1669,12 @@ def v5_deep(d):
         lower = v5_chart(deep["chart"])
     else:
         nums = big.get("numbers") or []
+        # 세 칸 숫자를 같은 크기로(12/02 첫 호 — '1000P' 만 커서 들쭉날쭉) — 가장 긴 값에 맞춘다
+        num_px = min((_fit(n["value"], 84, 860 // max(len(nums), 1), 40) for n in nums), default=84)
+        same = str(d.get("date", ""))[:10] >= "2026-12-03"   # 12/02 호(기록)는 칸마다 따로 맞춘 그대로
         lower = (f'<div style="display:grid;grid-template-columns:repeat({len(nums)},1fr);gap:28px;">' + "".join(
             f'<div style="border-top:3px solid {ACC if i == 0 else "rgba(255,255,255,.35)"};padding-top:20px;min-width:0;">'
-            f'<div style="font-weight:900;font-size:{fs(_fit(n["value"], 84, 860 // max(len(nums), 1), 40))};color:#FFFFFF;letter-spacing:-0.04em;white-space:nowrap;">{esc(n["value"])}</div>'
+            f'<div style="font-weight:900;font-size:{fs(num_px if same else _fit(n["value"], 84, 860 // max(len(nums), 1), 40))};color:#FFFFFF;letter-spacing:-0.04em;white-space:nowrap;">{esc(n["value"])}</div>'
             f'<div style="font-weight:600;font-size:{fs(28)};line-height:1.35;color:rgba(255,255,255,.7);margin-top:10px;">{(plain(n["label"]))}</div></div>'
             for i, n in enumerate(nums)) + "</div>")
     first = d["card_issues"][0]

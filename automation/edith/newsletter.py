@@ -502,11 +502,23 @@ def _note(d, site=None):
     return f'\n<tr><td class="px" style="padding:0 36px;">{head}\n  {lead}\n  {todo + chr(10) + "  " if todo else ""}{today}\n  {obs}</td></tr>'
 
 
-def _numbers(nums):
+NUM_FIT_FROM = "2026-12-03"   # 이 날짜 호부터 — 지난 호를 다시 빌드하면 예전 그대로(기록)
+
+
+def _num_px(nums, date=""):
+    """'숫자로 보면' 칸 숫자 크기 — 세 칸이 같은 크기, 긴 값('5만5000원' 6자)이 휴대폰 칸을 꽉 채우지 않게(12/02 첫 호 점검)."""
+    if str(date)[:10] < NUM_FIT_FROM:
+        return 22
+    longest = max((len(str(n.get("value") or "")) for n in nums), default=0)
+    return 22 if longest <= 5 else 19 if longest <= 6 else 17
+
+
+def _numbers(nums, date=""):
+    nowrap = "white-space:nowrap;" if str(date)[:10] >= NUM_FIT_FROM else ""
     cells = "".join(
         (f'<td style="width:8px;font-size:0;line-height:0;">&nbsp;</td>' if i else "")
         + f'<td valign="top" style="background:{BOX};border-radius:12px;padding:14px 8px;text-align:center;">'
-        + _div(f"font-size:22px;font-weight:800;line-height:1.1;color:{INK};", esc(n["value"]), True)
+        + _div(f"font-size:{_num_px(nums, date)}px;font-weight:800;line-height:1.1;color:{INK};{nowrap}", esc(n["value"]), True)
         + _div(f"font-size:12px;font-weight:400;line-height:1.4;color:{MUTED};margin-top:6px;", esc(n["label"]), True) + "</td>"
         for i, n in enumerate(nums))
     return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;table-layout:fixed;"><tr>{cells}</tr></table>'
@@ -883,7 +895,7 @@ def _pick(d):
   <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin-top:22px;"><tr><td class="stat" style="background:{HL};padding:4px 14px;font-family:{F};font-size:44px;font-weight:800;line-height:1.1;color:{INK};">{esc(st['value'])}<span style="font-size:24px;">{esc(st.get('unit', ''))}</span></td></tr></table>
   {_div(f"font-size:12.5px;font-weight:400;line-height:1.6;color:{MUTED};margin-top:8px;", esc(plain(st['caption'])), True)}
   {_label("숫자로 보면")}
-  {_numbers(b["numbers"])}
+  {_numbers(b["numbers"], d.get("date", ""))}
   {_chart_block(chart) if chart else ""}
   {_label(_head(d, "why", "왜 중요해?"))}
   {why}
