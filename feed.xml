@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>매일 아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Wed, 02 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Thu, 03 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.161 평생 아침은 맥도날드, 버핏이 떠났다</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-03.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-03.html</guid>
+    <pubDate>Thu, 03 Dec 2026 08:00:00 +0900</pubDate>
+    <description>버핏 별세·&#x27;무늬만 고정금리&#x27; 재산정·카톡 장보기·AI 비서 결제·11월 물가 외 — 오늘의 10가지</description>
+  </item>
   <item>
     <title>VOL.160 데이터 덜 쓰면, 포인트가 쌓인다</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-02.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-02.html</guid>
     <pubDate>Mon, 02 Nov 2026 08:30:00 +0900</pubDate>
     <description>일본 면세 공항 환급으로·10월 수출 1153억 달러·자이 아파트 정보 유출·쿠팡 로켓나우·10월부터 크리스마스 — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.131 BYD 9개월 2만 대, 중국차가 일본차 제쳤다고?</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-11-01.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-01.html</guid>
-    <pubDate>Sun, 01 Nov 2026 08:30:00 +0900</pubDate>
-    <description>BYD 국내 2만137대·인텔 28% 폭락·아이폰 듀오 화면 교체·서울마라톤 버스 우회·샘 올트먼 방한 — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>
