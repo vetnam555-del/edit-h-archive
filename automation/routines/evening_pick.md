@@ -1,0 +1,35 @@
+# 18:30 저녁 게시 — '↗ 지금 뜨는 것' / '● 놓치면 안 될 것' (매일, 2026-12-03~ 2주 시험 — 판정 12/17)
+
+운영자 12/02: 아침 호 말고 하루 한 번 더 인스타에 — 평소엔 '지금 뜨는 것'(오늘 뜬 트렌드 하나), 큰 소식이 있는 날만 '놓치면 안 될 것'('특보' 말고 이 이름).
+하루 **한 번**, **인스타에만**(메일 안 보냄). 시안 `automation/reviews/2026-12-02-flash/sample_evening_both.jpg`, 견본 원고 `automation/examples/evening.json`.
+지켜보는 사람이 없으니 질문하지 말고 끝까지 한다. 40분 안(19:10 전 게시 목표, 19:40 넘으면 그날은 쉰다).
+
+0. 한 줄씩 따로: `git fetch origin main` → `git checkout main` → `git pull --ff-only origin main`. 날짜는 오늘(KST).
+   **쉬는 날**: 금요일(18:00 주간 특집이 나간다) · 오늘 정규 호가 예비 호(`"rewind": true`)인 날 · `instagram/{날짜}-evening/` 이 이미 있는 날(다른 실행이 함).
+1. **고르기(10분)** — `python3 automation/fetch_headlines.py` · `python3 automation/fetch_trends.py --hours 14` · 오늘 `content/{날짜}.json` 의 10가지.
+   - **놓치면 안 될 것**: 아래 셋 중 **둘 이상**인 소식이 있으면 그것(`kind: "mustknow"`).
+     ① 여러 언론이 크게 다룸(큰 소식 섹션 관련 기사 50건 이상 또는 '많이 본' 3곳 이상) ② 독자 지갑·일상에 오늘·내일 바로 닿음(금리·환율 급변·요금·세금·
+     서비스 장애/종료·큰 시행) ③ 오늘 아침 10가지 소식의 큰 새 국면. 사건·사고·정치 다툼만인 소식은 고르지 않는다(지갑·일과 닿는 갈래로 풀 수 있을 때만).
+   - 없으면 **지금 뜨는 것**(`kind: "trend"`): 업계지·구글 급상승 검색어·생활 기사에서 '요즘 이게 왜 뜨지?' 할 소비·문화·플랫폼·마케팅 트렌드 하나.
+     숫자 3개를 댈 수 있어야 한다. 오늘 아침 10가지·최근 7일 저녁 게시와 겹치지 않게. 연예인 사생활·사건은 뺀다.
+   - 고를 게 없으면(숫자 3개를 출처 2곳으로 못 맞춤) **쉬는 게 낫다** — 한 줄 보고하고 끝.
+2. **확인(10분)** — 원 기사를 `python3 automation/read_article.py <주소>` 로 읽는다. 카드에 쓰는 숫자·날짜·이름은 **서로 다른 매체 2곳**에서 같은 값을 직접 찾은 것만
+   (RUNBOOK 1-3 그대로, 통신사 2건으로 채우지 않음). 확인 못 한 건 쓰지 않는다. 출처는 `sources` 에 주소와 함께.
+3. **그림(5분)** — 힉스필드 `balance` → `python3 automation/higgsfield_budget.py check 0.15 --balance <잔액>`(✗ 이면 `assets/photos/library.json` 의 맞는 사진, 없으면 쉰다).
+   `z_image`, `aspect_ratio "3:4"` 1장 — RUNBOOK '사진 5장'의 AI 장면 기준 그대로(소식을 비유한 재치 있는 장면 하나, 주인공은 위쪽 2/3, 화면이 주인공인 기기 피하기,
+   "no text, no logos, no brand names, no identifiable faces"). 실존 인물(부고 포함)은 그리지 않고 사물·장소로 표현한다(예: 빈 안락의자에 신문과 안경).
+   받은 그림을 Read 로 보고, 1초에 무슨 소식인지 안 읽히면 한 번만 다시(0.15). `ffmpeg -loglevel error -i 받은.png -q:v 3 assets/photos/{날짜}-evening.jpg`,
+   `add 0.15 "{날짜} 저녁 게시 그림 — 무엇"`(두 번 만들었으면 0.3).
+4. **원고·카드(10분)** — `automation/evening/{날짜}.json` 을 견본(`automation/examples/evening.json`) 꼴로 쓰고(`_comment` 빼고)
+   `python3 automation/evening_cards.py automation/evening/{날짜}.json` — 0 이면 `instagram/{날짜}-evening/` 에 카드 3장·캡션·첫 댓글·대체 텍스트가 생긴다(2 면 고쳐서 다시).
+   만든 3장을 ffmpeg 로 가로로 붙여 Read — 글자 잘림·넘침·그림이 제목 띠에 가림이 있으면 고친다. 문구 규칙: 아침 카드와 같다(과장·낚시 금지, 원문에 없는 숫자 금지,
+   '저장' 권유 금지). '놓치면 안 될 것' 3장 째 결론은 '지금 할 수 있는 한 가지'나 '내일 아침 8시에 이어서'.
+5. **올리기** — `git add automation/evening/{날짜}.json instagram/{날짜}-evening assets/photos/{날짜}-evening.jpg automation/credits/higgsfield.jsonl`
+   → `git commit -m "Evening post {날짜} ({kind}) — {topic}"` → `git push origin HEAD:main`(거절되면 `git pull --rebase origin main` 후 다시).
+   GitHub Pages 가 그림을 올릴 때까지 기다린다: `https://vetnam555-del.github.io/edit-h-archive/instagram/{날짜}-evening/ig/01_edit_h_{날짜}-evening.jpg` 가 200 이 될 때까지
+   20초마다(최대 10분). 그다음 `gh api -X POST repos/vetnam555-del/edit-h-archive/actions/workflows/post-instagram.yml/dispatches -f ref=main
+   -f inputs[mode]=post -f inputs[key]={날짜}-evening -f inputs[only]=carousel`. 실행이 끝나면(최대 20분) `automation/ig_posted/{날짜}-evening.json` 의 permalink 를 확인.
+6. **보고** — PushNotification 한 줄: `저녁 게시: {지금 뜨는 것|놓치면 안 될 것} — {topic} {permalink}` (쉬었으면 이유). 마지막 답도 같은 줄 + 출처 2곳.
+
+지킬 것: 06:30~08:00 이 아니어도 다른 루틴과 겹치지 않게 이 일만 한다. 발송·게시 경로 코드(post_instagram·워크플로)는 고치지 않는다(문제는 learnings '시스템 개선 요청').
+비밀값을 출력하지 않는다. 커밋에 AI 모델 이름을 쓰지 않는다.

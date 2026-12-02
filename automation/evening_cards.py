@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""저녁 게시 카드 3장 — '↗ 지금 뜨는 것'(평소) · '● 놓치면 안 될 것'(큰 소식 날) (2026-12-03~, routines/evening_pick.md).
+
+2026-12-02 운영자: 아침 호 말고 하루 한 번 더 — '지금 뜨는 것'(추천안) + 큰 소식 날은 '놓치면 안 될 것'('특보' 말고 이 이름 — 운영자 12/02).
+시안: automation/reviews/2026-12-02-flash/sample_evening_both.jpg. 카드 v5(아침 카드)와 같은 글꼴·색·머리줄 문법.
+
+  python3 automation/evening_cards.py automation/evening/{날짜}.json          # 검사 + 카드 3장 + 캡션·첫 댓글·대체 텍스트
+  python3 automation/evening_cards.py automation/evening/{날짜}.json --check  # 검사만
+
+원고(JSON) — 견본 automation/examples/evening.json:
+  date · kind("trend"|"mustknow") · topic · cover{title[2줄], mark(둘째 줄에서 주황으로 칠할 말, 선택), sub, photo, credit, focus}
+  · numbers{label, headline, items[3]{value,label}} · why{label, headline, mark, body, conclusion}
+  · sources[{name,url,date}] (서로 다른 매체 2곳 이상) · caption{hook, body, question, tags[]}
+결과: instagram/{날짜}-evening/(ig/*.jpg · caption.txt · first_comment.txt · alt_text.json) — post-instagram.yml 을 key={날짜}-evening, only=carousel 로 올린다.
+종료 코드: 0 성공 · 2 원고 문제(고쳐서 다시).
+"""
+import argparse
+import html
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from edith.common import AUTOMATION, ROOT, cover_photo_problem, parse_date  # noqa: E402
+
+KINDS = {"trend": "↗ 지금 뜨는 것", "mustknow": "● 놓치면 안 될 것"}
+FOOT = {"trend": "↗ 지금 뜨는 것 — EDIT H 가 저녁마다 오늘 뜬 트렌드 하나를 골라 드려요.",
+        "mustknow": "● 놓치면 안 될 것 — 오늘 꼭 알아 둘 큰 소식을 EDIT H 가 정리했어요."}
+WEEK = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+LIMITS = {"cover.title": 13, "cover.sub": 46, "numbers.headline": 30, "numbers.value": 9, "numbers.label": 30,
+          "why.headline": 16, "why.mark": 12, "why.body": 130, "why.conclusion": 38}
+
+
+class EveningError(Exception):
+    pass
+
+
+def esc(s):
+    return html.escape(str(s or ""), quote=False)
+
+
+def check(d):
+    """원고 검사 — 문제 목록(비면 통과)."""
+    p = []
+    if d.get("kind") not in KINDS:
+        p.append(f"kind 는 {list(KINDS)} 중 하나")
+    try:
+        parse_date(str(d.get("date", "")))
+    except Exception:   # noqa: BLE001
+        p.append("date 는 YYYY-MM-DD")
+    cov = d.get("cover") or {}
+    lines = cov.get("title") or []
+    if len(lines) != 2:
+        p.append("cover.title 은 두 줄(목록 2개)")
+    for ln in lines:
+        if len(ln) > LIMITS["cover.title"]:
+            p.append(f"cover.title 한 줄 '{ln}' {len(ln)}자 — {LIMITS['cover.title']}자 안")
+    if not cov.get("sub") or len(cov["sub"]) > LIMITS["cover.sub"]:
+        p.append(f"cover.sub 1~{LIMITS['cover.sub']}자")
+    photo = cov.get("photo")
+    if not photo or not (ROOT / photo).exists():
+        p.append(f"cover.photo 파일이 없어요({photo})")
+    else:
+        prob = cover_photo_problem(photo)
+        if prob:
+            p.append(prob)
+    if not cov.get("credit"):
+        p.append("cover.credit(사진·이미지 출처)이 없어요")
+    nums = d.get("numbers") or {}
+    items = nums.get("items") or []
+    if len(items) != 3:
+        p.append("numbers.items 는 정확히 3개")
+    for it in items:
+        if not it.get("value") or len(it["value"]) > LIMITS["numbers.value"]:
+            p.append(f"numbers 값 '{it.get('value')}' 1~{LIMITS['numbers.value']}자")
+        if not it.get("label") or len(it["label"]) > LIMITS["numbers.label"]:
+            p.append(f"numbers 설명 '{it.get('label')}' 1~{LIMITS['numbers.label']}자")
+    if not nums.get("headline") or len(nums["headline"].replace("\n", "")) > LIMITS["numbers.headline"]:
+        p.append(f"numbers.headline 1~{LIMITS['numbers.headline']}자")
+    why = d.get("why") or {}
+    for k in ("headline", "mark", "body", "conclusion"):
+        v = str(why.get(k) or "")
+        if not v or len(v) > LIMITS[f"why.{k}"]:
+            p.append(f"why.{k} 1~{LIMITS[f'why.{k}']}자 (지금 {len(v)}자)")
+    names = {str(s.get("name") or "").strip() for s in d.get("sources") or []} - {""}
+    if len(names) < 2:
+        p.append("sources 는 서로 다른 매체 2곳 이상(RUNBOOK 1-3 — 숫자는 두 곳에서 같은 값을 확인한 것만)")
+    for s in d.get("sources") or []:
+        if not str(s.get("url") or "").startswith("http"):
+            p.append(f"sources '{s.get('name')}' 원 기사 주소(url)가 없어요")
+    cap = d.get("caption") or {}
+    if not cap.get("hook") or not cap.get("body"):
+        p.append("caption.hook·body 가 필요해요")
+    if "저장" in " ".join(str(v) for v in cap.values()):
+        p.append("캡션에 '저장' 권유를 쓰지 않아요(아침 캡션과 같은 규칙)")
+    return p
+
+
+def _head(d, n, dark=True):
+    from edith.cards import ACC, INK
+    c = "#FFFFFF" if dark else INK
+    rule = "rgba(255,255,255,.45)" if dark else "rgba(13,12,10,.35)"
+    day = parse_date(d["date"])
+    return (f'<div class="a" style="left:64px;right:64px;top:44px;display:flex;align-items:center;justify-content:space-between;'
+            f'padding-bottom:18px;border-bottom:1.5px solid {rule};z-index:5;">'
+            f'<div style="font-weight:900;font-size:36px;color:{c};">EDIT H<span style="color:{ACC};">.</span>'
+            f'<span style="margin-left:16px;font-weight:800;font-size:28px;color:{ACC};letter-spacing:0.02em;">{KINDS[d["kind"]]}</span></div>'
+            f'<div style="font-weight:700;font-size:26px;color:{c};opacity:.85;">{day.month:02d}.{day.day:02d} {WEEK[day.weekday()]} · {n}/3</div></div>')
+
+
+def _src_line(d):
+    names = []
+    for s in d["sources"]:
+        if s["name"] not in names:
+            names.append(s["name"])
+    dates = sorted({str(s.get("date") or "") for s in d["sources"]} - {""})
+    when = (dates[0] if len(dates) == 1 else f"{dates[0]}~{dates[-1].split('.')[-1]}") if dates else ""
+    return "출처 · " + " · ".join(names) + (f" {when}" if when else "")
+
+
+def build_html(d):
+    from edith.cards import ACC, CSS, INK, V5_CSS, height_css
+    from edith.fonts import font_css
+    paper = "#F5F1E8"
+    cov, nums, why = d["cover"], d["numbers"], d["why"]
+    src = esc(_src_line(d))
+    photo = (ROOT / cov["photo"]).resolve().as_uri()
+    l1, l2 = (esc(x) for x in cov["title"])
+    if cov.get("mark") and esc(cov["mark"]) in l2:
+        l2 = l2.replace(esc(cov["mark"]), f'<span style="color:{ACC};">{esc(cov["mark"])}</span>', 1)
+    c1 = f'''<section class="card v5" style="background:{INK};">
+<div class="a" style="inset:0;background:url('{photo}') {esc(cov.get("focus") or "center 30%")}/cover no-repeat;"></div>
+<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(13,12,10,.6) 0%,rgba(13,12,10,.05) 22%,rgba(13,12,10,.35) 52%,rgba(13,12,10,.93) 100%);"></div>
+{_head(d, 1)}
+<div class="body" style="justify-content:flex-end;padding:0 64px 150px;z-index:2;">
+ <div><span class="bar" style="background:{INK};color:#fff;font-size:86px;">{l1}</span><br><span class="bar" style="background:#fff;color:{INK};font-size:86px;">{l2}</span></div>
+ <div style="margin-top:28px;font-weight:700;font-size:38px;line-height:1.45;color:#fff;">{esc(cov["sub"])}</div>
+</div>
+<div class="a credit" style="right:64px;bottom:46px;font-size:20px;color:rgba(255,255,255,.6);z-index:5;">{esc(cov["credit"])}</div>
+<div class="a" style="left:64px;bottom:46px;font-weight:600;font-size:24px;color:rgba(255,255,255,.6);z-index:5;">{src}</div></section>'''
+    rows = "".join(
+        f'<div style="display:flex;align-items:baseline;gap:34px;border-top:2px solid rgba(255,255,255,.22);padding:34px 0;">'
+        f'<div style="flex:none;width:330px;font-weight:900;font-size:{96 if len(it["value"]) <= 6 else 78}px;color:{ACC if i == 0 else "#fff"};letter-spacing:-0.04em;line-height:1;white-space:nowrap;">{esc(it["value"])}</div>'
+        f'<div style="font-weight:700;font-size:36px;line-height:1.4;color:rgba(255,255,255,.85);">{esc(it["label"])}</div></div>'
+        for i, it in enumerate(nums["items"]))
+    c2 = f'''<section class="card v5" style="background:{INK};">{_head(d, 2)}
+<div class="body" style="justify-content:center;padding:150px 64px 120px;color:#fff;">
+ <div style="font-weight:800;font-size:32px;color:{ACC};">● {esc(nums.get("label") or "숫자로 보면")}</div>
+ <div style="margin-top:18px;font-weight:900;font-size:66px;line-height:1.25;letter-spacing:-0.04em;">{esc(nums["headline"]).replace(chr(10), "<br>")}</div>
+ <div style="margin-top:46px;">{rows}</div>
+</div><div class="a" style="left:64px;bottom:46px;font-weight:600;font-size:24px;color:rgba(255,255,255,.6);">{src}</div></section>'''
+    c3 = f'''<section class="card v5" style="background:{paper};">{_head(d, 3, dark=False)}
+<div class="body" style="justify-content:center;padding:150px 64px 120px;color:{INK};">
+ <div style="font-weight:800;font-size:32px;color:{ACC};">● {esc(why.get("label") or ("왜 뜨나" if d["kind"] == "trend" else "그래서 뭐가 달라지나"))}</div>
+ <div style="margin-top:18px;font-weight:900;font-size:66px;line-height:1.28;letter-spacing:-0.04em;">{esc(why["headline"])}<br><span style="background:{ACC};color:#fff;padding:0 12px;">{esc(why["mark"])}</span></div>
+ <div style="margin-top:38px;font-weight:600;font-size:37px;line-height:1.55;color:#3A372F;">{esc(why["body"])}</div>
+ <div style="margin-top:44px;border-left:8px solid {ACC};padding-left:26px;font-weight:800;font-size:40px;line-height:1.4;">{esc(why["conclusion"])}</div>
+ <div style="margin-top:48px;background:{INK};color:#fff;border-radius:999px;padding:26px 0;text-align:center;font-weight:900;font-size:36px;">팔로우하고 아침 10가지 받기</div>
+</div><div class="a" style="left:64px;bottom:46px;font-weight:600;font-size:24px;color:rgba(13,12,10,.5);">{src}</div></section>'''
+    return (f"<!DOCTYPE html><html lang='ko'><head><meta charset='UTF-8'><style>{font_css()}\n{CSS}\n{height_css(d['date'])}\n{V5_CSS}"
+            f"</style></head><body>{c1}{c2}{c3}</body></html>")
+
+
+def texts(d):
+    """(caption, first_comment, alt_text dict) — 파일 이름은 01~03_edit_h_{날짜}-evening.jpg."""
+    key = f"{d['date']}-evening"
+    cap = d["caption"]
+    tags = " ".join("#" + t.lstrip("#") for t in (cap.get("tags") or [])[:5] + ["EDITH"])
+    parts = [cap["hook"].strip(), cap["body"].strip()]
+    if cap.get("question"):
+        parts.append(cap["question"].strip())
+    parts += [FOOT[d["kind"]] + "\n매일 아침 8시 10가지 소식은 프로필 링크의 뉴스레터에서.", tags]
+    first = "출처예요\n" + "\n".join(f"{s['name']} {s.get('date', '')} — {s['url']}".strip() for s in d["sources"])
+    names = [f"0{i}_edit_h_{key}.jpg" for i in (1, 2, 3)]
+    cov, nums, why = d["cover"], d["numbers"], d["why"]
+    alt = {
+        names[0]: f"표지: {' '.join(cov['title'])}. {cov['sub']}. ({cov['credit']})",
+        names[1]: f"{nums.get('label') or '숫자로 보면'}: " + ", ".join(f"{i['value']} — {i['label']}" for i in nums["items"]),
+        names[2]: f"{why.get('label') or ''}: {why['headline']} {why['mark']}. {why['body']} {why['conclusion']}",
+    }
+    return "\n\n".join(parts) + "\n", first + "\n", alt
+
+
+def build(d, out_root=None):
+    probs = check(d)
+    if probs:
+        raise EveningError("\n".join(probs))
+    key = f"{d['date']}-evening"
+    out = (out_root or ROOT / "instagram") / key
+    jdir = out / "ig"
+    jdir.mkdir(parents=True, exist_ok=True)
+    pngs = [f"0{i}_edit_h_{key}.png" for i in (1, 2, 3)]
+    with tempfile.TemporaryDirectory() as tmp:
+        hp = Path(tmp) / "evening.html"
+        hp.write_text(build_html(d), encoding="utf-8")
+        r = subprocess.run(["node", str(AUTOMATION / "render_cards.cjs"), str(hp), tmp, f"--jpeg-dir={jdir}", *pngs],
+                           capture_output=True, text=True)
+    if r.returncode != 0:
+        raise EveningError(f"카드 렌더링 실패:\n{r.stderr[-1500:]}")
+    report = json.loads(r.stdout.strip().splitlines()[-1])
+    if "Pretendard" not in set(report.get("fontsLoaded") or []):
+        raise EveningError("Pretendard 글꼴이 로드되지 않았어요 — 대체 글꼴로 찍혔을 수 있어요")
+    cap, first, alt = texts(d)
+    (out / "caption.txt").write_text(cap, encoding="utf-8")
+    (out / "first_comment.txt").write_text(first, encoding="utf-8")
+    (out / "alt_text.json").write_text(json.dumps(alt, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return out, report
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="저녁 게시 카드 3장")
+    ap.add_argument("content")
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args(argv)
+    d = json.loads(Path(a.content).read_text(encoding="utf-8"))
+    probs = check(d)
+    if probs:
+        print("✗ 원고 문제 — 고쳐서 다시:\n  " + "\n  ".join(probs))
+        return 2
+    if a.check:
+        print("✓ 원고 검사 통과")
+        return 0
+    try:
+        out, report = build(d)
+    except EveningError as e:
+        print(f"✗ {e}")
+        return 2
+    over = [c for c in report.get("cards", []) if c.get("overflow")]
+    print(f"✓ {out.relative_to(ROOT)} — 카드 3장·캡션·첫 댓글·대체 텍스트" + (f" (넘침 경고 {len(over)}장 — 눈으로 확인)" if over else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

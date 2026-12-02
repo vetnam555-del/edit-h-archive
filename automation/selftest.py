@@ -1036,6 +1036,28 @@ def t_codex_fallback():
     return "시작 판단 7가지·표시·회고·허용 경로·워크플로 연결·중복 Claude 제작 막기"
 
 
+def t_evening_cards():
+    """2026-12-03~ 저녁 게시('지금 뜨는 것'·'놓치면 안 될 것') — 견본 원고 검사 통과·카드 HTML·캡션, 출처 1곳·저장 권유는 막는다."""
+    import evening_cards as ec
+    d = json.loads((ROOT / "automation" / "examples" / "evening.json").read_text(encoding="utf-8"))
+    expect(ec.check(d) == [], f"견본 원고가 검사에 걸린다: {ec.check(d)}")
+    page = ec.build_html(d)
+    expect(page.count('class="card v5"') == 3 and "지금 뜨는 것" in page and "팔로우하고 아침 10가지 받기" in page and "mascot" not in page,
+           "카드 3장·머리줄 이름·팔로우 버튼이 없거나 캐릭터가 들어갔다")
+    cap, first, alt = ec.texts(d)
+    expect("저장" not in cap and "#EDITH" in cap and first.count("http") == 3 and len(alt) == 3, "캡션·첫 댓글(출처 주소)·대체 텍스트가 이상하다")
+    one = json.loads(json.dumps(d))
+    one["sources"] = one["sources"][:1]
+    expect(any("2곳" in x for x in ec.check(one)), "출처 한 곳뿐인데 막지 않는다")
+    must = json.loads(json.dumps(d))
+    must["kind"] = "mustknow"
+    must["caption"]["body"] += " 저장해 두세요"
+    expect("놓치면 안 될 것" in ec.build_html(must) and any("저장" in x for x in ec.check(must)), "'놓치면 안 될 것' 머리줄 또는 저장 권유 막기가 없다")
+    routine = (ROOT / "automation" / "routines" / "evening_pick.md").read_text(encoding="utf-8")
+    expect("evening_cards.py" in routine and "only]=carousel" in routine and "금요일" in routine, "저녁 루틴 지시 파일이 도구·게시·쉬는 날을 말하지 않는다")
+    return "견본 통과·카드 3장·출처 2곳·저장 권유 막기·놓치면 안 될 것 머리줄"
+
+
 def t_poll_paused():
     """월요일 투표는 2026-10-19 부터 쉰다(세 번 모두 참여 0명) — poll_due 를 내지 않고, 원고의 poll 은 빌드가 막는다."""
     import check_today
@@ -4840,6 +4862,7 @@ def main():
     check("큰 소식·놓침 비교·출처 품질(2026-10-23~)", t_headlines)
     check("AGENTS.md(GPT 인수인계)가 가리키는 파일", t_agents_doc)
     check("Codex 자동 대체(Claude 가 멈춘 날)", t_codex_fallback)
+    check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("같은 회사·주제 두 칸(2026-10-19~)", t_repeat_check)
     check("오늘 챙길 것", t_todo_box)
     check("오늘 할 일(check_today)", t_check_today)
