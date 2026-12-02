@@ -56,6 +56,24 @@ def small_text_notes(card_report, date):
             for c in card_report if (c.get("minFont") or {}).get("px", 99) < cards.SMALL_TEXT_WARN]
 
 
+def make_mail_hero(d, out_dir):
+    """메일 맨 위 표지 그림(12/03~, newsletter.NL_NOMASCOT_FROM) — 표지 사진을 가로(1080×640)로 잘라 instagram/{날짜}/mail_hero.jpg.
+    세로 위치는 cards.cover.focus 의 % (없으면 30%). ffmpeg 가 없거나 실패하면 그림 없이 간다(메일은 그대로 나간다)."""
+    import re as _re
+    import shutil
+    cov = (d.get("cards") or {}).get("cover") or {}
+    photo = cov.get("photo")
+    dst = out_dir / "mail_hero.jpg"
+    if not (photo and str(d["date"]) >= newsletter.NL_NOMASCOT_FROM and shutil.which("ffmpeg") and (ROOT / photo).exists()):
+        return None
+    m = _re.search(r"(\d+)%\s*$", str(cov.get("focus") or ""))
+    f = min(max(int(m.group(1)) / 100 if m else 0.3, 0), 1)
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(ROOT / photo), "-vf",
+                        f"crop=iw:'min(ih,iw*0.5926)':0:'(ih-min(ih,iw*0.5926))*{f}',scale=1080:640", "-q:v", "4", str(dst)],
+                       capture_output=True, text=True)
+    return dst if r.returncode == 0 and dst.exists() else None
+
+
 def render_reel_frames(d, out_dir):
     """세로 전용 릴스 프레임(1080×1920 JPEG) → instagram/{날짜}/reel_frames/. make_reel.py 가 있으면 이걸로 릴스를 만든다.
     형식 2(H PICK) 데일리 호만. 실패해도 발행은 막지 않는다(릴스는 예전 카드 방식으로 만들어진다)."""
@@ -330,6 +348,8 @@ def main():
 
     # 뉴스레터 프로필의 'N장 카드뉴스'는 이슈 카드 수(표지·마무리 제외, VOL.092 와 같은 기준)
     n_issue_cards = len(d["card_issues"]) if files else 0
+    if not args.no_cards and make_mail_hero(d, ROOT / "instagram" / args.date):
+        print(f"  메일 표지 그림 instagram/{args.date}/mail_hero.jpg")
     (ROOT / f"{args.date}.html").write_text(newsletter.render(d, site_url, n_issue_cards), encoding="utf-8")
     if d.get("quiz"):   # 금요일 '이번 주 퀴즈' 웹 화면(메일 1번 문제 버튼이 여기로 온다)
         from edith import quiz as quiz_mod

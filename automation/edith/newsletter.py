@@ -387,8 +387,43 @@ MARK_IMG_FROM = "2026-11-03"
 MARK_IMG = "assets/mascot/avatar-192.png"
 
 
+# 2026-12-02 운영자 '4번 해 줘'(메일 정리) — 카드에서 캐릭터를 뺀 것(12/01 '캐릭터 들어가니까 유치')과 맞춰, 이 날짜 호부터 메일의
+# 노트·말풍선·바닥 프로필 마크도 캐릭터 얼굴 대신 'H.' 글자 마크(검정 원 + 흰 H + 주황 점, 그림 없이 글자로 — 그림 차단에도 보인다).
+# 같은 날짜부터 메일 맨 위(제목 아래)에 그날 표지 그림(instagram/{날짜}/mail_hero.jpg — build_issue 가 표지 사진을 가로로 잘라 만든다)을 싣는다.
+NL_NOMASCOT_FROM = "2026-12-03"
+
+
+def _nomascot(d):
+    return str(d.get("date", ""))[:10] >= NL_NOMASCOT_FROM
+
+
+def _h_mark(px):
+    fs_ = round(px * 0.5)
+    return (f'<table role="presentation" aria-hidden="true" width="{px}" height="{px}" cellpadding="0" cellspacing="0" border="0" '
+            f'style="width:{px}px;height:{px}px;border-radius:50%;background:{INK};"><tr>'
+            f'<td align="center" valign="middle" bgcolor="{INK}" style="border-radius:50%;font-family:{F};font-size:{fs_}px;font-weight:900;'
+            f'line-height:1;color:#FFFFFF;letter-spacing:-0.5px;">H<span style="color:#FF5233;">.</span></td></tr></table>')
+
+
+def mail_hero_path(d):
+    return f"instagram/{str(d.get('date', ''))[:10]}/mail_hero.jpg"
+
+
+def _mail_hero(d, site):
+    """메일 맨 위 표지 그림(12/03~) — 파일이 있을 때만. 누르면 오늘 호 카드뉴스(인스타 갤러리)로."""
+    from .common import ROOT
+    rel = mail_hero_path(d)
+    if not (_nomascot(d) and site and (ROOT / rel).exists()):
+        return ""
+    alt = esc(plain(str((d.get("cards") or {}).get("cover", {}).get("title") or d.get("hero_title") or "")).replace("\n", " "))
+    return (f'\n<tr><td class="px" style="padding:20px 36px 0;"><a href="{site}/instagram/{d["date"]}/" style="text-decoration:none;">'
+            f'<img src="{site}/{rel}" width="100%" alt="{alt}" style="display:block;width:100%;height:auto;border:0;border-radius:14px;"></a></td></tr>')
+
+
 def _face(d, site, px):
-    """프로필·노트 마크 — 11/03 호부터 프로필과 같은 그림, 11/01~11/02 호는 도형 얼굴, 그 전은 안경만."""
+    """프로필·노트 마크 — 12/03 호부터 'H.' 글자 마크, 11/03 호부터 프로필과 같은 그림, 11/01~11/02 호는 도형 얼굴, 그 전은 안경만."""
+    if _nomascot(d):
+        return _h_mark(px)
     if site and str(d.get("date", "")) >= MARK_IMG_FROM:
         return (f'<table role="presentation" aria-hidden="true" width="{px}" height="{px}" cellpadding="0" cellspacing="0" border="0" '
                 f'style="width:{px}px;height:{px}px;border-radius:50%;background:#FF5233;"><tr>'
@@ -1048,7 +1083,7 @@ def render(d, site, n_cards):
     if d.get("format") == 2:
         v3 = _v3(d)
         top = [_market_board(d["market"])] if _plus(d) and d.get("market") else [_forward_box(d, site, campaign)] if v3 and not _plus(d) else []
-        body = [_header(d)] + top + [
+        body = [_header(d), _mail_hero(d, site)] + top + [
             _divider(), _note_v3(d, site) if v3 else _note(d, site), _divider(30), _pick(d), _divider(0),
             f'<tr><td class="px" style="padding:30px 36px 0;">{_chips([("02–05", True), ("함께 볼 4가지", False)], "left" if v3 else "center")}</td></tr>']
         if d.get("format3"):   # 12/02~ 형식 3: 02~05 깊게 + 06~10 짧게(같은 꼴, 본문만 짧다)
