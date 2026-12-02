@@ -214,13 +214,20 @@ def main():
     ap.add_argument("--date", default="")
     ap.add_argument("--allow", nargs="*", default=[], help="restore: 남길 경로(글롭)")
     ap.add_argument("--produce", action="store_true", help="restore: 제작 산출물 경로를 남김")
+    ap.add_argument("--again", action="store_true",
+                    help="claim claude: 오늘 Claude 표시가 이미 있어도 이어서 제작(먼저 뜬 제작 세션이 멈춘 걸 확인한 구조 세션만)")
     args = ap.parse_args()
     date = args.date or now_kst().date().isoformat()
     key_set = bool(os.environ.get("OPENAI_API_KEY_SET"))
     if args.cmd == "claim":
         if not args.who:
             ap.error("claim 에는 claude 또는 codex 가 필요합니다")
-        other = claims(date) - {args.who}
+        mine = claims(date)
+        other = mine - {args.who}
+        if args.who == "claude" and "claude" in mine and not args.again:
+            # 2026-12-02 사고 — 06:46 에 손으로 띄운 제작 세션과 07:05 배차 세션이 함께 돌아 힉스필드 4.15 를 두 번 썼다
+            print(f"■ 오늘({date}) 다른 Claude 제작 세션이 이미 시작했습니다(표시 {PREFIX}{date}-claude) — 이 세션은 제작하지 말고 그대로 보고하고 끝내세요")
+            return 3
         if "codex" in other and args.who == "claude":
             print(f"■ Codex 가 오늘({date}) 제작을 맡았습니다 — 이 세션은 제작하지 말고 그대로 보고하고 끝내세요")
             return 3

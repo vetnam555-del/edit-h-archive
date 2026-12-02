@@ -70,6 +70,9 @@ def daily_issues(n):
         c = json.loads(p.read_text(encoding="utf-8"))
         if c.get("rewind") or "items" not in c or not (ROOT / f"{p.stem}.html").exists():
             continue
+        from edith import content as _content
+        if _content.is_format3(c, p.stem):   # 12/02~ 형식 3(10가지) 호는 형식 2 시험 재료가 아니다 — 형식 3 은 F3 시험이 본다
+            continue
         out.append(p.stem)
         if len(out) == n:
             break
@@ -1013,7 +1016,24 @@ def t_codex_fallback():
            "예비 호가 Codex 제작을 기다리지 않는다")
     rb = (ROOT / "automation" / "RUNBOOK.md").read_text(encoding="utf-8")
     expect("codex_fallback.py claim claude" in rb and "origin/main:{날짜}.html" in rb, "RUNBOOK 에 제작 시작 표시·푸시 전 확인이 없다")
-    return "시작 판단 7가지·표시·회고·허용 경로·워크플로 연결"
+    # 2026-12-02 — Claude 제작 세션이 둘 뜨면 늦게 뜬 쪽은 claim 에서 3 으로 멈춘다(--again 이면 이어서)
+    import sys as _sys
+    saved = (cf.claims, cf.claim, _sys.argv)
+    calls = []
+    try:
+        cf.claims = lambda date, remote="origin": {"claude"}
+        cf.claim = lambda who, date, remote="origin": (calls.append(who), (True, ""))[1]
+        with contextlib.redirect_stdout(io.StringIO()):
+            _sys.argv = ["codex_fallback.py", "claim", "claude", "--date", "2026-12-02"]
+            dup = cf.main()
+            _sys.argv = ["codex_fallback.py", "claim", "claude", "--date", "2026-12-02", "--again"]
+            again = cf.main()
+    finally:
+        cf.claims, cf.claim, _sys.argv = saved
+    expect(dup == 3 and again == 0 and calls == ["claude"], f"두 번째 Claude 제작 세션을 막지 못한다(종료 {dup}, --again {again}, 표시 {calls})")
+    expect("종료 코드 3 이면 제작하지 않는다" in (ROOT / "automation" / "routines" / "produce.md").read_text(encoding="utf-8"),
+           "produce.md 에 claim 종료 코드 3 처리(중복 제작 세션 멈춤)가 없다")
+    return "시작 판단 7가지·표시·회고·허용 경로·워크플로 연결·중복 Claude 제작 막기"
 
 
 def t_poll_paused():
