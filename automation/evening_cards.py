@@ -172,7 +172,8 @@ def texts(d):
     if cap.get("question"):
         parts.append(cap["question"].strip())
     parts += [FOOT[d["kind"]] + "\n매일 아침 8시 10가지 소식은 프로필 링크의 뉴스레터에서.", tags]
-    first = "출처예요\n" + "\n".join(f"{s['name']} {s.get('date', '')} — {s['url']}".strip() for s in d["sources"])
+    # 출처는 매체 이름·날짜 한 줄만(2026-12-03 운영자 '출처 링크는 다 넣으면 더러워지잖아') — 원문 주소는 원고(automation/evening)에 남는다
+    first = f"카드에 쓴 자료 출처예요\n{_src_line(d).replace('출처 · ', '')}"
     names = [f"0{i}_edit_h_{key}.jpg" for i in (1, 2, 3)]
     cov, nums, why = d["cover"], d["numbers"], d["why"]
     alt = {

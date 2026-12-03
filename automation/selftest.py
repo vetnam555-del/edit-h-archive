@@ -1045,7 +1045,7 @@ def t_evening_cards():
     expect(page.count('class="card v5"') == 3 and "지금 뜨는 것" in page and "팔로우하고 아침 10가지 받기" in page and "mascot" not in page,
            "카드 3장·머리줄 이름·팔로우 버튼이 없거나 캐릭터가 들어갔다")
     cap, first, alt = ec.texts(d)
-    expect("저장" not in cap and "#EDITH" in cap and first.count("http") == 3 and len(alt) == 3, "캡션·첫 댓글(출처 주소)·대체 텍스트가 이상하다")
+    expect("저장" not in cap and "#EDITH" in cap and "http" not in first and "연합뉴스" in first and len(alt) == 3, "캡션·첫 댓글(매체 이름만, 주소 없이 — 12/03)·대체 텍스트가 이상하다")
     one = json.loads(json.dumps(d))
     one["sources"] = one["sources"][:1]
     expect(any("2곳" in x for x in ec.check(one)), "출처 한 곳뿐인데 막지 않는다")
