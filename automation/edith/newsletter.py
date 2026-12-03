@@ -1138,6 +1138,45 @@ _DIVIDER_RE = re.compile(r'<tr><td class="px" style="padding:36px 36px 0;"><div 
                          r'<tr><td style="height:\d+px;font-size:0;line-height:0;">&nbsp;</td></tr>')
 
 
+NL_DARK_FROM = "2099-12-31"   # 다크모드 자동 맞춤(운영자 12/04 '다크모드 on/off 아니면 자동 맞춤') — 시안 확인 뒤 날짜를 넣는다
+# 밝은 색 → 어두운 화면 색. 메일은 인라인 스타일이라 [style*=…] 로 덮는다(애플 메일·iOS 메일·아웃룩 앱이 따름, 지메일은 자기 방식으로 뒤집음)
+_DARK_MAP = [
+    ("background", "#F3F3F3", "#0A0908"), ("background", B_BG, "#121110"), ("background", "#FFFFFF", "#1D1C1A"),
+    ("background", "#EDEBE6", "#2C2A26"), ("background", "#F7F6F3", "#262420"), ("background", "#FFF1EC", "#3A1F16"),
+    ("background", INK, "#3A3833"),
+    ("color", INK, "#ECEAE5"), ("color", BODY, "#BEBAB2"), ("color", MUTED, "#8F8B84"), ("color", CHIP_FG, "#FF8A66"),
+    ("color", "#C4C4C4", "#55524C"), ("color", B_DARK, "#ECEAE5"),
+    ("border", f"1px solid {RULE}", "1px solid #2E2C28"), ("border", f"1.5px solid {INK}", "1.5px solid #5A5750"),
+    ("border", f"1.5px solid {B_DARK}", "1.5px solid #ECEAE5"),
+]
+
+
+def _dark_css():
+    """어두운 화면이면 저절로 바뀌는 색(@media prefers-color-scheme) — 지메일 등 지원 안 하는 앱은 그냥 밝은 메일."""
+    rules, ogsc = [], []
+    for prop, light, dark in _DARK_MAP:
+        if prop == "background":
+            sels = [f'[style*="background:{light}"]', f'[bgcolor="{light}"]']
+            decl = f"background:{dark}!important;background-color:{dark}!important;"
+        elif prop == "color":
+            sels = [f'[style*=";color:{light}"]', f'[style^="color:{light}"]', f'[style*=" color:{light}"]']
+            decl = f"color:{dark}!important;"
+        else:
+            side = "border-top" if light.startswith("1px") else "border"
+            sels = [f'[style*="{side}:{light}"]']
+            decl = f"{side}:{dark}!important;"
+        rules.append(",".join(sels) + "{" + decl + "}")
+        ogsc.append(",".join(f"[data-ogs{'b' if prop == 'background' else 'c'}] {x}" for x in sels) + "{" + decl + "}")
+    # 검정 구독 버튼은 어두운 바탕에 묻힌다 → 주황으로(머리 검정 띠는 그대로)
+    btn = f'td[style*="background:{B_DARK}"][style*="border-radius:10px"]'
+    rules.append(f"{btn}{{background:{B_ACC}!important;background-color:{B_ACC}!important;}}")
+    return ("@media (prefers-color-scheme: dark){" + "".join(rules) + "}" + "".join(ogsc))
+
+
+def _dark_on(d):
+    return _b_on(d) and str(d.get("date", "")) >= NL_DARK_FROM
+
+
 def _b_tail(html_):
     """양식 B 맨 아래(링크·추천·구독 버튼) — 구분선 빼고, 갈색(CHIP_FG) 버튼·글자를 검정으로(12/04 운영자 '하단은 좀 정리가 안 되었어')."""
     html_ = _DIVIDER_RE.sub("", html_).replace('<tr><td class="px" style="padding:0 36px;">', '<tr><td class="px" style="padding:22px 36px 0;">', 1)   # 카드 바로 밑에 붙지 않게
@@ -1251,8 +1290,8 @@ def render(d, site, n_cards):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="light only">
-<meta name="supported-color-schemes" content="light only">
+<meta name="color-scheme" content="{'light dark' if _dark_on(d) else 'light only'}">
+<meta name="supported-color-schemes" content="{'light dark' if _dark_on(d) else 'light only'}">
 <meta name="description" content="{esc(plain(d['subtitle']))}">
 <link rel="canonical" href="{site}/{d['date']}.html">
 <meta property="og:type" content="article">
@@ -1266,7 +1305,7 @@ def render(d, site, n_cards):
 <title>[EDIT H] {esc(title)}</title>
 {_ld_json(d, site, title, bool(n_cards))}
 <style>
-:root{{color-scheme:light only;supported-color-schemes:light only;}}
+:root{{color-scheme:{'light dark' if _dark_on(d) else 'light only'};supported-color-schemes:{'light dark' if _dark_on(d) else 'light only'};}}{_dark_css() if _dark_on(d) else ''}
 @media (max-width:480px){{.px{{padding-left:20px!important;padding-right:20px!important;}}.h-cover{{font-size:26px!important;}}}}
 </style>
 </head>
