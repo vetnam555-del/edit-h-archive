@@ -1676,24 +1676,35 @@ DEEP_NUM_DEDUPE_FROM = "2026-12-04"
 
 
 def _pick_card_text(it):
-    """H PICK 장(v5_d2)에 보이는 글 — 큰 숫자·설명·제목·요점·비교 상자·지표."""
-    parts = [it.get("number"), it.get("number_label"), it.get("headline"), *(_v5_points(it))]
-    cmp = it.get("compare") or {}
-    parts += [(cmp.get(k) or {}).get("value") for k in ("from", "to")]
-    parts += [m.get("value") for m in it.get("metrics") or []]
+    """H PICK 장(v5_d2)에 실제로 그려지는 글 — 큰 숫자·설명(_v5_hero 첫 값)·제목·요점. 둘째 지표·compare.from 은 그 장에 안 그려져 넣지 않는다."""
+    val, label, _ = _v5_hero(it)
+    parts = [val, label, it.get("headline"), *(_v5_points(it))]
     return re.sub(r"[\s\u2060]+", "", plain(" ".join(str(x) for x in parts if x)))
 
 
 def deep_repeat_numbers(d):
-    """심층 장 숫자 상자(big_issue.numbers) 중 H PICK 장에 이미 보이는 값 — 12/04 호~ 그리지 않는다."""
+    """심층 장 숫자 상자(big_issue.numbers) 중 H PICK 장에 이미 보이는 값 — 12/04 호~ 그리지 않는다.
+    값 전체가 같을 때만(앞이 숫자·소수점·쉼표면 다른 값 — '1500원' 안의 '500원', '15%' 안의 '5%' 는 겹침이 아니다)."""
     if str(d.get("date", ""))[:10] < DEEP_NUM_DEDUPE_FROM or (d.get("cards") or {}).get("deep", {}).get("chart"):
         return []
     issues = d.get("card_issues") or []
     if not issues:
         return []
     seen = _pick_card_text(issues[0])
-    return [str(n["value"]) for n in (d.get("big_issue") or {}).get("numbers") or []
-            if re.sub(r"[\s\u2060]+", "", plain(str(n.get("value") or ""))) and re.sub(r"[\s\u2060]+", "", plain(str(n["value"]))) in seen]
+    out = []
+    for n in (d.get("big_issue") or {}).get("numbers") or []:
+        v = re.sub(r"[\s\u2060]+", "", plain(str(n.get("value") or "")))
+        if v and re.search(rf"(?<![\d.,]){re.escape(v)}(?![\d])", seen):
+            out.append(str(n["value"]))
+    return out
+
+
+def _strip_source_parens(text, big):
+    """'…래요(한국경제TV).' 처럼 문장 끝 괄호가 원고 출처 이름일 때만 뺀다 — 조건·예외 괄호('(미성년자 제외)')는 남긴다."""
+    names = {re.sub(r"\s*(보도자료|공식 발표|뉴스룸)$", "", str(s.get("name") or "")).strip()
+             for s in big.get("sources") or [] if isinstance(s, dict)} - {""}
+    return re.sub(r"\s*\(([^()]{1,30})\)(?=[.!?]|$)",
+                  lambda m: "" if m.group(1).strip() in names else m.group(0), text).strip()
 
 
 def v5_deep(d):
@@ -1717,7 +1728,7 @@ def v5_deep(d):
             f'<div style="font-weight:900;font-size:{fs(num_px if same else _fit(n["value"], 84, 860 // max(len(nums), 1), 40))};color:#FFFFFF;letter-spacing:-0.04em;white-space:nowrap;">{esc(n["value"])}</div>'
             f'<div style="font-weight:600;font-size:{fs(28)};line-height:1.35;color:rgba(255,255,255,.7);margin-top:10px;">{(plain(n["label"]))}</div></div>'
             for i, n in enumerate(nums)) + "</div>") if nums else ""
-        nxt = re.sub(r"\s*\([^()]{1,20}\)(?=[.!?]|$)", "", plain(str(big.get("next") or ""))).strip()
+        nxt = _strip_source_parens(plain(str(big.get("next") or "")), big)
         if not lower and nxt:   # 상자가 다 빠진 날(12/04~) — 빈칸 대신 H PICK 장에 없는 '앞으로 어떻게 될까?'(big_issue.next, 출처 괄호는 뺀다)
             lower = (f'<div style="border-top:3px solid {ACC};padding-top:22px;">'
                      f'<div style="font-weight:800;font-size:{fs(28)};letter-spacing:0.04em;color:{ACC};">앞으로</div>'

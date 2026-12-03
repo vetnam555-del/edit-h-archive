@@ -4151,7 +4151,15 @@ def t_deep_num_dedupe():
     d5["big_issue"]["numbers"] = [{"value": "3470억달러", "label": "버크셔 현금"}, {"value": "5캔", "label": "하루에 마신 콜라"}]
     new5 = cards.v5_deep(d5)
     expect("하루에 마신 콜라" in old and "버크셔 현금" in new5 and "하루에 마신 콜라" not in new5 and "앞으로</div>" not in new5, "새 숫자는 남고 겹친 것만 빠져야")
-    return "12/04~ H PICK 장과 겹친 숫자 상자 빼기 · 다 빠지면 '앞으로' · 빌드 경고 · 12/03 호 그대로"
+    d6 = copy.deepcopy(d4)   # 값 전체가 같을 때만 · 그려지지 않는 지표는 겹침 아님 · 조건 괄호는 남김(PR #245 리뷰)
+    d6["card_issues"][0].update(number="1500원", number_label="새 가격", points=["15% 올랐어요"], metrics=[{"value": "700원", "label": "옛 가격"}])
+    d6["big_issue"]["numbers"] = [{"value": "500원", "label": "a"}, {"value": "5%", "label": "b"}, {"value": "700원", "label": "c"}, {"value": "1500원", "label": "d"}]
+    expect(cards.deep_repeat_numbers(d6) == ["1500원"], f"부분 숫자·안 그려진 지표까지 뺐다: {cards.deep_repeat_numbers(d6)}")
+    d7 = copy.deepcopy(d4)
+    d7["big_issue"]["next"] = "신청은 12월 10일 시작해요(미성년자 제외). 다음 달 결과가 나온대요(한국경제)."
+    new7 = cards.v5_deep(d7)
+    expect("(미성년자 제외)" in new7 and "(한국경제)" not in new7, "조건 괄호가 지워졌거나 출처 괄호가 남았다")
+    return "12/04~ H PICK 장과 겹친 숫자 상자 빼기(값 전체만) · 다 빠지면 '앞으로'(출처 괄호만 뺌) · 빌드 경고 · 12/03 호 그대로"
 
 
 def t_card_repeat():
