@@ -345,6 +345,46 @@ def probe_ratio(g, uid, site_url, image_url=None):
     return ok
 
 
+def probe_captions(g, uid, site_url, image_url=None):
+    """캐러셀 장마다 다른 캡션(인스타 앱 2026-06-18~ 'Multiple captions')을 게시 API 로 넣을 수 있는지 확인(2026-12-03 운영자 '자동게시로 장별캡션
+    가능한지 테스트'). 시험 그림으로 caption 을 붙인 캐러셀 장 2개 → 장 컨테이너가 caption 을 돌려주는지 → 캐러셀 컨테이너까지 만들고 끝.
+    media_publish 를 부르지 않으므로 아무것도 게시되지 않는다(24시간 뒤 사라짐). 결과는 출력·실행 요약에만. True = 장 컨테이너가 캡션을 받아 둠."""
+    url = image_url or f"{site_url}/{PROBE_IMAGE}"
+    lines, ok = [], False
+    try:
+        wait_public([url], timeout=300)
+        kids = []
+        for n in (1, 2):
+            try:
+                kid = g.call("POST", f"{uid}/media", image_url=url, is_carousel_item="true", caption=f"slide {n} caption probe")["id"]
+                lines.append(f"{n}번째 장: caption 을 붙여 만들기 — 받음(id {kid})")
+            except IGError as e:
+                lines.append(f"{n}번째 장: caption 을 붙이면 거절 — {str(e)[:200]}")
+                kid = g.call("POST", f"{uid}/media", image_url=url, is_carousel_item="true")["id"]
+            kids.append(kid)
+            g.wait_ready(kid, f"장별 캡션 시험 {n}번째 장")
+        for n, kid in enumerate(kids, 1):
+            try:
+                got = g.call("GET", kid, fields="id,caption,status_code")
+                lines.append(f"{n}번째 장 컨테이너 읽기: caption={got.get('caption')!r}")
+                ok = ok or bool(got.get("caption"))
+            except IGError as e:
+                lines.append(f"{n}번째 장 컨테이너 caption 읽기 실패 — {str(e)[:200]}")
+        parent = g.call("POST", f"{uid}/media", media_type="CAROUSEL", children=",".join(kids), caption="captions probe (not published)")["id"]
+        g.wait_ready(parent, "장별 캡션 시험 캐러셀")
+        lines.append("캐러셀 컨테이너 만들기 — 받음(게시하지 않음)")
+    except IGError as e:
+        lines.append(f"시험 중 오류 — {str(e)[:300]}")
+    verdict = ("장 컨테이너가 캡션을 받아 둠 — 실제 게시에서 장별로 보이는지 한 번 더 확인 필요" if ok
+               else "API 로는 장별 캡션을 넣을 수 없음(받지 않거나 저장하지 않음) — 공용 캡션 그대로")
+    print("\n".join(["■ 장별 캡션 API 시험", *[f"  {x}" for x in lines], f"→ {verdict}"]))
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write("### 장별 캡션 API 시험\n\n" + "\n".join(f"- {x}" for x in lines) + f"\n\n**{verdict}**\n")
+    return ok
+
+
 REEL_COVER = "reel_cover.jpg"   # 2026-11-21 운영자 '썸네일도 엄청 중요하다' — 있으면 릴스 표지(cover_url)로(pilots/ai_reel/reel_cover.py 가 만든다)
 
 
@@ -782,6 +822,8 @@ def main():
                     help="트라이얼 릴스(trial_params)를 API 가 받는지 확인만 — 게시하지 않는 컨테이너 하나를 만들고 끝낸다")
     ap.add_argument("--probe-ratio", action="store_true",
                     help="3:4(1080×1440) 캐러셀을 API 가 받는지 확인만 — 게시하지 않는 컨테이너를 만들고 끝낸다(PROBE_IMAGE_URL 로 그림 주소를 바꿀 수 있다)")
+    ap.add_argument("--probe-captions", action="store_true",
+                    help="캐러셀 장마다 다른 캡션을 API 가 받는지 확인만 — 게시하지 않는 컨테이너를 만들고 끝낸다(2026-12-03)")
     args = ap.parse_args()
     if args.key and args.key.endswith("-weekly"):
         args.kind = "weekly"   # 수동 실행·저녁 일정 사슬이 key 로 주간 특집을 지정해도 주간 규칙(weekly_reel 등)을 따른다
@@ -816,6 +858,9 @@ def main():
         return
     if args.probe_trial:
         probe_trial(g, uid, cfg_all["site_url"].rstrip("/"))
+        return
+    if args.probe_captions:
+        probe_captions(g, uid, cfg_all["site_url"].rstrip("/"), os.environ.get("PROBE_IMAGE_URL"))
         return
     if args.probe_ratio:
         if not probe_ratio(g, uid, cfg_all["site_url"].rstrip("/"), os.environ.get("PROBE_IMAGE_URL")):
