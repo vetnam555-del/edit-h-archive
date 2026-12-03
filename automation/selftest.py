@@ -1060,6 +1060,20 @@ def t_evening_cards():
     return "견본 통과·카드 3장·출처 2곳·저장 권유 막기·놓치면 안 될 것 머리줄"
 
 
+def t_subject_emoji():
+    """2026-12-05~ 메일 제목 앞 이모지(운영자 12/04 '눈에 좀 띄게') — 그 호 emoji 하나, 지난 호는 그대로, 스팸 같은 것은 ☕."""
+    import send_newsletter as sn
+    cfg = {"email": {"subject_prefix": "[EDIT H]"}}
+    old = sn.subject_line({"date": "2026-12-04", "emoji": "🔒", "title": "제목"}, cfg)
+    new = sn.subject_line({"date": "2026-12-05", "emoji": "🔒", "title": "제목"}, cfg)
+    bad = sn.subject_line({"date": "2026-12-05", "emoji": "🔥", "title": "제목"}, cfg)
+    none = sn.subject_line({"date": "2026-12-05", "title": "제목"}, cfg)
+    expect(old == "[EDIT H] 제목", f"12/04 호 제목이 바뀌었다: {old}")
+    expect(new == "🔒 [EDIT H] 제목", f"12/05~ 제목 앞에 이모지가 없다: {new}")
+    expect(bad == "☕ [EDIT H] 제목" and none == "☕ [EDIT H] 제목", f"막는 이모지·빈 이모지가 ☕ 로 안 바뀐다: {bad} / {none}")
+    return "12/05~ '🔒 [EDIT H] 제목' · 12/04 그대로 · 🔥·빈칸 → ☕"
+
+
 def t_mail_b():
     """2026-12-04~ 메일 양식 B(다크 머리 + 카드, 운영자 12/03 '3번이 좋다') — 형식 3 정규 호만, 지난 호(12/03)는 예전 양식 그대로."""
     import copy
@@ -1074,7 +1088,15 @@ def t_mail_b():
            "12/04 메일이 양식 B(검정 머리·오늘의 10가지·카드)로 나오지 않는다")
     expect(f"background-color:{newsletter.HL};" not in new.split("<!-- 머리(양식 B) -->")[1].split("오늘 레터, 어땠어요?")[0],
            "양식 B 카드 안에 형광펜이 남았다")
-    return "12/04~ 검정 머리·10가지·흰 카드 · 12/03 그대로"
+    # 12/05~ 아래쪽 정리(운영자 12/04 '하단은 좀 정리가 안 되었어'): 구분선 없음 · 갈색 버튼 없음 · 평가도 흰 카드 안 — 12/04 는 그대로
+    d["date"] = "2026-12-05"
+    tidy = newsletter.render(d, "https://example.org", 8)
+    tail = tidy.split("<!-- 머리(양식 B) -->")[1]
+    expect(newsletter._DIVIDER_RE.search(tail) is None, "12/05~ 양식 B 아래쪽에 구분선 줄이 남았다")
+    expect(f'bgcolor="{newsletter.CHIP_FG}"' not in tail and f"border:1.5px solid {newsletter.CHIP_FG}" not in tail,
+           "12/05~ 양식 B 아래 버튼이 아직 갈색이다")
+    expect(newsletter._DIVIDER_RE.search(new) is not None or f'bgcolor="{newsletter.CHIP_FG}"' in new, "12/04 호(기록) 아래쪽이 바뀌었다")
+    return "12/04~ 검정 머리·10가지·흰 카드 · 12/05~ 아래쪽 정리 · 12/03·12/04 그대로"
 
 
 def t_poll_paused():
@@ -4883,6 +4905,7 @@ def main():
     check("Codex 자동 대체(Claude 가 멈춘 날)", t_codex_fallback)
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("메일 양식 B(12/04~)", t_mail_b)
+    check("메일 제목 앞 이모지(12/05~)", t_subject_emoji)
     check("같은 회사·주제 두 칸(2026-10-19~)", t_repeat_check)
     check("오늘 챙길 것", t_todo_box)
     check("오늘 할 일(check_today)", t_check_today)

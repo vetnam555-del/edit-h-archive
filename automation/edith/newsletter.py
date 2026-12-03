@@ -1081,6 +1081,7 @@ def _ld_json(d, site, title, has_cards=True):
 # 맨 위 검정 띠(머리줄·제목·한 단락·시세 한 줄·오늘의 10가지) → 회색 바탕에 소식마다 흰 카드. 칩·형광펜 띠·구분선을 줄이고 주황은 강조 하나만.
 # 시안 automation/reviews/2026-12-03-mail/options_current_A_B.jpg(오른쪽). 형식 3 정규 호만 — 지난 호·예비 호는 그대로.
 NL_B_FROM = "2026-12-04"
+NL_B_TIDY_FROM = "2026-12-05"   # 양식 B 아래쪽 정리(12/04 운영자 '하단은 좀 정리가 안 되었어')
 B_DARK, B_BG, B_ACC = "#0D0C0A", "#F2F1EE", "#FF5233"
 _WD_EN = {"월": "MON", "화": "TUE", "수": "WED", "목": "THU", "금": "FRI", "토": "SAT", "일": "SUN"}
 
@@ -1133,11 +1134,22 @@ def _b_header(d):
 </td></tr>"""
 
 
-def _b_card(row):
-    """소식 한 덩어리(<tr><td class="px" …>내용</td></tr>)를 회색 바탕 위 흰 카드로."""
+_DIVIDER_RE = re.compile(r'<tr><td class="px" style="padding:36px 36px 0;"><div style="border-top:1px solid [^"]*">&nbsp;</div></td></tr>'
+                         r'<tr><td style="height:\d+px;font-size:0;line-height:0;">&nbsp;</td></tr>')
+
+
+def _b_tail(html_):
+    """양식 B 맨 아래(링크·추천·구독 버튼) — 구분선 빼고, 갈색(CHIP_FG) 버튼·글자를 검정으로(12/04 운영자 '하단은 좀 정리가 안 되었어')."""
+    html_ = _DIVIDER_RE.sub("", html_).replace('<tr><td class="px" style="padding:0 36px;">', '<tr><td class="px" style="padding:22px 36px 0;">', 1)   # 카드 바로 밑에 붙지 않게
+    return (html_
+            .replace(f'bgcolor="{CHIP_FG}"', f'bgcolor="{B_DARK}"').replace(f"background:{CHIP_FG}", f"background:{B_DARK}")
+            .replace(f"border:1.5px solid {CHIP_FG}", f"border:1.5px solid {B_DARK}").replace(f"color:{CHIP_FG}", f"color:{B_DARK}"))
+
+
+def _b_card_v1(row):
+    """12/04 호 그대로(기록) — 소식 한 덩어리(<tr><td class="px" …>내용</td></tr>)를 회색 바탕 위 흰 카드로."""
     m = re.search(r'<tr><td class="px" style="[^"]*">(.*)</td></tr>\s*$', row, re.S)
     inner = m.group(1) if m else row
-    # 카드 안은 차분하게(시안 B): 연주황 칩 → 옅은 회색 칩·검정 글자, 형광펜 → 굵게만, 큰 숫자 바탕 → 아주 옅은 주황, 회색 상자 → 옅은 바탕
     inner = (inner.replace(f"background:{CHIP_BG};color:{CHIP_FG}", f"background:#EDEBE6;color:{INK}")
              .replace(f"background-color:{HL};", "font-weight:800;")
              .replace(f"background:{HL};", "background:#FFF1EC;")
@@ -1147,28 +1159,52 @@ def _b_card(row):
             f'<tr><td style="padding:24px 20px 24px;">{inner}</td></tr></table></td></tr>')
 
 
+def _b_tidy(d):
+    """12/05 호~ 아래쪽 정리(퀴즈·질문·평가도 흰 카드, 구분선 없음, 버튼 검정) — 12/04 호는 기록이라 그대로."""
+    return str(d.get("date", "")) >= NL_B_TIDY_FROM
+
+
+def _b_card(row):
+    """한 덩어리(<tr>… 여러 줄도 됨)를 회색 바탕 위 흰 카드로 — 구분선 줄은 빼고, 안쪽 좌우 여백(36px·.px)은 카드 여백으로 바꾼다
+    (12/04 운영자 '하단은 좀 정리가 안 되었어' — 퀴즈·평가가 카드 밖, 질문 카드 위 빈칸·선)."""
+    rows = _DIVIDER_RE.sub("", row).strip()
+    rows = re.sub(r'class="px" style="padding:(\d+(?:px)?) 36px', r'style="padding:\1 0', rows)
+    rows = rows.replace('class="px" ', "")
+    # 카드 안은 차분하게(시안 B): 연주황 칩 → 옅은 회색 칩·검정 글자, 형광펜 → 굵게만, 큰 숫자 바탕 → 아주 옅은 주황, 회색 상자 → 옅은 바탕
+    rows = (rows.replace(f"background:{CHIP_BG};color:{CHIP_FG}", f"background:#EDEBE6;color:{INK}")
+            .replace(f"background-color:{HL};", "font-weight:800;")
+            .replace(f"background:{HL};", "background:#FFF1EC;")
+            .replace(f"background:{BOX};", "background:#F7F6F3;"))
+    return (f'\n<tr><td class="px" style="padding:14px 16px 0;">'
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="background:#FFFFFF;border-radius:18px;">'
+            f'<tr><td style="padding:4px 20px 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table>'
+            f'</td></tr></table></td></tr>')
+
+
 def _b_label(text):
     return f'\n<tr><td class="px" style="padding:30px 20px 2px;">' + _div(f"font-size:12.5px;font-weight:800;line-height:1;color:{INK};letter-spacing:0.5px;", esc(text)) + "</td></tr>"
 
 
 def _b_body(d, site):
+    tidy = _b_tidy(d)
+    card = _b_card if tidy else _b_card_v1
     from .content import FORMAT3_DEEP
     out = [_b_header(d)]
     todo = _todo(d)
     if todo:
-        out.append(_b_card(f'<tr><td class="px" style="padding:0;">{todo.replace("margin-top:16px", "margin-top:0", 1)}</td></tr>'))
-    out.append(_b_card(_pick(d)))
+        out.append(card(f'<tr><td class="px" style="padding:0;">{todo.replace("margin-top:16px", "margin-top:0", 1)}</td></tr>'))
+    out.append(card(_pick(d)))
     out.append(_b_label("02–05 · 함께 볼 4가지"))
-    out += [_b_card(_item_v3(it, d)) for it in d["items"][:FORMAT3_DEEP]]
+    out += [card(_item_v3(it, d)) for it in d["items"][:FORMAT3_DEEP]]
     out.append(_b_label("06–10 · 짧게 볼 5가지"))
-    out += [_b_card(_item_v3(it, d)) for it in d["items"][FORMAT3_DEEP:]]
+    out += [card(_item_v3(it, d)) for it in d["items"][FORMAT3_DEEP:]]
     if d.get("quiz"):
-        out.append(_quiz_block(d, site))
+        out.append(card(_quiz_block(d, site)) if tidy else _quiz_block(d, site))
     if d.get("poll_result"):
-        out.append(_poll_result(d))
-    out.append(_b_card(_poll_block(d, site) if d.get("poll") else _question_h(d, site)))
+        out.append(card(_poll_result(d)) if tidy else _poll_result(d))
+    out.append(card(_poll_block(d, site) if d.get("poll") else _question_h(d, site)))
     if _plus(d):
-        out.append(_rate_block(d, site))
+        out.append(card(_rate_block(d, site)) if tidy else _rate_block(d, site))
     return out
 
 
@@ -1205,7 +1241,7 @@ def render(d, site, n_cards):
             body.append(_section_head(i, sec))
             body.extend(_item(it) for it in sec["items"])
         body += [_briefs(d), _question(d)]
-    body += [_cta(d, site, campaign, n_cards), _footer(site, campaign, d)]
+    body += [_b_tail(_cta(d, site, campaign, n_cards)) if _b_on(d) and _b_tidy(d) else _cta(d, site, campaign, n_cards), _footer(site, campaign, d)]
     # --no-cards 로 만든 호는 표지 PNG 가 없다 — 공유 미리보기는 사이트 대표 이미지로(Codex 리뷰)
     share_img = f"{site}/instagram/{d['date']}/01_edit_h_{d['date']}_cover.png" if n_cards else f"{site}/og_image.png"
     return f"""<!DOCTYPE html>
