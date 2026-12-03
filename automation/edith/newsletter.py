@@ -1242,6 +1242,8 @@ def render(d, site, n_cards):
             body.extend(_item(it) for it in sec["items"])
         body += [_briefs(d), _question(d)]
     body += [_b_tail(_cta(d, site, campaign, n_cards)) if _b_on(d) and _b_tidy(d) else _cta(d, site, campaign, n_cards), _footer(site, campaign, d)]
+    if _b_tidy(d):   # 12/05~ 출처 줄은 '·' 뒤에서 줄을 바꿀 수 있게 — 매체 5곳이 한 덩어리로 묶여 폰(390px)에서 옆으로 15px 넘쳤다(12/04 호 H PICK)
+        body = [b.replace("\u2060·\u2060", "\u2060·\u200b") for b in body]
     # --no-cards 로 만든 호는 표지 PNG 가 없다 — 공유 미리보기는 사이트 대표 이미지로(Codex 리뷰)
     share_img = f"{site}/instagram/{d['date']}/01_edit_h_{d['date']}_cover.png" if n_cards else f"{site}/og_image.png"
     return f"""<!DOCTYPE html>

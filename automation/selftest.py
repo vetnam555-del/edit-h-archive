@@ -1093,6 +1093,7 @@ def t_mail_b():
     tidy = newsletter.render(d, "https://example.org", 8)
     tail = tidy.split("<!-- 머리(양식 B) -->")[1]
     expect(newsletter._DIVIDER_RE.search(tail) is None, "12/05~ 양식 B 아래쪽에 구분선 줄이 남았다")
+    expect("\u2060·\u2060" not in tidy, "12/05~ 출처 줄이 줄바꿈 없는 한 덩어리다(12/04 호 H PICK 이 폰에서 옆으로 15px 넘침)")
     expect(f'bgcolor="{newsletter.CHIP_FG}"' not in tail and f"border:1.5px solid {newsletter.CHIP_FG}" not in tail,
            "12/05~ 양식 B 아래 버튼이 아직 갈색이다")
     expect(newsletter._DIVIDER_RE.search(new) is not None or f'bgcolor="{newsletter.CHIP_FG}"' in new, "12/04 호(기록) 아래쪽이 바뀌었다")
