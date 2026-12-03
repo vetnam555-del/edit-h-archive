@@ -183,6 +183,22 @@ def draft_page(page, test_to):
     return path
 
 
+SUBJECT_EMOJI_FROM = "2026-12-05"   # 운영자 12/04 '제목 앞에 이모티콘 — 눈에 좀 띄게'
+SUBJECT_EMOJI_DEFAULT = "☕"
+SUBJECT_EMOJI_BANNED = {"🔥", "💰", "‼️", "‼", "❗", "🚨"}   # 스팸·낚시처럼 보이는 것은 빼고 기본값으로
+
+
+def subject_line(issue, cfg):
+    """메일 제목 — 12/05 호~ '{이모지} [EDIT H] {제목}'. 이모지는 그 호 원고의 emoji(H PICK 에 맞춘 것, manifest 에 있음) 하나만."""
+    base = f"{cfg['email']['subject_prefix']} {issue['title']}"
+    if str(issue.get("date", "")) < SUBJECT_EMOJI_FROM:
+        return base
+    e = str(issue.get("emoji") or "").strip()
+    if not e or len(e) > 4 or any(ch.isalnum() for ch in e) or e in SUBJECT_EMOJI_BANNED:
+        e = SUBJECT_EMOJI_DEFAULT
+    return f"{e} {base}"
+
+
 def build_message(issue, page, to_addr, cfg, sender):
     site = cfg["site_url"]
     q = urllib.parse.quote(to_addr)
@@ -190,7 +206,7 @@ def build_message(issue, page, to_addr, cfg, sender):
     body = poll_links(page.replace("email=PLACEHOLDER", f"email={q}"), site, sender)
     body = plain_refs(LD_JSON.sub("", body))   # 검색엔진용 구조화 데이터는 웹 아카이브에만 — 메일엔 스크립트를 넣지 않는다
     msg = EmailMessage()
-    msg["Subject"] = f"{cfg['email']['subject_prefix']} {issue['title']}"
+    msg["Subject"] = subject_line(issue, cfg)
     msg["From"] = formataddr((cfg["email"]["from_name"], sender))
     msg["To"] = to_addr
     msg["Message-ID"] = make_msgid(domain=sender.split("@")[-1])

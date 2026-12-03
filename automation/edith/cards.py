@@ -1672,7 +1672,7 @@ def v5_chart(ch):
 # 2026-12-03 14:10 휴대폰 화면 점검(운영자 피드백 장부 #7 '중복') — 04 심층 장 숫자 상자가 바로 앞 03 H PICK 장 숫자를 그대로 되풀이했다
 # (12/02 호 '5만5000원·1만5000P·1000P' 세 칸 모두, 12/03 호 '96세·5캔' 두 칸 모두 — H PICK 큰 숫자·요점에 이미 있음). 이 날짜 호부터
 # H PICK 장에 이미 나온 숫자 상자는 그리지 않는다(다 빠지면 상자 줄 없이 제목 + 요점만). 빌드 경고(format3_notes)가 다른 숫자·그래프를 권한다.
-DEEP_NUM_DEDUPE_FROM = "2026-12-04"
+DEEP_NUM_DEDUPE_FROM = "2026-12-05"   # 12/03 PR #245 — 머지가 12/04 제작 뒤라 하루 밀림
 
 
 def _pick_card_text(it):
@@ -1683,7 +1683,7 @@ def _pick_card_text(it):
 
 
 def deep_repeat_numbers(d):
-    """심층 장 숫자 상자(big_issue.numbers) 중 H PICK 장에 이미 보이는 값 — 12/04 호~ 그리지 않는다.
+    """심층 장 숫자 상자(big_issue.numbers) 중 H PICK 장에 이미 보이는 값 — 12/05 호~ 그리지 않는다.
     값 전체가 같을 때만(앞이 숫자·소수점·쉼표면 다른 값 — '1500원' 안의 '500원', '15%' 안의 '5%' 는 겹침이 아니다)."""
     if str(d.get("date", ""))[:10] < DEEP_NUM_DEDUPE_FROM or (d.get("cards") or {}).get("deep", {}).get("chart"):
         return []
@@ -1729,7 +1729,7 @@ def v5_deep(d):
             f'<div style="font-weight:600;font-size:{fs(28)};line-height:1.35;color:rgba(255,255,255,.7);margin-top:10px;">{(plain(n["label"]))}</div></div>'
             for i, n in enumerate(nums)) + "</div>") if nums else ""
         nxt = _strip_source_parens(plain(str(big.get("next") or "")), big)
-        if not lower and nxt:   # 상자가 다 빠진 날(12/04~) — 빈칸 대신 H PICK 장에 없는 '앞으로 어떻게 될까?'(big_issue.next, 출처 괄호는 뺀다)
+        if not lower and nxt:   # 상자가 다 빠진 날(12/05~) — 빈칸 대신 H PICK 장에 없는 '앞으로 어떻게 될까?'(big_issue.next, 출처 괄호는 뺀다)
             lower = (f'<div style="border-top:3px solid {ACC};padding-top:22px;">'
                      f'<div style="font-weight:800;font-size:{fs(28)};letter-spacing:0.04em;color:{ACC};">앞으로</div>'
                      f'<div class="bal" style="margin-top:14px;font-weight:700;font-size:{fs(38)};line-height:1.45;color:#FFFFFF;">{nxt}</div></div>')
