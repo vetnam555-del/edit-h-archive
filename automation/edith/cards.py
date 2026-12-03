@@ -1669,9 +1669,37 @@ def v5_chart(ch):
             f'<div style="margin-top:10px;font-weight:600;font-size:22px;color:rgba(255,255,255,.45);">0부터 그린 막대 · 자료 {(plain(ch.get("source") or ""))}</div>')
 
 
+# 2026-12-03 14:10 휴대폰 화면 점검(운영자 피드백 장부 #7 '중복') — 04 심층 장 숫자 상자가 바로 앞 03 H PICK 장 숫자를 그대로 되풀이했다
+# (12/02 호 '5만5000원·1만5000P·1000P' 세 칸 모두, 12/03 호 '96세·5캔' 두 칸 모두 — H PICK 큰 숫자·요점에 이미 있음). 이 날짜 호부터
+# H PICK 장에 이미 나온 숫자 상자는 그리지 않는다(다 빠지면 상자 줄 없이 제목 + 요점만). 빌드 경고(format3_notes)가 다른 숫자·그래프를 권한다.
+DEEP_NUM_DEDUPE_FROM = "2026-12-04"
+
+
+def _pick_card_text(it):
+    """H PICK 장(v5_d2)에 보이는 글 — 큰 숫자·설명·제목·요점·비교 상자·지표."""
+    parts = [it.get("number"), it.get("number_label"), it.get("headline"), *(_v5_points(it))]
+    cmp = it.get("compare") or {}
+    parts += [(cmp.get(k) or {}).get("value") for k in ("from", "to")]
+    parts += [m.get("value") for m in it.get("metrics") or []]
+    return re.sub(r"[\s\u2060]+", "", plain(" ".join(str(x) for x in parts if x)))
+
+
+def deep_repeat_numbers(d):
+    """심층 장 숫자 상자(big_issue.numbers) 중 H PICK 장에 이미 보이는 값 — 12/04 호~ 그리지 않는다."""
+    if str(d.get("date", ""))[:10] < DEEP_NUM_DEDUPE_FROM or (d.get("cards") or {}).get("deep", {}).get("chart"):
+        return []
+    issues = d.get("card_issues") or []
+    if not issues:
+        return []
+    seen = _pick_card_text(issues[0])
+    return [str(n["value"]) for n in (d.get("big_issue") or {}).get("numbers") or []
+            if re.sub(r"[\s\u2060]+", "", plain(str(n.get("value") or ""))) and re.sub(r"[\s\u2060]+", "", plain(str(n["value"]))) in seen]
+
+
 def v5_deep(d):
     """04 심층 — 검정 바탕: 꼬리표 + 강조 제목 + 요점(번호) + 그래프(있으면) 또는 숫자 상자 + 출처."""
     deep, big = d["cards"]["deep"], d["big_issue"]
+    rep = set(deep_repeat_numbers(d))
     pts = "".join(
         f'<div style="display:flex;gap:22px;align-items:baseline;padding:{fs(26)} 0;border-bottom:1px solid rgba(255,255,255,.14);">'
         f'<span style="flex:none;font-weight:900;font-size:{fs(40)};color:{ACC};font-variant-numeric:tabular-nums;">{i:02d}</span>'
@@ -1680,7 +1708,7 @@ def v5_deep(d):
     if deep.get("chart"):
         lower = v5_chart(deep["chart"])
     else:
-        nums = big.get("numbers") or []
+        nums = [n for n in big.get("numbers") or [] if str(n["value"]) not in rep]
         # 세 칸 숫자를 같은 크기로(12/02 첫 호 — '1000P' 만 커서 들쭉날쭉) — 가장 긴 값에 맞춘다
         num_px = min((_fit(n["value"], 84, 860 // max(len(nums), 1), 40) for n in nums), default=84)
         same = str(d.get("date", ""))[:10] >= "2026-12-03"   # 12/02 호(기록)는 칸마다 따로 맞춘 그대로
@@ -1688,7 +1716,12 @@ def v5_deep(d):
             f'<div style="border-top:3px solid {ACC if i == 0 else "rgba(255,255,255,.35)"};padding-top:20px;min-width:0;">'
             f'<div style="font-weight:900;font-size:{fs(num_px if same else _fit(n["value"], 84, 860 // max(len(nums), 1), 40))};color:#FFFFFF;letter-spacing:-0.04em;white-space:nowrap;">{esc(n["value"])}</div>'
             f'<div style="font-weight:600;font-size:{fs(28)};line-height:1.35;color:rgba(255,255,255,.7);margin-top:10px;">{(plain(n["label"]))}</div></div>'
-            for i, n in enumerate(nums)) + "</div>")
+            for i, n in enumerate(nums)) + "</div>") if nums else ""
+        nxt = re.sub(r"\s*\([^()]{1,20}\)(?=[.!?]|$)", "", plain(str(big.get("next") or ""))).strip()
+        if not lower and nxt:   # 상자가 다 빠진 날(12/04~) — 빈칸 대신 H PICK 장에 없는 '앞으로 어떻게 될까?'(big_issue.next, 출처 괄호는 뺀다)
+            lower = (f'<div style="border-top:3px solid {ACC};padding-top:22px;">'
+                     f'<div style="font-weight:800;font-size:{fs(28)};letter-spacing:0.04em;color:{ACC};">앞으로</div>'
+                     f'<div class="bal" style="margin-top:14px;font-weight:700;font-size:{fs(38)};line-height:1.45;color:#FFFFFF;">{nxt}</div></div>')
     first = d["card_issues"][0]
     kick = f"01 · {deep.get('ask') or '한 걸음 더'}"
     return f"""<section class="card v5" style="background:{INK};">
@@ -1697,7 +1730,7 @@ def v5_deep(d):
   {_v5_kicker(kick)}
   <div style="margin-top:28px;">{_v5_marked(deep["headline"], 100, dark=True, color="#FFFFFF")}</div>
   <div style="margin-top:{fs(44)};border-top:2px solid rgba(255,255,255,.45);">{pts}</div>
-  <div style="margin-top:{fs(64)};">{lower}</div>
+  {f'<div style="margin-top:{fs(64)};">{lower}</div>' if lower else ""}
 </div>
 <div class="a" style="left:{V5_M}px;bottom:52px;font-weight:600;font-size:24px;color:rgba(255,255,255,.5);">{esc(_v5_sources(d, first))}</div>
 </section>"""

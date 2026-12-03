@@ -4131,6 +4131,29 @@ def _pick_label_part(content_mod, cards, base, err, day, other, prev):
     return f"지난 호(11/29) 자세 '{prev[1]}' 그대로면 막음 · H PICK 숫자 설명 없으면 막음(12/02~) · 있으면 장에 그림 · 11/28 호 그대로"
 
 
+def t_deep_num_dedupe():
+    """12/04~ 심층 장(04) 숫자 상자가 H PICK 장(03) 숫자를 되풀이하면 그리지 않고, 다 빠지면 '앞으로'(big_issue.next) — 14:10 화면 점검(장부 #7)."""
+    import copy
+    from edith import cards, content as content_mod
+    d = content_mod.load("2026-12-03")
+    expect(cards.deep_repeat_numbers(d) == [], "12/03 호(지난 호)는 그대로여야")
+    old = cards.v5_deep(d)
+    expect("하루에 마신 콜라" in old and "앞으로</div>" not in old, "12/03 호 심층 장이 바뀌었다")
+    d4 = copy.deepcopy(d)
+    d4["date"] = "2026-12-04"
+    got = [x.replace("\u2060", "") for x in cards.deep_repeat_numbers(d4)]
+    expect(got == ["96세", "5캔"], f"H PICK 장과 겹친 숫자를 못 찾았다: {got}")
+    new = cards.v5_deep(d4)
+    expect("하루에 마신 콜라" not in new and "앞으로</div>" in new and "주주총회" in new and "(한국경제TV)" not in new and "&amp;#" not in new,
+           "겹친 상자가 남았거나 '앞으로'가 안 그려졌다")
+    expect(any("심층 장(04)" in n for n in content_mod.format3_notes(d4)), "빌드 경고가 없다")
+    d5 = copy.deepcopy(d4)
+    d5["big_issue"]["numbers"] = [{"value": "3470억달러", "label": "버크셔 현금"}, {"value": "5캔", "label": "하루에 마신 콜라"}]
+    new5 = cards.v5_deep(d5)
+    expect("하루에 마신 콜라" in old and "버크셔 현금" in new5 and "하루에 마신 콜라" not in new5 and "앞으로</div>" not in new5, "새 숫자는 남고 겹친 것만 빠져야")
+    return "12/04~ H PICK 장과 겹친 숫자 상자 빼기 · 다 빠지면 '앞으로' · 빌드 경고 · 12/03 호 그대로"
+
+
 def t_card_repeat():
     """12/02~ 카드 묶음 되풀이 막기(14:10 휴대폰 화면 점검 — 장부 #5·#7): 표지 제목 = H PICK 장 제목, '5가지 한눈에' 같은 첫 아이콘. 11/27 호는 그대로."""
     import copy
@@ -4928,6 +4951,7 @@ def main():
     check("메일 끝 중복 줄이기(11/27~)", t_tail_v2)
     check("메일 중복 줄이기 2(11/27~)", t_nl_dedupe)
     check("카드 묶음 되풀이 막기(12/02~)", t_card_repeat)
+    check("심층 장 숫자 되풀이 빼기(12/04~)", t_deep_num_dedupe)
     check("카드 중복 줄이기(11/27~)", t_cards_dedupe)
     check("H PICK 숫자 설명·표지 H 자세 돌리기(12/02~)", t_pick_label_pose)
     check("심층 장 요점(12/02~)", t_deep_points)
