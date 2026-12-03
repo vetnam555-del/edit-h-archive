@@ -1537,6 +1537,18 @@ def _credit(text, color="rgba(255,255,255,.75)", style=""):
             f'{(plain(text))}</div>') if text else ""
 
 
+COVER_TARGET_FROM = "2026-12-04"   # 운영자 12/03 공유 자료(hannnalap '인스타 치트키 3대장' ① 훅 = 타겟 + 고민·상황) — 표지 제목 위 한 줄
+
+
+def _cover_target(d, cov):
+    """표지 훅의 '누구 이야기인지' 한 줄(cards.cover.target, 예 '주담대 있는 직장인이라면') — 알고리즘이 카드 글자로도 타겟을 읽는다."""
+    t = plain(str(cov.get("target") or "")).strip()
+    if not t or str(d.get("date", ""))[:10] < COVER_TARGET_FROM:
+        return ""
+    return (f'<div style="margin-bottom:22px;font-weight:800;font-size:{fs(40)};line-height:1.3;color:#FFFFFF;text-shadow:0 2px 10px rgba(0,0,0,.6);">'
+            f'<span style="color:{ACC};">●</span> {esc(t)}</div>')
+
+
 def v5_cover(d):
     """01 표지 D-1 — 사진 가득(제 색) + 위·아래 그늘 + 가운데 'EDIT H.'·날짜 + 가운데 두 줄 띠 제목 + 한 줄 설명."""
     cov = d["cards"]["cover"]
@@ -1562,7 +1574,7 @@ def v5_cover(d):
 <div class="a" style="left:0;right:0;top:56px;text-align:center;font-weight:900;font-size:40px;color:#FFFFFF;z-index:3;">EDIT H<span style="color:{ACC};">.</span></div>
 <div class="a" style="left:0;right:0;top:112px;text-align:center;font-weight:700;font-size:28px;color:rgba(255,255,255,.88);z-index:3;">{esc(head)}</div>
 <div class="body" style="justify-content:flex-end;align-items:center;text-align:center;padding:0 60px 170px;z-index:2;">
-  <div>{"<br>".join(bars)}</div>
+  {_cover_target(d, cov)}<div>{"<br>".join(bars)}</div>
   <div class="bal" style="margin-top:30px;font-weight:700;font-size:{fs(36)};line-height:1.42;color:#FFFFFF;text-shadow:0 2px 8px rgba(0,0,0,.5);">{sub}</div>
 </div>
 <div class="a" style="left:0;right:0;bottom:62px;text-align:center;font-weight:800;font-size:32px;color:#FFFFFF;z-index:3;">넘겨서 10가지 보기 →</div>
