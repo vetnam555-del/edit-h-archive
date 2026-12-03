@@ -221,7 +221,20 @@ def build(d, out_root=None):
     (out / "caption.txt").write_text(cap, encoding="utf-8")
     (out / "first_comment.txt").write_text(first, encoding="utf-8")
     (out / "alt_text.json").write_text(json.dumps(alt, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (out / "slide_captions.json").write_text(json.dumps(slide_captions(d), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return out, report
+
+
+def slide_captions(d):
+    """장별 캡션 시험(2026-12-03 운영자) — 장마다 그 장에 맞는 한두 줄. post_instagram 이 장 컨테이너에 caption 으로 붙인다(공용 캡션은 그대로)."""
+    key = f"{d['date']}-evening"
+    nums = d["numbers"]["items"]
+    why = d["why"]
+    return {
+        f"01_edit_h_{key}.jpg": d["caption"]["hook"].strip(),
+        f"02_edit_h_{key}.jpg": " · ".join(f"{i['value']} {i['label']}" for i in nums),
+        f"03_edit_h_{key}.jpg": f"{why['conclusion']} — 매일 아침 8시 10가지는 프로필 링크의 뉴스레터에서.",
+    }
 
 
 def main(argv=None):

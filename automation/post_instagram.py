@@ -140,14 +140,29 @@ def post_carousel(g, uid, key, folder, site_url, dry):
     urls = [f"{site_url}/instagram/{key}/ig/{p.name}" for p in jpgs]
     wait_public(urls)
     alts = load_alts(folder)
+    # 장별 캡션 시험(2026-12-03 운영자 — 앱은 2026-06-18~ 'Multiple captions'. 12/03 probe-captions: API 가 장 caption 을 오류 없이 받지만
+    # 컨테이너에 남지 않음 → 실제 게시에서 보이는지 저녁 게시로 확인). slide_captions.json 이 있는 게시물만, 공용 캡션은 그대로 붙는다.
+    slide_caps = {}
+    try:
+        slide_caps = json.loads((folder / "slide_captions.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
     children = []
     for p, u in zip(jpgs, urls):
         params = {"image_url": u, "is_carousel_item": "true"}
         if alts.get(p.name):
             params["alt_text"] = alts[p.name]
+        if slide_caps.get(p.name):
+            params["caption"] = slide_caps[p.name]
         try:
             children.append(g.call("POST", f"{uid}/media", **params)["id"])
         except IGError as e:
+            if "caption" in params:   # 장 캡션 때문에 막히면 빼고 다시 — 공용 캡션만으로 올린다
+                print(f"  ⚠ 장 캡션을 받지 않아 빼고 올립니다({e})")
+                slide_caps = {}
+                params.pop("caption")
+                children.append(g.call("POST", f"{uid}/media", **params)["id"])
+                continue
             if "alt_text" not in params:
                 raise
             # 대체 텍스트 때문에 게시가 막히면 안 된다 — 빼고 다시, 남은 장도 빼고 올린다

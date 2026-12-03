@@ -22,14 +22,14 @@
    `add 0.15 "{날짜} 저녁 게시 그림 — 무엇"`(두 번 만들었으면 0.3).
 4. **원고·카드(10분)** — `automation/evening/{날짜}.json` 을 견본(`automation/examples/evening.json`) 꼴로 쓰고(`_comment` 빼고)
    `python3 automation/evening_cards.py automation/evening/{날짜}.json` — 0 이면 `instagram/{날짜}-evening/` 에 카드 3장·캡션·첫 댓글·대체 텍스트가 생긴다(2 면 고쳐서 다시).
-   만든 3장을 ffmpeg 로 가로로 붙여 Read — 글자 잘림·넘침·그림이 제목 띠에 가림이 있으면 고친다. 문구 규칙: 아침 카드와 같다(과장·낚시 금지, 원문에 없는 숫자 금지,
+   `slide_captions.json`(장별 캡션 시험 — 12/03 운영자, 공용 캡션과 함께 올라간다)도 같이 생긴다. 만든 3장을 ffmpeg 로 가로로 붙여 Read — 글자 잘림·넘침·그림이 제목 띠에 가림이 있으면 고친다. 문구 규칙: 아침 카드와 같다(과장·낚시 금지, 원문에 없는 숫자 금지,
    '저장' 권유 금지). '놓치면 안 될 것' 3장 째 결론은 '지금 할 수 있는 한 가지'나 '내일 아침 8시에 이어서'.
 5. **올리기** — `git add automation/evening/{날짜}.json instagram/{날짜}-evening assets/photos/{날짜}-evening.jpg automation/credits/higgsfield.jsonl`
    → `git commit -m "Evening post {날짜} ({kind}) — {topic}"` → `git push origin HEAD:main`(거절되면 `git pull --rebase origin main` 후 다시).
    GitHub Pages 가 그림을 올릴 때까지 기다린다: `https://vetnam555-del.github.io/edit-h-archive/instagram/{날짜}-evening/ig/01_edit_h_{날짜}-evening.jpg` 가 200 이 될 때까지
    20초마다(최대 10분). 그다음 `gh api -X POST repos/vetnam555-del/edit-h-archive/actions/workflows/post-instagram.yml/dispatches -f ref=main
    -f inputs[mode]=post -f inputs[key]={날짜}-evening -f inputs[only]=carousel`. 실행이 끝나면(최대 20분) `automation/ig_posted/{날짜}-evening.json` 의 permalink 를 확인.
-6. **보고** — PushNotification 한 줄: `저녁 게시: {지금 뜨는 것|놓치면 안 될 것} — {topic} {permalink}` (쉬었으면 이유). 마지막 답도 같은 줄 + 출처 2곳.
+6. **보고** — (12/04~ 장별 캡션 시험: 게시물을 앱에서 열었을 때 장마다 캡션이 바뀌는지 알 수 없으니, 보고에 '장별 캡션 확인 필요 — 운영자가 앱에서 넘겨 보기' 한 줄을 붙인다.) PushNotification 한 줄: `저녁 게시: {지금 뜨는 것|놓치면 안 될 것} — {topic} {permalink}` (쉬었으면 이유). 마지막 답도 같은 줄 + 출처 2곳.
 
 지킬 것: 06:30~08:00 이 아니어도 다른 루틴과 겹치지 않게 이 일만 한다. 발송·게시 경로 코드(post_instagram·워크플로)는 고치지 않는다(문제는 learnings '시스템 개선 요청').
 비밀값을 출력하지 않는다. 커밋에 AI 모델 이름을 쓰지 않는다.
