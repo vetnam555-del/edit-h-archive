@@ -1077,10 +1077,107 @@ def _ld_json(d, site, title, has_cards=True):
     return f'<script type="application/ld+json">{body}</script>'
 
 
+# ── 메일 양식 B(2026-12-04 호~, 운영자 12/03 '지금 뉴스레터 메일 디자인 양식이 마음에 안 든다' → 시안 3개 중 '3번(다크 머리 + 카드)이 좋다') ──
+# 맨 위 검정 띠(머리줄·제목·한 단락·시세 한 줄·오늘의 10가지) → 회색 바탕에 소식마다 흰 카드. 칩·형광펜 띠·구분선을 줄이고 주황은 강조 하나만.
+# 시안 automation/reviews/2026-12-03-mail/options_current_A_B.jpg(오른쪽). 형식 3 정규 호만 — 지난 호·예비 호는 그대로.
+NL_B_FROM = "2026-12-04"
+B_DARK, B_BG, B_ACC = "#0D0C0A", "#F2F1EE", "#FF5233"
+_WD_EN = {"월": "MON", "화": "TUE", "수": "WED", "목": "THU", "금": "FRI", "토": "SAT", "일": "SUN"}
+
+
+def _b_on(d):
+    return bool(d.get("format3")) and str(d.get("date", ""))[:10] >= NL_B_FROM and not d.get("rewind")
+
+
+def _b_title(hero):
+    rows = [r for r in str(hero or "").split("\n") if r.strip()]
+    out = []
+    for i, r in enumerate(rows):
+        m = re.fullmatch(r"\s*==(.+?)==\s*", r)
+        txt = esc(plain(re.sub(r"==(.+?)==", r"\1", r)))
+        out.append(f'<span style="color:{B_ACC};">{txt}</span>' if (m or (i == len(rows) - 1 and len(rows) > 1 and "==" in r)) else txt)
+    return "<br>".join(out)
+
+
+def _b_header(d):
+    """검정 띠 — 머리줄(EDIT H. · No. · 날짜 · 읽는 시간) + 제목(둘째 줄 주황) + 한 단락(lead) + 시세 한 줄 + 오늘의 10가지."""
+    day = d["date_obj"]
+    meta = f"No.{esc(d['vol'])} · {day.month:02d}.{day.day:02d} {_WD_EN.get(d['weekday'], '')} · {d['read_minutes']}분"
+    mkt = ""
+    m = d.get("market")
+    if m and m.get("rows"):
+        parts = []
+        for r in m["rows"][:4]:
+            pct = float(r["pct"])
+            arrow, color = ("▼", "#7FA8FF") if pct < 0 else ("▲", "#FF8A70") if pct > 0 else ("", "#B9B4AA")
+            parts.append(f'{esc(r["name"])} {esc(r["value"])} <span style="color:{color};">{arrow}{abs(pct):.1f}%</span>')
+        mkt = _div("font-size:12px;font-weight:600;line-height:1.7;color:#B9B4AA;margin-top:14px;", " · ".join(parts) + f' <span style="color:#7E7A72;">({esc(m.get("asof", ""))})</span>')
+    rows = ""
+    for r in d.get("today10") or []:
+        lab = "PICK" if r.get("pick") else esc(r["no"])
+        rows += (f'<tr><td valign="top" style="width:44px;padding:10px 0;border-top:1px solid #2C2A27;font-family:{F};font-size:12.5px;font-weight:800;'
+                 f'color:{B_ACC if r.get("pick") else "#8E8A82"};">{lab}</td>'
+                 f'<td valign="top" style="padding:10px 0;border-top:1px solid #2C2A27;font-family:{F};font-size:15px;font-weight:700;line-height:1.45;color:#FFFFFF;">'
+                 f'{esc(plain(r["title"]))}</td></tr>')
+    return f"""
+<!-- 머리(양식 B) -->
+<tr><td class="px" bgcolor="{B_DARK}" style="background:{B_DARK};padding:28px 36px 30px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td style="font-family:{F};font-size:20px;font-weight:900;color:#FFFFFF;">EDIT H<span style="color:{B_ACC};">.</span></td>
+    <td align="right" style="font-family:{F};font-size:11.5px;font-weight:700;color:#8E8A82;">{meta}</td></tr></table>
+  {_div("font-size:29px;font-weight:900;line-height:1.28;color:#FFFFFF;margin-top:30px;letter-spacing:-0.5px;word-break:keep-all;", _b_title(d.get("hero_title") or d["title"]))}
+  {_div("font-size:15px;font-weight:400;line-height:1.75;color:#CFCAC0;margin-top:14px;", md(d["lead"], f"color:#FFFFFF;", f"color:#FFFFFF;"))}
+  {mkt}
+  {_div(f"font-size:12px;font-weight:800;line-height:1;color:{B_ACC};margin-top:26px;letter-spacing:1px;", "TODAY'S 10")}
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px;">{rows}</table>
+</td></tr>"""
+
+
+def _b_card(row):
+    """소식 한 덩어리(<tr><td class="px" …>내용</td></tr>)를 회색 바탕 위 흰 카드로."""
+    m = re.search(r'<tr><td class="px" style="[^"]*">(.*)</td></tr>\s*$', row, re.S)
+    inner = m.group(1) if m else row
+    # 카드 안은 차분하게(시안 B): 연주황 칩 → 옅은 회색 칩·검정 글자, 형광펜 → 굵게만, 큰 숫자 바탕 → 아주 옅은 주황, 회색 상자 → 옅은 바탕
+    inner = (inner.replace(f"background:{CHIP_BG};color:{CHIP_FG}", f"background:#EDEBE6;color:{INK}")
+             .replace(f"background-color:{HL};", "font-weight:800;")
+             .replace(f"background:{HL};", "background:#FFF1EC;")
+             .replace(f"background:{BOX};", "background:#F7F6F3;"))
+    return (f'\n<tr><td class="px" style="padding:14px 16px 0;">'
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="background:#FFFFFF;border-radius:18px;">'
+            f'<tr><td style="padding:24px 20px 24px;">{inner}</td></tr></table></td></tr>')
+
+
+def _b_label(text):
+    return f'\n<tr><td class="px" style="padding:30px 20px 2px;">' + _div(f"font-size:12.5px;font-weight:800;line-height:1;color:{INK};letter-spacing:0.5px;", esc(text)) + "</td></tr>"
+
+
+def _b_body(d, site):
+    from .content import FORMAT3_DEEP
+    out = [_b_header(d)]
+    todo = _todo(d)
+    if todo:
+        out.append(_b_card(f'<tr><td class="px" style="padding:0;">{todo.replace("margin-top:16px", "margin-top:0", 1)}</td></tr>'))
+    out.append(_b_card(_pick(d)))
+    out.append(_b_label("02–05 · 함께 볼 4가지"))
+    out += [_b_card(_item_v3(it, d)) for it in d["items"][:FORMAT3_DEEP]]
+    out.append(_b_label("06–10 · 짧게 볼 5가지"))
+    out += [_b_card(_item_v3(it, d)) for it in d["items"][FORMAT3_DEEP:]]
+    if d.get("quiz"):
+        out.append(_quiz_block(d, site))
+    if d.get("poll_result"):
+        out.append(_poll_result(d))
+    out.append(_b_card(_poll_block(d, site) if d.get("poll") else _question_h(d, site)))
+    if _plus(d):
+        out.append(_rate_block(d, site))
+    return out
+
+
 def render(d, site, n_cards):
     campaign = "daily_" + d["date"].replace("-", "")
     title = plain(d["title"])
-    if d.get("format") == 2:
+    if _b_on(d):
+        body = _b_body(d, site)
+    elif d.get("format") == 2:
         v3 = _v3(d)
         top = [_market_board(d["market"])] if _plus(d) and d.get("market") else [_forward_box(d, site, campaign)] if v3 and not _plus(d) else []
         body = [_header(d), _mail_hero(d, site)] + top + [
@@ -1140,7 +1237,7 @@ def render(d, site, n_cards):
 <div style="display:none;max-height:0;overflow:hidden;">{esc(plain(d['subtitle']))}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{BOX}" style="background:{BOX};">
 <tr><td align="center" style="padding:0;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="max-width:600px;width:100%;background:#FFFFFF;table-layout:fixed;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="{B_BG if _b_on(d) else '#FFFFFF'}" style="max-width:600px;width:100%;background:{B_BG if _b_on(d) else '#FFFFFF'};table-layout:fixed;">
 {''.join(body)}
 </table>
 </td></tr>

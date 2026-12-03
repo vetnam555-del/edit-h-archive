@@ -1060,6 +1060,23 @@ def t_evening_cards():
     return "견본 통과·카드 3장·출처 2곳·저장 권유 막기·놓치면 안 될 것 머리줄"
 
 
+def t_mail_b():
+    """2026-12-04~ 메일 양식 B(다크 머리 + 카드, 운영자 12/03 '3번이 좋다') — 형식 3 정규 호만, 지난 호(12/03)는 예전 양식 그대로."""
+    import copy
+    from edith import content as content_mod, newsletter
+    d = copy.deepcopy(content_mod.load("2026-12-03"))
+    d["send_time_kst"] = "08:00"
+    old = newsletter.render(d, "https://example.org", 8)
+    d["date"] = "2026-12-04"
+    new = newsletter.render(d, "https://example.org", 8)
+    expect("TODAY'S 10" not in old and "에디터 H 노트" in old, "지난 호(12/03) 메일이 새 양식으로 바뀌었다")
+    expect("TODAY'S 10" in new and newsletter.B_DARK in new and "border-radius:18px" in new and "에디터 H 노트" not in new,
+           "12/04 메일이 양식 B(검정 머리·오늘의 10가지·카드)로 나오지 않는다")
+    expect(f"background-color:{newsletter.HL};" not in new.split("<!-- 머리(양식 B) -->")[1].split("오늘 레터, 어땠어요?")[0],
+           "양식 B 카드 안에 형광펜이 남았다")
+    return "12/04~ 검정 머리·10가지·흰 카드 · 12/03 그대로"
+
+
 def t_poll_paused():
     """월요일 투표는 2026-10-19 부터 쉰다(세 번 모두 참여 0명) — poll_due 를 내지 않고, 원고의 poll 은 빌드가 막는다."""
     import check_today
@@ -4865,6 +4882,7 @@ def main():
     check("AGENTS.md(GPT 인수인계)가 가리키는 파일", t_agents_doc)
     check("Codex 자동 대체(Claude 가 멈춘 날)", t_codex_fallback)
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
+    check("메일 양식 B(12/04~)", t_mail_b)
     check("같은 회사·주제 두 칸(2026-10-19~)", t_repeat_check)
     check("오늘 챙길 것", t_todo_box)
     check("오늘 할 일(check_today)", t_check_today)
