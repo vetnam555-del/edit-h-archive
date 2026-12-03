@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>매일 아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Thu, 03 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Fri, 04 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.162 쿠팡·네이버는 잠그고, G마켓은 열었다</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-04.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-04.html</guid>
+    <pubDate>Fri, 04 Dec 2026 08:00:00 +0900</pubDate>
+    <description>AI 비서 장보기, 오늘부터 쿠팡은 금지 — 쇼핑몰 판이 둘로 갈렸어요</description>
+  </item>
   <item>
     <title>VOL.161 평생 아침은 맥도날드, 버핏이 떠났다</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-03.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-03.html</guid>
     <pubDate>Tue, 03 Nov 2026 08:30:00 +0900</pubDate>
     <description>주식 결제 T+1 로드맵·G마켓 유출 1만원 보상·국내 코인 거래소 긴급 점검·메타 광고 26%↑·일본 Z세대 &#x27;한본어&#x27; — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.132 일본 면세 74년 만에, 이제 공항에서 돌려받는다고?</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-11-02.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-02.html</guid>
-    <pubDate>Mon, 02 Nov 2026 08:30:00 +0900</pubDate>
-    <description>일본 면세 공항 환급으로·10월 수출 1153억 달러·자이 아파트 정보 유출·쿠팡 로켓나우·10월부터 크리스마스 — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>
