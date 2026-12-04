@@ -3251,8 +3251,23 @@ def t_higgsfield_budget():
     rows = [{"date": "2026-11-17", "start_balance": 2000, "credits": 0}, {"date": "2026-11-20", "credits": 100},
             {"date": "2026-11-27", "start_balance": 3029, "credits": 0}, {"date": "2026-11-28", "start_balance": 9999, "credits": 0},
             {"date": "2026-12-18", "credits": 50}]
-    ok, s = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
-    expect(not ok and s["used"] == 1448.97 and s["floor"] == 1529 and s["edith"] == 100 and hb.can_spend(50, 1580.03, D(2026, 11, 30), rows)[0],
+    real_extra = hb.cap_extra
+    # 2026-12-04 운영자 '50 크레딧만 더 써' — 그 달만 더하는 한도(cap_extra). 기본 규칙은 더한 몫 없이 본다
+    expect(real_extra(D(2026, 11, 18)) == 50 and real_extra(D(2026, 12, 18)) == 0,
+           "이번 달(11/18~)만 +50, 다음 달(12/18~)은 다시 1500 이어야 한다(config.higgsfield.cap_extra)")
+    hb.cap_extra = lambda start: 0.0
+    try:
+        ok, s = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
+    finally:
+        hb.cap_extra = real_extra
+    ok_x, s_x = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
+    expect(ok_x and s_x["cap"] == 1550, f"이번 달 +50 이 한도에 안 더해진다: {s_x}")
+    hb.cap_extra = lambda start: 0.0
+    try:
+        ok50 = hb.can_spend(50, 1580.03, D(2026, 11, 30), rows)[0]
+    finally:
+        hb.cap_extra = real_extra
+    expect(not ok and s["used"] == 1448.97 and s["floor"] == 1529 and s["edith"] == 100 and ok50,
            f"계정 전체 1449 쓴 뒤 53 을 더 쓰게 두거나 50 을 막는다(EDIT H 장부 100 만 보면 안 된다): {s}")
     ok2, s2 = hb.can_spend(53, 3000, D(2026, 12, 20), rows)
     expect(not ok2 and s2["used"] is None and s2["edith"] == 50, f"새 달에 시작 잔액 없이 만들게 둔다(먼저 start): {s2}")
