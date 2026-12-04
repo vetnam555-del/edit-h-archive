@@ -1671,7 +1671,7 @@ def v5_chart(ch):
 
 # 2026-12-03 14:10 휴대폰 화면 점검(운영자 피드백 장부 #7 '중복') — 04 심층 장 숫자 상자가 바로 앞 03 H PICK 장 숫자를 그대로 되풀이했다
 # (12/02 호 '5만5000원·1만5000P·1000P' 세 칸 모두, 12/03 호 '96세·5캔' 두 칸 모두 — H PICK 큰 숫자·요점에 이미 있음). 이 날짜 호부터
-# H PICK 장에 이미 나온 숫자 상자는 그리지 않는다(다 빠지면 상자 줄 없이 제목 + 요점만). 빌드 경고(format3_notes)가 다른 숫자·그래프를 권한다.
+# H PICK 장에 이미 나온 숫자 상자는 그리지 않는다(다 빠지면 상자 줄 없이 — 맨 아래 '앞으로'(DEEP_NEXT_FROM)는 그대로). 빌드 경고(format3_notes)가 다른 숫자·그래프를 권한다.
 DEEP_NUM_DEDUPE_FROM = "2026-12-05"   # 12/03 PR #245 — 머지가 12/04 제작 뒤라 하루 밀림
 
 
@@ -1699,12 +1699,21 @@ def deep_repeat_numbers(d):
     return out
 
 
-def _strip_source_parens(text, big):
-    """'…래요(한국경제TV).' 처럼 문장 끝 괄호가 원고 출처 이름일 때만 뺀다 — 조건·예외 괄호('(미성년자 제외)')는 남긴다."""
-    names = {re.sub(r"\s*(보도자료|공식 발표|뉴스룸)$", "", str(s.get("name") or "")).strip()
-             for s in big.get("sources") or [] if isinstance(s, dict)} - {""}
-    return re.sub(r"\s*\(([^()]{1,30})\)(?=[.!?]|$)",
-                  lambda m: "" if m.group(1).strip() in names else m.group(0), text).strip()
+DEEP_NEXT_FROM = "2026-12-05"   # 12/04 14:10 화면 점검 — 12/03·04 심층 장 아래 약 30% 빈칸(장부 #5) → '앞으로' 한 줄
+
+
+def _v5_next(d):
+    """심층 장 맨 아래 '앞으로' 한 줄 — big_issue.next 첫 문장에서 괄호 출처를 뺀 것(없거나 너무 길면 빈 문자열)."""
+    if str(d.get("date", ""))[:10] < DEEP_NEXT_FROM:
+        return ""
+    nxt = plain(str((d.get("big_issue") or {}).get("next") or "")).strip()
+    nxt = re.sub(r"\s*\([^()]*\)", "", nxt)
+    nxt = (re.split(r"(?<=[.!?])\s+", nxt) or [""])[0].strip()
+    if not nxt or len(nxt) > 90:
+        return ""
+    return (f'<div style="margin-top:{fs(56)};background:rgba(255,255,255,.08);border-left:6px solid {ACC};padding:{fs(22)} {fs(26)};">'
+            f'<div style="font-weight:800;font-size:{fs(28)};color:{ACC};">앞으로</div>'
+            f'<div class="bal" style="margin-top:8px;font-weight:700;font-size:{fs(32)};line-height:1.45;color:#FFFFFF;">{nxt}</div></div>')
 
 
 def v5_deep(d):
@@ -1728,11 +1737,6 @@ def v5_deep(d):
             f'<div style="font-weight:900;font-size:{fs(num_px if same else _fit(n["value"], 84, 860 // max(len(nums), 1), 40))};color:#FFFFFF;letter-spacing:-0.04em;white-space:nowrap;">{esc(n["value"])}</div>'
             f'<div style="font-weight:600;font-size:{fs(28)};line-height:1.35;color:rgba(255,255,255,.7);margin-top:10px;">{(plain(n["label"]))}</div></div>'
             for i, n in enumerate(nums)) + "</div>") if nums else ""
-        nxt = _strip_source_parens(plain(str(big.get("next") or "")), big)
-        if not lower and nxt:   # 상자가 다 빠진 날(12/05~) — 빈칸 대신 H PICK 장에 없는 '앞으로 어떻게 될까?'(big_issue.next, 출처 괄호는 뺀다)
-            lower = (f'<div style="border-top:3px solid {ACC};padding-top:22px;">'
-                     f'<div style="font-weight:800;font-size:{fs(28)};letter-spacing:0.04em;color:{ACC};">앞으로</div>'
-                     f'<div class="bal" style="margin-top:14px;font-weight:700;font-size:{fs(38)};line-height:1.45;color:#FFFFFF;">{nxt}</div></div>')
     first = d["card_issues"][0]
     kick = f"01 · {deep.get('ask') or '한 걸음 더'}"
     return f"""<section class="card v5" style="background:{INK};">
@@ -1742,6 +1746,7 @@ def v5_deep(d):
   <div style="margin-top:28px;">{_v5_marked(deep["headline"], 100, dark=True, color="#FFFFFF")}</div>
   <div style="margin-top:{fs(44)};border-top:2px solid rgba(255,255,255,.45);">{pts}</div>
   {f'<div style="margin-top:{fs(64)};">{lower}</div>' if lower else ""}
+  {"" if deep.get("chart") else _v5_next(d)}
 </div>
 <div class="a" style="left:{V5_M}px;bottom:52px;font-weight:600;font-size:24px;color:rgba(255,255,255,.5);">{esc(_v5_sources(d, first))}</div>
 </section>"""

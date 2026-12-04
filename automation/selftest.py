@@ -1097,7 +1097,7 @@ def t_mail_b():
     expect(f'bgcolor="{newsletter.CHIP_FG}"' not in tail and f"border:1.5px solid {newsletter.CHIP_FG}" not in tail,
            "12/05~ 양식 B 아래 버튼이 아직 갈색이다")
     expect(newsletter._DIVIDER_RE.search(new) is not None or f'bgcolor="{newsletter.CHIP_FG}"' in new, "12/04 호(기록) 아래쪽이 바뀌었다")
-    # 다크모드 자동 맞춤(시안 — 운영자 확인 전엔 꺼 둠): 켜면 'light dark' + prefers-color-scheme, 끄면 예전 그대로 'light only'
+    # 다크모드 자동 맞춤(12/05 호~ — 운영자 12/04): 켜면 'light dark' + prefers-color-scheme, 끄면 예전 그대로 'light only'
     expect("prefers-color-scheme" not in tidy or newsletter.NL_DARK_FROM <= "2026-12-05", "다크모드가 적용 날짜 전에 켜졌다")
     keep = newsletter.NL_DARK_FROM
     newsletter.NL_DARK_FROM = "2026-12-05"
@@ -1108,7 +1108,7 @@ def t_mail_b():
     expect('content="light dark"' in dark and "prefers-color-scheme: dark" in dark and f'[style*="background:#FFFFFF"]' in dark,
            "다크모드를 켜도 어두운 화면 색이 안 들어간다")
     expect('content="light only"' in new, "12/04 호(기록)의 밝은 화면 고정이 바뀌었다")
-    return "12/04~ 검정 머리·10가지·흰 카드 · 12/05~ 아래쪽 정리 · 다크모드(꺼 둠) · 12/03·12/04 그대로"
+    return "12/04~ 검정 머리·10가지·흰 카드 · 12/05~ 아래쪽 정리 · 다크모드 12/05~ · 12/03·12/04 그대로"
 
 
 def t_poll_paused():
@@ -4166,13 +4166,13 @@ def _pick_label_part(content_mod, cards, base, err, day, other, prev):
 
 
 def t_deep_num_dedupe():
-    """12/05~ 심층 장(04) 숫자 상자가 H PICK 장(03) 숫자를 되풀이하면 그리지 않고, 다 빠지면 '앞으로'(big_issue.next) — 14:10 화면 점검(장부 #7)."""
+    """12/05~ 심층 장(04) 숫자 상자가 H PICK 장(03) 숫자를 되풀이하면 그리지 않는다 — 14:10 화면 점검(장부 #7). 맨 아래 '앞으로'는 DEEP_NEXT_FROM 몫."""
     import copy
     from edith import cards, content as content_mod
     d = content_mod.load("2026-12-03")
     expect(cards.deep_repeat_numbers(d) == [], "12/03 호(지난 호)는 그대로여야")
     old = cards.v5_deep(d)
-    expect("하루에 마신 콜라" in old and "앞으로</div>" not in old, "12/03 호 심층 장이 바뀌었다")
+    expect("하루에 마신 콜라" in old, "12/03 호 심층 장이 바뀌었다")
     if (ROOT / "content" / "2026-12-04.json").exists():
         expect(cards.deep_repeat_numbers(content_mod.load("2026-12-04")) == [], "12/04 호(발행본)가 바뀐다")
     d4 = copy.deepcopy(d)
@@ -4180,22 +4180,18 @@ def t_deep_num_dedupe():
     got = [x.replace("\u2060", "") for x in cards.deep_repeat_numbers(d4)]
     expect(got == ["96세", "5캔"], f"H PICK 장과 겹친 숫자를 못 찾았다: {got}")
     new = cards.v5_deep(d4)
-    expect("하루에 마신 콜라" not in new and "앞으로</div>" in new and "주주총회" in new and "(한국경제TV)" not in new and "&amp;#" not in new,
-           "겹친 상자가 남았거나 '앞으로'가 안 그려졌다")
+    expect("하루에 마신 콜라" not in new and "12월 1일 별세" not in new, "겹친 상자가 남았다")
+    expect(new.count("앞으로</div>") == 1, "'앞으로' 줄이 없거나 두 번 나온다")
     expect(any("심층 장(04)" in n for n in content_mod.format3_notes(d4)), "빌드 경고가 없다")
     d5 = copy.deepcopy(d4)
     d5["big_issue"]["numbers"] = [{"value": "3470억달러", "label": "버크셔 현금"}, {"value": "5캔", "label": "하루에 마신 콜라"}]
     new5 = cards.v5_deep(d5)
-    expect("하루에 마신 콜라" in old and "버크셔 현금" in new5 and "하루에 마신 콜라" not in new5 and "앞으로</div>" not in new5, "새 숫자는 남고 겹친 것만 빠져야")
-    d6 = copy.deepcopy(d4)   # 값 전체가 같을 때만 · 그려지지 않는 지표는 겹침 아님 · 조건 괄호는 남김(PR #245 리뷰)
+    expect("버크셔 현금" in new5 and "하루에 마신 콜라" not in new5, "새 숫자는 남고 겹친 것만 빠져야")
+    d6 = copy.deepcopy(d4)   # 값 전체가 같을 때만 · 그려지지 않는 지표는 겹침 아님(PR #245 리뷰)
     d6["card_issues"][0].update(number="1500원", number_label="새 가격", points=["15% 올랐어요"], metrics=[{"value": "700원", "label": "옛 가격"}])
     d6["big_issue"]["numbers"] = [{"value": "500원", "label": "a"}, {"value": "5%", "label": "b"}, {"value": "700원", "label": "c"}, {"value": "1500원", "label": "d"}]
     expect(cards.deep_repeat_numbers(d6) == ["1500원"], f"부분 숫자·안 그려진 지표까지 뺐다: {cards.deep_repeat_numbers(d6)}")
-    d7 = copy.deepcopy(d4)
-    d7["big_issue"]["next"] = "신청은 12월 10일 시작해요(미성년자 제외). 다음 달 결과가 나온대요(한국경제)."
-    new7 = cards.v5_deep(d7)
-    expect("(미성년자 제외)" in new7 and "(한국경제)" not in new7, "조건 괄호가 지워졌거나 출처 괄호가 남았다")
-    return "12/05~ H PICK 장과 겹친 숫자 상자 빼기(값 전체만) · 다 빠지면 '앞으로'(출처 괄호만 뺌) · 빌드 경고 · 12/03·12/04 호 그대로"
+    return "12/05~ H PICK 장과 겹친 숫자 상자 빼기(값 전체만) · '앞으로' 한 번 · 빌드 경고 · 12/03·12/04 호 그대로"
 
 
 def t_card_repeat():
@@ -4863,9 +4859,18 @@ def t_format3_outputs():
     expect(files and len(files) == 9 and files[1].endswith("_today.png") and files[-1].endswith("_follow.png"), f"카드 v5 9장 순서가 아니다: {files}")
     expect("assets/mascot" not in page and "mascot" not in page and "저장" not in page, "카드 v5 에 마스코트 이미지나 '저장' 문구가 있다")
     expect(not [x for x in labels if x in page], f"카드 v5 에 고정 이름표가 있다: {[x for x in labels if x in page]}")
+    # 12/05 호~ 심층 장 맨 아래 '앞으로' 한 줄(big_issue.next, 괄호 출처 뺌) — 12/04 화면 점검 빈칸(장부 #5). 지난 호는 그대로
+    dn = content.prepare(_f3_sample(), F3_DAY)
+    dn["big_issue"]["next"] = "다음 달 시험 발표가 나와요(시험일보). 둘째 문장."
+    dn["cards"]["deep"].pop("chart", None)
+    for day, want in (("2026-12-05", True), ("2026-12-04", False)):
+        dn["date"] = day
+        deep = cards.v5_deep(dn)
+        expect(("앞으로" in deep and "다음 달 시험 발표가 나와요." in deep and "시험일보" not in deep and "둘째" not in deep) == want,
+               f"{day} 심층 장 '앞으로' 줄이 {'없다' if want else '지난 호에 생겼다'}")
     sp, sf = story_frames.build_briefing(d, True, font_css())
     expect(sf and "mascot" not in sp and not [x for x in labels if x in sp], f"형식 3 아침 스토리에 캐릭터·이름표가 있거나 못 만든다: {sf}")
-    return "메일 질문 소제목·06–10·이름표 없음 · 캡션 10가지 · 카드 9장(캐릭터·저장·이름표 없음) · 스토리 " + str(len(sf)) + "장"
+    return "메일 질문 소제목·06–10·이름표 없음 · 캡션 10가지 · 카드 9장(캐릭터·저장·이름표 없음·심층 장 앞으로 줄) · 스토리 " + str(len(sf)) + "장"
 
 
 def t_format3_rewind():

@@ -1138,7 +1138,7 @@ _DIVIDER_RE = re.compile(r'<tr><td class="px" style="padding:36px 36px 0;"><div 
                          r'<tr><td style="height:\d+px;font-size:0;line-height:0;">&nbsp;</td></tr>')
 
 
-NL_DARK_FROM = "2099-12-31"   # 다크모드 자동 맞춤(운영자 12/04 '다크모드 on/off 아니면 자동 맞춤') — 시안 확인 뒤 날짜를 넣는다
+NL_DARK_FROM = "2026-12-05"   # 다크모드 자동 맞춤 — 운영자 12/04 시안 확인 뒤 "바로 적용해 줘"(다음 메일 12/05 호부터)
 # 밝은 색 → 어두운 화면 색. 메일은 인라인 스타일이라 [style*=…] 로 덮는다(애플 메일·iOS 메일·아웃룩 앱이 따름, 지메일은 자기 방식으로 뒤집음)
 _DARK_MAP = [
     ("background", "#F3F3F3", "#0A0908"), ("background", B_BG, "#121110"), ("background", "#FFFFFF", "#1D1C1A"),

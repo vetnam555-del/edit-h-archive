@@ -5,7 +5,7 @@
 지켜보는 사람이 없으니 질문하지 말고 끝까지 한다. 40분 안(19:10 전 게시 목표, 19:40 넘으면 그날은 쉰다).
 
 0. 한 줄씩 따로: `git fetch origin main` → `git checkout main` → `git pull --ff-only origin main`. 날짜는 오늘(KST).
-   **쉬는 날**: 금요일(18:00 주간 특집이 나간다) · 오늘 정규 호가 예비 호(`"rewind": true`)인 날 · `instagram/{날짜}-evening/` 이 이미 있는 날(다른 실행이 함).
+   **쉬는 날**: 주간 특집이 나가는 금요일(`content/weekly/{날짜}.json` 이 있을 때만 — 없으면 금요일도 한다, 12/04 운영자 '오늘 저녁 게시 올라오면 알려줘') · 오늘 정규 호가 예비 호(`"rewind": true`)인 날 · `instagram/{날짜}-evening/` 이 이미 있는 날(다른 실행이 함).
 1. **고르기(10분)** — `python3 automation/fetch_headlines.py` · `python3 automation/fetch_trends.py --hours 14` · 오늘 `content/{날짜}.json` 의 10가지.
    - **놓치면 안 될 것**: 아래 셋 중 **둘 이상**인 소식이 있으면 그것(`kind: "mustknow"`).
      ① 여러 언론이 크게 다룸(큰 소식 섹션 관련 기사 50건 이상 또는 '많이 본' 3곳 이상) ② 독자 지갑·일상에 오늘·내일 바로 닿음(금리·환율 급변·요금·세금·
