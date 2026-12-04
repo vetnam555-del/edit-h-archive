@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>매일 아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Fri, 04 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Sat, 05 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.163 오전엔 웃었는데, 오후엔 5% 급락</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-05.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-05.html</guid>
+    <pubDate>Sat, 05 Dec 2026 08:00:00 +0900</pubDate>
+    <description>오픈AI 매출이 두 달째 제자리라는 소식에 코스피가 하루 만에 5% 빠졌어요</description>
+  </item>
   <item>
     <title>VOL.162 쿠팡·네이버는 잠그고, G마켓은 열었다</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-04.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-04.html</guid>
     <pubDate>Wed, 04 Nov 2026 08:30:00 +0900</pubDate>
     <description>H의 장부 #1 쿠팡 3분기·국민연금 &#x27;급여 역전&#x27;·옥외광고 역대 최대·맥 카톡에도 광고·일본 미용실 &#x27;K헤어&#x27; — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.133 주식 판 돈 다음 날 입금, 2028년부터라고?</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-11-03.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-03.html</guid>
-    <pubDate>Tue, 03 Nov 2026 08:30:00 +0900</pubDate>
-    <description>주식 결제 T+1 로드맵·G마켓 유출 1만원 보상·국내 코인 거래소 긴급 점검·메타 광고 26%↑·일본 Z세대 &#x27;한본어&#x27; — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>
