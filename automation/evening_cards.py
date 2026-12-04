@@ -23,7 +23,8 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from edith.common import AUTOMATION, ROOT, cover_photo_problem, parse_date  # noqa: E402
+from edith.common import (AUTOMATION, PHOTO_TONE_FROM, ROOT, cover_photo_problem, parse_date, photo_tone_filter,
+                          photo_tone_warning)  # noqa: E402
 
 KINDS = {"trend": "↗ 지금 뜨는 것", "mustknow": "● 놓치면 안 될 것"}
 FOOT = {"trend": "↗ 지금 뜨는 것 — EDIT H 가 저녁마다 오늘 뜬 트렌드 하나를 골라 드려요.",
@@ -127,12 +128,16 @@ def build_html(d):
     cov, nums, why = d["cover"], d["numbers"], d["why"]
     src = esc(_src_line(d))
     photo = (ROOT / cov["photo"]).resolve().as_uri()
+    # 2026-12-05 저녁~ 그늘은 글씨 뒤(위 머리말·아래 제목)에만, 사진 가운데는 걷는다(운영자 12/04 '사진들이 채도가 낮네' — 썸네일이 가장 중요)
+    shade = ("linear-gradient(180deg,rgba(13,12,10,.6) 0%,rgba(13,12,10,.05) 22%,rgba(13,12,10,.35) 52%,rgba(13,12,10,.93) 100%)"
+             if str(d["date"])[:10] < PHOTO_TONE_FROM else
+             "linear-gradient(180deg,rgba(13,12,10,.45) 0%,rgba(13,12,10,0) 14%,rgba(13,12,10,0) 50%,rgba(13,12,10,.55) 70%,rgba(13,12,10,.9) 100%)")
     l1, l2 = (esc(x) for x in cov["title"])
     if cov.get("mark") and esc(cov["mark"]) in l2:
         l2 = l2.replace(esc(cov["mark"]), f'<span style="color:{ACC};">{esc(cov["mark"])}</span>', 1)
     c1 = f'''<section class="card v5" style="background:{INK};">
-<div class="a" style="inset:0;background:url('{photo}') {esc(cov.get("focus") or "center 30%")}/cover no-repeat;"></div>
-<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(13,12,10,.6) 0%,rgba(13,12,10,.05) 22%,rgba(13,12,10,.35) 52%,rgba(13,12,10,.93) 100%);"></div>
+<div class="a" style="inset:0;background:url('{photo}') {esc(cov.get("focus") or "center 30%")}/cover no-repeat;{photo_tone_filter(cov["photo"], d["date"])}"></div>
+<div class="a" style="inset:0;background:{shade};"></div>
 {_head(d, 1)}
 <div class="body" style="justify-content:flex-end;padding:0 64px 150px;z-index:2;">
  <div><span class="bar" style="background:{INK};color:#fff;font-size:86px;">{l1}</span><br><span class="bar" style="background:#fff;color:{INK};font-size:86px;">{l2}</span></div>
@@ -257,6 +262,9 @@ def main(argv=None):
         print(f"✗ {e}")
         return 2
     over = [c for c in report.get("cards", []) if c.get("overflow")]
+    dark = photo_tone_warning(d["cover"]["photo"])
+    if dark:
+        print(f"⚠ 썸네일 사진이 어두워요 — {dark}")
     print(f"✓ {out.relative_to(ROOT)} — 카드 3장·캡션·첫 댓글·대체 텍스트" + (f" (넘침 경고 {len(over)}장 — 눈으로 확인)" if over else ""))
     return 0
 

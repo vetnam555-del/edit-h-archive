@@ -59,6 +59,50 @@ def dive_on(d):
                 and (d.get("cards") or {}).get("dive"))
 
 
+# 표지(썸네일) 사진 톤 — 2026-12-04 운영자 '전체적으로 사진들이 채도가 낮네? 어두운 곳 같기도' · '유입 후킹이라 썸네일이 가장 중요'.
+# 시안 automation/reviews/2026-12-04-photo-tone/mock2.jpg. 이 날짜 호(저녁 게시는 이 날짜 저녁)부터:
+#  ① 표지의 검은 막을 글씨 뒤(아래쪽)에만 남기고 사진 가운데는 걷는다 ② 어둡거나 색이 빠진 사진만 살짝 밝게·진하게 보정한다
+#  (이미 밝고 색이 진한 사진은 그대로 — 다 똑같이 세게 걸면 금빛이 주황으로 뜨고 사람·음식 색이 부자연스럽다).
+PHOTO_TONE_FROM = "2026-12-05"
+PHOTO_DARK = 35        # 밝기(HSV V 평균, %) 이보다 낮으면 밝게
+PHOTO_DULL = 40        # 채도(HSV S 평균, %) 이보다 낮으면 진하게
+PHOTO_TOO_DARK = 30    # 고를 때 경고 — 보정으로도 피드에서 묻힌다(12/04 저녁 밤 장면 19%)
+
+
+def photo_tone(rel_path):
+    """사진의 (채도 %, 밝기 %) — Pillow 가 없거나 못 읽으면 None(그때는 보정 없이 그대로 쓴다)."""
+    try:
+        from PIL import Image, ImageStat
+        path = Path(rel_path)
+        im = Image.open(path if path.is_absolute() else ROOT / path).convert("RGB")
+        im.thumbnail((128, 128))
+        _, s, v = ImageStat.Stat(im.convert("HSV")).mean
+        return s / 2.55, v / 2.55
+    except Exception:   # noqa: BLE001
+        return None
+
+
+def photo_tone_filter(rel_path, date):
+    """표지 사진에 걸 CSS filter — PHOTO_TONE_FROM 전 호이거나 보정이 필요 없으면 ''."""
+    if str(date)[:10] < PHOTO_TONE_FROM:
+        return ""
+    tone = photo_tone(rel_path)
+    if not tone:
+        return ""
+    sat, val = tone
+    parts = (["brightness(1.22)"] if val < PHOTO_DARK else []) + (["saturate(1.25)"] if sat < PHOTO_DULL else [])
+    return ("filter:" + " ".join(parts + ["contrast(1.05)"]) + ";") if parts else ""
+
+
+def photo_tone_warning(rel_path):
+    """고를 때 볼 경고 한 줄 — 너무 어두우면 다른 사진(밝은 장면)을 고르라고. 괜찮으면 None."""
+    tone = photo_tone(rel_path)
+    if tone and tone[1] < PHOTO_TOO_DARK:
+        return (f"{rel_path}: 밝기 {tone[1]:.0f}% — 피드 썸네일에서 묻힙니다(보정해도 한계). "
+                f"밝은 장면 사진으로 바꾸는 게 좋아요({PHOTO_TOO_DARK}% 이상)")
+    return None
+
+
 def cover_photo_problem(rel_path, height=CARD_H_45):
     """표지 사진이 1080×height(카드 크기)를 꽉 채울 때 10% 넘게 늘어나면(흐려지면) 이유를 돌려준다. 문제 없으면 None."""
     size = image_size(ROOT / rel_path)
