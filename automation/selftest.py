@@ -1097,7 +1097,7 @@ def t_mail_b():
     expect(f'bgcolor="{newsletter.CHIP_FG}"' not in tail and f"border:1.5px solid {newsletter.CHIP_FG}" not in tail,
            "12/05~ 양식 B 아래 버튼이 아직 갈색이다")
     expect(newsletter._DIVIDER_RE.search(new) is not None or f'bgcolor="{newsletter.CHIP_FG}"' in new, "12/04 호(기록) 아래쪽이 바뀌었다")
-    # 다크모드 자동 맞춤(시안 — 운영자 확인 전엔 꺼 둠): 켜면 'light dark' + prefers-color-scheme, 끄면 예전 그대로 'light only'
+    # 다크모드 자동 맞춤(12/05 호~ — 운영자 12/04): 켜면 'light dark' + prefers-color-scheme, 끄면 예전 그대로 'light only'
     expect("prefers-color-scheme" not in tidy or newsletter.NL_DARK_FROM <= "2026-12-05", "다크모드가 적용 날짜 전에 켜졌다")
     keep = newsletter.NL_DARK_FROM
     newsletter.NL_DARK_FROM = "2026-12-05"
@@ -1108,7 +1108,7 @@ def t_mail_b():
     expect('content="light dark"' in dark and "prefers-color-scheme: dark" in dark and f'[style*="background:#FFFFFF"]' in dark,
            "다크모드를 켜도 어두운 화면 색이 안 들어간다")
     expect('content="light only"' in new, "12/04 호(기록)의 밝은 화면 고정이 바뀌었다")
-    return "12/04~ 검정 머리·10가지·흰 카드 · 12/05~ 아래쪽 정리 · 다크모드(꺼 둠) · 12/03·12/04 그대로"
+    return "12/04~ 검정 머리·10가지·흰 카드 · 12/05~ 아래쪽 정리 · 다크모드 12/05~ · 12/03·12/04 그대로"
 
 
 def t_poll_paused():
