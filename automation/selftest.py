@@ -4830,9 +4830,18 @@ def t_format3_outputs():
     expect(files and len(files) == 9 and files[1].endswith("_today.png") and files[-1].endswith("_follow.png"), f"카드 v5 9장 순서가 아니다: {files}")
     expect("assets/mascot" not in page and "mascot" not in page and "저장" not in page, "카드 v5 에 마스코트 이미지나 '저장' 문구가 있다")
     expect(not [x for x in labels if x in page], f"카드 v5 에 고정 이름표가 있다: {[x for x in labels if x in page]}")
+    # 12/05 호~ 심층 장 맨 아래 '앞으로' 한 줄(big_issue.next, 괄호 출처 뺌) — 12/04 화면 점검 빈칸(장부 #5). 지난 호는 그대로
+    dn = content.prepare(_f3_sample(), F3_DAY)
+    dn["big_issue"]["next"] = "다음 달 시험 발표가 나와요(시험일보). 둘째 문장."
+    dn["cards"]["deep"].pop("chart", None)
+    for day, want in (("2026-12-05", True), ("2026-12-04", False)):
+        dn["date"] = day
+        deep = cards.v5_deep(dn)
+        expect(("앞으로" in deep and "다음 달 시험 발표가 나와요." in deep and "시험일보" not in deep and "둘째" not in deep) == want,
+               f"{day} 심층 장 '앞으로' 줄이 {'없다' if want else '지난 호에 생겼다'}")
     sp, sf = story_frames.build_briefing(d, True, font_css())
     expect(sf and "mascot" not in sp and not [x for x in labels if x in sp], f"형식 3 아침 스토리에 캐릭터·이름표가 있거나 못 만든다: {sf}")
-    return "메일 질문 소제목·06–10·이름표 없음 · 캡션 10가지 · 카드 9장(캐릭터·저장·이름표 없음) · 스토리 " + str(len(sf)) + "장"
+    return "메일 질문 소제목·06–10·이름표 없음 · 캡션 10가지 · 카드 9장(캐릭터·저장·이름표 없음·심층 장 앞으로 줄) · 스토리 " + str(len(sf)) + "장"
 
 
 def t_format3_rewind():

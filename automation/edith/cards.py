@@ -1669,6 +1669,23 @@ def v5_chart(ch):
             f'<div style="margin-top:10px;font-weight:600;font-size:22px;color:rgba(255,255,255,.45);">0부터 그린 막대 · 자료 {(plain(ch.get("source") or ""))}</div>')
 
 
+DEEP_NEXT_FROM = "2026-12-05"   # 12/04 14:10 화면 점검 — 12/03·04 심층 장 아래 약 30% 빈칸(장부 #5) → '앞으로' 한 줄
+
+
+def _v5_next(d):
+    """심층 장 맨 아래 '앞으로' 한 줄 — big_issue.next 첫 문장에서 괄호 출처를 뺀 것(없거나 너무 길면 빈 문자열)."""
+    if str(d.get("date", ""))[:10] < DEEP_NEXT_FROM:
+        return ""
+    nxt = plain(str((d.get("big_issue") or {}).get("next") or "")).strip()
+    nxt = re.sub(r"\s*\([^()]*\)", "", nxt)
+    nxt = (re.split(r"(?<=[.!?])\s+", nxt) or [""])[0].strip()
+    if not nxt or len(nxt) > 90:
+        return ""
+    return (f'<div style="margin-top:{fs(56)};background:rgba(255,255,255,.08);border-left:6px solid {ACC};padding:{fs(22)} {fs(26)};">'
+            f'<div style="font-weight:800;font-size:{fs(28)};color:{ACC};">앞으로</div>'
+            f'<div class="bal" style="margin-top:8px;font-weight:700;font-size:{fs(32)};line-height:1.45;color:#FFFFFF;">{nxt}</div></div>')
+
+
 def v5_deep(d):
     """04 심층 — 검정 바탕: 꼬리표 + 강조 제목 + 요점(번호) + 그래프(있으면) 또는 숫자 상자 + 출처."""
     deep, big = d["cards"]["deep"], d["big_issue"]
@@ -1698,6 +1715,7 @@ def v5_deep(d):
   <div style="margin-top:28px;">{_v5_marked(deep["headline"], 100, dark=True, color="#FFFFFF")}</div>
   <div style="margin-top:{fs(44)};border-top:2px solid rgba(255,255,255,.45);">{pts}</div>
   <div style="margin-top:{fs(64)};">{lower}</div>
+  {"" if deep.get("chart") else _v5_next(d)}
 </div>
 <div class="a" style="left:{V5_M}px;bottom:52px;font-weight:600;font-size:24px;color:rgba(255,255,255,.5);">{esc(_v5_sources(d, first))}</div>
 </section>"""
