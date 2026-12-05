@@ -1149,12 +1149,18 @@ _DARK_MAP = [
     ("border", f"1px solid {RULE}", "1px solid #2E2C28"), ("border", f"1.5px solid {INK}", "1.5px solid #5A5750"),
     ("border", f"1.5px solid {B_DARK}", "1.5px solid #ECEAE5"),
 ]
+# 양식 E(12/07~)만: 베이지 바탕·옅은 상자·본문 갈회색·보조 글자(12/05·12/06 호는 기록이라 위 표만)
+_DARK_MAP_E = [("background", "#FAF9F6", "#121110"), ("background", "#F1EFEA", "#262420"),
+               ("color", "#3A372F", "#C9C5BD"), ("color", "#6B665E", "#9A968E"), ("color", "#9A958A", "#7E7A73")]
+# 양식 E 의 줄 색(어두운 화면): 머리 아래 굵은 줄·꼭지 줄은 밝게, 옅은 줄은 어둡게
+_DARK_LINES = [("border-bottom:2px solid #0D0C0A", "border-bottom-color:#ECEAE5"), ("border-top:1px solid #0D0C0A", "border-top-color:#ECEAE5"),
+               ("border-top:1px solid #E4E1DA", "border-top-color:#2E2C28"), ("border-bottom:1px solid #E4E1DA", "border-bottom-color:#2E2C28")]
 
 
-def _dark_css():
+def _dark_css(e=False):
     """어두운 화면이면 저절로 바뀌는 색(@media prefers-color-scheme) — 지메일 등 지원 안 하는 앱은 그냥 밝은 메일."""
     rules, ogsc = [], []
-    for prop, light, dark in _DARK_MAP:
+    for prop, light, dark in _DARK_MAP + (_DARK_MAP_E if e else []):
         if prop == "background":
             sels = [f'[style*="background:{light}"]', f'[bgcolor="{light}"]']
             decl = f"background:{dark}!important;background-color:{dark}!important;"
@@ -1167,6 +1173,9 @@ def _dark_css():
             decl = f"{side}:{dark}!important;"
         rules.append(",".join(sels) + "{" + decl + "}")
         ogsc.append(",".join(f"[data-ogs{'b' if prop == 'background' else 'c'}] {x}" for x in sels) + "{" + decl + "}")
+    for sub, decl in (_DARK_LINES if e else []):
+        rules.append(f'[style*="{sub}"]{{{decl}!important;}}')
+        ogsc.append(f'[data-ogsb] [style*="{sub}"]{{{decl}!important;}}')
     # 검정 구독 버튼은 어두운 바탕에 묻힌다 → 주황으로(머리 검정 띠는 그대로)
     btn = f'td[style*="background:{B_DARK}"][style*="border-radius:10px"]'
     rules.append(f"{btn}{{background:{B_ACC}!important;background-color:{B_ACC}!important;}}")
@@ -1247,10 +1256,156 @@ def _b_body(d, site):
     return out
 
 
+# ── 양식 E(에디토리얼, 12/07 호~) — 운영자 12/05 '그냥 B안으로'(시안 automation/reviews/2026-12-03-mail 가운데 안, 12/05 원고 시안
+#    automation/reviews/2026-12-05-mail-e/). 흰 바탕에 선과 글자만 — 카드·둥근 상자가 없어 메일 앱마다 덜 깨진다(12/05 '깨지거나 배치 오류').
+NL_E_FROM = "2026-12-07"
+E_BG, E_LINE, E_SOFT, E_BODY, E_SUB = "#FAF9F6", "#E4E1DA", "#F1EFEA", "#3A372F", "#6B665E"
+
+
+def _e_on(d):
+    return _b_on(d) and str(d.get("date", ""))[:10] >= NL_E_FROM
+
+
+def _e_row(inner, top=0):
+    return f'\n<tr><td class="px" style="padding:{top}px 36px 0;">{inner}</td></tr>'
+
+
+def _e_sec(label, mt=46):
+    """( 01 ) H PICK ─────── — 꼭지 머리(글자 + 남은 폭을 채우는 검정 줄)."""
+    return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:{mt}px;"><tr>'
+            f'<td style="white-space:nowrap;padding-right:10px;font-family:{F};font-size:13px;font-weight:900;line-height:1.2;color:{B_DARK};letter-spacing:0.5px;">{esc(label)}</td>'
+            f'<td width="100%" style="padding-top:2px;"><div style="border-top:1px solid {B_DARK};font-size:0;line-height:0;">&nbsp;</div></td></tr></table>')
+
+
+def _e_label(text, mt=22):
+    return _div(f"font-size:15px;font-weight:800;line-height:1.45;color:{B_DARK};margin-top:{mt}px;", esc(plain(str(text))))
+
+
+def _e_clean(html_):
+    """옛 꼴 조각을 에디토리얼 색으로 — 형광펜 → 굵게, 회색 상자 → 옅은 베이지, 연주황 칩 → 회색 칩, 본문 회색 → 짙은 갈회색."""
+    return (html_.replace(f"background-color:{HL};", "font-weight:800;").replace(f"background:{HL};", "background:#FFF1EC;")
+            .replace(f'bgcolor="{HL}"', 'bgcolor="#FFF1EC"')
+            .replace(f"background:{BOX};", f"background:{E_SOFT};").replace(f'bgcolor="{BOX}"', f'bgcolor="{E_SOFT}"')
+            .replace(f"background:{CHIP_BG};color:{CHIP_FG}", f"background:#EDEBE6;color:{INK}")
+            .replace(f"color:{BODY};", f"color:{E_BODY};"))
+
+
+def _e_stat(st):
+    """큰 숫자 — 주황 큰 글씨 + 오른쪽에 설명(시안 B안). 긴 값은 폰 폭을 넘지 않게 줄인다."""
+    v, u = str(st.get("value", "")), str(st.get("unit", ""))
+    n = len(v) + len(u)
+    px = 60 if n <= 5 else 48 if n <= 7 else 38
+    cap = "<br>".join(esc(plain(x)) for x in str(st.get("caption", "")).split("\n") if x.strip())
+    return (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px;"><tr>'
+            f'<td valign="bottom" style="white-space:nowrap;font-family:{F};font-size:{px}px;font-weight:900;line-height:0.95;color:{B_ACC};letter-spacing:-2px;">'
+            f'{esc(v)}<span style="font-size:{px // 2}px;letter-spacing:0;">{esc(u)}</span></td>'
+            f'<td valign="bottom" style="padding:0 0 5px 12px;font-family:{F};font-size:12.5px;font-weight:400;line-height:1.5;color:{E_SUB};">{cap}</td>'
+            f'</tr></table>')
+
+
+def _e_header(d):
+    day = d["date_obj"]
+    meta = f"No.{esc(d['vol'])} · {day.year}.{day.month:02d}.{day.day:02d} {_WD_EN.get(d['weekday'], '')}"
+    hero = "<br>".join(esc(plain(re.sub(r"==(.+?)==", r"\1", x))) for x in str(d.get("hero_title") or d["title"]).split("\n") if x.strip())
+    parts = [f"읽는 시간 {d['read_minutes']}분"]
+    m = d.get("market")
+    if m and m.get("rows"):
+        for r in m["rows"][:4]:
+            pct = float(r["pct"])
+            arrow, color = ("▼", DOWN) if pct < 0 else ("▲", UP) if pct > 0 else ("", E_SUB)
+            parts.append(f'{esc(r["name"])} {esc(r["value"])} <span style="color:{color};white-space:nowrap;">{arrow}{abs(pct):.1f}%</span>')
+    mkt = _div(f"font-size:12px;font-weight:500;line-height:1.7;color:#9A958A;margin-top:12px;",
+               " · ".join(parts) + (f' <span style="white-space:nowrap;">({esc(m.get("asof", ""))})</span>' if m and m.get("rows") else ""))
+    rows = ""
+    for r in d.get("today10") or []:
+        lab = "PICK" if r.get("pick") else esc(r["no"])
+        rows += (f'<tr><td valign="top" style="width:46px;padding:11px 0;border-top:1px solid {E_LINE};font-family:{F};font-size:13px;font-weight:800;line-height:1.4;'
+                 f'color:{B_ACC if r.get("pick") else "#9A958A"};">{lab}</td>'
+                 f'<td valign="top" style="padding:11px 0;border-top:1px solid {E_LINE};font-family:{F};font-size:15.5px;font-weight:700;line-height:1.4;color:{B_DARK};">'
+                 f'{esc(plain(r["title"]))}</td></tr>')
+    head = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
+            f'<td style="border-bottom:2px solid {B_DARK};padding:0 0 10px;font-family:{F};font-size:20px;font-weight:900;line-height:1.2;color:{B_DARK};">EDIT H<span style="color:{B_ACC};">.</span></td>'
+            f'<td align="right" style="border-bottom:2px solid {B_DARK};padding:0 0 10px;font-family:{F};font-size:11.5px;font-weight:700;line-height:1.2;color:{E_SUB};white-space:nowrap;">{meta}</td>'
+            f'</tr></table>')
+    return ("\n<!-- 머리(양식 E) -->" + _e_row(
+        head
+        + _div(f"font-size:12px;font-weight:800;line-height:1;color:{B_ACC};margin-top:34px;letter-spacing:1px;", "TODAY'S EDIT")
+        + _div(f"font-size:30px;font-weight:900;line-height:1.25;color:{B_DARK};margin-top:12px;letter-spacing:-0.8px;word-break:keep-all;", hero)
+        + _div(f"font-size:15.5px;font-weight:400;line-height:1.75;color:{E_BODY};margin-top:16px;", md(d["lead"], BOLD, BOLD))
+        + mkt
+        + _div(f"font-size:13px;font-weight:900;line-height:1;color:{B_DARK};margin-top:36px;letter-spacing:0.5px;", "( 오늘의 10가지 )")
+        + f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;border-bottom:1px solid {E_LINE};">{rows}</table>',
+        28))
+
+
+def _e_paras(paras, mt0=8):
+    return "".join(_body(p, "16px", "1.8", mt0 if i == 0 else 12) for i, p in enumerate(paras))
+
+
+def _e_pick(d):
+    b = d["big_issue"]
+    chart = ((d.get("cards") or {}).get("deep") or {}).get("chart")
+    who = "".join(_div(f"font-size:15px;line-height:1.7;color:{E_BODY};margin-top:8px;",
+                       f'<b style="font-weight:700;color:{B_DARK};">{esc(plain(str(w["label"])))}</b> · {md(w["text"])}') for w in b.get("who") or [])
+    nxt = (_e_label("누가 영향받나?") + who if who else "") + (_e_label("앞으로 어떻게 될까?") + _body(b["next"], "16px", "1.8", 8) if b.get("next") else "")
+    inner = (_e_sec("( 01 ) H PICK")
+             + _div(f"font-size:24px;font-weight:900;line-height:1.35;color:{B_DARK};margin-top:14px;letter-spacing:-0.5px;word-break:keep-all;", esc(pick_title(d)))
+             + _e_stat(b["stat"])
+             + _e_label(_head(d, "what", "무슨 일이야?")) + _e_paras(b["paragraphs"])
+             + (_e_label("숫자로 보면") + _numbers(b["numbers"], d.get("date", "")) if b.get("numbers") else "")
+             + (_chart_block(chart) if chart else "")
+             + _e_label(_head(d, "why", "왜 중요해?")) + _e_paras(b["why"])
+             + nxt
+             + _f3_end(b.get("insight") or "", 22) + (_f3_todo(b["takeaway"]) if b.get("takeaway") else "")
+             + _sources(b["sources"]))
+    return "\n<!-- 01 H PICK -->" + _e_row(_e_clean(inner))
+
+
+def _e_item(it, d, deep):
+    heads = it.get("heads") or []
+    paras = [x for x in str(it.get("body") or "").split("\n\n") if x.strip()]
+    if heads and len(heads) == len(paras):
+        body = "".join(_e_label(h, 16 if i == 0 else 22) + _body(x, "16px", "1.8", 8) for i, (h, x) in enumerate(zip(heads, paras)))
+    else:
+        body = _e_paras(paras, 14)
+    inner = (_e_sec(f"( {int(it['no']):02d} ) {plain(it['tag'])}", 46 if deep else 40)
+             + _div(f"font-size:{22 if deep else 20}px;font-weight:900;line-height:1.35;color:{B_DARK};margin-top:14px;letter-spacing:-0.4px;word-break:keep-all;", md(it["title"]))
+             + body + _f3_boxes(d, it) + _sources(it["sources"]))
+    return f"\n<!-- 이슈 {it['no']} -->" + _e_row(_e_clean(inner))
+
+
+def _e_block(row):
+    """퀴즈·질문·평가 — 옛 꼴 조각을 구분선 없이, 위에 가는 줄 하나 두고 에디토리얼 색으로."""
+    rows = _DIVIDER_RE.sub("", row).strip()
+    return (_e_row(f'<div style="border-top:1px solid {E_LINE};font-size:0;line-height:0;">&nbsp;</div>', 44)
+            + _e_clean(rows).replace(f'<tr><td class="px" style="padding:30px 36px 0;">', f'<tr><td class="px" style="padding:22px 36px 0;">', 1))
+
+
+def _e_body(d, site):
+    from .content import FORMAT3_DEEP
+    out = [_e_header(d)]
+    todo = _todo(d)
+    if todo:
+        out.append(_e_row(_e_clean(todo).replace("margin-top:16px", "margin-top:0", 1), 26))
+    out.append(_e_pick(d))
+    out += [_e_item(it, d, True) for it in d["items"][:FORMAT3_DEEP]]
+    out += [_e_item(it, d, False) for it in d["items"][FORMAT3_DEEP:]]
+    if d.get("quiz"):
+        out.append(_e_block(_quiz_block(d, site)))
+    if d.get("poll_result"):
+        out.append(_e_block(_poll_result(d)))
+    out.append(_e_block(_poll_block(d, site) if d.get("poll") else _question_h(d, site)))
+    if _plus(d):
+        out.append(_e_block(_rate_block(d, site)))
+    return out
+
+
 def render(d, site, n_cards):
     campaign = "daily_" + d["date"].replace("-", "")
     title = plain(d["title"])
-    if _b_on(d):
+    if _e_on(d):
+        body = _e_body(d, site)
+    elif _b_on(d):
         body = _b_body(d, site)
     elif d.get("format") == 2:
         v3 = _v3(d)
@@ -1305,7 +1460,7 @@ def render(d, site, n_cards):
 <title>[EDIT H] {esc(title)}</title>
 {_ld_json(d, site, title, bool(n_cards))}
 <style>
-:root{{color-scheme:{'light dark' if _dark_on(d) else 'light only'};supported-color-schemes:{'light dark' if _dark_on(d) else 'light only'};}}{_dark_css() if _dark_on(d) else ''}
+:root{{color-scheme:{'light dark' if _dark_on(d) else 'light only'};supported-color-schemes:{'light dark' if _dark_on(d) else 'light only'};}}{_dark_css(_e_on(d)) if _dark_on(d) else ''}
 @media (max-width:480px){{.px{{padding-left:20px!important;padding-right:20px!important;}}.h-cover{{font-size:26px!important;}}}}
 </style>
 </head>
@@ -1314,7 +1469,7 @@ def render(d, site, n_cards):
 <div style="display:none;max-height:0;overflow:hidden;">{esc(plain(d['subtitle']))}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{BOX}" style="background:{BOX};">
 <tr><td align="center" style="padding:0;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="{B_BG if _b_on(d) else '#FFFFFF'}" style="max-width:600px;width:100%;background:{B_BG if _b_on(d) else '#FFFFFF'};table-layout:fixed;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'}" style="max-width:600px;width:100%;background:{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'};table-layout:fixed;">
 {''.join(body)}
 </table>
 </td></tr>

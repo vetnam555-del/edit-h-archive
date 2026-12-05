@@ -1074,6 +1074,25 @@ def t_subject_emoji():
     return "12/05~ '🔒 [EDIT H] 제목' · 12/04 그대로 · 🔥·빈칸 → ☕"
 
 
+def t_mail_e():
+    """2026-12-07~ 메일 양식 E(에디토리얼 — 운영자 12/05 '그냥 B안으로') — 흰 바탕·선·글자, 카드 없음. 12/06 호까지는 양식 B 그대로."""
+    import copy
+    from edith import content as content_mod, newsletter
+    d = copy.deepcopy(content_mod.load("2026-12-05"))
+    d["send_time_kst"] = "08:00"
+    d["date"] = "2026-12-06"
+    b = newsletter.render(d, "https://example.org", 8)
+    d["date"] = "2026-12-07"
+    e = newsletter.render(d, "https://example.org", 8)
+    expect("머리(양식 B)" in b and "머리(양식 E)" not in b, "12/06 호가 양식 B 가 아니다")
+    expect("머리(양식 E)" in e and "( 01 ) H PICK" in e and "( 오늘의 10가지 )" in e and "border-radius:18px" not in e,
+           "12/07 메일이 양식 E(선·글자, 카드 없음)로 나오지 않는다")
+    expect(f'bgcolor="{newsletter.E_BG}"' in e and '[style*="background:#FAF9F6"]' in e, "양식 E 바탕·다크모드 색이 빠졌다")
+    expect(f"background:{newsletter.HL};" not in e and f"background-color:{newsletter.HL};" not in e, "양식 E 에 형광펜·연주황 버튼이 남았다(다크모드에서 글자가 묻힘)")
+    expect('[style*="background:#FAF9F6"]' not in b, "양식 E 다크 색이 12/06 호(B)에 섞였다")
+    return "12/07~ 에디토리얼(선·글자) · 다크 색 · 12/06 까지 양식 B"
+
+
 def t_mail_b():
     """2026-12-04~ 메일 양식 B(다크 머리 + 카드, 운영자 12/03 '3번이 좋다') — 형식 3 정규 호만, 지난 호(12/03)는 예전 양식 그대로."""
     import copy
@@ -4954,6 +4973,7 @@ def main():
     check("Codex 자동 대체(Claude 가 멈춘 날)", t_codex_fallback)
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("메일 양식 B(12/04~)", t_mail_b)
+    check("메일 양식 E(12/07~)", t_mail_e)
     check("메일 제목 앞 이모지(12/05~)", t_subject_emoji)
     check("같은 회사·주제 두 칸(2026-10-19~)", t_repeat_check)
     check("오늘 챙길 것", t_todo_box)
