@@ -758,7 +758,7 @@ def format3_notes(data):
             out.append(f"표지 타겟 한 줄 '{tg}' {len(tg)}자 — {COVER_TARGET_MAX}자 안으로")
     from .cards import deep_repeat_numbers
     rep = deep_repeat_numbers(data)
-    if rep:   # 12/05 호~ 심층 장이 H PICK 장 숫자를 되풀이하지 않게(운영자 피드백 장부 #7) — 그 상자는 그리지 않는다
+    if rep:   # 12/06 호~ 심층 장이 H PICK 장 숫자를 되풀이하지 않게(운영자 피드백 장부 #7) — 그 상자는 그리지 않는다
         left = len((data.get("big_issue") or {}).get("numbers") or []) - len(rep)
         out.append(f"심층 장(04) 숫자 상자 [{'·'.join(rep)}] — H PICK 장(03)에 이미 있어 빠져요"
                    f"{' — 상자 줄 없이 나가요' if left <= 0 else f' — {left}칸만 남아요'}. H PICK 장에 없는 숫자(배경·비교·지난해)를 "

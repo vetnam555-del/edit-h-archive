@@ -3251,8 +3251,23 @@ def t_higgsfield_budget():
     rows = [{"date": "2026-11-17", "start_balance": 2000, "credits": 0}, {"date": "2026-11-20", "credits": 100},
             {"date": "2026-11-27", "start_balance": 3029, "credits": 0}, {"date": "2026-11-28", "start_balance": 9999, "credits": 0},
             {"date": "2026-12-18", "credits": 50}]
-    ok, s = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
-    expect(not ok and s["used"] == 1448.97 and s["floor"] == 1529 and s["edith"] == 100 and hb.can_spend(50, 1580.03, D(2026, 11, 30), rows)[0],
+    real_extra = hb.cap_extra
+    # 2026-12-04 운영자 '50 크레딧만 더 써' — 그 달만 더하는 한도(cap_extra). 기본 규칙은 더한 몫 없이 본다
+    expect(real_extra(D(2026, 11, 18)) == 50 and real_extra(D(2026, 12, 18)) == 0,
+           "이번 달(11/18~)만 +50, 다음 달(12/18~)은 다시 1500 이어야 한다(config.higgsfield.cap_extra)")
+    hb.cap_extra = lambda start: 0.0
+    try:
+        ok, s = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
+    finally:
+        hb.cap_extra = real_extra
+    ok_x, s_x = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
+    expect(ok_x and s_x["cap"] == 1550, f"이번 달 +50 이 한도에 안 더해진다: {s_x}")
+    hb.cap_extra = lambda start: 0.0
+    try:
+        ok50 = hb.can_spend(50, 1580.03, D(2026, 11, 30), rows)[0]
+    finally:
+        hb.cap_extra = real_extra
+    expect(not ok and s["used"] == 1448.97 and s["floor"] == 1529 and s["edith"] == 100 and ok50,
            f"계정 전체 1449 쓴 뒤 53 을 더 쓰게 두거나 50 을 막는다(EDIT H 장부 100 만 보면 안 된다): {s}")
     ok2, s2 = hb.can_spend(53, 3000, D(2026, 12, 20), rows)
     expect(not ok2 and s2["used"] is None and s2["edith"] == 50, f"새 달에 시작 잔액 없이 만들게 둔다(먼저 start): {s2}")
@@ -4166,17 +4181,18 @@ def _pick_label_part(content_mod, cards, base, err, day, other, prev):
 
 
 def t_deep_num_dedupe():
-    """12/05~ 심층 장(04) 숫자 상자가 H PICK 장(03) 숫자를 되풀이하면 그리지 않는다 — 14:10 화면 점검(장부 #7). 맨 아래 '앞으로'는 DEEP_NEXT_FROM 몫."""
+    """12/06~ 심층 장(04) 숫자 상자가 H PICK 장(03) 숫자를 되풀이하면 그리지 않는다 — 14:10 화면 점검(장부 #7). 맨 아래 '앞으로'는 DEEP_NEXT_FROM 몫."""
     import copy
     from edith import cards, content as content_mod
     d = content_mod.load("2026-12-03")
     expect(cards.deep_repeat_numbers(d) == [], "12/03 호(지난 호)는 그대로여야")
     old = cards.v5_deep(d)
     expect("하루에 마신 콜라" in old, "12/03 호 심층 장이 바뀌었다")
-    if (ROOT / "content" / "2026-12-04.json").exists():
-        expect(cards.deep_repeat_numbers(content_mod.load("2026-12-04")) == [], "12/04 호(발행본)가 바뀐다")
+    for past in ("2026-12-04", "2026-12-05"):
+        if (ROOT / "content" / f"{past}.json").exists():
+            expect(cards.deep_repeat_numbers(content_mod.load(past)) == [], f"{past} 호(발행본)가 바뀐다")
     d4 = copy.deepcopy(d)
-    d4["date"] = "2026-12-05"
+    d4["date"] = "2026-12-06"
     got = [x.replace("\u2060", "") for x in cards.deep_repeat_numbers(d4)]
     expect(got == ["96세", "5캔"], f"H PICK 장과 겹친 숫자를 못 찾았다: {got}")
     new = cards.v5_deep(d4)
@@ -4191,7 +4207,7 @@ def t_deep_num_dedupe():
     d6["card_issues"][0].update(number="1500원", number_label="새 가격", points=["15% 올랐어요"], metrics=[{"value": "700원", "label": "옛 가격"}])
     d6["big_issue"]["numbers"] = [{"value": "500원", "label": "a"}, {"value": "5%", "label": "b"}, {"value": "700원", "label": "c"}, {"value": "1500원", "label": "d"}]
     expect(cards.deep_repeat_numbers(d6) == ["1500원"], f"부분 숫자·안 그려진 지표까지 뺐다: {cards.deep_repeat_numbers(d6)}")
-    return "12/05~ H PICK 장과 겹친 숫자 상자 빼기(값 전체만) · '앞으로' 한 번 · 빌드 경고 · 12/03·12/04 호 그대로"
+    return "12/06~ H PICK 장과 겹친 숫자 상자 빼기(값 전체만) · '앞으로' 한 번 · 빌드 경고 · 12/03~12/05 호 그대로"
 
 
 def t_card_repeat():
@@ -4868,9 +4884,22 @@ def t_format3_outputs():
         deep = cards.v5_deep(dn)
         expect(("앞으로" in deep and "다음 달 시험 발표가 나와요." in deep and "시험일보" not in deep and "둘째" not in deep) == want,
                f"{day} 심층 장 '앞으로' 줄이 {'없다' if want else '지난 호에 생겼다'}")
+    # 12/06 호~ '앞으로' 줄과 같은 말을 하는 요점 하나는 뺀다(12/05 호 요점 03 'FOMC' = 앞으로 줄, 장부 #5). 지난 호는 그대로
+    dn["big_issue"]["next"] = "다음 주엔 미국 소비자물가 발표와 연방공개시장위원회(FOMC) 회의가 있어요(시험일보)."
+    dn["cards"]["deep"]["points"] = ["오른 이유 — 반도체 기대", "떨어진 이유 — 매출 정체 보도", "다음 주 — 美 물가·금리 회의(FOMC)"]
+    for day, want in (("2026-12-06", False), ("2026-12-05", True)):
+        dn["date"] = day
+        deep = cards.v5_deep(dn)
+        expect(("FOMC)" in deep.split("앞으로")[0]) == want and "떨어진 이유" in deep,
+               f"{day} 심층 장 요점이 '앞으로' 줄과 {'겹치는데 남았다' if not want else '겹친다고 지난 호에서 빠졌다'}")
+    expect(len(cards.deep_points_without_next(dict(dn, date="2026-12-06"), ["오른 이유 — 반도체", "숙제 — 매출이 줄 수도"])) == 2,
+           "요점이 2개뿐인데 '앞으로' 겹침으로 더 뺐다")
+    d2n = dict(dn, date="2026-12-06", big_issue=dict(dn["big_issue"], next="주총에서 추모 자리를 마련해요. 에이블 CEO가 현금을 어디에 쓸지가 첫 시험대예요."))
+    expect(len(cards.deep_points_without_next(d2n, ["검소 — 맥도날드", "신뢰 — 신문 1면", "숙제 — 에이블 CEO가 현금을 어디에 쓸지"])) == 3,
+           "'앞으로' 줄에 안 보이는 둘째 문장과 겹친다고 요점을 뺐다(PR #248 리뷰)")
     sp, sf = story_frames.build_briefing(d, True, font_css())
     expect(sf and "mascot" not in sp and not [x for x in labels if x in sp], f"형식 3 아침 스토리에 캐릭터·이름표가 있거나 못 만든다: {sf}")
-    return "메일 질문 소제목·06–10·이름표 없음 · 캡션 10가지 · 카드 9장(캐릭터·저장·이름표 없음·심층 장 앞으로 줄) · 스토리 " + str(len(sf)) + "장"
+    return "메일 질문 소제목·06–10·이름표 없음 · 캡션 10가지 · 카드 9장(캐릭터·저장·이름표 없음·심층 장 앞으로 줄·겹친 요점 빼기) · 스토리 " + str(len(sf)) + "장"
 
 
 def t_format3_rewind():
@@ -5001,7 +5030,7 @@ def main():
     check("메일 끝 중복 줄이기(11/27~)", t_tail_v2)
     check("메일 중복 줄이기 2(11/27~)", t_nl_dedupe)
     check("카드 묶음 되풀이 막기(12/02~)", t_card_repeat)
-    check("심층 장 숫자 되풀이 빼기(12/05~)", t_deep_num_dedupe)
+    check("심층 장 숫자 되풀이 빼기(12/06~)", t_deep_num_dedupe)
     check("카드 중복 줄이기(11/27~)", t_cards_dedupe)
     check("H PICK 숫자 설명·표지 H 자세 돌리기(12/02~)", t_pick_label_pose)
     check("심층 장 요점(12/02~)", t_deep_points)
