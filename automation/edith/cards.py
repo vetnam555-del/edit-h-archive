@@ -1672,14 +1672,20 @@ def v5_chart(ch):
 DEEP_NEXT_FROM = "2026-12-05"   # 12/04 14:10 화면 점검 — 12/03·04 심층 장 아래 약 30% 빈칸(장부 #5) → '앞으로' 한 줄
 
 
+def _v5_next_text(d):
+    """'앞으로' 줄에 실제로 보이는 문장 — big_issue.next 첫 문장, 괄호 출처 뺌(없거나 90자 넘으면 빈 문자열)."""
+    nxt = plain(str((d.get("big_issue") or {}).get("next") or "")).strip()
+    nxt = re.sub(r"\s*\([^()]*\)", "", nxt)
+    nxt = (re.split(r"(?<=[.!?])\s+", nxt) or [""])[0].strip()
+    return "" if len(nxt) > 90 else nxt
+
+
 def _v5_next(d):
     """심층 장 맨 아래 '앞으로' 한 줄 — big_issue.next 첫 문장에서 괄호 출처를 뺀 것(없거나 너무 길면 빈 문자열)."""
     if str(d.get("date", ""))[:10] < DEEP_NEXT_FROM:
         return ""
-    nxt = plain(str((d.get("big_issue") or {}).get("next") or "")).strip()
-    nxt = re.sub(r"\s*\([^()]*\)", "", nxt)
-    nxt = (re.split(r"(?<=[.!?])\s+", nxt) or [""])[0].strip()
-    if not nxt or len(nxt) > 90:
+    nxt = _v5_next_text(d)
+    if not nxt:
         return ""
     return (f'<div style="margin-top:{fs(56)};background:rgba(255,255,255,.08);border-left:6px solid {ACC};padding:{fs(22)} {fs(26)};">'
             f'<div style="font-weight:800;font-size:{fs(28)};color:{ACC};">앞으로</div>'
@@ -1697,7 +1703,9 @@ def deep_points_without_next(d, points):
     요점이 2개 아래로 줄면 빼지 않는다."""
     if str(d.get("date", ""))[:10] < DEEP_NEXT_DEDUPE_FROM or len(points) < 3:
         return points
-    nxt = str((d.get("big_issue") or {}).get("next") or "")
+    nxt = _v5_next_text(d)   # 화면에 보이는 문장과만 비교(뒷문장과 겹친다고 빼면 정보가 사라진다 — PR #248 리뷰)
+    if not nxt:
+        return points
     best, best_score = None, 0
     for i, p in enumerate(points):
         text = plain(str(p))
