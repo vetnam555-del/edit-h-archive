@@ -756,6 +756,13 @@ def format3_notes(data):
             out.append("표지 타겟 한 줄(cards.cover.target)이 없어요 — '누가 겪는 일인지 + 고민·상황'(예 '주담대 있는 직장인이라면')을 제목 위에(RUNBOOK '표지 3대장')")
         elif len(tg) > COVER_TARGET_MAX:
             out.append(f"표지 타겟 한 줄 '{tg}' {len(tg)}자 — {COVER_TARGET_MAX}자 안으로")
+    from .cards import deep_repeat_numbers
+    rep = deep_repeat_numbers(data)
+    if rep:   # 12/06 호~ 심층 장이 H PICK 장 숫자를 되풀이하지 않게(운영자 피드백 장부 #7) — 그 상자는 그리지 않는다
+        left = len((data.get("big_issue") or {}).get("numbers") or []) - len(rep)
+        out.append(f"심층 장(04) 숫자 상자 [{'·'.join(rep)}] — H PICK 장(03)에 이미 있어 빠져요"
+                   f"{' — 상자 줄 없이 나가요' if left <= 0 else f' — {left}칸만 남아요'}. H PICK 장에 없는 숫자(배경·비교·지난해)를 "
+                   "big_issue.numbers 에 넣거나 cards.deep.chart 로 바꾸세요(출처 2곳)")
     bt = plain(str((data.get("big_issue") or {}).get("title") or ""))
     if len(bt) > PICK_TITLE_MAX:   # 12/02 첫 호 49자 — 메일 H PICK 제목이 휴대폰에서 3줄로 늘어졌다
         out.append(f"H PICK 제목(big_issue.title)이 {len(bt)}자 — 메일 휴대폰 화면에서 3줄이 돼요. {PICK_TITLE_MAX}자 안(두 줄)으로 줄이세요: '{bt[:40]}…'")
