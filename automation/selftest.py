@@ -4854,9 +4854,22 @@ def t_format3_outputs():
         deep = cards.v5_deep(dn)
         expect(("앞으로" in deep and "다음 달 시험 발표가 나와요." in deep and "시험일보" not in deep and "둘째" not in deep) == want,
                f"{day} 심층 장 '앞으로' 줄이 {'없다' if want else '지난 호에 생겼다'}")
+    # 12/06 호~ '앞으로' 줄과 같은 말을 하는 요점 하나는 뺀다(12/05 호 요점 03 'FOMC' = 앞으로 줄, 장부 #5). 지난 호는 그대로
+    dn["big_issue"]["next"] = "다음 주엔 미국 소비자물가 발표와 연방공개시장위원회(FOMC) 회의가 있어요(시험일보)."
+    dn["cards"]["deep"]["points"] = ["오른 이유 — 반도체 기대", "떨어진 이유 — 매출 정체 보도", "다음 주 — 美 물가·금리 회의(FOMC)"]
+    for day, want in (("2026-12-06", False), ("2026-12-05", True)):
+        dn["date"] = day
+        deep = cards.v5_deep(dn)
+        expect(("FOMC)" in deep.split("앞으로")[0]) == want and "떨어진 이유" in deep,
+               f"{day} 심층 장 요점이 '앞으로' 줄과 {'겹치는데 남았다' if not want else '겹친다고 지난 호에서 빠졌다'}")
+    expect(len(cards.deep_points_without_next(dict(dn, date="2026-12-06"), ["오른 이유 — 반도체", "숙제 — 매출이 줄 수도"])) == 2,
+           "요점이 2개뿐인데 '앞으로' 겹침으로 더 뺐다")
+    d2n = dict(dn, date="2026-12-06", big_issue=dict(dn["big_issue"], next="주총에서 추모 자리를 마련해요. 에이블 CEO가 현금을 어디에 쓸지가 첫 시험대예요."))
+    expect(len(cards.deep_points_without_next(d2n, ["검소 — 맥도날드", "신뢰 — 신문 1면", "숙제 — 에이블 CEO가 현금을 어디에 쓸지"])) == 3,
+           "'앞으로' 줄에 안 보이는 둘째 문장과 겹친다고 요점을 뺐다(PR #248 리뷰)")
     sp, sf = story_frames.build_briefing(d, True, font_css())
     expect(sf and "mascot" not in sp and not [x for x in labels if x in sp], f"형식 3 아침 스토리에 캐릭터·이름표가 있거나 못 만든다: {sf}")
-    return "메일 질문 소제목·06–10·이름표 없음 · 캡션 10가지 · 카드 9장(캐릭터·저장·이름표 없음·심층 장 앞으로 줄) · 스토리 " + str(len(sf)) + "장"
+    return "메일 질문 소제목·06–10·이름표 없음 · 캡션 10가지 · 카드 9장(캐릭터·저장·이름표 없음·심층 장 앞으로 줄·겹친 요점 빼기) · 스토리 " + str(len(sf)) + "장"
 
 
 def t_format3_rewind():
