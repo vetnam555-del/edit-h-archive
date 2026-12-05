@@ -4892,6 +4892,22 @@ def t_format3_rewind():
     return "예비 호 " + "·".join(out) + " 통과 · 형식 3 호 카드도 후보"
 
 
+def t_photo_tone():
+    """표지(썸네일) 사진 톤(12/05 호~) — 어두운·칙칙한 사진만 보정, 밝고 진한 사진·지난 호는 그대로(운영자 12/04 '썸네일이 가장 중요')."""
+    from edith import cards
+    from edith.common import PHOTO_TONE_FROM, photo_tone, photo_tone_filter, photo_tone_warning
+    dark, bright = "assets/photos/2026-12-04-evening.jpg", "assets/photos/2026-12-03-evening.jpg"
+    if photo_tone(dark) is None:
+        return "Pillow 없음 — 보정 없이 그대로 쓰는 것만 확인(" + repr(photo_tone_filter(dark, "2026-12-05")) + ")"
+    expect("brightness" in photo_tone_filter(dark, PHOTO_TONE_FROM), "어두운 사진(밝기 19%)에 밝게 보정이 안 걸린다")
+    expect(photo_tone_filter(bright, PHOTO_TONE_FROM) == "", "이미 밝고 색이 진한 사진(12/03 저녁)에도 보정이 걸린다")
+    expect(photo_tone_filter(dark, "2026-12-04") == "", "지난 호(12/04)에도 보정이 걸린다 — 발행본과 달라진다")
+    expect(photo_tone_warning(dark) and not photo_tone_warning(bright), "너무 어두운 사진 경고가 맞지 않는다")
+    old, new = cards._v5_cover_shade({"date": "2026-12-04"}), cards._v5_cover_shade({"date": PHOTO_TONE_FROM})
+    expect(old != new and "0) 46%" in new, "12/05 호~ 표지 그늘이 사진 가운데를 걷지 않는다")
+    return "어두운 사진만 밝게 · 밝은 사진·지난 호 그대로 · 어두운 사진 경고 · 표지 그늘 가운데 걷힘"
+
+
 def t_format3_render():
     """형식 3 카드 v5 9장·스토리를 실제로 렌더링 — 넘침 없음(node·Playwright)."""
     from edith import cards, content, story_frames
@@ -5004,6 +5020,7 @@ def main():
     check("오늘 호 바로 가기 latest.html(11/22~)", t_latest_page)
     check("캡션 오늘 호 전문은 프로필 링크(11/23~)", t_today_link)
     check("형식 3 원고 — 10가지·출처 2곳·결론 한 문장·할 일·질문 소제목(12/03~)", t_format3)
+    check("표지(썸네일) 사진 톤 — 어두운 사진만 보정(12/05~)", t_photo_tone)
     check("형식 3 메일·캡션·카드 v5·스토리(12/03~)", t_format3_outputs)
     check("형식 3 날짜 예비 호 빌드(12/03~)", t_format3_rewind)
     if not args.quick:

@@ -17,7 +17,7 @@
    (RUNBOOK 1-3 그대로, 통신사 2건으로 채우지 않음). 확인 못 한 건 쓰지 않는다. 출처는 `sources` 에 주소와 함께.
 3. **그림(5분)** — 힉스필드 `balance` → `python3 automation/higgsfield_budget.py check 0.15 --balance <잔액>`(✗ 이면 `assets/photos/library.json` 의 맞는 사진, 없으면 쉰다).
    `z_image`, `aspect_ratio "3:4"` 1장 — RUNBOOK '사진 5장'의 AI 장면 기준 그대로(소식을 비유한 재치 있는 장면 하나, 주인공은 위쪽 2/3, 화면이 주인공인 기기 피하기,
-   "no text, no logos, no brand names, no identifiable faces"). 실존 인물(부고 포함)은 그리지 않고 사물·장소로 표현한다(예: 빈 안락의자에 신문과 안경).
+   "no text, no logos, no brand names, no identifiable faces"). **밝은 장면으로**(밤·어두운 실내 피하기, "bright, vivid colors" — 12/04 운영자 '사진들이 채도가 낮네' · '썸네일이 가장 중요'; 사진 목록에서 고를 때도 밝은 것, `evening_cards.py` 가 밝기 30% 아래면 ⚠ 경고 — 그러면 다른 사진). 실존 인물(부고 포함)은 그리지 않고 사물·장소로 표현한다(예: 빈 안락의자에 신문과 안경).
    받은 그림을 Read 로 보고, 1초에 무슨 소식인지 안 읽히면 한 번만 다시(0.15). `ffmpeg -loglevel error -i 받은.png -q:v 3 assets/photos/{날짜}-evening.jpg`,
    `add 0.15 "{날짜} 저녁 게시 그림 — 무엇"`(두 번 만들었으면 0.3).
 4. **원고·카드(10분)** — `automation/evening/{날짜}.json` 을 견본(`automation/examples/evening.json`) 꼴로 쓰고(`_comment` 빼고)
