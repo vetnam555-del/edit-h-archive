@@ -1117,6 +1117,9 @@ def t_mail_e():
     expect("border-left:4px solid #FF5233" in e2 and 'width:4px;background:#FF5233' not in e2 and 'style="border-top:1px solid #0D0C0A' not in e2.split("</style>")[1],
            "12/08~ 네이버 다크모드 대비(결론 앞 주황 줄 = 테두리, 꼭지 줄 = 중간 회색)가 빠졌다")
     expect('width:4px;background:#FF5233' in e, "12/07 호(기록)의 결론 줄이 바뀌었다")
+    import re as _re
+    expect(not _re.search(r'(?<!mso\]><)table role="presentation" width="600"', e2) and "letter-spacing:-0.4px" not in e2 and "36px 0;" not in e2,
+           "12/08~ 메일 폭이 600px 고정이거나(네이버 앱이 통째로 줄여 글자가 작고 흐려짐) 좁은 자간·36px 여백이 남았다")
     return "12/07~ 에디토리얼(선·글자) · 다크 색 · 12/08~ 글자 크기 고정·네이버 다크 대비 · 12/06 까지 양식 B"
 
 

@@ -1515,6 +1515,10 @@ def render(d, site, n_cards):
     body += [_b_tail(_cta(d, site, campaign, n_cards)) if _b_on(d) and _b_tidy(d) else _cta(d, site, campaign, n_cards), _footer(site, campaign, d)]
     if _b_tidy(d):   # 12/05~ 출처 줄은 '·' 뒤에서 줄을 바꿀 수 있게 — 매체 5곳이 한 덩어리로 묶여 폰(390px)에서 옆으로 15px 넘쳤다(12/04 호 H PICK)
         body = [b.replace("\u2060·\u2060", "\u2060·\u200b") for b in body]
+    if _e2(d):   # 12/08~ 폰 폭(390px)에서 좌우 여백 24px — 메일 앱이 <style>(모바일 20px 규칙)을 버려도 본문 폭이 넉넉하게
+        body = [re.sub(r'class="px" style="padding:(\d+)px 36px', r'class="px" style="padding:\1px 24px', b) for b in body]
+        # 메일 앱은 웹 글꼴(Pretendard)을 안 불러 폰 기본 글꼴로 그린다 — Pretendard 에 맞춘 좁은 자간이 기본 글꼴에선 글자가 붙어 깨져 보인다(12/07 운영자 '폰트가 깨지고')
+        body = [re.sub(r"letter-spacing:-0\.\d+px;", "", b) for b in body]
     # --no-cards 로 만든 호는 표지 PNG 가 없다 — 공유 미리보기는 사이트 대표 이미지로(Codex 리뷰)
     share_img = f"{site}/instagram/{d['date']}/01_edit_h_{d['date']}_cover.png" if n_cards else f"{site}/og_image.png"
     return f"""<!DOCTYPE html>
@@ -1546,9 +1550,9 @@ def render(d, site, n_cards):
 <div style="display:none;max-height:0;overflow:hidden;">{esc(plain(d['subtitle']))}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e2(d) else BOX}" style="background:{E_BG if _e2(d) else BOX};{'-webkit-text-size-adjust:100%;text-size-adjust:100%;' if _e2(d) else ''}">
 <tr><td align="center" style="padding:0;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'}" style="max-width:600px;width:100%;background:{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'};table-layout:fixed;">
+{'<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->' if _e2(d) else ''}<table role="presentation" width="{'100%' if _e2(d) else '600'}" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'}" style="max-width:600px;width:100%;background:{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'};table-layout:fixed;">
 {''.join(body)}
-</table>
+</table>{'<!--[if mso]></td></tr></table><![endif]-->' if _e2(d) else ''}
 </td></tr>
 </table>
 </body>
