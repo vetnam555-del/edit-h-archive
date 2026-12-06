@@ -21,6 +21,7 @@
 | 14:10 | 개선 | `automation/routines/improve.md` | EDIT H 개선 MM/DD |
 | 18:30 | 저녁 게시(지금 뜨는 것·놓치면 안 될 것, 12/03~ 2주 시험) | `automation/routines/evening_pick.md` | EDIT H 저녁 게시 MM/DD |
 | 22:03 | 편집 회고 | `automation/routines/retro.md` | EDIT H 회고 MM/DD |
+| 토 10:47 | WEEKLY EDIT | `automation/routines/weekly_recap.md` | EDIT H 위클리 MM/DD |
 | 일 21:03 | 주간 | `automation/routines/weekly.md` | EDIT H 주간 MM/DD |
 | (필요할 때) | 전환·환경 점검 | `automation/routines/selfcheck.md` | EDIT H 전환 점검 MM/DD |
 

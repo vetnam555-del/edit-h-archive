@@ -1,0 +1,18 @@
+{
+ "date": "2026-12-06",
+ "month": "December",
+ "week": 1,
+ "range": "12.01–12.05",
+ "rows": [
+  {"cat": "MARKET", "issue": "2026-12-05", "title": "코스피 하루 5% 급락", "sub": "오픈AI 매출 소식에 두 시장 사이드카", "photo": "assets/photos/2026-12-05.jpg", "pos": "center 40%"},
+  {"cat": "PEOPLE", "issue": "2026-12-03", "title": "워런 버핏, 96세로 별세", "sub": "버크셔는 에이블 체제로", "photo": "assets/photos/2026-12-03.jpg", "pos": "center 40%"},
+  {"cat": "TECH", "issue": "2026-12-04", "title": "쿠팡·네이버, AI 비서 막았다", "sub": "G마켓·올리브영은 문을 열었다", "photo": "assets/photos/2026-12-04.jpg", "pos": "center 40%"},
+  {"cat": "MONEY", "issue": "2026-12-04", "title": "엔화 19년 만에 최저", "sub": "100엔 820원대, 엔화 예금 역대 최대", "photo": "assets/photos/2026-12-04-04.jpg", "pos": "center 45%"},
+  {"cat": "TREND", "issue": "2026-12-05", "title": "3900원 vs 60만원 케이크", "sub": "연말 소비, 가성비와 한 번의 사치로", "photo": "assets/photos/2026-12-05-05.jpg", "pos": "20% 80%"}
+ ],
+ "caption": {
+  "hook": "바빴던 한 주, 이 다섯 개만 기억해요 🗓️ 12월 첫째 주 WEEKLY EDIT",
+  "body": "증시가 하루 5% 흔들린 주, 투자 전설이 떠났고 쇼핑몰들은 AI 비서 앞에서 문을 잠그거나 열었어요. 엔화는 19년 만에 가장 싸졌고, 연말 케이크값은 3900원부터 60만원까지 벌어졌어요.",
+  "tags": ["주간뉴스", "경제뉴스", "코스피", "트렌드"]
+ }
+}
