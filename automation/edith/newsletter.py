@@ -1269,6 +1269,32 @@ def _e_on(d):
 NL_E2_FROM = "2026-12-08"   # 12/07 운영자 네이버 메일 앱 캡처 — 앱이 메일을 PC 폭으로 그려 줄이면서 아이폰이 일부 글자(시세 줄·안내 문구)만 키웠다
 
 
+NL_E3_FROM = "2099-12-31"   # 12/07 운영자 '일반 버전도 한눈에 안 들어온다' — 결론 먼저·큰 번호·H PICK 그림(시안 확인 뒤 날짜)
+
+
+def _e3(d):
+    return _e_on(d) and str(d.get("date", ""))[:10] >= NL_E3_FROM
+
+
+def _e3_head(no, tag, mt=48):
+    """큰 주황 번호 + 갈래 — '( 02 ) 반도체 투자 ───' 대신 훑어볼 때 눈이 걸리는 자리."""
+    return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:{mt}px;border-top:2px solid {E_RULE};"><tr>'
+            f'<td valign="bottom" style="padding-top:14px;width:1%;white-space:nowrap;font-family:{F};font-size:34px;font-weight:900;line-height:1;color:{B_ACC};letter-spacing:-1px;">{esc(no)}</td>'
+            f'<td valign="bottom" style="padding:14px 0 3px 12px;font-family:{F};font-size:13.5px;font-weight:800;line-height:1.2;color:{E_SUB};letter-spacing:0.3px;">{esc(tag)}</td>'
+            f'</tr></table>')
+
+
+def _e3_point(text, mt=14):
+    """결론 한 줄을 제목 바로 아래로(먼저 요점) — 주황 왼쪽 테두리(네이버 다크에서도 남음)."""
+    return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:{mt}px;"><tr>'
+            f'<td style="border-left:4px solid {ACC_BAR};padding:2px 0 2px 14px;">'
+            + _div(f"font-size:16.5px;font-weight:700;line-height:1.6;color:{B_DARK};", md(text, BOLD)) + "</td></tr></table>")
+
+
+def _e3_group(text, mt=56):
+    return _div(f"font-size:12.5px;font-weight:900;line-height:1;color:{B_ACC};margin-top:{mt}px;letter-spacing:1.5px;", esc(text))
+
+
 def _e2(d):
     """12/08 호~ 글자 크기 고정(text-size-adjust 100%) + 바깥 회색 대신 본문과 같은 베이지(좁은 기둥처럼 안 보이게)."""
     return _e_on(d) and str(d.get("date", ""))[:10] >= NL_E2_FROM
@@ -1378,15 +1404,22 @@ def _e_pick(d):
     who = "".join(_div(f"font-size:15px;line-height:1.7;color:{E_BODY};margin-top:8px;",
                        f'<b style="font-weight:700;color:{B_DARK};">{esc(plain(str(w["label"])))}</b> · {md(w["text"])}') for w in b.get("who") or [])
     nxt = (_e_label("누가 영향받나?") + who if who else "") + (_e_label("앞으로 어떻게 될까?") + _body(b["next"], "16px", "1.8", 8) if b.get("next") else "")
-    inner = (_e_sec("( 01 ) H PICK")
-             + _div(f"font-size:24px;font-weight:900;line-height:1.35;color:{B_DARK};margin-top:14px;letter-spacing:-0.5px;word-break:keep-all;", esc(pick_title(d)))
+    v3 = _e3(d)
+    photo = ""
+    if v3 and d.get("_site"):
+        photo = (f'<img src="{d["_site"]}/assets/photos/{d["date"]}.jpg" width="100%" alt="" '
+                 f'style="display:block;width:100%;height:auto;border:0;border-radius:10px;margin-top:16px;">')
+    inner = ((_e3_head("01", "H PICK · 오늘의 심층", 40) if v3 else _e_sec("( 01 ) H PICK"))
+             + _div(f"font-size:{25 if v3 else 24}px;font-weight:900;line-height:1.35;color:{B_DARK};margin-top:14px;letter-spacing:-0.5px;word-break:keep-all;", esc(pick_title(d)))
+             + (_e3_point(b.get("insight") or "") if v3 else "")
+             + photo
              + _e_stat(b["stat"], _e2(d))   # 12/08~ 설명이 낱말 중간('정/부')에서 끊기지 않게(12/07 지메일 앱 캡처)
              + _e_label(_head(d, "what", "무슨 일이야?")) + _e_paras(b["paragraphs"])
              + (_e_label("숫자로 보면") + _numbers(nums, d.get("date", "")) if nums else "")
              + (_chart_block(chart) if chart else "")
              + _e_label(_head(d, "why", "왜 중요해?")) + _e_paras(b["why"])
              + nxt
-             + _f3_end(b.get("insight") or "", 22) + (_f3_todo(b["takeaway"]) if b.get("takeaway") else "")
+             + ("" if v3 else _f3_end(b.get("insight") or "", 22)) + (_f3_todo(b["takeaway"]) if b.get("takeaway") else "")
              + _sources(b["sources"]))
     out = _e_clean(inner)
     return "\n<!-- 01 H PICK -->" + _e_row(_e_naver(out) if _e2(d) else out)
@@ -1399,9 +1432,15 @@ def _e_item(it, d, deep):
         body = "".join(_e_label(h, 16 if i == 0 else 22) + _body(x, "16px", "1.8", 8) for i, (h, x) in enumerate(zip(heads, paras)))
     else:
         body = _e_paras(paras, 14)
-    inner = (_e_sec(f"( {int(it['no']):02d} ) {plain(it['tag'])}", 46 if deep else 40)
-             + _div(f"font-size:{22 if deep else 20}px;font-weight:900;line-height:1.35;color:{B_DARK};margin-top:14px;letter-spacing:-0.4px;word-break:keep-all;", md(it["title"]))
-             + body + _f3_boxes(d, it) + _sources(it["sources"]))
+    if _e3(d):
+        todo = _f3_todo(it["takeaway"]) if str(it.get("takeaway") or "").strip() else ""
+        inner = (_e3_head(f"{int(it['no']):02d}", plain(it["tag"]), 44 if deep else 36)
+                 + _div(f"font-size:{22 if deep else 20}px;font-weight:900;line-height:1.35;color:{B_DARK};margin-top:10px;letter-spacing:-0.4px;word-break:keep-all;", md(it["title"]))
+                 + _e3_point(it.get("insight") or "") + body + todo + _sources(it["sources"]))
+    else:
+        inner = (_e_sec(f"( {int(it['no']):02d} ) {plain(it['tag'])}", 46 if deep else 40)
+                 + _div(f"font-size:{22 if deep else 20}px;font-weight:900;line-height:1.35;color:{B_DARK};margin-top:14px;letter-spacing:-0.4px;word-break:keep-all;", md(it["title"]))
+                 + body + _f3_boxes(d, it) + _sources(it["sources"]))
     out = _e_clean(inner)
     return f"\n<!-- 이슈 {it['no']} -->" + _e_row(_e_naver(out) if _e2(d) else out)
 
@@ -1419,8 +1458,14 @@ def _e_body(d, site):
     todo = _todo(d)
     if todo:
         out.append(_e_row(_e_clean(todo).replace("margin-top:16px", "margin-top:0", 1), 26))
+    if _e3(d):
+        d = dict(d, _site=site.rstrip("/"))
     out.append(_e_pick(d))
+    if _e3(d):
+        out.append(_e_row(_e3_group(f"02–{FORMAT3_DEEP + 1:02d} · 함께 볼 {FORMAT3_DEEP}가지")))
     out += [_e_item(it, d, True) for it in d["items"][:FORMAT3_DEEP]]
+    if _e3(d):
+        out.append(_e_row(_e3_group(f"{FORMAT3_DEEP + 2:02d}–10 · 짧게 볼 {len(d['items']) - FORMAT3_DEEP}가지")))
     out += [_e_item(it, d, False) for it in d["items"][FORMAT3_DEEP:]]
     if d.get("quiz"):
         out.append(_e_block(_quiz_block(d, site)))
