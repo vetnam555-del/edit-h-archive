@@ -161,7 +161,7 @@ def build(d, out_root=None):
             hp = Path(tmp) / f"{name}.html"
             hp.write_text(page, encoding="utf-8")
             jobs.append({"html": str(hp), "w": W, "h": h, "out": str(dst)})
-        r = subprocess.run(["node", "-e", _RENDER_JS, json.dumps(jobs)], capture_output=True, text=True, cwd=tmp)
+        r = subprocess.run(["node", "-e", _RENDER_JS, json.dumps(jobs)], capture_output=True, text=True, cwd=str(ROOT))   # node -e 는 cwd 에서 playwright 를 찾는다 — CI 는 저장소 안에 설치(selftest.yml)
     if r.returncode != 0:
         raise RecapError(f"렌더링 실패:\n{r.stderr[-1500:]}")
     report = json.loads(r.stdout.strip().splitlines()[-1])
