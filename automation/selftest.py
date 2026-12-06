@@ -1111,7 +1111,10 @@ def t_mail_e():
     expect(f'bgcolor="{newsletter.E_BG}"' in e and '[style*="background:#FAF9F6"]' in e, "양식 E 바탕·다크모드 색이 빠졌다")
     expect(f"background:{newsletter.HL};" not in e and f"background-color:{newsletter.HL};" not in e, "양식 E 에 형광펜·연주황 버튼이 남았다(다크모드에서 글자가 묻힘)")
     expect('[style*="background:#FAF9F6"]' not in b, "양식 E 다크 색이 12/06 호(B)에 섞였다")
-    return "12/07~ 에디토리얼(선·글자) · 다크 색 · 12/06 까지 양식 B"
+    d["date"] = "2026-12-08"
+    e2 = newsletter.render(d, "https://example.org", 8)
+    expect("text-size-adjust:100%" in e2 and "text-size-adjust" not in e, "12/08~ 글자 크기 고정(네이버 앱에서 일부 글자만 커짐)이 없거나 12/07 호에 섞였다")
+    return "12/07~ 에디토리얼(선·글자) · 다크 색 · 12/08~ 글자 크기 고정 · 12/06 까지 양식 B"
 
 
 def t_mail_b():

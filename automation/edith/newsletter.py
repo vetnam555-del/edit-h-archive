@@ -1266,6 +1266,14 @@ def _e_on(d):
     return _b_on(d) and str(d.get("date", ""))[:10] >= NL_E_FROM
 
 
+NL_E2_FROM = "2026-12-08"   # 12/07 운영자 네이버 메일 앱 캡처 — 앱이 메일을 PC 폭으로 그려 줄이면서 아이폰이 일부 글자(시세 줄·안내 문구)만 키웠다
+
+
+def _e2(d):
+    """12/08 호~ 글자 크기 고정(text-size-adjust 100%) + 바깥 회색 대신 본문과 같은 베이지(좁은 기둥처럼 안 보이게)."""
+    return _e_on(d) and str(d.get("date", ""))[:10] >= NL_E2_FROM
+
+
 def _e_row(inner, top=0):
     return f'\n<tr><td class="px" style="padding:{top}px 36px 0;">{inner}</td></tr>'
 
@@ -1460,14 +1468,14 @@ def render(d, site, n_cards):
 <title>[EDIT H] {esc(title)}</title>
 {_ld_json(d, site, title, bool(n_cards))}
 <style>
-:root{{color-scheme:{'light dark' if _dark_on(d) else 'light only'};supported-color-schemes:{'light dark' if _dark_on(d) else 'light only'};}}{_dark_css(_e_on(d)) if _dark_on(d) else ''}
+{'html,body{{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;}}' if _e2(d) else ''}:root{{color-scheme:{'light dark' if _dark_on(d) else 'light only'};supported-color-schemes:{'light dark' if _dark_on(d) else 'light only'};}}{_dark_css(_e_on(d)) if _dark_on(d) else ''}
 @media (max-width:480px){{.px{{padding-left:20px!important;padding-right:20px!important;}}.h-cover{{font-size:26px!important;}}}}
 </style>
 </head>
-<body style="margin:0;padding:0;background:{BOX};" bgcolor="{BOX}">
+<body style="margin:0;padding:0;background:{E_BG if _e2(d) else BOX};{'-webkit-text-size-adjust:100%;text-size-adjust:100%;-ms-text-size-adjust:100%;' if _e2(d) else ''}" bgcolor="{E_BG if _e2(d) else BOX}">
 <!-- 프리헤더 -->
 <div style="display:none;max-height:0;overflow:hidden;">{esc(plain(d['subtitle']))}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{BOX}" style="background:{BOX};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e2(d) else BOX}" style="background:{E_BG if _e2(d) else BOX};{'-webkit-text-size-adjust:100%;text-size-adjust:100%;' if _e2(d) else ''}">
 <tr><td align="center" style="padding:0;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'}" style="max-width:600px;width:100%;background:{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'};table-layout:fixed;">
 {''.join(body)}
