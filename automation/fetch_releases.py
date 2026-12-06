@@ -6,8 +6,10 @@
   · 금융위원회(www.fsc.go.kr) · 고용노동부(www.moel.go.kr) · 금융감독원(www.fss.or.kr — 소비자경보 등) 보도자료 — 목록·본문 모두 읽힌다
   · 재정경제부(www.mofe.go.kr — 옛 기획재정부, 세금·물가·예산) — 목록과 첨부 PDF 주소(본문은 늘 첨부 문서)
   · 정책브리핑(www.korea.kr, 모든 부처 보도자료) — 자주 503·연결 끊김이라 다시 시도하고, 안 되면 건너뛴다
-  (한국은행 보도자료 목록은 자바스크립트로 그려져 읽히지 않고, 국토부·공정위 사이트는 연결을 끊는다
-   — 그 부처 보도자료는 정책브리핑에 함께 올라온다.)
+  · 한국은행(www.bok.or.kr — 기준금리·경제전망·가계부채·소비자동향·물가 보고, 2026-11-29~) — 뉴스 목록 조각(listCont.do)과 본문 칸(dbdata)·
+    첨부 PDF(/fileSrc/…pdf) 가 평범한 HTML·파일이라 읽힌다. 예전엔 '자바스크립트로 그려져 못 읽음'으로 여겼고(10/22), 11/27 H PICK(기준금리 인상)이
+    그 까닭으로 원문 없이 나갔다. 공개시장운영 공지(통안증권·RP)·채용 공지는 빼고 '보도자료' 칸만 준다.
+  (국토부·공정위 사이트는 연결을 끊는다 — 그 부처 보도자료는 정책브리핑에 함께 올라온다.)
 
   python3 automation/fetch_releases.py                       # 어제·오늘 보도자료 목록(기관 · 날짜 · 제목 · 주소)
   python3 automation/fetch_releases.py --date 2026-10-22 --days 1
@@ -39,9 +41,11 @@ SOURCES = {
     "금융감독원": "https://www.fss.or.kr/fss/bbs/B0000188/list.do?menuNo=200218",
     "재정경제부": "https://www.mofe.go.kr/nw/nes/nesdta.do?bbsId=MOSFBBS_000000000028&menuNo=4010100",
     "정책브리핑": "https://www.korea.kr/briefing/pressReleaseList.do",
+    "한국은행": "https://www.bok.or.kr/portal/singl/newsData/listCont.do?menuNo=201264",
 }
 NEXT_PAGE = {"금융위원회": "?curPage={n}", "고용노동부": "?pageIndex={n}", "금융감독원": "&pageIndex={n}",
-             "재정경제부": "&pageIndex={n}", "정책브리핑": "?pageIndex={n}"}   # 2쪽부터 붙인다
+             "재정경제부": "&pageIndex={n}", "정책브리핑": "?pageIndex={n}",
+             "한국은행": "&pageIndex={n}"}   # 2쪽부터 붙인다
 
 
 def get(url, tries=4):
@@ -117,7 +121,23 @@ def parse_korea(page, base="https://www.korea.kr"):
     return out
 
 
-PARSERS = {"금융위원회": parse_fsc, "고용노동부": parse_moel, "금융감독원": parse_fss, "재정경제부": parse_mofe, "정책브리핑": parse_korea}
+def parse_bok(page, base="https://www.bok.or.kr"):
+    """한국은행 뉴스 목록 — 모든 줄을 분류(`kind`)와 함께 돌려준다. '보도자료' 칸만 남기는 건 releases() 가 쪽 넘기기를 정한 뒤에 한다
+    (한 쪽이 통안증권·RP·채용 공지로만 차도 다음 쪽을 읽게 — PR #242 Codex 리뷰). 주소는 nttId·menuNo 만 남긴다."""
+    out = []
+    for li in re.findall(r'<li class="bbsRowCls">(.*?)</li>', page, re.S):
+        kind = re.search(r'<span class="t1">(.*?)</span>', li, re.S)
+        day = re.search(r'등록일</span>\s*(\d{4})\.(\d{2})\.(\d{2})', li)
+        a = re.search(r'<a href="(/portal/bbs/\w+/view\.do\?nttId=\d+)[^"]*?(?:&amp;|&)menuNo=(\d+)[^"]*" class="title">(.*?)</a>', li, re.S)
+        if kind and day and a:
+            title = _text(re.sub(r"<!--.*?-->", "", a.group(3), flags=re.S))
+            out.append({"org": "한국은행", "date": "-".join(day.groups()), "title": " ".join(title.split()),
+                        "url": f"{base}{a.group(1)}&menuNo={a.group(2)}", "kind": " ".join(_text(kind.group(1)).split())})
+    return out
+
+
+PARSERS = {"금융위원회": parse_fsc, "고용노동부": parse_moel, "금융감독원": parse_fss, "재정경제부": parse_mofe, "정책브리핑": parse_korea,
+           "한국은행": parse_bok}
 
 
 def releases(days, pages=None):
@@ -142,7 +162,7 @@ def releases(days, pages=None):
                 break
         else:
             failed.append(f"{name}(앞 {limit}쪽까지만)")
-        found += [i for i in items if i["date"] in days]
+        found += [i for i in items if i["date"] in days and i.pop("kind", "보도자료") == "보도자료"]   # 한국은행 공지는 여기서 뺀다
     return found, failed
 
 
@@ -173,6 +193,22 @@ def read_page(page):
         # 본문이 문서 보기 창(자바스크립트)에만 있는 보도자료가 많다 — 첨부 PDF 주소를 함께 준다
         pdfs = _pdfs(page, "https://www.korea.kr", r'/common/download\.do\?fileId=\d+[^"]*')
         return "\n".join([_text(title.group(1)), _text(body.group(1)) if body else "", *pdfs]).strip()
+    title = re.search(r'<div class="bd-view">\s*<h2 class="subject">(.*?)</h2>', page, re.S)   # 한국은행 — 본문 칸(dbdata) + 첨부 PDF
+    if title:
+        day = re.search(r'<dd class="date">\s*([\d.]+)\s*</dd>', page)
+        body = re.search(r'<div class="dbdata">(.*?)</div>', page, re.S)
+        body = re.sub(r" +([.,)])", r"\1", _text(body.group(1))) if body else ""   # 글자 꾸밈 칸 사이에 낀 빈칸('하였다 .')
+        # 결정문처럼 본문이 칸에 다 있으면 PDF 는 참고로만(check_sources 가 받지 않게 — CDN 이 가끔 끊긴다),
+        # '자세한 내용은 붙임'뿐이면 국문 보도자료 PDF 가 본문이다
+        label = "참고 PDF" if len(body) >= 300 else "첨부 PDF"
+        pdfs = []
+        for href, name in re.findall(r'<a href="(/fileSrc/[^"]+\.pdf)" title="([^"]+)"', page):
+            line = f"{label}: {name.strip()}\n    https://www.bok.or.kr{href}"
+            if line not in pdfs:
+                pdfs.append(line)
+        if label == "첨부 PDF":
+            pdfs = pdfs[:1] + [p.replace("첨부 PDF", "참고 PDF", 1) for p in pdfs[1:]]
+        return "\n".join([_text(title.group(1)), day.group(1) if day else "", body, *pdfs]).strip()
     title = re.search(r'<div class="detailBoard">\s*<h3>(.*?)</h3>', page, re.S)   # 재정경제부 — 본문은 늘 첨부 문서
     if title:
         day = re.search(r'<span class="date">([\d.]+)</span>', page)
