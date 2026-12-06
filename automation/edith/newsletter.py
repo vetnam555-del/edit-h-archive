@@ -1350,8 +1350,17 @@ def _e_paras(paras, mt0=8):
     return "".join(_body(p, "16px", "1.8", mt0 if i == 0 else 12) for i, p in enumerate(paras))
 
 
+def _e_num_key(v):
+    return re.sub(r"[\s,]", "", str(v))
+
+
 def _e_pick(d):
     b = d["big_issue"]
+    nums = b.get("numbers") or []
+    if _e2(d):   # 12/08~ 큰 숫자와 같은 값은 '숫자로 보면'에서 뺀다(12/07 호 '200억 원'이 큰 숫자·본문·숫자 칸에 세 번 — 운영자 '개선할 부분')
+        big = _e_num_key(f"{b['stat'].get('value', '')}{b['stat'].get('unit', '')}")
+        rest = [n for n in nums if _e_num_key(n.get("value")) != big]
+        nums = rest if len(rest) >= 2 else nums
     chart = ((d.get("cards") or {}).get("deep") or {}).get("chart")
     who = "".join(_div(f"font-size:15px;line-height:1.7;color:{E_BODY};margin-top:8px;",
                        f'<b style="font-weight:700;color:{B_DARK};">{esc(plain(str(w["label"])))}</b> · {md(w["text"])}') for w in b.get("who") or [])
@@ -1360,7 +1369,7 @@ def _e_pick(d):
              + _div(f"font-size:24px;font-weight:900;line-height:1.35;color:{B_DARK};margin-top:14px;letter-spacing:-0.5px;word-break:keep-all;", esc(pick_title(d)))
              + _e_stat(b["stat"])
              + _e_label(_head(d, "what", "무슨 일이야?")) + _e_paras(b["paragraphs"])
-             + (_e_label("숫자로 보면") + _numbers(b["numbers"], d.get("date", "")) if b.get("numbers") else "")
+             + (_e_label("숫자로 보면") + _numbers(nums, d.get("date", "")) if nums else "")
              + (_chart_block(chart) if chart else "")
              + _e_label(_head(d, "why", "왜 중요해?")) + _e_paras(b["why"])
              + nxt
