@@ -11,6 +11,7 @@ automation/reviews/2026-12-06-weekly-edit/). 새 취재 없이 그 주 호에서
 import argparse
 import html
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -161,7 +162,9 @@ def build(d, out_root=None):
             hp = Path(tmp) / f"{name}.html"
             hp.write_text(page, encoding="utf-8")
             jobs.append({"html": str(hp), "w": W, "h": h, "out": str(dst)})
-        r = subprocess.run(["node", "-e", _RENDER_JS, json.dumps(jobs)], capture_output=True, text=True, cwd=tmp)
+        # cwd 가 임시 폴더라 저장소 node_modules(CI 는 playwright 를 저장소에만 설치)를 못 찾는다 — NODE_PATH 에 더한다
+        env = dict(os.environ, NODE_PATH=os.pathsep.join(p for p in (str(ROOT / "node_modules"), os.environ.get("NODE_PATH", "")) if p))
+        r = subprocess.run(["node", "-e", _RENDER_JS, json.dumps(jobs)], capture_output=True, text=True, cwd=tmp, env=env)
     if r.returncode != 0:
         raise RecapError(f"렌더링 실패:\n{r.stderr[-1500:]}")
     report = json.loads(r.stdout.strip().splitlines()[-1])
