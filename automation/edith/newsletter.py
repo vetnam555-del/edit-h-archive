@@ -1298,8 +1298,22 @@ def _e3_group(text, mt=56):
 NL_E_FLUID_FROM = "2099-12-31"   # 폰 폭 그대로 그리기(글자 큼·스크롤 김) — 12/07 운영자 비교 후 '왼쪽(600px 그려 줄인 것)이 그나마 낫다'로 꺼 둠
 
 
+NL_E_MID_FROM = "2099-12-31"   # 중간안 — 폰 폭 그대로 + 글자 한 단계 작게(본문 15px·제목 19~20px), 운영자 고르면 날짜
+
+
+def _e_mid(d):
+    return _e_on(d) and str(d.get("date", ""))[:10] >= NL_E_MID_FROM
+
+
 def _e_fluid(d):
-    return _e_on(d) and str(d.get("date", ""))[:10] >= NL_E_FLUID_FROM
+    return _e_on(d) and (str(d.get("date", ""))[:10] >= NL_E_FLUID_FROM or _e_mid(d))
+
+
+_E_MID_SIZES = {"30px": "27px", "25px": "22px", "24px": "21px", "22px": "20px", "20px": "19px", "16.5px": "15.5px", "16px": "15px", "15.5px": "14.5px"}
+
+
+def _e_mid_sizes(html_):
+    return re.sub(r"font-size:(30|25|24|22|20|16\.5|16|15\.5)px;", lambda m: f"font-size:{_E_MID_SIZES[m.group(1) + 'px']};", html_)
 
 
 def _e2(d):
@@ -1527,6 +1541,8 @@ def render(d, site, n_cards):
             body = [re.sub(r'class="px" style="padding:(\d+)px 36px', r'class="px" style="padding:\1px 24px', b) for b in body]
         # 메일 앱은 웹 글꼴(Pretendard)을 안 불러 폰 기본 글꼴로 그린다 — Pretendard 에 맞춘 좁은 자간이 기본 글꼴에선 글자가 붙어 깨져 보인다(12/07 운영자 '폰트가 깨지고')
         body = [re.sub(r"letter-spacing:-0\.\d+px;", "", b) for b in body]
+        if _e_mid(d):
+            body = [_e_mid_sizes(b) for b in body]
     # --no-cards 로 만든 호는 표지 PNG 가 없다 — 공유 미리보기는 사이트 대표 이미지로(Codex 리뷰)
     share_img = f"{site}/instagram/{d['date']}/01_edit_h_{d['date']}_cover.png" if n_cards else f"{site}/og_image.png"
     return f"""<!DOCTYPE html>
