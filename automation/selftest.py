@@ -1114,7 +1114,10 @@ def t_mail_e():
     d["date"] = "2026-12-08"
     e2 = newsletter.render(d, "https://example.org", 8)
     expect("text-size-adjust:100%" in e2 and "text-size-adjust" not in e, "12/08~ 글자 크기 고정(네이버 앱에서 일부 글자만 커짐)이 없거나 12/07 호에 섞였다")
-    return "12/07~ 에디토리얼(선·글자) · 다크 색 · 12/08~ 글자 크기 고정 · 12/06 까지 양식 B"
+    expect("border-left:4px solid #FF5233" in e2 and 'width:4px;background:#FF5233' not in e2 and 'style="border-top:1px solid #0D0C0A' not in e2.split("</style>")[1],
+           "12/08~ 네이버 다크모드 대비(결론 앞 주황 줄 = 테두리, 꼭지 줄 = 중간 회색)가 빠졌다")
+    expect('width:4px;background:#FF5233' in e, "12/07 호(기록)의 결론 줄이 바뀌었다")
+    return "12/07~ 에디토리얼(선·글자) · 다크 색 · 12/08~ 글자 크기 고정·네이버 다크 대비 · 12/06 까지 양식 B"
 
 
 def t_mail_b():

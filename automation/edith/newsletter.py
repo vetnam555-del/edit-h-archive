@@ -1289,6 +1289,17 @@ def _e_label(text, mt=22):
     return _div(f"font-size:15px;font-weight:800;line-height:1.45;color:{B_DARK};margin-top:{mt}px;", esc(plain(str(text))))
 
 
+E_RULE = "#8E8A82"   # 12/08~ 꼭지·머리 줄 — 밝은 바탕·네이버 다크모드(선 색은 안 바꾼다) 둘 다에서 보이는 중간 회색
+
+
+def _e_naver(html_):
+    """12/08~ 네이버 메일 다크모드 대비(12/07 운영자 캡처) — 결론 앞 주황 '바탕색 칸'은 지워지니 왼쪽 테두리로, 검정 줄은 중간 회색으로."""
+    return (html_.replace(f'<td style="width:4px;background:{ACC_BAR};font-size:0;line-height:0;">&nbsp;</td><td style="padding:4px 0 4px 14px;">',
+                          f'<td style="border-left:4px solid {ACC_BAR};padding:4px 0 4px 14px;">')
+            .replace(f"border-top:1px solid {B_DARK};", f"border-top:1px solid {E_RULE};")
+            .replace(f"border-bottom:2px solid {B_DARK};", f"border-bottom:2px solid {E_RULE};"))
+
+
 def _e_clean(html_):
     """옛 꼴 조각을 에디토리얼 색으로 — 형광펜 → 굵게, 회색 상자 → 옅은 베이지, 연주황 칩 → 회색 칩, 본문 회색 → 짙은 갈회색."""
     return (html_.replace(f"background-color:{HL};", "font-weight:800;").replace(f"background:{HL};", "background:#FFF1EC;")
@@ -1335,6 +1346,8 @@ def _e_header(d):
             f'<td style="border-bottom:2px solid {B_DARK};padding:0 0 10px;font-family:{F};font-size:20px;font-weight:900;line-height:1.2;color:{B_DARK};">EDIT H<span style="color:{B_ACC};">.</span></td>'
             f'<td align="right" style="border-bottom:2px solid {B_DARK};padding:0 0 10px;font-family:{F};font-size:11.5px;font-weight:700;line-height:1.2;color:{E_SUB};white-space:nowrap;">{meta}</td>'
             f'</tr></table>')
+    if _e2(d):
+        head = _e_naver(head)
     return ("\n<!-- 머리(양식 E) -->" + _e_row(
         head
         + _div(f"font-size:12px;font-weight:800;line-height:1;color:{B_ACC};margin-top:34px;letter-spacing:1px;", "TODAY'S EDIT")
@@ -1375,7 +1388,8 @@ def _e_pick(d):
              + nxt
              + _f3_end(b.get("insight") or "", 22) + (_f3_todo(b["takeaway"]) if b.get("takeaway") else "")
              + _sources(b["sources"]))
-    return "\n<!-- 01 H PICK -->" + _e_row(_e_clean(inner))
+    out = _e_clean(inner)
+    return "\n<!-- 01 H PICK -->" + _e_row(_e_naver(out) if _e2(d) else out)
 
 
 def _e_item(it, d, deep):
@@ -1388,7 +1402,8 @@ def _e_item(it, d, deep):
     inner = (_e_sec(f"( {int(it['no']):02d} ) {plain(it['tag'])}", 46 if deep else 40)
              + _div(f"font-size:{22 if deep else 20}px;font-weight:900;line-height:1.35;color:{B_DARK};margin-top:14px;letter-spacing:-0.4px;word-break:keep-all;", md(it["title"]))
              + body + _f3_boxes(d, it) + _sources(it["sources"]))
-    return f"\n<!-- 이슈 {it['no']} -->" + _e_row(_e_clean(inner))
+    out = _e_clean(inner)
+    return f"\n<!-- 이슈 {it['no']} -->" + _e_row(_e_naver(out) if _e2(d) else out)
 
 
 def _e_block(row):
