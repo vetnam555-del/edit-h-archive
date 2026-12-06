@@ -163,6 +163,25 @@ def print_format3(d):
             print(f"      {n}")
 
 
+# 2026-12-06 주간 루틴 — 지갑 큰 소식 놓침 경고 시작일(지난 호 다시 빌드엔 안 낸다)
+WALLET_FROM = "2026-12-07"
+
+
+def print_wallet_missed(day, d):
+    """독자 지갑에 닿는 큰 소식 놓침(2026-12-07 호~, compare_anjang.wallet_missed) — 경고만. 제작이 06~10 가장 약한 칸과 바꿀지 본다(RUNBOOK 1-1c)."""
+    snap_path = AUTOMATION / "headlines" / f"{day}.json"
+    if day < WALLET_FROM or d.get("rewind") or not d.get("format3") or not snap_path.exists():
+        return
+    import compare_anjang
+    raw = json.loads((ROOT / "content" / f"{day}.json").read_text(encoding="utf-8"))
+    missed = compare_anjang.wallet_missed(json.loads(snap_path.read_text(encoding="utf-8")), raw)
+    if missed:
+        print("  ↘ 큰 소식 중 독자 지갑에 닿는데 10가지에 없어 보이는 것(RUNBOOK 1-1c — 낱말 자동 맞춤이라 이미 다뤘으면 무시):")
+        for kind, title in missed:
+            print(f"      [{kind}] {title}")
+        print("      → 06~10 중 가장 약한 칸과 바꿀지 보고(출처 2곳), 안 바꾸면 `trends` 에 이유 한 줄")
+
+
 def print_read_through(d):
     """카드마다 '제목 → 그래서 나는?'(2026-11-06~) — 11/05 운영자 '소식과 그 결과로 적합한지 전체적으로 검토한 거 맞아?'.
     제목에 없는 기관·생활 팁은 content 가 막고, 그 밖의 어긋남은 제작이 이 줄을 읽고 고친다(RUNBOOK 3단계)."""
@@ -285,6 +304,7 @@ def main():
         print_style(d)
         print_read_through(d)
         print_format3(d)
+        print_wallet_missed(args.date, d)
         return
 
     wait = anjang_wait_problem(d)
@@ -373,6 +393,7 @@ def main():
     print_style(d)
     print_read_through(d)
     print_format3(d)
+    print_wallet_missed(args.date, d)
     if (d.get("format") == 2 and not d.get("rewind") and len(d["briefs"]) < content.BRIEFS_TARGET
             and str(d["date"]) < content.BRIEFS_FROM):   # 10/16~ 는 style.brief_check 가 알린다(주말·공휴일 3개 허용 — Codex 리뷰)
         # 2026-10-03 회고: '괜찮아요'라고 알려 줘서 10/2·10/3 이틀 연속 3개로 나갔다 — 원칙 1(5개)을 분명히 한다
