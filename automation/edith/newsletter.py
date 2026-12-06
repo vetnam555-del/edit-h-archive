@@ -1298,7 +1298,7 @@ def _e_clean(html_):
             .replace(f"color:{BODY};", f"color:{E_BODY};"))
 
 
-def _e_stat(st):
+def _e_stat(st, keep=False):
     """큰 숫자 — 주황 큰 글씨 + 오른쪽에 설명(시안 B안). 긴 값은 폰 폭을 넘지 않게 줄인다."""
     v, u = str(st.get("value", "")), str(st.get("unit", ""))
     n = len(v) + len(u)
@@ -1307,7 +1307,7 @@ def _e_stat(st):
     return (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px;"><tr>'
             f'<td valign="bottom" style="white-space:nowrap;font-family:{F};font-size:{px}px;font-weight:900;line-height:0.95;color:{B_ACC};letter-spacing:-2px;">'
             f'{esc(v)}<span style="font-size:{px // 2}px;letter-spacing:0;">{esc(u)}</span></td>'
-            f'<td valign="bottom" style="padding:0 0 5px 12px;font-family:{F};font-size:12.5px;font-weight:400;line-height:1.5;color:{E_SUB};">{cap}</td>'
+            f'<td valign="bottom" style="padding:0 0 5px 12px;font-family:{F};font-size:12.5px;font-weight:400;line-height:1.5;color:{E_SUB};{"word-break:keep-all;" if keep else ""}">{cap}</td>'
             f'</tr></table>')
 
 
@@ -1367,7 +1367,7 @@ def _e_pick(d):
     nxt = (_e_label("누가 영향받나?") + who if who else "") + (_e_label("앞으로 어떻게 될까?") + _body(b["next"], "16px", "1.8", 8) if b.get("next") else "")
     inner = (_e_sec("( 01 ) H PICK")
              + _div(f"font-size:24px;font-weight:900;line-height:1.35;color:{B_DARK};margin-top:14px;letter-spacing:-0.5px;word-break:keep-all;", esc(pick_title(d)))
-             + _e_stat(b["stat"])
+             + _e_stat(b["stat"], _e2(d))   # 12/08~ 설명이 낱말 중간('정/부')에서 끊기지 않게(12/07 지메일 앱 캡처)
              + _e_label(_head(d, "what", "무슨 일이야?")) + _e_paras(b["paragraphs"])
              + (_e_label("숫자로 보면") + _numbers(nums, d.get("date", "")) if nums else "")
              + (_chart_block(chart) if chart else "")
