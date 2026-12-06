@@ -18,7 +18,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from edith import cards, content, newsletter, reel_frames, site, story_frames, style  # noqa: E402
-from edith.common import AUTOMATION, INSTAGRAM_DIR, ROOT, card_height, load_config, send_time_on  # noqa: E402
+from edith.common import (AUTOMATION, INSTAGRAM_DIR, PHOTO_TONE_FROM, ROOT, card_height, load_config,  # noqa: E402
+                          photo_tone_warning, send_time_on)  # noqa: E402
 import fetch_trends  # noqa: E402
 
 
@@ -384,6 +385,9 @@ def main():
     if d.get("format") == 2 and not d.get("rewind") and thin:
         print(f"  ↘ 출처 1건뿐인 이야기: {', '.join(thin)} — 원칙 2(원 기사 2건 이상). 두 번째 원 기사를 찾아 sources 에 더하세요")
     cover = (d.get("cards") or {}).get("cover") or {}
+    if cover.get("photo") and not d.get("rewind") and str(d.get("date", "")) >= PHOTO_TONE_FROM and (dark := photo_tone_warning(cover["photo"])):
+        # 2026-12-04 운영자 '사진들이 채도가 낮네, 어두운 곳 같기도' · '썸네일이 가장 중요' — 막지 않고 알린다(보정은 cards 가 자동)
+        print(f"  ↘ 표지(썸네일) 사진이 어두워요 — {dark}")
     if d.get("format") == 2 and not d.get("rewind") and not d.get("format3") and files and not cover.get("photo"):
         # 2026-10-05 호가 이 경고에도 사진 없이 나갔다(캐러셀 도달 10, 실사 평균 14) — 바로 쓸 대체 사진을 함께 알려 준다
         import fetch_photo
