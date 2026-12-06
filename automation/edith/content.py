@@ -706,6 +706,7 @@ SHORT_BODY_MIN, SHORT_BODY_MAX = 120, 220   # 06~10 본문(2~3문장)
 TAKEAWAY_DAY_MAX = 3                        # '할 일'(takeaway)은 하루 3개 이하 — 넘으면 경고
 HEADS_RANGE, HEAD_MAX = (1, 2), 20             # 02~05 메일 질문 소제목(items[].heads) — 12/01 오후 운영자 '이름표 짜치지 않아?'
 CARD_POINTS, CARD_POINT_MAX = (2, 3), 40      # 카드 D-2 요점(cards.issues[].points, 선택 — 없으면 body 를 나눈다)
+COVER_TARGET_MAX = 18                       # 표지 타겟 한 줄(cards.cover.target, 12/04~) — 넘으면 경고
 PICK_TITLE_MAX = 34                         # 메일 H PICK 제목(big_issue.title) — 넘으면 경고(휴대폰 3줄, 12/02 첫 호 점검)
 TODAY_TITLE_MAX = 24                        # 카드 '오늘의 10가지' 목록 한 줄(short) — 넘으면 short 를 쓰게 막는다
 CARD_INSIGHT_MAX = 90                       # 카드 '왜 중요해?' 한 줄(없으면 그 소식 insight)
@@ -748,6 +749,13 @@ def format3_notes(data):
     if not data.get("format3"):
         return []
     out = []
+    from .cards import COVER_TARGET_FROM
+    if str(data.get("date", ""))[:10] >= COVER_TARGET_FROM:
+        tg = plain(str(((data.get("cards") or {}).get("cover") or {}).get("target") or "")).strip()
+        if not tg:
+            out.append("표지 타겟 한 줄(cards.cover.target)이 없어요 — '누가 겪는 일인지 + 고민·상황'(예 '주담대 있는 직장인이라면')을 제목 위에(RUNBOOK '표지 3대장')")
+        elif len(tg) > COVER_TARGET_MAX:
+            out.append(f"표지 타겟 한 줄 '{tg}' {len(tg)}자 — {COVER_TARGET_MAX}자 안으로")
     bt = plain(str((data.get("big_issue") or {}).get("title") or ""))
     if len(bt) > PICK_TITLE_MAX:   # 12/02 첫 호 49자 — 메일 H PICK 제목이 휴대폰에서 3줄로 늘어졌다
         out.append(f"H PICK 제목(big_issue.title)이 {len(bt)}자 — 메일 휴대폰 화면에서 3줄이 돼요. {PICK_TITLE_MAX}자 안(두 줄)으로 줄이세요: '{bt[:40]}…'")

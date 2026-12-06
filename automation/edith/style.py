@@ -78,6 +78,7 @@ def _clip(text, m, width=18):
     return ("…" if a else "") + text[a:b] + ("…" if b < len(text) else "")
 
 
+FIRST_LINE_KEYWORD_FROM = "2026-12-04"   # 이 날짜 호부터 핵심어(hashtags 첫째)를 캡션 첫 줄에서 찾는다
 FOLD = 125   # 인스타 캡션이 '더 보기' 전에 보여 주는 대략의 글자 수
 
 
@@ -92,6 +93,12 @@ def caption_keyword(d):
         return []
     compact = re.sub(r"\s+", "", head)
     words = re.findall(r"[0-9A-Za-z]+|[가-힣]+", head)
+    if str(d.get("date", ""))[:10] >= FIRST_LINE_KEYWORD_FROM:
+        # 운영자 12/03 공유 자료(hannnalap '인스타 치트키 3대장' ② 캡션 첫 줄 = 키워드) — 알고리즘이 첫 줄의 키워드로 보낼 사람을 고른다
+        first = re.sub(r"\s+", "", plain(ig.get("caption") or "").strip().split("\n")[0])
+        if tags[0] not in first:
+            return [f"인스타 캡션: 첫 줄에 오늘 핵심어 '{tags[0]}'(hashtags 첫째)가 없어요 — 첫 줄에 '누가 + 핵심어'로(RUNBOOK '표지 3대장' ②)"]
+        return []
     if any(t in compact or any(len(w) > 1 and w in t for w in words) for t in tags):
         return []
     return [f"인스타 캡션: 첫 {FOLD}자('더 보기' 전)에 오늘 핵심어({', '.join(tags)})가 없어요 — 검색에 걸리게 첫 줄이나 둘째 문장에 자연스럽게"]

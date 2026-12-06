@@ -1060,6 +1060,127 @@ def t_codex_fallback():
     return "시작 판단 7가지·표시·회고·허용 경로·워크플로 연결·중복 Claude 제작 막기"
 
 
+def t_evening_cards():
+    """2026-12-03~ 저녁 게시('지금 뜨는 것'·'놓치면 안 될 것') — 견본 원고 검사 통과·카드 HTML·캡션, 출처 1곳·저장 권유는 막는다."""
+    import evening_cards as ec
+    d = json.loads((ROOT / "automation" / "examples" / "evening.json").read_text(encoding="utf-8"))
+    expect(ec.check(d) == [], f"견본 원고가 검사에 걸린다: {ec.check(d)}")
+    page = ec.build_html(d)
+    expect(page.count('class="card v5"') == 3 and "지금 뜨는 것" in page and "팔로우하고 아침 10가지 받기" in page and "mascot" not in page,
+           "카드 3장·머리줄 이름·팔로우 버튼이 없거나 캐릭터가 들어갔다")
+    cap, first, alt = ec.texts(d)
+    expect("저장" not in cap and "#EDITH" in cap and "http" not in first and "연합뉴스" in first and len(alt) == 3, "캡션·첫 댓글(매체 이름만, 주소 없이 — 12/03)·대체 텍스트가 이상하다")
+    one = json.loads(json.dumps(d))
+    one["sources"] = one["sources"][:1]
+    expect(any("2곳" in x for x in ec.check(one)), "출처 한 곳뿐인데 막지 않는다")
+    must = json.loads(json.dumps(d))
+    must["kind"] = "mustknow"
+    must["caption"]["body"] += " 저장해 두세요"
+    expect("놓치면 안 될 것" in ec.build_html(must) and any("저장" in x for x in ec.check(must)), "'놓치면 안 될 것' 머리줄 또는 저장 권유 막기가 없다")
+    expect(ec.STORY_FRAME.startswith("story/s") and "pad=1080:1920" in (ROOT / "automation" / "evening_cards.py").read_text(encoding="utf-8"),
+           "스토리용 세로 화면(9:16)을 만들지 않는다 — 3:4 카드를 스토리에 올리면 좌우가 잘린다(12/02)")
+    routine = (ROOT / "automation" / "routines" / "evening_pick.md").read_text(encoding="utf-8")
+    expect("evening_cards.py" in routine and "only]=carousel" in routine and "금요일" in routine, "저녁 루틴 지시 파일이 도구·게시·쉬는 날을 말하지 않는다")
+    return "견본 통과·카드 3장·출처 2곳·저장 권유 막기·놓치면 안 될 것 머리줄"
+
+
+def t_subject_emoji():
+    """2026-12-05~ 메일 제목 앞 이모지(운영자 12/04 '눈에 좀 띄게') — 그 호 emoji 하나, 지난 호는 그대로, 스팸 같은 것은 ☕."""
+    import send_newsletter as sn
+    cfg = {"email": {"subject_prefix": "[EDIT H]"}}
+    old = sn.subject_line({"date": "2026-12-04", "emoji": "🔒", "title": "제목"}, cfg)
+    new = sn.subject_line({"date": "2026-12-05", "emoji": "🔒", "title": "제목"}, cfg)
+    bad = sn.subject_line({"date": "2026-12-05", "emoji": "🔥", "title": "제목"}, cfg)
+    none = sn.subject_line({"date": "2026-12-05", "title": "제목"}, cfg)
+    expect(old == "[EDIT H] 제목", f"12/04 호 제목이 바뀌었다: {old}")
+    expect(new == "🔒 [EDIT H] 제목", f"12/05~ 제목 앞에 이모지가 없다: {new}")
+    expect(bad == "☕ [EDIT H] 제목" and none == "☕ [EDIT H] 제목", f"막는 이모지·빈 이모지가 ☕ 로 안 바뀐다: {bad} / {none}")
+    return "12/05~ '🔒 [EDIT H] 제목' · 12/04 그대로 · 🔥·빈칸 → ☕"
+
+
+def t_weekly_recap():
+    """2026-12-06~ 토요일 WEEKLY EDIT(운영자 '주간은 그냥 이대로') — 견본 통과·피드 2장+스토리·캡션, 5개 아님·없는 그림·긴 제목·없는 호는 막음."""
+    import copy, tempfile
+    import weekly_recap as wr
+    d = json.loads((AUTOMATION / "examples" / "recap.json").read_text(encoding="utf-8"))
+    expect(not wr.check(d), f"견본이 검사에 걸린다: {wr.check(d)}")
+    bad = copy.deepcopy(d); bad["rows"] = bad["rows"][:4]; bad["rows"][0]["photo"] = "assets/photos/없음.jpg"
+    bad["rows"][1]["title"] = "가" * 30; bad["rows"][2]["issue"] = "2099-01-01"; bad["rows"][3]["cat"] = "STUFF"
+    probs = " / ".join(wr.check(bad))
+    for w in ("5개", "그림이 없어요", "17자", "호(content)가 없어요", "STUFF"):
+        expect(w in probs, f"WEEKLY EDIT 검사가 '{w}' 를 못 잡는다: {probs}")
+    with tempfile.TemporaryDirectory() as tmp:
+        out, _ = wr.build(d, Path(tmp))
+        key = f"{d['date']}-recap"
+        for f in (f"ig/01_edit_h_{key}.jpg", f"ig/02_edit_h_{key}.jpg", "story/s1_cover.jpg", "caption.txt", "first_comment.txt", "alt_text.json"):
+            expect((out / f).is_file(), f"WEEKLY EDIT 결과에 {f} 가 없다")
+        cap = (out / "caption.txt").read_text(encoding="utf-8")
+        expect("01 " in cap and "05 " in cap and "프로필 링크" in cap and "weekly" not in key, "WEEKLY EDIT 캡션·키가 이상하다")
+    return "견본 통과 · 피드 2장+스토리 · 5개·그림·17자·호·분류 검사"
+
+
+def t_mail_e():
+    """2026-12-07~ 메일 양식 E(에디토리얼 — 운영자 12/05 '그냥 B안으로') — 흰 바탕·선·글자, 카드 없음. 12/06 호까지는 양식 B 그대로."""
+    import copy
+    from edith import content as content_mod, newsletter
+    d = copy.deepcopy(content_mod.load("2026-12-05"))
+    d["send_time_kst"] = "08:00"
+    d["date"] = "2026-12-06"
+    b = newsletter.render(d, "https://example.org", 8)
+    d["date"] = "2026-12-07"
+    e = newsletter.render(d, "https://example.org", 8)
+    expect("머리(양식 B)" in b and "머리(양식 E)" not in b, "12/06 호가 양식 B 가 아니다")
+    expect("머리(양식 E)" in e and "( 01 ) H PICK" in e and "( 오늘의 10가지 )" in e and "border-radius:18px" not in e,
+           "12/07 메일이 양식 E(선·글자, 카드 없음)로 나오지 않는다")
+    expect(f'bgcolor="{newsletter.E_BG}"' in e and '[style*="background:#FAF9F6"]' in e, "양식 E 바탕·다크모드 색이 빠졌다")
+    expect(f"background:{newsletter.HL};" not in e and f"background-color:{newsletter.HL};" not in e, "양식 E 에 형광펜·연주황 버튼이 남았다(다크모드에서 글자가 묻힘)")
+    expect('[style*="background:#FAF9F6"]' not in b, "양식 E 다크 색이 12/06 호(B)에 섞였다")
+    d["date"] = "2026-12-08"
+    e2 = newsletter.render(d, "https://example.org", 8)
+    expect("text-size-adjust:100%" in e2 and "text-size-adjust" not in e, "12/08~ 글자 크기 고정(네이버 앱에서 일부 글자만 커짐)이 없거나 12/07 호에 섞였다")
+    expect("border-left:4px solid #FF5233" in e2 and 'width:4px;background:#FF5233' not in e2 and 'style="border-top:1px solid #0D0C0A' not in e2.split("</style>")[1],
+           "12/08~ 네이버 다크모드 대비(결론 앞 주황 줄 = 테두리, 꼭지 줄 = 중간 회색)가 빠졌다")
+    expect('width:4px;background:#FF5233' in e, "12/07 호(기록)의 결론 줄이 바뀌었다")
+    return "12/07~ 에디토리얼(선·글자) · 다크 색 · 12/08~ 글자 크기 고정·네이버 다크 대비 · 12/06 까지 양식 B"
+
+
+def t_mail_b():
+    """2026-12-04~ 메일 양식 B(다크 머리 + 카드, 운영자 12/03 '3번이 좋다') — 형식 3 정규 호만, 지난 호(12/03)는 예전 양식 그대로."""
+    import copy
+    from edith import content as content_mod, newsletter
+    d = copy.deepcopy(content_mod.load("2026-12-03"))
+    d["send_time_kst"] = "08:00"
+    old = newsletter.render(d, "https://example.org", 8)
+    d["date"] = "2026-12-04"
+    new = newsletter.render(d, "https://example.org", 8)
+    expect("TODAY'S 10" not in old and "에디터 H 노트" in old, "지난 호(12/03) 메일이 새 양식으로 바뀌었다")
+    expect("TODAY'S 10" in new and newsletter.B_DARK in new and "border-radius:18px" in new and "에디터 H 노트" not in new,
+           "12/04 메일이 양식 B(검정 머리·오늘의 10가지·카드)로 나오지 않는다")
+    expect(f"background-color:{newsletter.HL};" not in new.split("<!-- 머리(양식 B) -->")[1].split("오늘 레터, 어땠어요?")[0],
+           "양식 B 카드 안에 형광펜이 남았다")
+    # 12/05~ 아래쪽 정리(운영자 12/04 '하단은 좀 정리가 안 되었어'): 구분선 없음 · 갈색 버튼 없음 · 평가도 흰 카드 안 — 12/04 는 그대로
+    d["date"] = "2026-12-05"
+    tidy = newsletter.render(d, "https://example.org", 8)
+    tail = tidy.split("<!-- 머리(양식 B) -->")[1]
+    expect(newsletter._DIVIDER_RE.search(tail) is None, "12/05~ 양식 B 아래쪽에 구분선 줄이 남았다")
+    expect("\u2060·\u2060" not in tidy, "12/05~ 출처 줄이 줄바꿈 없는 한 덩어리다(12/04 호 H PICK 이 폰에서 옆으로 15px 넘침)")
+    expect(f'bgcolor="{newsletter.CHIP_FG}"' not in tail and f"border:1.5px solid {newsletter.CHIP_FG}" not in tail,
+           "12/05~ 양식 B 아래 버튼이 아직 갈색이다")
+    expect(newsletter._DIVIDER_RE.search(new) is not None or f'bgcolor="{newsletter.CHIP_FG}"' in new, "12/04 호(기록) 아래쪽이 바뀌었다")
+    # 다크모드 자동 맞춤(12/05 호~ — 운영자 12/04): 켜면 'light dark' + prefers-color-scheme, 끄면 예전 그대로 'light only'
+    expect("prefers-color-scheme" not in tidy or newsletter.NL_DARK_FROM <= "2026-12-05", "다크모드가 적용 날짜 전에 켜졌다")
+    keep = newsletter.NL_DARK_FROM
+    newsletter.NL_DARK_FROM = "2026-12-05"
+    try:
+        dark = newsletter.render(d, "https://example.org", 8)
+    finally:
+        newsletter.NL_DARK_FROM = keep
+    expect('content="light dark"' in dark and "prefers-color-scheme: dark" in dark and f'[style*="background:#FFFFFF"]' in dark,
+           "다크모드를 켜도 어두운 화면 색이 안 들어간다")
+    expect('content="light only"' in new, "12/04 호(기록)의 밝은 화면 고정이 바뀌었다")
+    return "12/04~ 검정 머리·10가지·흰 카드 · 12/05~ 아래쪽 정리 · 다크모드 12/05~ · 12/03·12/04 그대로"
+
+
 def t_poll_paused():
     """월요일 투표는 2026-10-19 부터 쉰다(세 번 모두 참여 0명) — poll_due 를 내지 않고, 원고의 poll 은 빌드가 막는다."""
     import check_today
@@ -3200,8 +3321,23 @@ def t_higgsfield_budget():
     rows = [{"date": "2026-11-17", "start_balance": 2000, "credits": 0}, {"date": "2026-11-20", "credits": 100},
             {"date": "2026-11-27", "start_balance": 3029, "credits": 0}, {"date": "2026-11-28", "start_balance": 9999, "credits": 0},
             {"date": "2026-12-18", "credits": 50}]
-    ok, s = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
-    expect(not ok and s["used"] == 1448.97 and s["floor"] == 1529 and s["edith"] == 100 and hb.can_spend(50, 1580.03, D(2026, 11, 30), rows)[0],
+    real_extra = hb.cap_extra
+    # 2026-12-04 운영자 '50 크레딧만 더 써' — 그 달만 더하는 한도(cap_extra). 기본 규칙은 더한 몫 없이 본다
+    expect(real_extra(D(2026, 11, 18)) == 50 and real_extra(D(2026, 12, 18)) == 0,
+           "이번 달(11/18~)만 +50, 다음 달(12/18~)은 다시 1500 이어야 한다(config.higgsfield.cap_extra)")
+    hb.cap_extra = lambda start: 0.0
+    try:
+        ok, s = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
+    finally:
+        hb.cap_extra = real_extra
+    ok_x, s_x = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
+    expect(ok_x and s_x["cap"] == 1550, f"이번 달 +50 이 한도에 안 더해진다: {s_x}")
+    hb.cap_extra = lambda start: 0.0
+    try:
+        ok50 = hb.can_spend(50, 1580.03, D(2026, 11, 30), rows)[0]
+    finally:
+        hb.cap_extra = real_extra
+    expect(not ok and s["used"] == 1448.97 and s["floor"] == 1529 and s["edith"] == 100 and ok50,
            f"계정 전체 1449 쓴 뒤 53 을 더 쓰게 두거나 50 을 막는다(EDIT H 장부 100 만 보면 안 된다): {s}")
     ok2, s2 = hb.can_spend(53, 3000, D(2026, 12, 20), rows)
     expect(not ok2 and s2["used"] is None and s2["edith"] == 50, f"새 달에 시작 잔액 없이 만들게 둔다(먼저 start): {s2}")
@@ -4779,9 +4915,31 @@ def t_format3_outputs():
     expect(files and len(files) == 9 and files[1].endswith("_today.png") and files[-1].endswith("_follow.png"), f"카드 v5 9장 순서가 아니다: {files}")
     expect("assets/mascot" not in page and "mascot" not in page and "저장" not in page, "카드 v5 에 마스코트 이미지나 '저장' 문구가 있다")
     expect(not [x for x in labels if x in page], f"카드 v5 에 고정 이름표가 있다: {[x for x in labels if x in page]}")
+    # 12/05 호~ 심층 장 맨 아래 '앞으로' 한 줄(big_issue.next, 괄호 출처 뺌) — 12/04 화면 점검 빈칸(장부 #5). 지난 호는 그대로
+    dn = content.prepare(_f3_sample(), F3_DAY)
+    dn["big_issue"]["next"] = "다음 달 시험 발표가 나와요(시험일보). 둘째 문장."
+    dn["cards"]["deep"].pop("chart", None)
+    for day, want in (("2026-12-05", True), ("2026-12-04", False)):
+        dn["date"] = day
+        deep = cards.v5_deep(dn)
+        expect(("앞으로" in deep and "다음 달 시험 발표가 나와요." in deep and "시험일보" not in deep and "둘째" not in deep) == want,
+               f"{day} 심층 장 '앞으로' 줄이 {'없다' if want else '지난 호에 생겼다'}")
+    # 12/06 호~ '앞으로' 줄과 같은 말을 하는 요점 하나는 뺀다(12/05 호 요점 03 'FOMC' = 앞으로 줄, 장부 #5). 지난 호는 그대로
+    dn["big_issue"]["next"] = "다음 주엔 미국 소비자물가 발표와 연방공개시장위원회(FOMC) 회의가 있어요(시험일보)."
+    dn["cards"]["deep"]["points"] = ["오른 이유 — 반도체 기대", "떨어진 이유 — 매출 정체 보도", "다음 주 — 美 물가·금리 회의(FOMC)"]
+    for day, want in (("2026-12-06", False), ("2026-12-05", True)):
+        dn["date"] = day
+        deep = cards.v5_deep(dn)
+        expect(("FOMC)" in deep.split("앞으로")[0]) == want and "떨어진 이유" in deep,
+               f"{day} 심층 장 요점이 '앞으로' 줄과 {'겹치는데 남았다' if not want else '겹친다고 지난 호에서 빠졌다'}")
+    expect(len(cards.deep_points_without_next(dict(dn, date="2026-12-06"), ["오른 이유 — 반도체", "숙제 — 매출이 줄 수도"])) == 2,
+           "요점이 2개뿐인데 '앞으로' 겹침으로 더 뺐다")
+    d2n = dict(dn, date="2026-12-06", big_issue=dict(dn["big_issue"], next="주총에서 추모 자리를 마련해요. 에이블 CEO가 현금을 어디에 쓸지가 첫 시험대예요."))
+    expect(len(cards.deep_points_without_next(d2n, ["검소 — 맥도날드", "신뢰 — 신문 1면", "숙제 — 에이블 CEO가 현금을 어디에 쓸지"])) == 3,
+           "'앞으로' 줄에 안 보이는 둘째 문장과 겹친다고 요점을 뺐다(PR #248 리뷰)")
     sp, sf = story_frames.build_briefing(d, True, font_css())
     expect(sf and "mascot" not in sp and not [x for x in labels if x in sp], f"형식 3 아침 스토리에 캐릭터·이름표가 있거나 못 만든다: {sf}")
-    return "메일 질문 소제목·06–10·이름표 없음 · 캡션 10가지 · 카드 9장(캐릭터·저장·이름표 없음) · 스토리 " + str(len(sf)) + "장"
+    return "메일 질문 소제목·06–10·이름표 없음 · 캡션 10가지 · 카드 9장(캐릭터·저장·이름표 없음·심층 장 앞으로 줄·겹친 요점 빼기) · 스토리 " + str(len(sf)) + "장"
 
 
 def t_format3_rewind():
@@ -4864,6 +5022,11 @@ def main():
     check("큰 소식·놓침 비교·출처 품질(2026-10-23~)", t_headlines)
     check("AGENTS.md(GPT 인수인계)가 가리키는 파일", t_agents_doc)
     check("Codex 자동 대체(Claude 가 멈춘 날)", t_codex_fallback)
+    check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
+    check("메일 양식 B(12/04~)", t_mail_b)
+    check("메일 양식 E(12/07~)", t_mail_e)
+    check("토요일 WEEKLY EDIT(12/06~)", t_weekly_recap)
+    check("메일 제목 앞 이모지(12/05~)", t_subject_emoji)
     check("같은 회사·주제 두 칸(2026-10-19~)", t_repeat_check)
     check("오늘 챙길 것", t_todo_box)
     check("오늘 할 일(check_today)", t_check_today)

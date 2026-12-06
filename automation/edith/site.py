@@ -362,9 +362,10 @@ def instagram_caption(d, site):
     ig = d.get("instagram", {})
     issues = d["card_issues"]
     head = (ig.get("caption") or "").strip() or f"{plain(d['title'])}\n\n{plain(d['lead'])}"
+    cta_up = _cta_up(d)
     if d.get("format3") and d.get("today10"):   # 12/02~ 형식 3: 오늘의 10가지(1번 H PICK 은 위 훅·요약이 말했다 — 2번부터 9가지)
         rest = d["today10"][1:]
-        lines = [head, "", _pick(_LIST_HEAD_REST_10, d).format(n=len(rest))]
+        lines = [head, *(["", cta_up] if cta_up else []), "", _pick(_LIST_HEAD_REST_10, d).format(n=len(rest))]
         lines += [f"{int(r['no'])}. {r['title']}" for r in rest]
     elif caption_dedupe(d["date"]) and len(issues) > 1 and not d.get("rewind"):   # 1번(H PICK)은 위 훅·요약이 이미 말했다(예비 호 도입부는 일반 안내라 목록 전부 — PR #231 리뷰)
         lines = [head, "", _pick(_LIST_HEAD_REST, d).format(n=len(issues) - 1)]
@@ -391,8 +392,31 @@ def instagram_caption(d, site):
         tail = [f"{letter} {_pick(_TODAY_LINK_SHORT, d)}"]
     else:
         tail = [letter, *([today_link(d["date"])] if today_link(d["date"]) else [])]
+    if cta_up:   # 12/04~ 구독 안내는 훅 바로 아래 한 줄 — 끝에는 서명만(같은 안내 두 번 X)
+        tail = []
     lines += ["", *tail, "— 에디터 H", "", _tags(d, ig.get("hashtags"))]
     return "\n".join(lines)
+
+
+CTA_UP_FROM = "2026-12-04"   # 운영자 12/03 '전부 다 적용해 줘' — 캡션 맨 끝 두 줄짜리 구독 안내(14일 신규 구독 0)를 훅 바로 아래 한 줄로
+_CTA_UP = [
+    "매일 아침 8시, 이 10가지를 메일로 받아 보세요 — 프로필 링크에서 구독(선물: {gift})",
+    "이 10가지는 매일 아침 8시 메일로도 와요 — 구독은 프로필 링크, 지금 구독하면 {gift} 선물",
+]
+_CTA_UP_PLAIN = [
+    "매일 아침 8시, 이 10가지를 메일로 받아 보세요 — 구독은 프로필 링크에서",
+    "이 10가지는 매일 아침 8시 메일로도 와요 — 구독은 프로필 링크에서",
+]
+
+
+def _cta_up(d):
+    """훅 아래 구독 한 줄(형식 3 정규 호, 12/04~). 선물 기간엔 짧은 선물 이름을 붙인다."""
+    if not (d.get("format3") and str(d.get("date", ""))[:10] >= CTA_UP_FROM and not d.get("rewind")):
+        return ""
+    gift = active_gift(d["date"])
+    if gift:
+        return _pick(_CTA_UP, d).format(gift=gift.get("short") or gift["title"])
+    return _pick(_CTA_UP_PLAIN, d)
 
 
 def _evening_reel(d):

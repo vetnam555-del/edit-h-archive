@@ -32,6 +32,11 @@ def settings():
     return float(h.get("monthly_cap", 1500)), int(h.get("cycle_day", 18))
 
 
+def cap_extra(start):
+    """그 달에만 더 허락한 크레딧(config higgsfield.cap_extra — 달 시작일 키). 2026-12-04 운영자 '50 크레딧만 더 써'(11/18~12/18 달)."""
+    return float(((load_config().get("higgsfield") or {}).get("cap_extra") or {}).get(start.isoformat(), 0))
+
+
 def cycle(today, day):
     """today 가 든 한 달 [시작, 끝) — 구독 크레딧이 들어오는 날(day, KST)부터 다음 달 같은 날 전까지."""
     def at(y, m):
@@ -68,6 +73,7 @@ def state(balance=None, today=None, rows=None):
     cap, day = settings()
     today = today or now_kst().date()
     start, end = cycle(today, day)
+    cap += cap_extra(start)
     rows = entries() if rows is None else rows
     sb = start_balance(rows, start, end)
     s = {"start": start.isoformat(), "end": end.isoformat(), "cap": cap, "start_balance": sb,
