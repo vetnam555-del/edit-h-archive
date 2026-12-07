@@ -1118,6 +1118,8 @@ def t_mail_e():
            "12/08~ 네이버 다크모드 대비(결론 앞 주황 줄 = 테두리, 꼭지 줄 = 중간 회색)가 빠졌다")
     expect('width:4px;background:#FF5233' in e, "12/07 호(기록)의 결론 줄이 바뀌었다")
     import re as _re
+    expect("pretendardvariable-dynamic-subset" in e2 and "Pretendard Variable" in e2 and "pretendardvariable" not in e,
+           "12/08~ 메일이 Pretendard 를 불러오지 않는다(운영자 12/07 '프리텐다드가 아닌 것 같아')")
     expect('table role="presentation" width="600"' in e2 and "letter-spacing:-0.4px" not in e2,
            "12/08~ 메일 폭은 600px(운영자 12/07 '왼쪽이 낫다')이어야 하고 좁은 자간은 빠져야 한다")
     return "12/07~ 에디토리얼(선·글자) · 다크 색 · 12/08~ 글자 크기 고정·네이버 다크 대비 · 12/06 까지 양식 B"
