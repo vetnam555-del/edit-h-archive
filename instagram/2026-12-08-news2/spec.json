@@ -1,0 +1,20 @@
+{
+ "src": "/tmp/claude-0/-home-user-edit-h-archive/988c9aec-abe5-592c-9b76-4d554c4e2705/scratchpad/kr/cpi.mp4",
+ "zoom": 1.2,
+ "phone_ui": "/tmp/claude-0/-home-user-edit-h-archive/988c9aec-abe5-592c-9b76-4d554c4e2705/scratchpad/short8/phone_ui.png",
+ "title": "배추는 싸졌는데,<br><span class=a>고기·생선은 올랐다</span>",
+ "source": "국가데이터처 브리핑 · 2026.12.2 · 공공누리 1유형 · 편집 EDIT H",
+ "segs": [
+  {"ss": 368.00, "du": 9.90, "subs": [
+    {"who": "국가데이터처 · 11월 소비자물가", "html": "채소는 김장철을 맞아<br>배추·무·토마토 출하가 늘면서", "a": 0, "z": 6.8},
+    {"who": "국가데이터처 · 11월 소비자물가", "html": "이번 달 <span class=a>13.4%</span><br>하락했습니다", "a": 6.8, "z": 9.9}]},
+  {"ss": 323.17, "du": 3.48, "subs": [
+    {"who": "국가데이터처 · 11월 소비자물가", "html": "고등어는 1년 전보다<br><span class=a>5.4%</span> 상승", "a": 0, "z": 3.48}]},
+  {"ss": 334.10, "du": 3.30, "subs": [
+    {"who": "국가데이터처 · 11월 소비자물가", "html": "갈치도<br><span class=a>9.8%</span> 상승했습니다", "a": 0, "z": 3.3}]},
+  {"ss": 260.20, "du": 10.50, "subs": [
+    {"who": "국가데이터처 · 11월 소비자물가", "html": "국산 소고기는<br>도축 마릿수가 줄어 <span class=a>출하 감소</span>", "a": 0, "z": 4.95},
+    {"who": "국가데이터처 · 11월 소비자물가", "html": "수입 소고기는<br><span class=a>수입가격 상승</span> 영향", "a": 4.95, "z": 10.5}]}
+ ],
+ "end": {"kicker": "그래서?", "big": "장바구니는<br><span class=a>채소·과일</span>부터", "small": "11월 물가 1년 전보다 2.7%↑<br>고기·생선은 비싸고 배추·사과는 싸졌어요"}
+}
