@@ -1,0 +1,20 @@
+{
+ "src": "/tmp/claude-0/-home-user-edit-h-archive/988c9aec-abe5-592c-9b76-4d554c4e2705/scratchpad/kr/hh_900.mp4",
+ "zoom": 1.2,
+ "phone_ui": "/tmp/claude-0/-home-user-edit-h-archive/988c9aec-abe5-592c-9b76-4d554c4e2705/scratchpad/short8/phone_ui.png",
+ "title": "평균 자산 5.9억,<br><span class=a>우리 집은?</span>",
+ "source": "국가데이터처 브리핑 · 2026.12.3 · 공공누리 1유형 · 편집 EDIT H",
+ "segs": [
+  {"ss": 54.40, "du": 7.30, "subs": [
+    {"who": "국가데이터처 · 2026 가계금융복지조사", "html": "가구의 평균 자산은<br><span class=a>5억&nbsp;9,478만&nbsp;원</span>", "a": 0, "z": 4.3},
+    {"who": "국가데이터처 · 2026 가계금융복지조사", "html": "전년 대비<br><span class=a>4.9%</span> 증가했습니다", "a": 4.3, "z": 7.3}]},
+  {"ss": 62.30, "du": 3.90, "subs": [
+    {"who": "국가데이터처 · 2026 가계금융복지조사", "html": "부채는 <span class=a>9,679만&nbsp;원</span>으로<br>1.5% 증가했습니다", "a": 0, "z": 3.9}]},
+  {"ss": 90.50, "du": 12.10, "subs": [
+    {"who": "국가데이터처 · 2026 가계금융복지조사", "html": "전체 가구의 <span class=a>56.4%</span>는<br>순자산 3억&nbsp;미만", "a": 0, "z": 7.9},
+    {"who": "국가데이터처 · 2026 가계금융복지조사", "html": "순자산 10억 이상인&nbsp;가구는<br><span class=a>12.7%</span>", "a": 7.9, "z": 12.1}]},
+  {"ss": 109.20, "du": 7.75, "subs": [
+    {"who": "국가데이터처 · 2026 가계금융복지조사", "html": "순자산 상위 10% 가구가<br>전체 순자산의 <span class=a>47%</span>를&nbsp;차지", "a": 0, "z": 7.75}]}
+ ],
+ "end": {"kicker": "그래서?", "big": "절반은<br>순자산<br><span class=a>3억 미만</span>", "small": "평균은 평균일 뿐,<br>내 자산·빚은 따로 점검"}
+}
