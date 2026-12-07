@@ -1300,6 +1300,11 @@ NL_E_FLUID_FROM = "2099-12-31"   # 폰 폭 그대로 그리기(글자 큼·스�
 
 PRETENDARD_CSS = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"   # 사이트(index·subscribe)와 같은 글꼴
 F_E2 = "'Pretendard Variable','Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif"
+NL_FONT_FROM = "2026-12-08"   # 이 날짜 호부터 모든 메일(정규·예비 호·양식 무관)이 Pretendard 를 불러온다 — 운영자 12/07 '꼭 유지해 줘야 한다'
+
+
+def _font_on(d):
+    return str(d.get("date", ""))[:10] >= NL_FONT_FROM
 NL_E_MID_FROM = "2099-12-31"   # 중간안 — 폰 폭 그대로 + 글자 한 단계 작게(본문 15px·제목 19~20px), 운영자 고르면 날짜
 
 
@@ -1543,10 +1548,11 @@ def render(d, site, n_cards):
             body = [re.sub(r'class="px" style="padding:(\d+)px 36px', r'class="px" style="padding:\1px 24px', b) for b in body]
         # 메일 앱은 웹 글꼴(Pretendard)을 안 불러 폰 기본 글꼴로 그린다 — Pretendard 에 맞춘 좁은 자간이 기본 글꼴에선 글자가 붙어 깨져 보인다(12/07 운영자 '폰트가 깨지고')
         body = [re.sub(r"letter-spacing:-0\.\d+px;", "", b) for b in body]
-        # 12/07 운영자 '프리텐다드가 아닌 것 같아' — 메일에 Pretendard 를 불러오고(<head> link·@import) 글꼴 이름을 웹 글꼴 이름으로
-        body = [b.replace(F, F_E2) for b in body]
+
         if _e_mid(d):
             body = [_e_mid_sizes(b) for b in body]
+    if _font_on(d):   # 12/07 운영자 '프리텐다드가 아닌 것 같아' — 모든 메일이 Pretendard 를 불러오고(<head> link·@import) 글꼴 이름을 웹 글꼴 이름으로
+        body = [b.replace(F, F_E2).replace("font-family:Pretendard,", "font-family:'Pretendard Variable',Pretendard,") for b in body]
     # --no-cards 로 만든 호는 표지 PNG 가 없다 — 공유 미리보기는 사이트 대표 이미지로(Codex 리뷰)
     share_img = f"{site}/instagram/{d['date']}/01_edit_h_{d['date']}_cover.png" if n_cards else f"{site}/og_image.png"
     return f"""<!DOCTYPE html>
@@ -1554,7 +1560,7 @@ def render(d, site, n_cards):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-{f'<link rel="stylesheet" href="{PRETENDARD_CSS}">' + chr(10) if _e2(d) else ''}<meta name="color-scheme" content="{'light dark' if _dark_on(d) else 'light only'}">
+{f'<link rel="stylesheet" href="{PRETENDARD_CSS}">' + chr(10) if _font_on(d) else ''}<meta name="color-scheme" content="{'light dark' if _dark_on(d) else 'light only'}">
 <meta name="supported-color-schemes" content="{'light dark' if _dark_on(d) else 'light only'}">
 <meta name="description" content="{esc(plain(d['subtitle']))}">
 <link rel="canonical" href="{site}/{d['date']}.html">
@@ -1569,7 +1575,7 @@ def render(d, site, n_cards):
 <title>[EDIT H] {esc(title)}</title>
 {_ld_json(d, site, title, bool(n_cards))}
 <style>
-{f'@import url("{PRETENDARD_CSS}");' if _e2(d) else ''}{'html,body{{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;}}' if _e2(d) else ''}:root{{color-scheme:{'light dark' if _dark_on(d) else 'light only'};supported-color-schemes:{'light dark' if _dark_on(d) else 'light only'};}}{_dark_css(_e_on(d)) if _dark_on(d) else ''}
+{f'@import url("{PRETENDARD_CSS}");' if _font_on(d) else ''}{'html,body{{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;}}' if _e2(d) else ''}:root{{color-scheme:{'light dark' if _dark_on(d) else 'light only'};supported-color-schemes:{'light dark' if _dark_on(d) else 'light only'};}}{_dark_css(_e_on(d)) if _dark_on(d) else ''}
 @media (max-width:480px){{.px{{padding-left:20px!important;padding-right:20px!important;}}.h-cover{{font-size:26px!important;}}}}
 </style>
 </head>
