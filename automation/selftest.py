@@ -1118,7 +1118,15 @@ def t_mail_font():
                                 {"site_url": "https://example.org", "email": {"subject_prefix": "[EDIT H]", "from_name": "EDIT H"}},
                                 "s@example.com").get_body(preferencelist=("html",)).get_content()
         expect(newsletter.PRETENDARD_CSS in body, f"발송 직전 {kind} 메일 본문에서 글꼴 줄이 빠졌다")
-    return "12/08~ 정규·예비 호 모두 Pretendard(link·@import·이름) · 발송 직전 유지 · 12/07 그대로"
+    sep_old = '<span style="color:#C4C4C4;"> &nbsp;|&nbsp; </span>'
+    d = copy.deepcopy(base)
+    d["date"] = "2026-12-08"
+    h8 = newsletter.render(d, "https://example.org", 8)
+    d["date"] = "2026-12-09"
+    h9 = newsletter.render(d, "https://example.org", 8)
+    expect(sep_old in h8, "12/08 호(기록)의 맨 아래 '|' 가 바뀌었다")
+    expect(sep_old not in h9 and f'<span style="font-family:{newsletter.F_E2};color:#C4C4C4;">' in h9, "12/09 호 맨 아래 '|' 에 Pretendard 가 없다")
+    return "12/08~ 정규·예비 호 모두 Pretendard(link·@import·이름) · 발송 직전 유지 · 12/07 그대로 · 12/09~ '|' 까지"
 
 
 def t_mail_e():
