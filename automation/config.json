@@ -162,7 +162,8 @@
       {"handle": "inspirationfarm_", "name": "영감농장", "group": "마케팅·브랜드 인사이트"},
       {"handle": "snack__idea", "name": "스낵아이디어", "group": "마케팅·브랜드 인사이트"},
       {"handle": "ad_zupzup", "name": "광고줍줍", "group": "카피·크리에이티브"},
-      {"handle": "copy_pedia", "name": "카피피디아", "group": "카피·크리에이티브"}
+      {"handle": "copy_pedia", "name": "카피피디아", "group": "카피·크리에이티브"},
+      {"handle": "mirae_code", "name": "미래코드", "group": "AI·테크 쇼츠 — 공식 영상 편집(E34 레퍼런스, 운영자 12/07)"}
     ]
   },
   "competitors_web": {
