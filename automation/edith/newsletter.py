@@ -1295,6 +1295,34 @@ def _e3_group(text, mt=56):
     return _div(f"font-size:12.5px;font-weight:900;line-height:1;color:{B_ACC};margin-top:{mt}px;letter-spacing:1.5px;", esc(text))
 
 
+NL_E_FLUID_FROM = "2099-12-31"   # 폰 폭 그대로 그리기(글자 큼·스크롤 김) — 12/07 운영자 비교 후 '왼쪽(600px 그려 줄인 것)이 그나마 낫다'로 꺼 둠
+
+
+PRETENDARD_CSS = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"   # 사이트(index·subscribe)와 같은 글꼴
+F_E2 = "'Pretendard Variable','Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif"
+NL_FONT_FROM = "2026-12-08"   # 이 날짜 호부터 모든 메일(정규·예비 호·양식 무관)이 Pretendard 를 불러온다 — 운영자 12/07 '꼭 유지해 줘야 한다'
+
+
+def _font_on(d):
+    return str(d.get("date", ""))[:10] >= NL_FONT_FROM
+NL_E_MID_FROM = "2099-12-31"   # 중간안 — 폰 폭 그대로 + 글자 한 단계 작게(본문 15px·제목 19~20px), 운영자 고르면 날짜
+
+
+def _e_mid(d):
+    return _e_on(d) and str(d.get("date", ""))[:10] >= NL_E_MID_FROM
+
+
+def _e_fluid(d):
+    return _e_on(d) and (str(d.get("date", ""))[:10] >= NL_E_FLUID_FROM or _e_mid(d))
+
+
+_E_MID_SIZES = {"30px": "27px", "25px": "22px", "24px": "21px", "22px": "20px", "20px": "19px", "16.5px": "15.5px", "16px": "15px", "15.5px": "14.5px"}
+
+
+def _e_mid_sizes(html_):
+    return re.sub(r"font-size:(30|25|24|22|20|16\.5|16|15\.5)px;", lambda m: f"font-size:{_E_MID_SIZES[m.group(1) + 'px']};", html_)
+
+
 def _e2(d):
     """12/08 호~ 글자 크기 고정(text-size-adjust 100%) + 바깥 회색 대신 본문과 같은 베이지(좁은 기둥처럼 안 보이게)."""
     return _e_on(d) and str(d.get("date", ""))[:10] >= NL_E2_FROM
@@ -1515,6 +1543,16 @@ def render(d, site, n_cards):
     body += [_b_tail(_cta(d, site, campaign, n_cards)) if _b_on(d) and _b_tidy(d) else _cta(d, site, campaign, n_cards), _footer(site, campaign, d)]
     if _b_tidy(d):   # 12/05~ 출처 줄은 '·' 뒤에서 줄을 바꿀 수 있게 — 매체 5곳이 한 덩어리로 묶여 폰(390px)에서 옆으로 15px 넘쳤다(12/04 호 H PICK)
         body = [b.replace("\u2060·\u2060", "\u2060·\u200b") for b in body]
+    if _e2(d):   # 12/08~ 폰 폭(390px)에서 좌우 여백 24px — 메일 앱이 <style>(모바일 20px 규칙)을 버려도 본문 폭이 넉넉하게
+        if _e_fluid(d):
+            body = [re.sub(r'class="px" style="padding:(\d+)px 36px', r'class="px" style="padding:\1px 24px', b) for b in body]
+        # 메일 앱은 웹 글꼴(Pretendard)을 안 불러 폰 기본 글꼴로 그린다 — Pretendard 에 맞춘 좁은 자간이 기본 글꼴에선 글자가 붙어 깨져 보인다(12/07 운영자 '폰트가 깨지고')
+        body = [re.sub(r"letter-spacing:-0\.\d+px;", "", b) for b in body]
+
+        if _e_mid(d):
+            body = [_e_mid_sizes(b) for b in body]
+    if _font_on(d):   # 12/07 운영자 '프리텐다드가 아닌 것 같아' — 모든 메일이 Pretendard 를 불러오고(<head> link·@import) 글꼴 이름을 웹 글꼴 이름으로
+        body = [b.replace(F, F_E2).replace("font-family:Pretendard,", "font-family:'Pretendard Variable',Pretendard,") for b in body]
     # --no-cards 로 만든 호는 표지 PNG 가 없다 — 공유 미리보기는 사이트 대표 이미지로(Codex 리뷰)
     share_img = f"{site}/instagram/{d['date']}/01_edit_h_{d['date']}_cover.png" if n_cards else f"{site}/og_image.png"
     return f"""<!DOCTYPE html>
@@ -1522,7 +1560,7 @@ def render(d, site, n_cards):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="{'light dark' if _dark_on(d) else 'light only'}">
+{f'<link rel="stylesheet" href="{PRETENDARD_CSS}">' + chr(10) if _font_on(d) else ''}<meta name="color-scheme" content="{'light dark' if _dark_on(d) else 'light only'}">
 <meta name="supported-color-schemes" content="{'light dark' if _dark_on(d) else 'light only'}">
 <meta name="description" content="{esc(plain(d['subtitle']))}">
 <link rel="canonical" href="{site}/{d['date']}.html">
@@ -1537,7 +1575,7 @@ def render(d, site, n_cards):
 <title>[EDIT H] {esc(title)}</title>
 {_ld_json(d, site, title, bool(n_cards))}
 <style>
-{'html,body{{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;}}' if _e2(d) else ''}:root{{color-scheme:{'light dark' if _dark_on(d) else 'light only'};supported-color-schemes:{'light dark' if _dark_on(d) else 'light only'};}}{_dark_css(_e_on(d)) if _dark_on(d) else ''}
+{f'@import url("{PRETENDARD_CSS}");' if _font_on(d) else ''}{'html,body{{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;}}' if _e2(d) else ''}:root{{color-scheme:{'light dark' if _dark_on(d) else 'light only'};supported-color-schemes:{'light dark' if _dark_on(d) else 'light only'};}}{_dark_css(_e_on(d)) if _dark_on(d) else ''}
 @media (max-width:480px){{.px{{padding-left:20px!important;padding-right:20px!important;}}.h-cover{{font-size:26px!important;}}}}
 </style>
 </head>
@@ -1546,9 +1584,9 @@ def render(d, site, n_cards):
 <div style="display:none;max-height:0;overflow:hidden;">{esc(plain(d['subtitle']))}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e2(d) else BOX}" style="background:{E_BG if _e2(d) else BOX};{'-webkit-text-size-adjust:100%;text-size-adjust:100%;' if _e2(d) else ''}">
 <tr><td align="center" style="padding:0;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'}" style="max-width:600px;width:100%;background:{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'};table-layout:fixed;">
+{'<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->' if _e_fluid(d) else ''}<table role="presentation" width="{'100%' if _e_fluid(d) else '600'}" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'}" style="max-width:600px;width:100%;background:{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'};table-layout:fixed;">
 {''.join(body)}
-</table>
+</table>{'<!--[if mso]></td></tr></table><![endif]-->' if _e_fluid(d) else ''}
 </td></tr>
 </table>
 </body>
