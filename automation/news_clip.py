@@ -135,7 +135,7 @@ def build(spec, out):
     lst.write_text("".join(f"file '{s}'\n" for s in segs))
     reel = out / "news_reel.mp4"
     ff("-f", "concat", "-safe", "0", "-i", str(lst), "-af", "loudnorm=I=-15:TP=-1.5:LRA=11",
-       "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", str(reel))
+       "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", str(reel))  # loudnorm 은 96k 로 올려 버린다
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(reel)],
                                capture_output=True, text=True).stdout)
     return reel, dur, tmp

@@ -1,0 +1,86 @@
+{
+ "src": "/tmp/claude-0/-home-user-edit-h-archive/988c9aec-abe5-592c-9b76-4d554c4e2705/scratchpad/kr/kdi.mp4",
+ "zoom": 1.2,
+ "phone_ui": "/tmp/claude-0/-home-user-edit-h-archive/988c9aec-abe5-592c-9b76-4d554c4e2705/scratchpad/short8/phone_ui.png",
+ "title": "주 52시간,<br><span class=a>바꿔야 할까?</span>",
+ "source": "KDI 브리핑 · 2026.12.7 · 공공누리 1유형 · 편집 EDIT H",
+ "segs": [
+  {
+   "ss": 97.19,
+   "du": 5.23,
+   "subs": [
+    {
+     "who": "KDI(한국개발연구원) · 근로시간 연구",
+     "html": "우리나라 근로시간 규제,<br>선진국보다 <span class=a>경직적인 측면</span>",
+     "a": 0,
+     "z": 5.23
+    }
+   ]
+  },
+  {
+   "ss": 45.56,
+   "du": 5.06,
+   "subs": [
+    {
+     "who": "KDI(한국개발연구원) · 근로시간 연구",
+     "html": "전체 산업 평균으로는<br>경제적 영향이 <span class=a>미미</span>했다",
+     "a": 0,
+     "z": 5.06
+    }
+   ]
+  },
+  {
+   "ss": 60.6,
+   "du": 6.62,
+   "subs": [
+    {
+     "who": "KDI(한국개발연구원) · 근로시간 연구",
+     "html": "산업별로 나눠 보니 <span class=a>제조업</span>&nbsp;중심<br>매출·고용 하락 가능성",
+     "a": 0,
+     "z": 6.62
+    }
+   ]
+  },
+  {
+   "ss": 74.55,
+   "du": 7.17,
+   "subs": [
+    {
+     "who": "KDI(한국개발연구원) · 근로시간 연구",
+     "html": "52시간이라는 수준 자체는<br>바꾸지 않더라도",
+     "a": 0,
+     "z": 4.83
+    },
+    {
+     "who": "KDI(한국개발연구원) · 근로시간 연구",
+     "html": "좀 더 <span class=a>유연하게</span><br>쓸 수 있도록",
+     "a": 4.83,
+     "z": 7.17
+    }
+   ]
+  },
+  {
+   "ss": 556.97,
+   "du": 8.93,
+   "subs": [
+    {
+     "who": "KDI(한국개발연구원) · 근로시간 연구",
+     "html": "탄력적 근로시간제 활용<br>근로자 <span class=a>5.02%</span>",
+     "a": 0,
+     "z": 4.05
+    },
+    {
+     "who": "KDI(한국개발연구원) · 근로시간 연구",
+     "html": "선택적 근로시간제는<br><span class=a>4.58%</span>에 그쳐",
+     "a": 4.05,
+     "z": 8.93
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kicker": "그래서?",
+  "big": "52시간은 그대로,<br><span class=a>쓰는 법</span>을 유연하게",
+  "small": "KDI 연구진의 제안이에요<br>정부가 정한 건 아직 아니에요"
+ }
+}
