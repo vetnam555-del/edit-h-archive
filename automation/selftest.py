@@ -1074,6 +1074,83 @@ def t_subject_emoji():
     return "12/05~ '🔒 [EDIT H] 제목' · 12/04 그대로 · 🔥·빈칸 → ☕"
 
 
+def t_weekly_recap():
+    """2026-12-06~ 토요일 WEEKLY EDIT(운영자 '주간은 그냥 이대로') — 견본 통과·피드 2장+스토리·캡션, 5개 아님·없는 그림·긴 제목·없는 호는 막음."""
+    import copy, tempfile
+    import weekly_recap as wr
+    d = json.loads((AUTOMATION / "examples" / "recap.json").read_text(encoding="utf-8"))
+    expect(not wr.check(d), f"견본이 검사에 걸린다: {wr.check(d)}")
+    bad = copy.deepcopy(d); bad["rows"] = bad["rows"][:4]; bad["rows"][0]["photo"] = "assets/photos/없음.jpg"
+    bad["rows"][1]["title"] = "가" * 30; bad["rows"][2]["issue"] = "2099-01-01"; bad["rows"][3]["cat"] = "STUFF"
+    probs = " / ".join(wr.check(bad))
+    for w in ("5개", "그림이 없어요", "17자", "호(content)가 없어요", "STUFF"):
+        expect(w in probs, f"WEEKLY EDIT 검사가 '{w}' 를 못 잡는다: {probs}")
+    with tempfile.TemporaryDirectory() as tmp:
+        out, _ = wr.build(d, Path(tmp))
+        key = f"{d['date']}-recap"
+        for f in (f"ig/01_edit_h_{key}.jpg", f"ig/02_edit_h_{key}.jpg", "story/s1_cover.jpg", "caption.txt", "first_comment.txt", "alt_text.json"):
+            expect((out / f).is_file(), f"WEEKLY EDIT 결과에 {f} 가 없다")
+        cap = (out / "caption.txt").read_text(encoding="utf-8")
+        expect("01 " in cap and "05 " in cap and "프로필 링크" in cap and "weekly" not in key, "WEEKLY EDIT 캡션·키가 이상하다")
+    return "견본 통과 · 피드 2장+스토리 · 5개·그림·17자·호·분류 검사"
+
+
+def t_mail_font():
+    """2026-12-08~ 모든 메일이 Pretendard(운영자 12/07 '꼭 유지해 줘야 한다') — 정규 호·예비 호 모두 link·@import·글꼴 이름, 발송 직전 본문에도 남고, 12/07 호(기록)는 그대로."""
+    import copy
+    import send_newsletter as sn
+    from edith import content as content_mod, newsletter
+    base = copy.deepcopy(content_mod.load("2026-12-07"))
+    base["send_time_kst"] = "08:00"
+    old = newsletter.render(base, "https://example.org", 8)
+    expect("pretendardvariable" not in old, "12/07 호(기록)에 글꼴 줄이 섞였다")
+    for rewind in (False, True):
+        d = copy.deepcopy(base)
+        d["date"] = "2026-12-08"
+        if rewind:
+            d["rewind"] = True
+        h = newsletter.render(d, "https://example.org", 8)
+        head = h.split("</head>")[0]
+        kind = "예비 호" if rewind else "정규 호"
+        expect(newsletter.PRETENDARD_CSS in head and f'@import url("{newsletter.PRETENDARD_CSS}")' in head, f"12/08 {kind}가 Pretendard 를 불러오지 않는다")
+        expect(newsletter.F not in h and "Pretendard Variable" in h, f"12/08 {kind}에 웹 글꼴 이름이 아닌 글꼴 줄이 남았다")
+        body = sn.build_message({"date": "2026-12-08", "title": "t", "emoji": "☕", "filename": "x.html"}, h, "a@example.com",
+                                {"site_url": "https://example.org", "email": {"subject_prefix": "[EDIT H]", "from_name": "EDIT H"}},
+                                "s@example.com").get_body(preferencelist=("html",)).get_content()
+        expect(newsletter.PRETENDARD_CSS in body, f"발송 직전 {kind} 메일 본문에서 글꼴 줄이 빠졌다")
+    return "12/08~ 정규·예비 호 모두 Pretendard(link·@import·이름) · 발송 직전 유지 · 12/07 그대로"
+
+
+def t_mail_e():
+    """2026-12-07~ 메일 양식 E(에디토리얼 — 운영자 12/05 '그냥 B안으로') — 흰 바탕·선·글자, 카드 없음. 12/06 호까지는 양식 B 그대로."""
+    import copy
+    from edith import content as content_mod, newsletter
+    d = copy.deepcopy(content_mod.load("2026-12-05"))
+    d["send_time_kst"] = "08:00"
+    d["date"] = "2026-12-06"
+    b = newsletter.render(d, "https://example.org", 8)
+    d["date"] = "2026-12-07"
+    e = newsletter.render(d, "https://example.org", 8)
+    expect("머리(양식 B)" in b and "머리(양식 E)" not in b, "12/06 호가 양식 B 가 아니다")
+    expect("머리(양식 E)" in e and "( 01 ) H PICK" in e and "( 오늘의 10가지 )" in e and "border-radius:18px" not in e,
+           "12/07 메일이 양식 E(선·글자, 카드 없음)로 나오지 않는다")
+    expect(f'bgcolor="{newsletter.E_BG}"' in e and '[style*="background:#FAF9F6"]' in e, "양식 E 바탕·다크모드 색이 빠졌다")
+    expect(f"background:{newsletter.HL};" not in e and f"background-color:{newsletter.HL};" not in e, "양식 E 에 형광펜·연주황 버튼이 남았다(다크모드에서 글자가 묻힘)")
+    expect('[style*="background:#FAF9F6"]' not in b, "양식 E 다크 색이 12/06 호(B)에 섞였다")
+    d["date"] = "2026-12-08"
+    e2 = newsletter.render(d, "https://example.org", 8)
+    expect("text-size-adjust:100%" in e2 and "text-size-adjust" not in e, "12/08~ 글자 크기 고정(네이버 앱에서 일부 글자만 커짐)이 없거나 12/07 호에 섞였다")
+    expect("border-left:4px solid #FF5233" in e2 and 'width:4px;background:#FF5233' not in e2 and 'style="border-top:1px solid #0D0C0A' not in e2.split("</style>")[1],
+           "12/08~ 네이버 다크모드 대비(결론 앞 주황 줄 = 테두리, 꼭지 줄 = 중간 회색)가 빠졌다")
+    expect('width:4px;background:#FF5233' in e, "12/07 호(기록)의 결론 줄이 바뀌었다")
+    import re as _re
+    expect("pretendardvariable-dynamic-subset" in e2 and "Pretendard Variable" in e2 and "pretendardvariable" not in e,
+           "12/08~ 메일이 Pretendard 를 불러오지 않는다(운영자 12/07 '프리텐다드가 아닌 것 같아')")
+    expect('table role="presentation" width="600"' in e2 and "letter-spacing:-0.4px" not in e2,
+           "12/08~ 메일 폭은 600px(운영자 12/07 '왼쪽이 낫다')이어야 하고 좁은 자간은 빠져야 한다")
+    return "12/07~ 에디토리얼(선·글자) · 다크 색 · 12/08~ 글자 크기 고정·네이버 다크 대비 · 12/06 까지 양식 B"
+
+
 def t_mail_b():
     """2026-12-04~ 메일 양식 B(다크 머리 + 카드, 운영자 12/03 '3번이 좋다') — 형식 3 정규 호만, 지난 호(12/03)는 예전 양식 그대로."""
     import copy
@@ -4984,6 +5061,9 @@ def main():
     check("Codex 자동 대체(Claude 가 멈춘 날)", t_codex_fallback)
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("메일 양식 B(12/04~)", t_mail_b)
+    check("메일 양식 E(12/07~)", t_mail_e)
+    check("메일 글꼴 Pretendard(12/08~)", t_mail_font)
+    check("토요일 WEEKLY EDIT(12/06~)", t_weekly_recap)
     check("메일 제목 앞 이모지(12/05~)", t_subject_emoji)
     check("같은 회사·주제 두 칸(2026-10-19~)", t_repeat_check)
     check("오늘 챙길 것", t_todo_box)

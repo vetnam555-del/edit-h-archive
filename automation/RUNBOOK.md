@@ -571,6 +571,7 @@ python3 automation/build_issue.py {날짜}           # 뉴스레터·카드·man
   캐러셀 + 같은 카드로 만든 음악 릴스 — 영상은 사이트에 올려 공개 주소로 게시). 게시 뒤에는 고치기 어려우니 여기서 끝까지 본다. `ig/*.jpg` 는 게시용 사본이라 따로 볼 필요 없다.
 - 뉴스레터: `node automation/preview_newsletter.cjs {날짜}.html <스크래치 폴더>/nl` 후 `<스크래치 폴더>/nl_*.png` 를 본다
   (두 번째 인자가 출력 경로 접두어. 세션에 스크래치 폴더가 있으면 그곳을, 없으면 `/tmp` 를 쓴다)
+- **메일 글꼴은 Pretendard — 꼭 유지**(운영자 12/07 '꼭 유지해 줘야 한다'): `grep -c pretendardvariable-dynamic-subset {날짜}.html` 이 1 이상이어야 한다(0 이면 빌드 코드가 바뀐 것 — 푸시하지 말고 원인을 찾는다, selftest `t_mail_e` 도 막는다). 카드도 Pretendard 로만 그린다(빌드가 글꼴 로드를 확인).
 - 고칠 게 있으면 JSON 수정 → 3단계 재실행.
 
 ## 4-1. 금요일 주간 특집 'TOP5' (`check_today.py` 의 `weekly_special_due` 가 true 일 때만)

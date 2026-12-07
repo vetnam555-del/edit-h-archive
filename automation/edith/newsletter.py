@@ -1149,12 +1149,18 @@ _DARK_MAP = [
     ("border", f"1px solid {RULE}", "1px solid #2E2C28"), ("border", f"1.5px solid {INK}", "1.5px solid #5A5750"),
     ("border", f"1.5px solid {B_DARK}", "1.5px solid #ECEAE5"),
 ]
+# 양식 E(12/07~)만: 베이지 바탕·옅은 상자·본문 갈회색·보조 글자(12/05·12/06 호는 기록이라 위 표만)
+_DARK_MAP_E = [("background", "#FAF9F6", "#121110"), ("background", "#F1EFEA", "#262420"),
+               ("color", "#3A372F", "#C9C5BD"), ("color", "#6B665E", "#9A968E"), ("color", "#9A958A", "#7E7A73")]
+# 양식 E 의 줄 색(어두운 화면): 머리 아래 굵은 줄·꼭지 줄은 밝게, 옅은 줄은 어둡게
+_DARK_LINES = [("border-bottom:2px solid #0D0C0A", "border-bottom-color:#ECEAE5"), ("border-top:1px solid #0D0C0A", "border-top-color:#ECEAE5"),
+               ("border-top:1px solid #E4E1DA", "border-top-color:#2E2C28"), ("border-bottom:1px solid #E4E1DA", "border-bottom-color:#2E2C28")]
 
 
-def _dark_css():
+def _dark_css(e=False):
     """어두운 화면이면 저절로 바뀌는 색(@media prefers-color-scheme) — 지메일 등 지원 안 하는 앱은 그냥 밝은 메일."""
     rules, ogsc = [], []
-    for prop, light, dark in _DARK_MAP:
+    for prop, light, dark in _DARK_MAP + (_DARK_MAP_E if e else []):
         if prop == "background":
             sels = [f'[style*="background:{light}"]', f'[bgcolor="{light}"]']
             decl = f"background:{dark}!important;background-color:{dark}!important;"
@@ -1167,6 +1173,9 @@ def _dark_css():
             decl = f"{side}:{dark}!important;"
         rules.append(",".join(sels) + "{" + decl + "}")
         ogsc.append(",".join(f"[data-ogs{'b' if prop == 'background' else 'c'}] {x}" for x in sels) + "{" + decl + "}")
+    for sub, decl in (_DARK_LINES if e else []):
+        rules.append(f'[style*="{sub}"]{{{decl}!important;}}')
+        ogsc.append(f'[data-ogsb] [style*="{sub}"]{{{decl}!important;}}')
     # 검정 구독 버튼은 어두운 바탕에 묻힌다 → 주황으로(머리 검정 띠는 그대로)
     btn = f'td[style*="background:{B_DARK}"][style*="border-radius:10px"]'
     rules.append(f"{btn}{{background:{B_ACC}!important;background-color:{B_ACC}!important;}}")
@@ -1247,10 +1256,261 @@ def _b_body(d, site):
     return out
 
 
+# ── 양식 E(에디토리얼, 12/07 호~) — 운영자 12/05 '그냥 B안으로'(시안 automation/reviews/2026-12-03-mail 가운데 안, 12/05 원고 시안
+#    automation/reviews/2026-12-05-mail-e/). 흰 바탕에 선과 글자만 — 카드·둥근 상자가 없어 메일 앱마다 덜 깨진다(12/05 '깨지거나 배치 오류').
+NL_E_FROM = "2026-12-07"
+E_BG, E_LINE, E_SOFT, E_BODY, E_SUB = "#FAF9F6", "#E4E1DA", "#F1EFEA", "#3A372F", "#6B665E"
+
+
+def _e_on(d):
+    return _b_on(d) and str(d.get("date", ""))[:10] >= NL_E_FROM
+
+
+NL_E2_FROM = "2026-12-08"   # 12/07 운영자 네이버 메일 앱 캡처 — 앱이 메일을 PC 폭으로 그려 줄이면서 아이폰이 일부 글자(시세 줄·안내 문구)만 키웠다
+
+
+NL_E3_FROM = "2099-12-31"   # 12/07 운영자 '일반 버전도 한눈에 안 들어온다' — 결론 먼저·큰 번호·H PICK 그림(시안 확인 뒤 날짜)
+
+
+def _e3(d):
+    return _e_on(d) and str(d.get("date", ""))[:10] >= NL_E3_FROM
+
+
+def _e3_head(no, tag, mt=48):
+    """큰 주황 번호 + 갈래 — '( 02 ) 반도체 투자 ───' 대신 훑어볼 때 눈이 걸리는 자리."""
+    return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:{mt}px;border-top:2px solid {E_RULE};"><tr>'
+            f'<td valign="bottom" style="padding-top:14px;width:1%;white-space:nowrap;font-family:{F};font-size:34px;font-weight:900;line-height:1;color:{B_ACC};letter-spacing:-1px;">{esc(no)}</td>'
+            f'<td valign="bottom" style="padding:14px 0 3px 12px;font-family:{F};font-size:13.5px;font-weight:800;line-height:1.2;color:{E_SUB};letter-spacing:0.3px;">{esc(tag)}</td>'
+            f'</tr></table>')
+
+
+def _e3_point(text, mt=14):
+    """결론 한 줄을 제목 바로 아래로(먼저 요점) — 주황 왼쪽 테두리(네이버 다크에서도 남음)."""
+    return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:{mt}px;"><tr>'
+            f'<td style="border-left:4px solid {ACC_BAR};padding:2px 0 2px 14px;">'
+            + _div(f"font-size:16.5px;font-weight:700;line-height:1.6;color:{B_DARK};", md(text, BOLD)) + "</td></tr></table>")
+
+
+def _e3_group(text, mt=56):
+    return _div(f"font-size:12.5px;font-weight:900;line-height:1;color:{B_ACC};margin-top:{mt}px;letter-spacing:1.5px;", esc(text))
+
+
+NL_E_FLUID_FROM = "2099-12-31"   # 폰 폭 그대로 그리기(글자 큼·스크롤 김) — 12/07 운영자 비교 후 '왼쪽(600px 그려 줄인 것)이 그나마 낫다'로 꺼 둠
+
+
+PRETENDARD_CSS = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"   # 사이트(index·subscribe)와 같은 글꼴
+F_E2 = "'Pretendard Variable','Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif"
+NL_FONT_FROM = "2026-12-08"   # 이 날짜 호부터 모든 메일(정규·예비 호·양식 무관)이 Pretendard 를 불러온다 — 운영자 12/07 '꼭 유지해 줘야 한다'
+
+
+def _font_on(d):
+    return str(d.get("date", ""))[:10] >= NL_FONT_FROM
+NL_E_MID_FROM = "2099-12-31"   # 중간안 — 폰 폭 그대로 + 글자 한 단계 작게(본문 15px·제목 19~20px), 운영자 고르면 날짜
+
+
+def _e_mid(d):
+    return _e_on(d) and str(d.get("date", ""))[:10] >= NL_E_MID_FROM
+
+
+def _e_fluid(d):
+    return _e_on(d) and (str(d.get("date", ""))[:10] >= NL_E_FLUID_FROM or _e_mid(d))
+
+
+_E_MID_SIZES = {"30px": "27px", "25px": "22px", "24px": "21px", "22px": "20px", "20px": "19px", "16.5px": "15.5px", "16px": "15px", "15.5px": "14.5px"}
+
+
+def _e_mid_sizes(html_):
+    return re.sub(r"font-size:(30|25|24|22|20|16\.5|16|15\.5)px;", lambda m: f"font-size:{_E_MID_SIZES[m.group(1) + 'px']};", html_)
+
+
+def _e2(d):
+    """12/08 호~ 글자 크기 고정(text-size-adjust 100%) + 바깥 회색 대신 본문과 같은 베이지(좁은 기둥처럼 안 보이게)."""
+    return _e_on(d) and str(d.get("date", ""))[:10] >= NL_E2_FROM
+
+
+def _e_row(inner, top=0):
+    return f'\n<tr><td class="px" style="padding:{top}px 36px 0;">{inner}</td></tr>'
+
+
+def _e_sec(label, mt=46):
+    """( 01 ) H PICK ─────── — 꼭지 머리(글자 + 남은 폭을 채우는 검정 줄)."""
+    return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:{mt}px;"><tr>'
+            f'<td style="white-space:nowrap;padding-right:10px;font-family:{F};font-size:13px;font-weight:900;line-height:1.2;color:{B_DARK};letter-spacing:0.5px;">{esc(label)}</td>'
+            f'<td width="100%" style="padding-top:2px;"><div style="border-top:1px solid {B_DARK};font-size:0;line-height:0;">&nbsp;</div></td></tr></table>')
+
+
+def _e_label(text, mt=22):
+    return _div(f"font-size:15px;font-weight:800;line-height:1.45;color:{B_DARK};margin-top:{mt}px;", esc(plain(str(text))))
+
+
+E_RULE = "#8E8A82"   # 12/08~ 꼭지·머리 줄 — 밝은 바탕·네이버 다크모드(선 색은 안 바꾼다) 둘 다에서 보이는 중간 회색
+
+
+def _e_naver(html_):
+    """12/08~ 네이버 메일 다크모드 대비(12/07 운영자 캡처) — 결론 앞 주황 '바탕색 칸'은 지워지니 왼쪽 테두리로, 검정 줄은 중간 회색으로."""
+    return (html_.replace(f'<td style="width:4px;background:{ACC_BAR};font-size:0;line-height:0;">&nbsp;</td><td style="padding:4px 0 4px 14px;">',
+                          f'<td style="border-left:4px solid {ACC_BAR};padding:4px 0 4px 14px;">')
+            .replace(f"border-top:1px solid {B_DARK};", f"border-top:1px solid {E_RULE};")
+            .replace(f"border-bottom:2px solid {B_DARK};", f"border-bottom:2px solid {E_RULE};"))
+
+
+def _e_clean(html_):
+    """옛 꼴 조각을 에디토리얼 색으로 — 형광펜 → 굵게, 회색 상자 → 옅은 베이지, 연주황 칩 → 회색 칩, 본문 회색 → 짙은 갈회색."""
+    return (html_.replace(f"background-color:{HL};", "font-weight:800;").replace(f"background:{HL};", "background:#FFF1EC;")
+            .replace(f'bgcolor="{HL}"', 'bgcolor="#FFF1EC"')
+            .replace(f"background:{BOX};", f"background:{E_SOFT};").replace(f'bgcolor="{BOX}"', f'bgcolor="{E_SOFT}"')
+            .replace(f"background:{CHIP_BG};color:{CHIP_FG}", f"background:#EDEBE6;color:{INK}")
+            .replace(f"color:{BODY};", f"color:{E_BODY};"))
+
+
+def _e_stat(st, keep=False):
+    """큰 숫자 — 주황 큰 글씨 + 오른쪽에 설명(시안 B안). 긴 값은 폰 폭을 넘지 않게 줄인다."""
+    v, u = str(st.get("value", "")), str(st.get("unit", ""))
+    n = len(v) + len(u)
+    px = 60 if n <= 5 else 48 if n <= 7 else 38
+    cap = "<br>".join(esc(plain(x)) for x in str(st.get("caption", "")).split("\n") if x.strip())
+    return (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px;"><tr>'
+            f'<td valign="bottom" style="white-space:nowrap;font-family:{F};font-size:{px}px;font-weight:900;line-height:0.95;color:{B_ACC};letter-spacing:-2px;">'
+            f'{esc(v)}<span style="font-size:{px // 2}px;letter-spacing:0;">{esc(u)}</span></td>'
+            f'<td valign="bottom" style="padding:0 0 5px 12px;font-family:{F};font-size:12.5px;font-weight:400;line-height:1.5;color:{E_SUB};{"word-break:keep-all;" if keep else ""}">{cap}</td>'
+            f'</tr></table>')
+
+
+def _e_header(d):
+    day = d["date_obj"]
+    meta = f"No.{esc(d['vol'])} · {day.year}.{day.month:02d}.{day.day:02d} {_WD_EN.get(d['weekday'], '')}"
+    hero = "<br>".join(esc(plain(re.sub(r"==(.+?)==", r"\1", x))) for x in str(d.get("hero_title") or d["title"]).split("\n") if x.strip())
+    parts = [f"읽는 시간 {d['read_minutes']}분"]
+    m = d.get("market")
+    if m and m.get("rows"):
+        for r in m["rows"][:4]:
+            pct = float(r["pct"])
+            arrow, color = ("▼", DOWN) if pct < 0 else ("▲", UP) if pct > 0 else ("", E_SUB)
+            parts.append(f'{esc(r["name"])} {esc(r["value"])} <span style="color:{color};white-space:nowrap;">{arrow}{abs(pct):.1f}%</span>')
+    mkt = _div(f"font-size:12px;font-weight:500;line-height:1.7;color:#9A958A;margin-top:12px;",
+               " · ".join(parts) + (f' <span style="white-space:nowrap;">({esc(m.get("asof", ""))})</span>' if m and m.get("rows") else ""))
+    rows = ""
+    for r in d.get("today10") or []:
+        lab = "PICK" if r.get("pick") else esc(r["no"])
+        rows += (f'<tr><td valign="top" style="width:46px;padding:11px 0;border-top:1px solid {E_LINE};font-family:{F};font-size:13px;font-weight:800;line-height:1.4;'
+                 f'color:{B_ACC if r.get("pick") else "#9A958A"};">{lab}</td>'
+                 f'<td valign="top" style="padding:11px 0;border-top:1px solid {E_LINE};font-family:{F};font-size:15.5px;font-weight:700;line-height:1.4;color:{B_DARK};">'
+                 f'{esc(plain(r["title"]))}</td></tr>')
+    head = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
+            f'<td style="border-bottom:2px solid {B_DARK};padding:0 0 10px;font-family:{F};font-size:20px;font-weight:900;line-height:1.2;color:{B_DARK};">EDIT H<span style="color:{B_ACC};">.</span></td>'
+            f'<td align="right" style="border-bottom:2px solid {B_DARK};padding:0 0 10px;font-family:{F};font-size:11.5px;font-weight:700;line-height:1.2;color:{E_SUB};white-space:nowrap;">{meta}</td>'
+            f'</tr></table>')
+    if _e2(d):
+        head = _e_naver(head)
+    return ("\n<!-- 머리(양식 E) -->" + _e_row(
+        head
+        + _div(f"font-size:12px;font-weight:800;line-height:1;color:{B_ACC};margin-top:34px;letter-spacing:1px;", "TODAY'S EDIT")
+        + _div(f"font-size:30px;font-weight:900;line-height:1.25;color:{B_DARK};margin-top:12px;letter-spacing:-0.8px;word-break:keep-all;", hero)
+        + _div(f"font-size:15.5px;font-weight:400;line-height:1.75;color:{E_BODY};margin-top:16px;", md(d["lead"], BOLD, BOLD))
+        + mkt
+        + _div(f"font-size:13px;font-weight:900;line-height:1;color:{B_DARK};margin-top:36px;letter-spacing:0.5px;", "( 오늘의 10가지 )")
+        + f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;border-bottom:1px solid {E_LINE};">{rows}</table>',
+        28))
+
+
+def _e_paras(paras, mt0=8):
+    return "".join(_body(p, "16px", "1.8", mt0 if i == 0 else 12) for i, p in enumerate(paras))
+
+
+def _e_num_key(v):
+    return re.sub(r"[\s,]", "", str(v))
+
+
+def _e_pick(d):
+    b = d["big_issue"]
+    nums = b.get("numbers") or []
+    if _e2(d):   # 12/08~ 큰 숫자와 같은 값은 '숫자로 보면'에서 뺀다(12/07 호 '200억 원'이 큰 숫자·본문·숫자 칸에 세 번 — 운영자 '개선할 부분')
+        big = _e_num_key(f"{b['stat'].get('value', '')}{b['stat'].get('unit', '')}")
+        rest = [n for n in nums if _e_num_key(n.get("value")) != big]
+        nums = rest if len(rest) >= 2 else nums
+    chart = ((d.get("cards") or {}).get("deep") or {}).get("chart")
+    who = "".join(_div(f"font-size:15px;line-height:1.7;color:{E_BODY};margin-top:8px;",
+                       f'<b style="font-weight:700;color:{B_DARK};">{esc(plain(str(w["label"])))}</b> · {md(w["text"])}') for w in b.get("who") or [])
+    nxt = (_e_label("누가 영향받나?") + who if who else "") + (_e_label("앞으로 어떻게 될까?") + _body(b["next"], "16px", "1.8", 8) if b.get("next") else "")
+    v3 = _e3(d)
+    photo = ""
+    if v3 and d.get("_site"):
+        photo = (f'<img src="{d["_site"]}/assets/photos/{d["date"]}.jpg" width="100%" alt="" '
+                 f'style="display:block;width:100%;height:auto;border:0;border-radius:10px;margin-top:16px;">')
+    inner = ((_e3_head("01", "H PICK · 오늘의 심층", 40) if v3 else _e_sec("( 01 ) H PICK"))
+             + _div(f"font-size:{25 if v3 else 24}px;font-weight:900;line-height:1.35;color:{B_DARK};margin-top:14px;letter-spacing:-0.5px;word-break:keep-all;", esc(pick_title(d)))
+             + (_e3_point(b.get("insight") or "") if v3 else "")
+             + photo
+             + _e_stat(b["stat"], _e2(d))   # 12/08~ 설명이 낱말 중간('정/부')에서 끊기지 않게(12/07 지메일 앱 캡처)
+             + _e_label(_head(d, "what", "무슨 일이야?")) + _e_paras(b["paragraphs"])
+             + (_e_label("숫자로 보면") + _numbers(nums, d.get("date", "")) if nums else "")
+             + (_chart_block(chart) if chart else "")
+             + _e_label(_head(d, "why", "왜 중요해?")) + _e_paras(b["why"])
+             + nxt
+             + ("" if v3 else _f3_end(b.get("insight") or "", 22)) + (_f3_todo(b["takeaway"]) if b.get("takeaway") else "")
+             + _sources(b["sources"]))
+    out = _e_clean(inner)
+    return "\n<!-- 01 H PICK -->" + _e_row(_e_naver(out) if _e2(d) else out)
+
+
+def _e_item(it, d, deep):
+    heads = it.get("heads") or []
+    paras = [x for x in str(it.get("body") or "").split("\n\n") if x.strip()]
+    if heads and len(heads) == len(paras):
+        body = "".join(_e_label(h, 16 if i == 0 else 22) + _body(x, "16px", "1.8", 8) for i, (h, x) in enumerate(zip(heads, paras)))
+    else:
+        body = _e_paras(paras, 14)
+    if _e3(d):
+        todo = _f3_todo(it["takeaway"]) if str(it.get("takeaway") or "").strip() else ""
+        inner = (_e3_head(f"{int(it['no']):02d}", plain(it["tag"]), 44 if deep else 36)
+                 + _div(f"font-size:{22 if deep else 20}px;font-weight:900;line-height:1.35;color:{B_DARK};margin-top:10px;letter-spacing:-0.4px;word-break:keep-all;", md(it["title"]))
+                 + _e3_point(it.get("insight") or "") + body + todo + _sources(it["sources"]))
+    else:
+        inner = (_e_sec(f"( {int(it['no']):02d} ) {plain(it['tag'])}", 46 if deep else 40)
+                 + _div(f"font-size:{22 if deep else 20}px;font-weight:900;line-height:1.35;color:{B_DARK};margin-top:14px;letter-spacing:-0.4px;word-break:keep-all;", md(it["title"]))
+                 + body + _f3_boxes(d, it) + _sources(it["sources"]))
+    out = _e_clean(inner)
+    return f"\n<!-- 이슈 {it['no']} -->" + _e_row(_e_naver(out) if _e2(d) else out)
+
+
+def _e_block(row):
+    """퀴즈·질문·평가 — 옛 꼴 조각을 구분선 없이, 위에 가는 줄 하나 두고 에디토리얼 색으로."""
+    rows = _DIVIDER_RE.sub("", row).strip()
+    return (_e_row(f'<div style="border-top:1px solid {E_LINE};font-size:0;line-height:0;">&nbsp;</div>', 44)
+            + _e_clean(rows).replace(f'<tr><td class="px" style="padding:30px 36px 0;">', f'<tr><td class="px" style="padding:22px 36px 0;">', 1))
+
+
+def _e_body(d, site):
+    from .content import FORMAT3_DEEP
+    out = [_e_header(d)]
+    todo = _todo(d)
+    if todo:
+        out.append(_e_row(_e_clean(todo).replace("margin-top:16px", "margin-top:0", 1), 26))
+    if _e3(d):
+        d = dict(d, _site=site.rstrip("/"))
+    out.append(_e_pick(d))
+    if _e3(d):
+        out.append(_e_row(_e3_group(f"02–{FORMAT3_DEEP + 1:02d} · 함께 볼 {FORMAT3_DEEP}가지")))
+    out += [_e_item(it, d, True) for it in d["items"][:FORMAT3_DEEP]]
+    if _e3(d):
+        out.append(_e_row(_e3_group(f"{FORMAT3_DEEP + 2:02d}–10 · 짧게 볼 {len(d['items']) - FORMAT3_DEEP}가지")))
+    out += [_e_item(it, d, False) for it in d["items"][FORMAT3_DEEP:]]
+    if d.get("quiz"):
+        out.append(_e_block(_quiz_block(d, site)))
+    if d.get("poll_result"):
+        out.append(_e_block(_poll_result(d)))
+    out.append(_e_block(_poll_block(d, site) if d.get("poll") else _question_h(d, site)))
+    if _plus(d):
+        out.append(_e_block(_rate_block(d, site)))
+    return out
+
+
 def render(d, site, n_cards):
     campaign = "daily_" + d["date"].replace("-", "")
     title = plain(d["title"])
-    if _b_on(d):
+    if _e_on(d):
+        body = _e_body(d, site)
+    elif _b_on(d):
         body = _b_body(d, site)
     elif d.get("format") == 2:
         v3 = _v3(d)
@@ -1283,6 +1543,16 @@ def render(d, site, n_cards):
     body += [_b_tail(_cta(d, site, campaign, n_cards)) if _b_on(d) and _b_tidy(d) else _cta(d, site, campaign, n_cards), _footer(site, campaign, d)]
     if _b_tidy(d):   # 12/05~ 출처 줄은 '·' 뒤에서 줄을 바꿀 수 있게 — 매체 5곳이 한 덩어리로 묶여 폰(390px)에서 옆으로 15px 넘쳤다(12/04 호 H PICK)
         body = [b.replace("\u2060·\u2060", "\u2060·\u200b") for b in body]
+    if _e2(d):   # 12/08~ 폰 폭(390px)에서 좌우 여백 24px — 메일 앱이 <style>(모바일 20px 규칙)을 버려도 본문 폭이 넉넉하게
+        if _e_fluid(d):
+            body = [re.sub(r'class="px" style="padding:(\d+)px 36px', r'class="px" style="padding:\1px 24px', b) for b in body]
+        # 메일 앱은 웹 글꼴(Pretendard)을 안 불러 폰 기본 글꼴로 그린다 — Pretendard 에 맞춘 좁은 자간이 기본 글꼴에선 글자가 붙어 깨져 보인다(12/07 운영자 '폰트가 깨지고')
+        body = [re.sub(r"letter-spacing:-0\.\d+px;", "", b) for b in body]
+
+        if _e_mid(d):
+            body = [_e_mid_sizes(b) for b in body]
+    if _font_on(d):   # 12/07 운영자 '프리텐다드가 아닌 것 같아' — 모든 메일이 Pretendard 를 불러오고(<head> link·@import) 글꼴 이름을 웹 글꼴 이름으로
+        body = [b.replace(F, F_E2).replace("font-family:Pretendard,", "font-family:'Pretendard Variable',Pretendard,") for b in body]
     # --no-cards 로 만든 호는 표지 PNG 가 없다 — 공유 미리보기는 사이트 대표 이미지로(Codex 리뷰)
     share_img = f"{site}/instagram/{d['date']}/01_edit_h_{d['date']}_cover.png" if n_cards else f"{site}/og_image.png"
     return f"""<!DOCTYPE html>
@@ -1290,7 +1560,7 @@ def render(d, site, n_cards):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="{'light dark' if _dark_on(d) else 'light only'}">
+{f'<link rel="stylesheet" href="{PRETENDARD_CSS}">' + chr(10) if _font_on(d) else ''}<meta name="color-scheme" content="{'light dark' if _dark_on(d) else 'light only'}">
 <meta name="supported-color-schemes" content="{'light dark' if _dark_on(d) else 'light only'}">
 <meta name="description" content="{esc(plain(d['subtitle']))}">
 <link rel="canonical" href="{site}/{d['date']}.html">
@@ -1305,18 +1575,18 @@ def render(d, site, n_cards):
 <title>[EDIT H] {esc(title)}</title>
 {_ld_json(d, site, title, bool(n_cards))}
 <style>
-:root{{color-scheme:{'light dark' if _dark_on(d) else 'light only'};supported-color-schemes:{'light dark' if _dark_on(d) else 'light only'};}}{_dark_css() if _dark_on(d) else ''}
+{f'@import url("{PRETENDARD_CSS}");' if _font_on(d) else ''}{'html,body{{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;}}' if _e2(d) else ''}:root{{color-scheme:{'light dark' if _dark_on(d) else 'light only'};supported-color-schemes:{'light dark' if _dark_on(d) else 'light only'};}}{_dark_css(_e_on(d)) if _dark_on(d) else ''}
 @media (max-width:480px){{.px{{padding-left:20px!important;padding-right:20px!important;}}.h-cover{{font-size:26px!important;}}}}
 </style>
 </head>
-<body style="margin:0;padding:0;background:{BOX};" bgcolor="{BOX}">
+<body style="margin:0;padding:0;background:{E_BG if _e2(d) else BOX};{'-webkit-text-size-adjust:100%;text-size-adjust:100%;-ms-text-size-adjust:100%;' if _e2(d) else ''}" bgcolor="{E_BG if _e2(d) else BOX}">
 <!-- 프리헤더 -->
 <div style="display:none;max-height:0;overflow:hidden;">{esc(plain(d['subtitle']))}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{BOX}" style="background:{BOX};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e2(d) else BOX}" style="background:{E_BG if _e2(d) else BOX};{'-webkit-text-size-adjust:100%;text-size-adjust:100%;' if _e2(d) else ''}">
 <tr><td align="center" style="padding:0;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="{B_BG if _b_on(d) else '#FFFFFF'}" style="max-width:600px;width:100%;background:{B_BG if _b_on(d) else '#FFFFFF'};table-layout:fixed;">
+{'<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->' if _e_fluid(d) else ''}<table role="presentation" width="{'100%' if _e_fluid(d) else '600'}" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'}" style="max-width:600px;width:100%;background:{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'};table-layout:fixed;">
 {''.join(body)}
-</table>
+</table>{'<!--[if mso]></td></tr></table><![endif]-->' if _e_fluid(d) else ''}
 </td></tr>
 </table>
 </body>
