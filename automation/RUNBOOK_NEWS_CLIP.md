@@ -13,6 +13,14 @@
 3. 자르기는 **trim 필터(출력 쪽)** 로 — 입력 앞 -ss 로 재인코딩하면 첫 키프레임 전 2~3초가 검게 나온다(12/07 2편 첫 시도).
 4. 번역은 직접, 뜻을 바꾸지 않는다(과장·단정 금지). 자막 원문은 공식 자막에서 확인한 문장만.
 
+## 연준(FOMC) 기자회견 영상 받기 (12/08 운영자 허락 — 'Brightcove 에서 받아도 돼')
+- 미국 연준 기자회견 = 미국 정부 저작물. 페이지 `federalreserve.gov/monetarypolicy/fomcpresconf{YYYYMMDD}.htm` 의 `data-video-id`(계정 66043936001).
+- 재생 정보: `players.brightcove.net/66043936001/default_default/index.min.js` 의 `policyKey` →
+  `curl -H "Accept: application/json;pk={키}" https://edge.api.brightcove.com/playback/v1/accounts/66043936001/videos/{id}` →
+  `sources` 의 https HLS(최고 1280×720)를 `ffmpeg -ss {초} -i {hls} -t {길이} -c copy` 로 창만 받는다. 공식 영어 자막은 `text_tracks`(kind=captions)의 **https 주소 그대로**(http→https 로 바꾸면 서명이 깨져 400).
+- 발언 원문은 같은 페이지의 기자회견 녹취 PDF 로 확인한다. 결정(인상·동결 폭)은 성명 + 기사 2곳.
+- 유튜브(백악관·연준 채널)는 이 클라우드 서버에서 영상 요청이 403 으로 막힌다(12/08 확인) — 유튜브 영상이 필요하면 운영자에게 파일을 부탁한다.
+
 ## 화면 기준 (인스타 릴스 + RUNBOOK_REEL '첫 3초')
 - 1080×1920, 30fps, H.264/AAC, 25~35초. **첫 0.3초에 핵심 발언**(가장 센 한 마디로 시작 — 맥락은 뒤로).
 - **글자 안전 상자 = 가로 96~984, 세로 280~1240**(메타 릴스 안전 구역: 위 14%·아래 35%·좌우 6% — 긴 화면 아이폰은 좌우를 약 6%씩 잘라 보여 준다, 12/07 운영자 캡처). 자막은 오른쪽 버튼 줄 때문에 **x 930 안쪽**. 상자 밖엔 글자·로고를 두지 않는다(영상 그림은 괜찮다).
