@@ -1301,6 +1301,7 @@ NL_E_FLUID_FROM = "2099-12-31"   # 폰 폭 그대로 그리기(글자 큼·스�
 PRETENDARD_CSS = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"   # 사이트(index·subscribe)와 같은 글꼴
 F_E2 = "'Pretendard Variable','Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif"
 NL_FONT_FROM = "2026-12-08"   # 이 날짜 호부터 모든 메일(정규·예비 호·양식 무관)이 Pretendard 를 불러온다 — 운영자 12/07 '꼭 유지해 줘야 한다'
+NL_FONT2_FROM = "2026-12-09"   # 이 날짜 호부터 맨 아래 '|' 구분자도 Pretendard(12/08 점검에서 하나만 빠짐)
 
 
 def _font_on(d):
@@ -1553,6 +1554,9 @@ def render(d, site, n_cards):
             body = [_e_mid_sizes(b) for b in body]
     if _font_on(d):   # 12/07 운영자 '프리텐다드가 아닌 것 같아' — 모든 메일이 Pretendard 를 불러오고(<head> link·@import) 글꼴 이름을 웹 글꼴 이름으로
         body = [b.replace(F, F_E2).replace("font-family:Pretendard,", "font-family:'Pretendard Variable',Pretendard,") for b in body]
+        if str(d.get("date", ""))[:10] >= NL_FONT2_FROM:   # 12/08 08:10 점검 — 맨 아래 링크 사이 '|' 만 글꼴 지정이 없어 기본 글꼴(Times)로 그려졌다
+            body = [b.replace('<span style="color:#C4C4C4;"> &nbsp;|&nbsp; </span>',
+                              f'<span style="font-family:{F_E2};color:#C4C4C4;"> &nbsp;|&nbsp; </span>') for b in body]
     # --no-cards 로 만든 호는 표지 PNG 가 없다 — 공유 미리보기는 사이트 대표 이미지로(Codex 리뷰)
     share_img = f"{site}/instagram/{d['date']}/01_edit_h_{d['date']}_cover.png" if n_cards else f"{site}/og_image.png"
     return f"""<!DOCTYPE html>

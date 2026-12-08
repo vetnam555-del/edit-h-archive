@@ -655,7 +655,7 @@ CARD_REPEAT_FROM = "2026-12-02"   # PR #240 — 머지가 12/01 로 늦어 11/28
 # 2026-12-06 14:10 휴대폰 화면 점검(장부 #7 '카드뉴스도 중복 없는지') — 12/06 호 H PICK 장이 제목 '미국 장 23시간' 바로 밑에 큰 숫자 '23시간'을
 # 또 보여 줬다(12/05 '코스피 5% 급락' + '-5.01%', 12/04 '비트코인 14% 급락' + '14%'도 같은 꼴 — 11/17~12/06 소식 장 약 24장).
 # 큰 숫자 칸은 제목에 없는 두 번째 사실을 보여 줄 자리다. 이 날짜 호부터 소식 장 큰 숫자(number)의 숫자가 같은 장 제목(headline)에도 있으면 빌드가 막는다.
-NUMBER_TITLE_FROM = "2026-12-07"
+NUMBER_TITLE_FROM = "2026-12-09"   # PR #249 — 머지가 늦어 12/07·12/08 호는 이 규칙 없이 나갔다(12/08 ② '6억' 두 번)
 _NUM_TOKEN = re.compile(r"\d[\d,]*(?:\.\d+)?(?:[만억조천]\d*)?")
 
 
@@ -677,7 +677,7 @@ def card_number_in_title(it):
 
 
 def card_repeat_problems(data, date_str):
-    """카드 묶음 안 되풀이 — 11/28~ 표지 제목 = H PICK 장 제목, '5가지 한눈에' 같은 아이콘 두 줄, 12/07~ 큰 숫자 = 제목 숫자를 막는다."""
+    """카드 묶음 안 되풀이 — 11/28~ 표지 제목 = H PICK 장 제목, '5가지 한눈에' 같은 아이콘 두 줄, 12/09~ 큰 숫자 = 제목 숫자를 막는다."""
     if date_str < CARD_REPEAT_FROM or data.get("rewind") or (data.get("cards") or {}).get("dive"):
         return []
     from .newsletter import _same_words

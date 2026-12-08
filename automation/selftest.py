@@ -895,6 +895,37 @@ def t_releases():
         expect(False, "11/22~ 출처 1곳뿐인 H PICK 을 빌드가 막지 않는다")
     except ContentError as e:
         expect("H PICK" in str(e), f"H PICK 막음 메시지가 틀렸다: {e}")
+    # 2026-12-08 — 첨부가 한글(.hwpx) 하나뿐인 보도자료(12/07 H PICK 교육부 'AI 공동구독'은 본문 칸이 비어 원문 × 로 나갔다)
+    import zipfile
+    hw = ('<div class="view_title"> <h1>대학생 AI 구독</h1></div><div class="view_cont">“전재”</div><div class="article_footer">'
+          '<span><a href="/common/download.do?fileId=9&amp;tblKey=GMN">\n<img src="/i.gif" alt="한글파일">[교육부] 대학생 AI.hwpx\n</a></span>')
+    body = fr.read_page(hw)
+    expect("첨부 HWPX: [교육부] 대학생 AI.hwpx\n    https://www.korea.kr/common/download.do?fileId=9&tblKey=GMN" in body
+           and "첨부 PDF" not in body, f"첨부가 .hwpx 뿐인 보도자료의 첨부 주소를 안 준다: {body}")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("Contents/section0.xml", '<hs:sec><hp:p id="1"><hp:run><hp:t>2027년 약 200억 원을 지원</hp:t></hp:run></hp:p>'
+                                            '<hp:p><hp:run><hp:t>167개 대학이 &lt;참여&gt; 희망</hp:t><hp:t>, 146교 1.33억 원</hp:t></hp:run></hp:p></hs:sec>')
+    doc = fr.hwpx_plain(buf.getvalue())
+    expect(doc == "2027년 약 200억 원을 지원\n167개 대학이 <참여> 희망, 146교 1.33억 원", f".hwpx 글을 못 꺼낸다: {doc!r}")
+    buf2 = io.BytesIO()
+    with zipfile.ZipFile(buf2, "w") as z:   # 문단 안 줄바꿈·탭(글 조각 안·사이) — 숫자가 붙지 않게(PR #251 리뷰)
+        z.writestr("Contents/section0.xml", '<hp:p><hp:run><hp:t>200<hp:lineBreak/>167</hp:t><hp:tab width="1"/><hp:t>억</hp:t></hp:run></hp:p>')
+    doc2 = fr.hwpx_plain(buf2.getvalue())
+    expect(doc2 == "200 167 억", f".hwpx 줄바꿈·탭에서 숫자가 붙는다: {doc2!r}")
+    try:
+        fr.hwpx_plain(b"<html>error</html>")
+        expect(False, "오류 페이지를 .hwpx 로 읽은 것으로 본다")
+    except ValueError:
+        pass
+    import check_sources
+    real = (fr.read, check_sources.download)
+    try:
+        fr.read, check_sources.download = (lambda u: body), (lambda u, timeout=40: buf.getvalue())
+        a = check_sources.read_one("https://www.korea.kr/briefing/pressReleaseView.do?newsId=9")
+        expect("167개 대학" in a["body"] and check_sources.usable(a), "check_sources 가 첨부 .hwpx 본문을 대조에 못 쓴다")
+    finally:
+        fr.read, check_sources.download = real
     return f"금융위 {len(fsc)}·고용부 {len(moel)}·금감원 {len(fss)}·재경부 {len(mofe)}·정책브리핑 {len(korea)}건(예시)"
 
 
@@ -1118,7 +1149,15 @@ def t_mail_font():
                                 {"site_url": "https://example.org", "email": {"subject_prefix": "[EDIT H]", "from_name": "EDIT H"}},
                                 "s@example.com").get_body(preferencelist=("html",)).get_content()
         expect(newsletter.PRETENDARD_CSS in body, f"발송 직전 {kind} 메일 본문에서 글꼴 줄이 빠졌다")
-    return "12/08~ 정규·예비 호 모두 Pretendard(link·@import·이름) · 발송 직전 유지 · 12/07 그대로"
+    sep_old = '<span style="color:#C4C4C4;"> &nbsp;|&nbsp; </span>'
+    d = copy.deepcopy(base)
+    d["date"] = "2026-12-08"
+    h8 = newsletter.render(d, "https://example.org", 8)
+    d["date"] = "2026-12-09"
+    h9 = newsletter.render(d, "https://example.org", 8)
+    expect(sep_old in h8, "12/08 호(기록)의 맨 아래 '|' 가 바뀌었다")
+    expect(sep_old not in h9 and f'<span style="font-family:{newsletter.F_E2};color:#C4C4C4;">' in h9, "12/09 호 맨 아래 '|' 에 Pretendard 가 없다")
+    return "12/08~ 정규·예비 호 모두 Pretendard(link·@import·이름) · 발송 직전 유지 · 12/07 그대로 · 12/09~ '|' 까지"
 
 
 def t_mail_e():
@@ -3329,16 +3368,16 @@ def t_higgsfield_budget():
             {"date": "2026-11-27", "start_balance": 3029, "credits": 0}, {"date": "2026-11-28", "start_balance": 9999, "credits": 0},
             {"date": "2026-12-18", "credits": 50}]
     real_extra = hb.cap_extra
-    # 2026-12-04 운영자 '50 크레딧만 더 써' — 그 달만 더하는 한도(cap_extra). 기본 규칙은 더한 몫 없이 본다
-    expect(real_extra(D(2026, 11, 18)) == 50 and real_extra(D(2026, 12, 18)) == 0,
-           "이번 달(11/18~)만 +50, 다음 달(12/18~)은 다시 1500 이어야 한다(config.higgsfield.cap_extra)")
+    # 2026-12-04 운영자 '50 크레딧만 더 써' → 12/07 '추가로 100 더'(잔액 1,022.58 에서 100 — 606.42) — 그 달만 더하는 한도(cap_extra). 기본 규칙은 더한 몫 없이 본다
+    expect(real_extra(D(2026, 11, 18)) == 677.27 and real_extra(D(2026, 12, 18)) == 0,
+           "이번 달(11/18~)만 +677.27(12/08 운영자 '이번 달 25 더'), 다음 달(12/18~)은 다시 1500 이어야 한다(config.higgsfield.cap_extra)")
     hb.cap_extra = lambda start: 0.0
     try:
         ok, s = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
     finally:
         hb.cap_extra = real_extra
     ok_x, s_x = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
-    expect(ok_x and s_x["cap"] == 1550, f"이번 달 +50 이 한도에 안 더해진다: {s_x}")
+    expect(ok_x and s_x["cap"] == 1500 + 677.27, f"이번 달 더한 몫(cap_extra)이 한도에 안 더해진다: {s_x}")
     hb.cap_extra = lambda start: 0.0
     try:
         ok50 = hb.can_spend(50, 1580.03, D(2026, 11, 30), rows)[0]
@@ -4272,19 +4311,19 @@ def t_card_repeat():
     d3 = copy.deepcopy(d)
     d3["rewind"] = True
     expect(content_mod.card_repeat_problems(d3, "2026-12-02") == [], "예비 호는 묻지 않는다")
-    # 12/07~ 큰 숫자 = 같은 장 제목 숫자(12/06 H PICK '미국 장 23시간' + '23시간') — 12/06 호 그대로, 12/07 로 보면 막힘
+    # 12/09~ 큰 숫자 = 같은 장 제목 숫자(12/06 H PICK '미국 장 23시간' + '23시간') — 12/06 호 그대로, 12/09 로 보면 막힘
     d6 = content_mod.load("2026-12-06")
     expect(content_mod.card_repeat_problems(d6, "2026-12-06") == [], "12/06 호(지난 호)가 막혔다")
-    got6 = content_mod.card_repeat_problems(d6, "2026-12-07")
-    expect(len(got6) == 1 and "cards.issues[1]" in got6[0] and "23" in got6[0] and "big_issue.numbers" in got6[0], f"12/06 호를 12/07 로 보면 H PICK 만 막혀야: {got6}")
+    got6 = content_mod.card_repeat_problems(d6, "2026-12-09")
+    expect(len(got6) == 1 and "cards.issues[1]" in got6[0] and "23" in got6[0] and "big_issue.numbers" in got6[0], f"12/06 호를 12/09 로 보면 H PICK 만 막혀야: {got6}")
     d7 = copy.deepcopy(d6)
     d7["card_issues"][0]["number"], d7["card_issues"][0]["number_label"] = "오전 11시", "한국시간 7일 거래 시작"
-    expect(content_mod.card_repeat_problems(d7, "2026-12-07") == [], "큰 숫자를 다른 사실로 바꾸면 통과")
-    got5 = content_mod.card_repeat_problems(content_mod.load("2026-12-05"), "2026-12-07")
+    expect(content_mod.card_repeat_problems(d7, "2026-12-09") == [], "큰 숫자를 다른 사실로 바꾸면 통과")
+    got5 = content_mod.card_repeat_problems(content_mod.load("2026-12-05"), "2026-12-09")
     expect(len(got5) == 2 and "issues[1]" in got5[0] and "issues[5]" in got5[1], f"12/05 '-5.01%'·'코스피 5% 급락', '60만원' 두 장이 잡혀야: {got5}")
     expect(content_mod.card_number_in_title({"number": "12월 4일", "headline": "AI한테 맡긴 장보기,\n==쿠팡은 막는다=="}) is None, "숫자 없는 제목이 잡혔다")
     expect(content_mod.card_number_in_title({"compare": {}, "number": "", "headline": "122만→87만"}) is None, "compare 장은 묻지 않는다")
-    return "표지=H PICK 제목·겹친 아이콘·큰 숫자=제목 숫자(12/07~) 막기, 지난 호·예비 호 그대로"
+    return "표지=H PICK 제목·겹친 아이콘·큰 숫자=제목 숫자(12/09~) 막기, 지난 호·예비 호 그대로"
 
 
 def t_cards_dedupe():
@@ -5091,7 +5130,7 @@ def main():
     check("공시 원문(DART, 키 없이)", t_fetch_disclosure)
     check("메일 끝 중복 줄이기(11/27~)", t_tail_v2)
     check("메일 중복 줄이기 2(11/27~)", t_nl_dedupe)
-    check("카드 묶음 되풀이 막기(12/02~ · 큰 숫자=제목 숫자 12/07~)", t_card_repeat)
+    check("카드 묶음 되풀이 막기(12/02~ · 큰 숫자=제목 숫자 12/09~)", t_card_repeat)
     check("카드 중복 줄이기(11/27~)", t_cards_dedupe)
     check("H PICK 숫자 설명·표지 H 자세 돌리기(12/02~)", t_pick_label_pose)
     check("심층 장 요점(12/02~)", t_deep_points)

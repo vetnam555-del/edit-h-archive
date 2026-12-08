@@ -482,6 +482,28 @@ def post_extra(g, uid, key, n, cfg, dry, ffmpeg, site_url):
     return publish(g, uid, cid, "릴스"), track
 
 
+NEWS_REEL = "news_reel.mp4"   # 2026-12-07 운영자 '기존 뉴스 편집해서 쇼츠로' — 공개(저작권 없는) 원본 영상 + 우리 번역 자막. AI 생성이 아니라 AI 라벨을 붙이지 않는다
+
+
+def post_news(g, uid, key, folder, dry, site_url):
+    """뉴스 클립 릴스 — instagram/{key}/news_reel.mp4 + caption.txt(검수한 캡션). AI 라벨 없음(실제 영상), 피드에도 공유."""
+    video = folder / NEWS_REEL
+    if not video.exists():
+        raise IGError(f"{key}: {NEWS_REEL} 이 없습니다")
+    if dry:
+        print(f"  (dry-run) 뉴스 클립 릴스는 올리지 않음 — {video.relative_to(ROOT)}")
+        return None
+    url = f"{site_url}/instagram/{key}/{NEWS_REEL}"
+    publish_video(video, key)
+    wait_public([url], timeout=900, kind="video")
+    print(f"  영상 공개 주소 {url}")
+    params = dict(media_type="REELS", video_url=url, caption=(folder / "caption.txt").read_text(encoding="utf-8").strip(),
+                  share_to_feed="true", thumb_offset="1000")
+    cid = g.call("POST", f"{uid}/media", **params)["id"]
+    g.wait_ready(cid, "릴스", timeout=900)
+    return publish(g, uid, cid, "릴스")
+
+
 CREATOR = "MEDIA_CREATOR"   # API 스토리 게시는 비즈니스 계정만 된다(Meta) — 크리에이터 계정이면 시도하지 않는다(Codex 리뷰)
 
 
@@ -828,7 +850,7 @@ def main():
     ap.add_argument("--kind", choices=["daily", "weekly"], default="daily")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--only", choices=["carousel", "reel"])
+    ap.add_argument("--only", choices=["carousel", "reel", "news"])
     ap.add_argument("--extra", type=int, choices=range(2, 11), metavar="N",
                     help="메인 N번 이슈의 AI 영상 릴스만 올린다(instagram/{키}/extra/N/, 2026-11-01~ 운영자가 앱에서 만든 영상)")
     ap.add_argument("--ffmpeg", default="ffmpeg")
@@ -923,6 +945,26 @@ def main():
             except IGError:
                 pass
             print(f"  ✓ 메인 {args.extra}번 AI 릴스 게시 {log[slot].get('permalink') or media_id}")
+        return
+
+    if args.only == "news":   # 뉴스 클립 릴스만 — 이것만 올리고 끝낸다(한 번만)
+        if log.get("news_reel"):
+            print("뉴스 클립 릴스는 이미 올렸습니다 — 건너뜀")
+            return
+        try:
+            print("뉴스 클립 릴스 게시 중…")
+            media_id = post_news(g, uid, key, folder, args.dry_run, site_url)
+        except IGError as e:
+            sys.exit(f"✗ 뉴스 클립 릴스: {e}")
+        if media_id:
+            log["news_reel"] = {"id": media_id, "at": now_kst().isoformat(timespec="seconds")}
+            save_log(key, log)
+            try:
+                log["news_reel"]["permalink"] = g.call("GET", media_id, fields="permalink").get("permalink")
+                save_log(key, log)
+            except IGError:
+                pass
+            print(f"  ✓ 뉴스 클립 릴스 게시 {log['news_reel'].get('permalink') or media_id}")
         return
 
     if args.only != "reel" and not log.get("carousel"):
