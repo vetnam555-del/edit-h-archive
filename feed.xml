@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>매일 아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Mon, 07 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Tue, 08 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.166 비싼 표 샀는데, 무대가 안 보인다?</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-08.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-08.html</guid>
+    <pubDate>Tue, 08 Dec 2026 08:00:00 +0900</pubDate>
+    <description>시야제한석 안내 의무화·가짜 증권사 앱 6억 피해·쿠팡이츠 배달비·서울 생애 첫 집 외 — 오늘의 10가지</description>
+  </item>
   <item>
     <title>VOL.165 AI 구독료, 내년엔 학교가 낸다</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-07.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-07.html</guid>
     <pubDate>Sat, 07 Nov 2026 08:30:00 +0900</pubDate>
     <description>담보비율 140% 의무 3개월 면제·나스닥 1.09% 반등·진에어 분기 최대 매출·테슬라 수입차 점유율 29.5%·엔비디아 네이버 3대 주주 — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.136 선거 랠리 하루 만에, 나스닥 5.5% 폭락이라고?</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-11-06.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-06.html</guid>
-    <pubDate>Fri, 06 Nov 2026 08:30:00 +0900</pubDate>
-    <description>AI 규제 공포에 나스닥 5.5%↓·코인 세금 2029년으로·스타벅스 굿즈 9잔·빅아치 2주 100만 개·Z세대 1순위 직무 — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>

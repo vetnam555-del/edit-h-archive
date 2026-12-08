@@ -55,11 +55,12 @@ def read_one(url):
         import fetch_releases
         text = fetch_releases.read(url)
         extra = []
-        for pdf in re.findall(r"첨부 PDF:[^\n]*\n\s*(https?://\S+)", text)[:2]:   # 본문이 첨부 PDF 에만 있는 보도자료가 많다(11/02 수출입 동향)
+        # 본문이 첨부 PDF 에만 있는 보도자료가 많다(11/02 수출입 동향) — PDF 가 없으면 한글 .hwpx(12/07 교육부 AI 공동구독)
+        for kind, doc in re.findall(fetch_releases.ATTACH_RX, text)[:2]:
             try:
-                extra.append(pdf_text(pdf))
-            except Exception as e:   # 내려받기 실패·PDF 아님·pdftotext 없음 모두
-                raise OSError(f"첨부 PDF 못 읽음 {pdf} ({str(e)[:60]}) — 본문 일부만 읽힌 보도자료라 대조에 안 쓴다") from e
+                extra.append(pdf_text(doc) if kind == "PDF" else hwpx_text(doc))
+            except Exception as e:   # 내려받기 실패·형식 아님·pdftotext 없음 모두
+                raise OSError(f"첨부 {kind} 못 읽음 {doc} ({str(e)[:60]}) — 본문 일부만 읽힌 보도자료라 대조에 안 쓴다") from e
         return {"url": url, "title": "", "press": "", "date": "", "description": "", "body": "\n".join([text, *extra])}
     import read_article
     return read_article.read(url)
@@ -94,6 +95,12 @@ def pdf_text(url, timeout=40):
         f.write(data)
         f.flush()
         return subprocess.run(["pdftotext", "-layout", f.name, "-"], capture_output=True, text=True, timeout=60, check=True).stdout
+
+
+def hwpx_text(url, timeout=40):
+    """첨부 한글(.hwpx) → 글. zip 이 아닌 응답(오류 페이지)은 오류 — 그 보도자료는 '못 읽음'(read_one)."""
+    import fetch_releases
+    return fetch_releases.hwpx_plain(download(url, timeout=timeout))
 
 
 def usable(a):
