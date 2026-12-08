@@ -908,6 +908,11 @@ def t_releases():
                                             '<hp:p><hp:run><hp:t>167개 대학이 &lt;참여&gt; 희망</hp:t><hp:t>, 146교 1.33억 원</hp:t></hp:run></hp:p></hs:sec>')
     doc = fr.hwpx_plain(buf.getvalue())
     expect(doc == "2027년 약 200억 원을 지원\n167개 대학이 <참여> 희망, 146교 1.33억 원", f".hwpx 글을 못 꺼낸다: {doc!r}")
+    buf2 = io.BytesIO()
+    with zipfile.ZipFile(buf2, "w") as z:   # 문단 안 줄바꿈·탭(글 조각 안·사이) — 숫자가 붙지 않게(PR #251 리뷰)
+        z.writestr("Contents/section0.xml", '<hp:p><hp:run><hp:t>200<hp:lineBreak/>167</hp:t><hp:tab width="1"/><hp:t>억</hp:t></hp:run></hp:p>')
+    doc2 = fr.hwpx_plain(buf2.getvalue())
+    expect(doc2 == "200 167 억", f".hwpx 줄바꿈·탭에서 숫자가 붙는다: {doc2!r}")
     try:
         fr.hwpx_plain(b"<html>error</html>")
         expect(False, "오류 페이지를 .hwpx 로 읽은 것으로 본다")

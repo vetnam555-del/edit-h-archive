@@ -182,7 +182,10 @@ def hwpx_plain(data):
     lines = []
     for n in sections:
         for para in re.findall(r"<hp:p\b.*?</hp:p>", z.read(n).decode("utf-8", "replace"), re.S):
-            t = html.unescape(re.sub(r"<[^>]+>", "", "".join(re.findall(r"<hp:t\b[^>]*>(.*?)</hp:t>", para, re.S)))).strip()
+            # 줄바꿈·탭은 글 조각 안팎 어디 있든 띄어쓰기로 — 지우면 '200' 줄바꿈 '167' 이 200167 이 된다(PR #251 리뷰)
+            para = re.sub(r"<hp:(?:lineBreak|tab)\b[^>]*?(?:/>|>.*?</hp:(?:lineBreak|tab)>)", "</hp:t><hp:t> </hp:t><hp:t>", para, flags=re.S)
+            t = html.unescape(re.sub(r"<[^>]+>", "", "".join(re.findall(r"<hp:t\b[^>]*>(.*?)</hp:t>", para, re.S))))
+            t = re.sub(r"[ \t]{2,}", " ", t).strip()
             if t:
                 lines.append(t)
     if not lines:
