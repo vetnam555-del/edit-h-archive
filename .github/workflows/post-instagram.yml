@@ -31,7 +31,7 @@ on:
       only:
         description: "하나만 게시(선택)"
         type: choice
-        options: [both, carousel, reel]
+        options: [both, carousel, reel, news]
         default: both
       extra:
         description: "메인 N번 AI 영상 릴스만(2~10, 비우면 안 씀) — instagram/{키}/extra/N/ (2026-11-01~ 운영자가 앱에서 만든 영상)"

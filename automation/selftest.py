@@ -916,6 +916,37 @@ def t_releases():
         expect(False, "11/22~ 출처 1곳뿐인 H PICK 을 빌드가 막지 않는다")
     except ContentError as e:
         expect("H PICK" in str(e), f"H PICK 막음 메시지가 틀렸다: {e}")
+    # 2026-12-08 — 첨부가 한글(.hwpx) 하나뿐인 보도자료(12/07 H PICK 교육부 'AI 공동구독'은 본문 칸이 비어 원문 × 로 나갔다)
+    import zipfile
+    hw = ('<div class="view_title"> <h1>대학생 AI 구독</h1></div><div class="view_cont">“전재”</div><div class="article_footer">'
+          '<span><a href="/common/download.do?fileId=9&amp;tblKey=GMN">\n<img src="/i.gif" alt="한글파일">[교육부] 대학생 AI.hwpx\n</a></span>')
+    body = fr.read_page(hw)
+    expect("첨부 HWPX: [교육부] 대학생 AI.hwpx\n    https://www.korea.kr/common/download.do?fileId=9&tblKey=GMN" in body
+           and "첨부 PDF" not in body, f"첨부가 .hwpx 뿐인 보도자료의 첨부 주소를 안 준다: {body}")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("Contents/section0.xml", '<hs:sec><hp:p id="1"><hp:run><hp:t>2027년 약 200억 원을 지원</hp:t></hp:run></hp:p>'
+                                            '<hp:p><hp:run><hp:t>167개 대학이 &lt;참여&gt; 희망</hp:t><hp:t>, 146교 1.33억 원</hp:t></hp:run></hp:p></hs:sec>')
+    doc = fr.hwpx_plain(buf.getvalue())
+    expect(doc == "2027년 약 200억 원을 지원\n167개 대학이 <참여> 희망, 146교 1.33억 원", f".hwpx 글을 못 꺼낸다: {doc!r}")
+    buf2 = io.BytesIO()
+    with zipfile.ZipFile(buf2, "w") as z:   # 문단 안 줄바꿈·탭(글 조각 안·사이) — 숫자가 붙지 않게(PR #251 리뷰)
+        z.writestr("Contents/section0.xml", '<hp:p><hp:run><hp:t>200<hp:lineBreak/>167</hp:t><hp:tab width="1"/><hp:t>억</hp:t></hp:run></hp:p>')
+    doc2 = fr.hwpx_plain(buf2.getvalue())
+    expect(doc2 == "200 167 억", f".hwpx 줄바꿈·탭에서 숫자가 붙는다: {doc2!r}")
+    try:
+        fr.hwpx_plain(b"<html>error</html>")
+        expect(False, "오류 페이지를 .hwpx 로 읽은 것으로 본다")
+    except ValueError:
+        pass
+    import check_sources
+    real = (fr.read, check_sources.download)
+    try:
+        fr.read, check_sources.download = (lambda u: body), (lambda u, timeout=40: buf.getvalue())
+        a = check_sources.read_one("https://www.korea.kr/briefing/pressReleaseView.do?newsId=9")
+        expect("167개 대학" in a["body"] and check_sources.usable(a), "check_sources 가 첨부 .hwpx 본문을 대조에 못 쓴다")
+    finally:
+        fr.read, check_sources.download = real
     return f"금융위 {len(fsc)}·고용부 {len(moel)}·금감원 {len(fss)}·재경부 {len(mofe)}·정책브리핑 {len(korea)}건(예시)"
 
 
@@ -1116,6 +1147,40 @@ def t_weekly_recap():
     return "견본 통과 · 피드 2장+스토리 · 5개·그림·17자·호·분류 검사"
 
 
+def t_mail_font():
+    """2026-12-08~ 모든 메일이 Pretendard(운영자 12/07 '꼭 유지해 줘야 한다') — 정규 호·예비 호 모두 link·@import·글꼴 이름, 발송 직전 본문에도 남고, 12/07 호(기록)는 그대로."""
+    import copy
+    import send_newsletter as sn
+    from edith import content as content_mod, newsletter
+    base = copy.deepcopy(content_mod.load("2026-12-07"))
+    base["send_time_kst"] = "08:00"
+    old = newsletter.render(base, "https://example.org", 8)
+    expect("pretendardvariable" not in old, "12/07 호(기록)에 글꼴 줄이 섞였다")
+    for rewind in (False, True):
+        d = copy.deepcopy(base)
+        d["date"] = "2026-12-08"
+        if rewind:
+            d["rewind"] = True
+        h = newsletter.render(d, "https://example.org", 8)
+        head = h.split("</head>")[0]
+        kind = "예비 호" if rewind else "정규 호"
+        expect(newsletter.PRETENDARD_CSS in head and f'@import url("{newsletter.PRETENDARD_CSS}")' in head, f"12/08 {kind}가 Pretendard 를 불러오지 않는다")
+        expect(newsletter.F not in h and "Pretendard Variable" in h, f"12/08 {kind}에 웹 글꼴 이름이 아닌 글꼴 줄이 남았다")
+        body = sn.build_message({"date": "2026-12-08", "title": "t", "emoji": "☕", "filename": "x.html"}, h, "a@example.com",
+                                {"site_url": "https://example.org", "email": {"subject_prefix": "[EDIT H]", "from_name": "EDIT H"}},
+                                "s@example.com").get_body(preferencelist=("html",)).get_content()
+        expect(newsletter.PRETENDARD_CSS in body, f"발송 직전 {kind} 메일 본문에서 글꼴 줄이 빠졌다")
+    sep_old = '<span style="color:#C4C4C4;"> &nbsp;|&nbsp; </span>'
+    d = copy.deepcopy(base)
+    d["date"] = "2026-12-08"
+    h8 = newsletter.render(d, "https://example.org", 8)
+    d["date"] = "2026-12-09"
+    h9 = newsletter.render(d, "https://example.org", 8)
+    expect(sep_old in h8, "12/08 호(기록)의 맨 아래 '|' 가 바뀌었다")
+    expect(sep_old not in h9 and f'<span style="font-family:{newsletter.F_E2};color:#C4C4C4;">' in h9, "12/09 호 맨 아래 '|' 에 Pretendard 가 없다")
+    return "12/08~ 정규·예비 호 모두 Pretendard(link·@import·이름) · 발송 직전 유지 · 12/07 그대로 · 12/09~ '|' 까지"
+
+
 def t_mail_e():
     """2026-12-07~ 메일 양식 E(에디토리얼 — 운영자 12/05 '그냥 B안으로') — 흰 바탕·선·글자, 카드 없음. 12/06 호까지는 양식 B 그대로."""
     import copy
@@ -1138,6 +1203,11 @@ def t_mail_e():
     expect("border-left:4px solid #FF5233" in e2 and 'width:4px;background:#FF5233' not in e2 and 'style="border-top:1px solid #0D0C0A' not in e2.split("</style>")[1],
            "12/08~ 네이버 다크모드 대비(결론 앞 주황 줄 = 테두리, 꼭지 줄 = 중간 회색)가 빠졌다")
     expect('width:4px;background:#FF5233' in e, "12/07 호(기록)의 결론 줄이 바뀌었다")
+    import re as _re
+    expect("pretendardvariable-dynamic-subset" in e2 and "Pretendard Variable" in e2 and "pretendardvariable" not in e,
+           "12/08~ 메일이 Pretendard 를 불러오지 않는다(운영자 12/07 '프리텐다드가 아닌 것 같아')")
+    expect('table role="presentation" width="600"' in e2 and "letter-spacing:-0.4px" not in e2,
+           "12/08~ 메일 폭은 600px(운영자 12/07 '왼쪽이 낫다')이어야 하고 좁은 자간은 빠져야 한다")
     return "12/07~ 에디토리얼(선·글자) · 다크 색 · 12/08~ 글자 크기 고정·네이버 다크 대비 · 12/06 까지 양식 B"
 
 
@@ -3319,16 +3389,16 @@ def t_higgsfield_budget():
             {"date": "2026-11-27", "start_balance": 3029, "credits": 0}, {"date": "2026-11-28", "start_balance": 9999, "credits": 0},
             {"date": "2026-12-18", "credits": 50}]
     real_extra = hb.cap_extra
-    # 2026-12-04 운영자 '50 크레딧만 더 써' — 그 달만 더하는 한도(cap_extra). 기본 규칙은 더한 몫 없이 본다
-    expect(real_extra(D(2026, 11, 18)) == 50 and real_extra(D(2026, 12, 18)) == 0,
-           "이번 달(11/18~)만 +50, 다음 달(12/18~)은 다시 1500 이어야 한다(config.higgsfield.cap_extra)")
+    # 2026-12-04 운영자 '50 크레딧만 더 써' → 12/07 '추가로 100 더'(잔액 1,022.58 에서 100 — 606.42) — 그 달만 더하는 한도(cap_extra). 기본 규칙은 더한 몫 없이 본다
+    expect(real_extra(D(2026, 11, 18)) == 677.27 and real_extra(D(2026, 12, 18)) == 0,
+           "이번 달(11/18~)만 +677.27(12/08 운영자 '이번 달 25 더'), 다음 달(12/18~)은 다시 1500 이어야 한다(config.higgsfield.cap_extra)")
     hb.cap_extra = lambda start: 0.0
     try:
         ok, s = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
     finally:
         hb.cap_extra = real_extra
     ok_x, s_x = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
-    expect(ok_x and s_x["cap"] == 1550, f"이번 달 +50 이 한도에 안 더해진다: {s_x}")
+    expect(ok_x and s_x["cap"] == 1500 + 677.27, f"이번 달 더한 몫(cap_extra)이 한도에 안 더해진다: {s_x}")
     hb.cap_extra = lambda start: 0.0
     try:
         ok50 = hb.can_spend(50, 1580.03, D(2026, 11, 30), rows)[0]
@@ -5023,6 +5093,7 @@ def main():
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("메일 양식 B(12/04~)", t_mail_b)
     check("메일 양식 E(12/07~)", t_mail_e)
+    check("메일 글꼴 Pretendard(12/08~)", t_mail_font)
     check("토요일 WEEKLY EDIT(12/06~)", t_weekly_recap)
     check("메일 제목 앞 이모지(12/05~)", t_subject_emoji)
     check("같은 회사·주제 두 칸(2026-10-19~)", t_repeat_check)

@@ -35,8 +35,8 @@
     "_paused_note": "2026-10-19~ 쉼: 월요일 투표 세 번(9/28·10/5·10/12) 모두 참여 0명 — 구독자 11명·팔로워 130명대에선 투표가 일어나지 않는다. check_today 가 poll_due 를 내지 않고, 원고에 poll 이 있으면 빌드가 막는다. 구독자 50명·팔로워 500명을 넘으면 지우고 다시 시험.",
     "_note": "주간 독자 투표 — 그 주 첫 호(보통 월)에 content.poll 로 묻고, 금요일 호(금이 쉬면 다음 첫 호)에 결과를 싣는다. 참여가 min_votes 보다 적으면 결과를 싣지 않는다. 집계: tally-poll.yml(평일 06:20)."
   },
-  "higgsfield": {"monthly_cap": 1500, "cycle_day": 18, "cap_extra": {"2026-11-18": 50}},
-  "_higgsfield_note": "2026-12-04 운영자 '원래 1500 제한 뒀잖아. 50 크레딧만 더 써' — cap_extra 는 그 달(시작일 키)만 한도에 더한다(이번 달 1550). 2026-11-22 운영자 '힉스필드 한 달 3000 크레딧이지만 친구랑 같이 쓰는 거라 한 달에 1500 만 써야 한다' — 구독 크레딧이 11/18(KST)에 들어왔다. 장부 automation/credits/higgsfield.jsonl, 검사 automation/higgsfield_budget.py",
+  "higgsfield": {"monthly_cap": 1500, "cycle_day": 18, "cap_extra": {"2026-11-18": 677.27}},
+  "_higgsfield_note": "2026-12-08 운영자 '이번 달 25 더 써도 돼'(카드 매일 AI 장면 — '후킹이 중요') — 09시 잔액 876.73(계정 전체 2,152.27 사용)에서 25 더(바닥 851.73) → cap_extra 677.27. 그 전: 2026-12-07 운영자 '추가로 100 크레딧 써도 된다고 했잖아, 계속 만들어' — 12/07 17시 잔액 1,022.58(계정 전체 2,006.42 사용)에서 100 더(바닥 922.58) → 이번 달 cap_extra 606.42(1,500+606.42=2,106.42). 12/18 새 달은 다시 1,500. 그 전: 2026-12-04 운영자 '원래 1500 제한 뒀잖아. 50 크레딧만 더 써' — cap_extra 는 그 달(시작일 키)만 한도에 더한다(이번 달 1550). 2026-11-22 운영자 '힉스필드 한 달 3000 크레딧이지만 친구랑 같이 쓰는 거라 한 달에 1500 만 써야 한다' — 구독 크레딧이 11/18(KST)에 들어왔다. 장부 automation/credits/higgsfield.jsonl, 검사 automation/higgsfield_budget.py",
   "instagram": {
     "dm_keyword": "에디트",
     "dm_auto_reply_from": null,
@@ -164,7 +164,8 @@
       {"handle": "inspirationfarm_", "name": "영감농장", "group": "마케팅·브랜드 인사이트"},
       {"handle": "snack__idea", "name": "스낵아이디어", "group": "마케팅·브랜드 인사이트"},
       {"handle": "ad_zupzup", "name": "광고줍줍", "group": "카피·크리에이티브"},
-      {"handle": "copy_pedia", "name": "카피피디아", "group": "카피·크리에이티브"}
+      {"handle": "copy_pedia", "name": "카피피디아", "group": "카피·크리에이티브"},
+      {"handle": "mirae_code", "name": "미래코드", "group": "AI·테크 쇼츠 — 공식 영상 편집(E34 레퍼런스, 운영자 12/07)"}
     ]
   },
   "competitors_web": {
