@@ -88,9 +88,14 @@ def build(spec, out):
     for si, sg in enumerate(spec["segs"]):
         for ui, sb in enumerate(sg["subs"]):
             p = tmp / f"sub_{si}_{ui}.png"
-            who = f"<div style='font-weight:800;font-size:28px;color:{ACC}'>{sb['who']}</div>" if sb.get("who") else ""
+            if sb.get("q"):   # 기자 질문 — 주황 상자(12/08 운영자 '젠슨 황처럼 재미있게' — 묻고 답하는 구도가 보이게)
+                who = (f"<div style='display:inline-block;background:{ACC};color:#fff;font-weight:900;font-size:28px;"
+                       f"padding:4px 14px;border-radius:6px'>Q · {sb['who']}</div>")
+            else:
+                who = f"<div style='font-weight:800;font-size:28px;color:{ACC}'>{sb['who']}</div>" if sb.get("who") else ""
+            size = int(spec.get("sub_size", 56))
             jobs.append((page(300, f"<div style='position:absolute;left:120px;right:140px;top:6px;text-align:center'>{who}"
-                                   f"<div style='margin-top:6px;font-weight:800;font-size:56px;line-height:1.28;"
+                                   f"<div style='margin-top:6px;font-weight:800;font-size:{size}px;line-height:1.28;"
                                    f"letter-spacing:-0.03em;word-break:keep-all'>{sb['html']}</div></div>"), 300, p))
             subs.append((si, sb["a"], sb["z"], p))
     e = spec["end"]

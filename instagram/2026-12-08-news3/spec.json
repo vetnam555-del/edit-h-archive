@@ -1,19 +1,136 @@
 {
- "src": "/tmp/claude-0/-home-user-edit-h-archive/988c9aec-abe5-592c-9b76-4d554c4e2705/scratchpad/kr/trade.mp4",
+ "src": "/tmp/claude-0/-home-user-edit-h-archive/988c9aec-abe5-592c-9b76-4d554c4e2705/scratchpad/senate/winW.ts",
  "zoom": 1.2,
+ "sub_size": 58,
  "phone_ui": "/tmp/claude-0/-home-user-edit-h-archive/988c9aec-abe5-592c-9b76-4d554c4e2705/scratchpad/short8/phone_ui.png",
- "title": "수출 1년 새 2배,<br><span class=a>절반이 반도체</span>",
- "source": "산업통상부 브리핑 · 2026.12.1 · 공공누리 1유형 · 편집 EDIT H",
+ "title": "젠슨 황 vs 워런,<br><span class=a>\"예, 아니오로 답하라\"</span>",
+ "source": "美 상원 은행위원회 공개 영상 · 2026.12.3 · 번역 EDIT H",
  "segs": [
-  {"ss": 42.10, "du": 8.60, "subs": [
-    {"who": "산업통상부 · 11월 수출입 동향", "html": "최대 수출 품목 반도체,<br><span class=a>630억&nbsp;달러</span>", "a": 0, "z": 5.5},
-    {"who": "산업통상부 · 11월 수출입 동향", "html": "월 기준<br><span class=a>역대 최대</span> 실적", "a": 5.5, "z": 8.6}]},
-  {"ss": 174.35, "du": 6.30, "subs": [
-    {"who": "산업통상부 · 기자 질문에 답변", "html": "반도체 비중 <span class=a>50%</span> 넘은 건<br>처음이 아닌가 생각됩니다", "a": 0, "z": 6.3}]},
-  {"ss": 190.58, "du": 17.27, "subs": [
-    {"who": "산업통상부 · 기자 질문에 답변", "html": "AI 인프라 투자에 대한<br>일부 우려에도 불구하고", "a": 0, "z": 4.3},
-    {"who": "산업통상부 · 기자 질문에 답변", "html": "D램·낸드 가격이<br><span class=a>높게 유지</span>된 게 크게 반영", "a": 4.3, "z": 10.4},
-    {"who": "산업통상부 · 기자 질문에 답변", "html": "신규 공장 증설로 <span class=a>HBM</span> 물량도&nbsp;늘며<br>수출이 더 크게 증가했습니다", "a": 10.4, "z": 17.27}]}
+  {
+   "ss": 77.0,
+   "du": 7.05,
+   "subs": [
+    {
+     "q": true,
+     "who": "엘리자베스 워런 상원의원",
+     "html": "세상 CEO 중에 당신만",
+     "a": 0,
+     "z": 3.15
+    },
+    {
+     "q": true,
+     "who": "엘리자베스 워런 상원의원",
+     "html": "자기 회사 <span class=a>1면 기사</span>를<br>안 읽나요?",
+     "a": 3.15,
+     "z": 7.05
+    }
+   ]
+  },
+  {
+   "ss": 13.44,
+   "du": 6.02,
+   "subs": [
+    {
+     "q": true,
+     "who": "엘리자베스 워런 상원의원",
+     "html": "작년에 당신은 대중에게",
+     "a": 0,
+     "z": 1.8
+    },
+    {
+     "q": true,
+     "who": "엘리자베스 워런 상원의원",
+     "html": "엔비디아 칩이 중국으로<br><span class=a>밀수되지 않는다</span>고 했죠",
+     "a": 1.8,
+     "z": 6.02
+    }
+   ]
+  },
+  {
+   "ss": 209.25,
+   "du": 1.8,
+   "subs": [
+    {
+     "q": true,
+     "who": "엘리자베스 워런 상원의원",
+     "html": "그게 <span class=a>사실</span>이었나요?",
+     "a": 0,
+     "z": 1.8
+    }
+   ]
+  },
+  {
+   "ss": 217.88,
+   "du": 1.74,
+   "subs": [
+    {
+     "q": true,
+     "who": "엘리자베스 워런 상원의원",
+     "html": "<span class=a>예, 아니오</span>로만 답하세요",
+     "a": 0,
+     "z": 1.74
+    }
+   ]
+  },
+  {
+   "ss": 220.05,
+   "du": 2.72,
+   "subs": [
+    {
+     "who": "젠슨 황 · 엔비디아 CEO",
+     "html": "저는 <span class=a>진실한 발언</span>을<br>했습니다",
+     "a": 0,
+     "z": 2.72
+    }
+   ]
+  },
+  {
+   "ss": 334.38,
+   "du": 1.7,
+   "subs": [
+    {
+     "who": "젠슨 황 · 수출 허가 신청서 질문에",
+     "html": "질문을 다시<br>해 주시겠어요?",
+     "a": 0,
+     "z": 1.7
+    }
+   ]
+  },
+  {
+   "ss": 359.02,
+   "du": 3.98,
+   "subs": [
+    {
+     "who": "젠슨 황 · 수출 허가 신청서 질문에",
+     "html": "질문을 이해 못 하겠습니다",
+     "a": 0,
+     "z": 2.0
+    },
+    {
+     "who": "젠슨 황 · 수출 허가 신청서 질문에",
+     "html": "여러 가지를<br><span class=a>섞어서</span> 묻고 있어서요",
+     "a": 2.0,
+     "z": 3.98
+    }
+   ]
+  },
+  {
+   "ss": 368.83,
+   "du": 3.62,
+   "subs": [
+    {
+     "q": true,
+     "who": "엘리자베스 워런 상원의원",
+     "html": "당신의 <span class=a>신뢰</span>가<br>걸린 문제예요",
+     "a": 0,
+     "z": 3.62
+    }
+   ]
+  }
  ],
- "end": {"kicker": "그래서?", "big": "수출 절반이<br><span class=a>반도체 한 품목</span>", "small": "11월 수출 1,216억 달러, 1년 전의 2배<br>반도체는 630억 달러로 역대 최대"}
+ "end": {
+  "kicker": "그래서?",
+  "big": "엔비디아,<br>다음 변수는<br><span class=a>수출통제 법안</span>",
+  "small": "'거짓말'은 워런 의원의 주장 — 위법은 확인 안 됨<br>젠슨 황은 '진실한 발언이었다'고 답했어요"
+ }
 }
