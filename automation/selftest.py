@@ -895,6 +895,32 @@ def t_releases():
         expect(False, "11/22~ 출처 1곳뿐인 H PICK 을 빌드가 막지 않는다")
     except ContentError as e:
         expect("H PICK" in str(e), f"H PICK 막음 메시지가 틀렸다: {e}")
+    # 2026-12-08 — 첨부가 한글(.hwpx) 하나뿐인 보도자료(12/07 H PICK 교육부 'AI 공동구독'은 본문 칸이 비어 원문 × 로 나갔다)
+    import zipfile
+    hw = ('<div class="view_title"> <h1>대학생 AI 구독</h1></div><div class="view_cont">“전재”</div><div class="article_footer">'
+          '<span><a href="/common/download.do?fileId=9&amp;tblKey=GMN">\n<img src="/i.gif" alt="한글파일">[교육부] 대학생 AI.hwpx\n</a></span>')
+    body = fr.read_page(hw)
+    expect("첨부 HWPX: [교육부] 대학생 AI.hwpx\n    https://www.korea.kr/common/download.do?fileId=9&tblKey=GMN" in body
+           and "첨부 PDF" not in body, f"첨부가 .hwpx 뿐인 보도자료의 첨부 주소를 안 준다: {body}")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("Contents/section0.xml", '<hs:sec><hp:p id="1"><hp:run><hp:t>2027년 약 200억 원을 지원</hp:t></hp:run></hp:p>'
+                                            '<hp:p><hp:run><hp:t>167개 대학이 &lt;참여&gt; 희망</hp:t><hp:t>, 146교 1.33억 원</hp:t></hp:run></hp:p></hs:sec>')
+    doc = fr.hwpx_plain(buf.getvalue())
+    expect(doc == "2027년 약 200억 원을 지원\n167개 대학이 <참여> 희망, 146교 1.33억 원", f".hwpx 글을 못 꺼낸다: {doc!r}")
+    try:
+        fr.hwpx_plain(b"<html>error</html>")
+        expect(False, "오류 페이지를 .hwpx 로 읽은 것으로 본다")
+    except ValueError:
+        pass
+    import check_sources
+    real = (fr.read, check_sources.download)
+    try:
+        fr.read, check_sources.download = (lambda u: body), (lambda u, timeout=40: buf.getvalue())
+        a = check_sources.read_one("https://www.korea.kr/briefing/pressReleaseView.do?newsId=9")
+        expect("167개 대학" in a["body"] and check_sources.usable(a), "check_sources 가 첨부 .hwpx 본문을 대조에 못 쓴다")
+    finally:
+        fr.read, check_sources.download = real
     return f"금융위 {len(fsc)}·고용부 {len(moel)}·금감원 {len(fss)}·재경부 {len(mofe)}·정책브리핑 {len(korea)}건(예시)"
 
 
