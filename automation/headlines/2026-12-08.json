@@ -1,0 +1,478 @@
+{
+ "fetched_at": "2026-12-08T07:06+09:00",
+ "failed": [],
+ "clusters": [
+  {
+   "section": "사회",
+   "count": 144,
+   "title": "서울중앙지법 단독판사회의 개의…曺 대법원장 탄핵 대응 논의",
+   "press": "조선비즈",
+   "lede": "서울중앙지법 단독판사들이 조희대 대법원장 탄핵 추진에 대한 공동 입장 채택 여부를 논의하기 위해 별도 회의를 소집했다. 서울중앙지법 단독판사회의는 7일 오후 1시 17분쯤 법원 청사 동관 4층 중회의실에서 시작됐다.",
+   "url": "https://n.news.naver.com/mnews/article/366/0001209907",
+   "cluster": "https://news.naver.com/cluster/c_202612042040_00000002/section/102"
+  },
+  {
+   "section": "경제",
+   "count": 143,
+   "title": "LG엔솔 생산기지 마비 공포에 ‘50조 설비’ 올스톱…“5곳은 재가동 미정”",
+   "press": "서울경제",
+   "lede": "LG에너지솔루션이 7일 갑작스러운 사이버 공격에 직면해 국내외 공장 15곳의 가동을 모두 중단한 것은 생산설비가 완전 마비돼 피해가 걷잡을 수 없이 확산되는 사태를 막기 위해서였다. 이번 해킹의 수단으로 추정되는 랜",
+   "url": "https://n.news.naver.com/mnews/article/011/0004690317",
+   "cluster": "https://news.naver.com/cluster/c_202612061850_00000068/section/101"
+  },
+  {
+   "section": "세계",
+   "count": 96,
+   "title": "이스라엘 야권 지도자 “정부 구성 완료”…네타냐후 실각 가시화",
+   "press": "KBS",
+   "lede": "트럼프 미국 대통령과 함께 이란 전쟁을 일으킨 네타냐후 이스라엘 총리가, 권력을 잃을 처지에 놓였습니다. 지난 10월 총선을 통해 급부상한 야권 진영 대표가 새 정부 구성을 완료했다고 공식 선언했습니다. 정윤섭 기자",
+   "url": "https://n.news.naver.com/mnews/article/056/0012308185",
+   "cluster": "https://news.naver.com/cluster/c_202612061500_00000018/section/104"
+  },
+  {
+   "section": "사회",
+   "count": 87,
+   "title": "학생·교직원 스토킹범은 학교 ‘접근금지’",
+   "press": "서울신문",
+   "lede": "앞으로 학생이나 교직원을 대상으로 한 스토킹·성범죄 가해자의 학교 접근이 원천 차단된다. 또 스토킹 범죄로 징계받은 공무원·교직원은 보복 범죄 예방을 위해 피해자와 경찰에 처분 결과가 공유된다. 교육부는 7일 행정안",
+   "url": "https://n.news.naver.com/mnews/article/081/0003706761",
+   "cluster": "https://news.naver.com/cluster/c_202612071010_00000011/section/102"
+  },
+  {
+   "section": "경제",
+   "count": 75,
+   "title": "자본시장대전환위 \"유진증권, 다올 주주 불평등 대우 유감\"",
+   "press": "노컷뉴스",
+   "lede": "첫 공식 메시지\"대주주 1주는 일반주주 1주 같다에 부합하지 못하는 거래\" 의무공개매수제 '대주주 선행매수 허용·50%+1주' 입법 반대 입장도 밝혀 자본시장대전환위원회는 7일 유진투자증권이 다올투자증권을 매수할 때",
+   "url": "https://n.news.naver.com/mnews/article/079/0004217451",
+   "cluster": "https://news.naver.com/cluster/c_202612070030_00000847/section/101"
+  },
+  {
+   "section": "세계",
+   "count": 72,
+   "title": "테슬라·스페이스X 합병 무산… 기업가치 평가 놓고 이견",
+   "press": "조선비즈",
+   "lede": "일론 머스크가 이끄는 전기차 업체 테슬라와 우주기업 스페이스X의 합병 논의가 기업가치 산정 등을 둘러싼 이견으로 결렬됐다. 테슬라는 7일(현지시간) 미국 증권거래위원회(SEC)에 제출한 공시를 통해 스페이스X와 진행",
+   "url": "https://n.news.naver.com/mnews/article/366/0001210017",
+   "cluster": "https://news.naver.com/cluster/c_202612062000_00000785/section/104"
+  },
+  {
+   "section": "세계",
+   "count": 68,
+   "title": "“연산량 투입시 AI로 암호 풀 수 있다”…미 NSA, 민간 연구규제 검토",
+   "press": "한겨레",
+   "lede": "인공지능(AI) 기업들이 충분한 컴퓨팅 자원을 투입하면 기존 암호체계를 해독할 수 있다고 판단하는 것으로 전해졌다. 인공지능의 암호 해독 관련 연구가 예상보다 빠르게 진전되자 미국 국가안보국(NSA)은 민간 인공지능",
+   "url": "https://n.news.naver.com/mnews/article/028/0002835688",
+   "cluster": "https://news.naver.com/cluster/c_202612010610_00001305/section/104"
+  },
+  {
+   "section": "생활",
+   "count": 65,
+   "title": "전도연, 韓 배우 최초 골든글로브 후보 여우주연상 후보…\"특별한 순간\"",
+   "press": "한국경제TV",
+   "lede": "영화 '가능한 사랑' 주연 배우 전도연이 미국 영화·방송계의 권위 있는 시상식인 골든글로브에서 한국 배우 최초로 여우주연상 후보로 지명됐다. 전도연은 7일 오후 9시55분(이하 한국시간) 미국 캘리포니아주 로스앤젤레",
+   "url": "https://n.news.naver.com/mnews/article/215/0001275342",
+   "cluster": "https://news.naver.com/cluster/c_202612031010_00000077/section/103"
+  },
+  {
+   "section": "사회",
+   "count": 64,
+   "title": "정부, 2030년까지 공항개발에 16.4조 투자… 인천공항 5단계 확장은 또 '시기 검토'",
+   "press": "머니투데이",
+   "lede": "정부가 2030년까지 5년간 전국 공항 개발에 16조4000억원을 투입한다. 가덕도·대구경북·새만금 등 신공항 건설에 12조8000억원을 배정했다. 반면 인천국제공항 제5활주로와 제3여객터미널을 포함한 5단계 확장사",
+   "url": "https://n.news.naver.com/mnews/article/008/0005451807",
+   "cluster": "https://news.naver.com/cluster/c_202612070040_00000138/section/102"
+  },
+  {
+   "section": "생활",
+   "count": 60,
+   "title": "‘대설’인데 전국에 겨울비…남부지방 천둥 동반 강한 비",
+   "press": "한겨레",
+   "lede": "24절기 중 ‘대설’인 월요일 7일, 전국에 눈 아닌 비가 올 전망이다. 기상청은 이날 “중국 상하이 부근에 있는 저기압이 오늘과 내일 남해상을 지나면서, 이 저기압 전면에서 부는 남동풍을 따라 남쪽의 따뜻하고 습한",
+   "url": "https://n.news.naver.com/mnews/article/028/0002835650",
+   "cluster": "https://news.naver.com/cluster/c_202612031240_00000072/section/103"
+  },
+  {
+   "section": "사회",
+   "count": 59,
+   "title": "염치도, 반성도 없다…올해의 사자성어 ‘무치지치’",
+   "press": "중앙일보",
+   "lede": "올해 한국 사회를 대표하는 사자성어로 대학교수들은 ‘무치지치(無恥之恥·사진)’를 꼽았다. 7일 교수신문은 하영삼 경성대 중국학과 교수가 염치 없는 한국 사회를 빗대 제안한 무치지치가 ‘2026년 올해의 사자성어’로",
+   "url": "https://n.news.naver.com/mnews/article/025/0003570764",
+   "cluster": "https://news.naver.com/cluster/c_202612070850_00000080/section/102"
+  },
+  {
+   "section": "경제",
+   "count": 58,
+   "title": "\"23시간 열린다고 덥석 샀다간 큰코다친다\"…나스닥 야간 거래의 치명적 함정",
+   "press": "파이낸셜뉴스",
+   "lede": "미국 나스닥 등 주요 정규 증권거래소들이 하루 23시간 거래 체제로 전환하면서 '서학개미'의 투자 환경과 국내 증시 수급에 지각변동이 예고되고 있다. 국내 증시가 열려 있는 주간에도 미국 정규 거래소의 통합 시세와",
+   "url": "https://n.news.naver.com/mnews/article/014/0005615014",
+   "cluster": "https://news.naver.com/cluster/c_202612051050_00001125/section/101"
+  },
+  {
+   "section": "사회",
+   "count": 57,
+   "title": "저수지 제방 일부 유실‥한때 150여 명 긴급 대피",
+   "press": "MBC",
+   "lede": "◀ 앵커 ▶ 때아닌 겨울 폭우가 이어지면서 피해가 잇따르고 있는데요. 어제저녁엔 공사 중이던 경북 영덕 회동저수지의 제방 일부가 무너지며, 한때 주민 150여 명이 긴급 대피했습니다. 김기영 기자입니다. ◀ 리포트",
+   "url": "https://n.news.naver.com/mnews/article/214/0001540586",
+   "cluster": "https://news.naver.com/cluster/c_202612071910_00000013/section/102"
+  },
+  {
+   "section": "경제",
+   "count": 49,
+   "title": "CU 연세우유 생크림빵서 식중독균…판매 중단",
+   "press": "조선비즈",
+   "lede": "11월 23일 제조업체 안성 공장에서 황색포도상구균 검출 이후 생산분까지 전량 회수·폐기 초코 등 다른 연세우유 크림빵은 정상 판매 BGF리테일이 운영하는 편의점 CU가 판매하는 디저트 상품 ‘연세우유 우유생크림빵’",
+   "url": "https://n.news.naver.com/mnews/article/366/0001209928",
+   "cluster": "https://news.naver.com/cluster/c_202612071240_00000081/section/101"
+  },
+  {
+   "section": "경제",
+   "count": 48,
+   "title": "한경연 “내년 성장률 3.9%… 반도체 빼면 1.6% 그칠 것”",
+   "press": "문화일보",
+   "lede": "반도체 호황으로 내년 한국경제가 3.9% 성장하지만, 반도체 산업을 제외할 경우엔 성장률이 1.6%에 그칠 것이란 민간 경제연구기관의 전망이 나왔다. 내년 전체 수출도 올해보다 18.6% 증가한 1조4000억 달러(",
+   "url": "https://n.news.naver.com/mnews/article/021/0002838168",
+   "cluster": "https://news.naver.com/cluster/c_202612071010_00000013/section/101"
+  },
+  {
+   "section": "경제",
+   "count": 44,
+   "title": "가짜 증권사 앱에 6억 송금…금감원, 소비자경보 '주의'",
+   "press": "파이낸셜뉴스",
+   "lede": "유명 증권사 임직원을 사칭한 투자 리딩방 운영진의 말을 믿고 약 6억원을 송금한 투자자가 돈을 돌려받지 못하는 피해를 입었다. 가짜 주식거래 앱에는 5억원이 넘는 평가수익이 표시됐지만 출금을 요청하자 결국 앱 접속마",
+   "url": "https://n.news.naver.com/mnews/article/014/0005615279",
+   "cluster": "https://news.naver.com/cluster/c_202612071210_00000025/section/101"
+  },
+  {
+   "section": "사회",
+   "count": 41,
+   "title": "제주도, 내일부터 노동감독…“지게차 사용 사업장 등 점검”",
+   "press": "KBS",
+   "lede": "고용노동부의 노동감독 권한이 일부 지자체로 넘어오면서 제주도가 노동감독에 나섭니다. 제주도는 최근 사망 사고가 잇따른 지게차 등 산업재해 발생 위험이 높은 중장비 사용 사업장을 대상으로 관련법을 준수하는지 점검하고,",
+   "url": "https://n.news.naver.com/mnews/article/056/0012308031",
+   "cluster": "https://news.naver.com/cluster/c_202612071050_00000674/section/102"
+  },
+  {
+   "section": "IT",
+   "count": 37,
+   "title": "NHN클라우드 해킹사고…\"긴급 보안조치 진행\"",
+   "press": "연합뉴스TV",
+   "lede": "국내 클라우드 기업 NHN클라우드에서 해킹사고가 발생했습니다. NHN클라우드는 어제(6일) 공지를 통해 \"당사가 운영 중인 클라우드 서비스에서 외부인의 비인가 접근 및 악성코드 설치에 따른 보안 침해사고가 발생한 것",
+   "url": "https://n.news.naver.com/mnews/article/422/0000933621",
+   "cluster": "https://news.naver.com/cluster/c_202612070530_00000039/section/105"
+  },
+  {
+   "section": "경제",
+   "count": 29,
+   "title": "코오롱티슈진, 재기 계획 불발⋯'인보사' 美 3상 두 번 연속 고배",
+   "press": "아이뉴스24",
+   "lede": "국내 첫 유전자세포치료제로 허가받았다가 시장에서 퇴출된 '인보사'가 두 번째 미국 임상 3상에서도 유효성 입증에 실패했다. 미국 시장 진출을 통해 재기를 노리던 코오롱티슈진의 계획도 차질이 불가피할 전망이다. 8일",
+   "url": "https://n.news.naver.com/mnews/article/031/0001081970",
+   "cluster": "https://news.naver.com/cluster/c_202612071750_00000001/section/101"
+  },
+  {
+   "section": "세계",
+   "count": 29,
+   "title": "빅터 차 \"G20서 미중 정상 北 논의…김정은 발언 전달될것\"",
+   "press": "뉴시스",
+   "lede": "이윤희 특파원 = 도널드 트럼프 미국 대통령과 시진핑 중국 국가주석이 오는 14~15일 미국 플로리다주에서 열리는 주요 20개국(G20) 정상회의를 계기로 북한 문제를 논의할 것이라고 빅터 차 미 전략국제문제연구소(",
+   "url": "https://n.news.naver.com/mnews/article/003/0014368953",
+   "cluster": "https://news.naver.com/cluster/c_202612070120_00000427/section/104"
+  },
+  {
+   "section": "경제",
+   "count": 28,
+   "title": "예매하고 보니 ‘기둥 뷰’… 영화·공연 시야제한석 사전 안내 의무화",
+   "press": "서울신문",
+   "lede": "영화·공연 예매 시 스크린이나 구조물 등으로 시야가 제한되는 좌석은 사전에 안내되도록 의무화된다. 공정거래위원회는 이러한 내용의 ‘전자상거래 등에서의 상품 등의 정보제공에 관한 고시(상품정보제공고시)’ 개정안을 마련",
+   "url": "https://n.news.naver.com/mnews/article/081/0003706556",
+   "cluster": "https://news.naver.com/cluster/c_202612071010_00000007/section/101"
+  },
+  {
+   "section": "IT",
+   "count": 28,
+   "title": "“스마트안경 촬영시 소리나 불빛 나도록”…개인정보위, 이달 가이드라인 마련",
+   "press": "중앙일보",
+   "lede": "송경희 개인정보보호위원회 위원장은 7일 서울 중구 한국프레스센터에서 열린 출입기자단 간담회에서 \"소형 카메라가 달린 스마트글래스(스마트안경)는 주변 사람이 촬영 사실을 알아차리기 어려워 개인정보 침해 우려가 크다\"고",
+   "url": "https://n.news.naver.com/mnews/article/025/0003570687",
+   "cluster": "https://news.naver.com/cluster/c_202612071610_00000006/section/105"
+  },
+  {
+   "section": "경제",
+   "count": 27,
+   "title": "‘벽에 걸린 것까지 떼갔다’…집에 두면 “돈 들어온다” 속설에 때아닌 ‘달력 쟁탈전’",
+   "press": "문화일보",
+   "lede": "2027년 새해를 앞두고 은행권에서 또다시 ‘달력 쟁탈전’이 벌어지고 있다. 은행 달력을 집에 두면 ‘돈이 들어온다’는 속설 때문이다. 영업점 문이 열리기 전부터 줄을 서는 ‘오픈런’이 이어지고, 웃돈 거래까지 이뤄",
+   "url": "https://n.news.naver.com/mnews/article/021/0002838338",
+   "cluster": "https://news.naver.com/cluster/c_202612070620_00000921/section/101"
+  },
+  {
+   "section": "사회",
+   "count": 27,
+   "title": "중학생에 뚫린 부산지하철 전동차 운전실…인터넷서 열쇠 구매",
+   "press": "KBS",
+   "lede": "중학생들이 운행 중인 전동차의 운전실 출입문을 무단으로 연 사건에 사용한 열쇠는 인터넷에서 구매한 것으로 확인됐습니다. 부산 금정경찰서는 철도안전법 위반 혐의를 받는 중학생 3명을 상대로 조사한 결과, 이들이 지난",
+   "url": "https://n.news.naver.com/mnews/article/056/0012308101",
+   "cluster": "https://news.naver.com/cluster/c_202612071100_00000161/section/102"
+  },
+  {
+   "section": "세계",
+   "count": 25,
+   "title": "AI 확산에 美 고용시장 양극화…고연차 구인공고 18% 증가",
+   "press": "아시아경제",
+   "lede": "인공지능(AI) 확산으로 미국 노동시장에서 신입과 경력직 간 양극화가 심화하고 있다. 기업들이 신입사원의 업무를 AI로 대체하는 대신 이를 활용하고 결과물을 검증할 수 있는 숙련 인력 확보에 나서면서다. 6일(현지시",
+   "url": "https://n.news.naver.com/mnews/article/277/0005852593",
+   "cluster": "https://news.naver.com/cluster/c_202612070550_00000001/section/104"
+  },
+  {
+   "section": "세계",
+   "count": 24,
+   "title": "미 CIA국장 “푸틴, 낙관적 전황 보고 받아…러군 70만 명 사망”",
+   "press": "KBS",
+   "lede": "블라디미르 푸틴 러시아 대통령이 우크라이나 전황에 대해 실제보다 낙관적인 보고를 받고 있다고 미국 정보당국이 지적했습니다. 현지 시각 6일 월스트리트저널(WSJ)에 따르면 존 랫클리프 미국 중앙정보국(CIA) 국장은",
+   "url": "https://n.news.naver.com/mnews/article/056/0012307882",
+   "cluster": "https://news.naver.com/cluster/c_202612061520_00000045/section/104"
+  },
+  {
+   "section": "세계",
+   "count": 23,
+   "title": "르펜, 멜로니와 강경 우파·극우 연대 타진…\"EU 함께 개혁하자\"",
+   "press": "연합뉴스",
+   "lede": "내년 양국 선거 앞두고 로마 회동…유럽 우파 결집 본격화하나 \"유럽 쇠퇴, 불가피한 일 아냐…지중해 3국 손잡고 근본적으로 바꾸자\" 현윤경 특파원 = 이탈리아 전후 최장수 정부 기록을 써 내려가고 있는 조르자 멜로니",
+   "url": "https://n.news.naver.com/mnews/article/001/0016483068",
+   "cluster": "https://news.naver.com/cluster/c_202612070400_00000161/section/104"
+  },
+  {
+   "section": "경제",
+   "count": 22,
+   "title": "올해 서울 주택매수 48.2%가 ‘생애 첫 집’…역대 최대 비중",
+   "press": "동아일보",
+   "lede": "올해 서울에서 매매된 집합건물(아파트, 빌라, 오피스텔) 등 중 생애 최초로 매수자의 비중이 역대 최대로 나타났다. 특히 노원구의 경우 3건 중 2건이 생애 첫 매수로, 중저가 지역에서 무주택자의 매수세가 높았던 것",
+   "url": "https://n.news.naver.com/mnews/article/020/0003767957",
+   "cluster": "https://news.naver.com/cluster/c_202612070750_00000011/section/101"
+  },
+  {
+   "section": "세계",
+   "count": 22,
+   "title": "트럼프 \"미군 뺀다\" vs 민주 \"전쟁 돈줄 죈다\"…셧다운 벼랑끝 대치(종합)",
+   "press": "뉴스1",
+   "lede": "강민경 기자 이훈철 특파원 = 미 연방정부 셧다운(업무 일시 정지) 시한을 나흘 앞두고 도널드 트럼프 대통령과 민주당이 벼랑끝 대치를 벌이고 있다. 트럼프 대통령은 '해외 주둔 미군 철수'라는 초강수를 꺼냈다. 민주",
+   "url": "https://n.news.naver.com/mnews/article/421/0009331772",
+   "cluster": "https://news.naver.com/cluster/c_202612080440_00000001/section/104"
+  },
+  {
+   "section": "사회",
+   "count": 21,
+   "title": "선전·홍콩 간 오세훈 \"서울 달빛야장 확대\"",
+   "press": "매일경제",
+   "lede": "서울시가 퇴근 후 골목상권에서 식사와 문화를 즐길 수 있는 '서울달빛야장'을 2028년까지 25곳으로 확대할 예정이다. 특히 골목의 역사·보행 여건 등을 고려해 점포별 특색을 살린 상권 운영방식을 검토한다. 해외를",
+   "url": "https://n.news.naver.com/mnews/article/009/0005774525",
+   "cluster": "https://news.naver.com/cluster/c_202612070610_00000021/section/102"
+  },
+  {
+   "section": "IT",
+   "count": 17,
+   "title": "\"AI서비스까지 시간, 60% 단축\" LG U+, AWS 리인벤트서 성과 공개",
+   "press": "머니투데이",
+   "lede": "LG유플러스는 지난 3일(현지시간) 미국 라스베이거스에서 열린 'AWS 리인벤트 2026'(AWS re:Invent 2026)에 참석, AI(인공지능) 개발부터 실제 서비스 운영까지 전 과정의 효율화 기술을 소개했다",
+   "url": "https://n.news.naver.com/mnews/article/008/0005451504",
+   "cluster": "https://news.naver.com/cluster/c_202612070910_00000008/section/105"
+  },
+  {
+   "section": "IT",
+   "count": 16,
+   "title": "양자내성암호 전환 4년 앞당겨…지금 사는 장비, 암호 바꿀 수 있나",
+   "press": "아시아경제",
+   "lede": "정부가 국가기밀을 다루거나 주요 기반시설을 운영하는 시스템의 양자내성암호(PQC) 전환 목표를 2035년에서 2031년으로 앞당겼다. 이에 맞춰 공공기관과 금융회사가 새 장비를 구매할 때 PQC를 지원하는지, 들여온",
+   "url": "https://n.news.naver.com/mnews/article/277/0005853152",
+   "cluster": "https://news.naver.com/cluster/c_202612070900_00000112/section/105"
+  },
+  {
+   "section": "생활",
+   "count": 16,
+   "title": "2026 소설 강세 뚜렷…2026 1위는 앤디 위어의 ‘프로젝트 헤일메리’",
+   "press": "서울신문",
+   "lede": "앤디 위어의 과학소설(SF) ‘프로젝트 헤일메리’가 올해 베스트셀러 1위를 차지하는 등 2026년 대한민국 출판 시장에 ‘소설’ 강세가 뚜렷하게 나타났다. 교보문고가 7일 발표한 ‘2026년 종합 베스트셀러 및 도서",
+   "url": "https://n.news.naver.com/mnews/article/081/0003706659",
+   "cluster": "https://news.naver.com/cluster/c_202612071050_00001581/section/103"
+  },
+  {
+   "section": "IT",
+   "count": 11,
+   "title": "KISA, 건설 현장 특화 지능형 CCTV 성능평가 기준 만든다",
+   "press": "뉴스1",
+   "lede": "한국인터넷진흥원(KISA)이 지능형 CCTV의 건설 현장 특화 성능 평가 지표를 개발하기 위해 국토안전관리원, 서울특별시와 손잡았다. 7일 한국인터넷진흥원은 건설 현장에서 사용되는 지능형 CCTV의 성능향상을 위해",
+   "url": "https://n.news.naver.com/mnews/article/421/0009330891",
+   "cluster": "https://news.naver.com/cluster/c_202612071510_00000006/section/105"
+  },
+  {
+   "section": "IT",
+   "count": 10,
+   "title": "AI 에이전트, 기업 셈법은 경계 아니면 연계",
+   "press": "중앙일보",
+   "lede": "인공지능(AI) 비서들에게 문을 열어줄 것인가, 닫을 것인가. 이용자 대신 쇼핑·예약 등 각종 업무를 처리하는 AI 에이전트(비서)를 두고 업계의 셈법이 복잡해지고 있다. 스타트업 ‘피클’이 포문을 연 데 이어 메타",
+   "url": "https://n.news.naver.com/mnews/article/025/0003570506",
+   "cluster": "https://news.naver.com/cluster/c_202612031730_00001024/section/105"
+  },
+  {
+   "section": "사회",
+   "count": 9,
+   "title": "풀려난 지 13분 만에 또 전화…접근금지에도 아내에 463차례 연락한 남편",
+   "press": "머니투데이",
+   "lede": "아내의 외도를 의심해 폭행하고 법원의 접근금지 명령에도 수백 차례 연락한 40대 남성이 항소심에서 실형을 선고받았다. 7일 뉴스1에 따르면 춘천지법 제1-2형사부(부장판사 우관제)는 가정폭력범죄의 처벌 등에 관한 특",
+   "url": "https://n.news.naver.com/mnews/article/008/0005451440",
+   "cluster": "https://news.naver.com/cluster/c_202612070010_00000097/section/102"
+  },
+  {
+   "section": "생활",
+   "count": 8,
+   "title": "“있지만 못 쓰는 신약”…애타는 췌장암 환자들, 결국 韓 뜬다",
+   "press": "중앙일보",
+   "lede": "“저희가 바라는 건 기적이 아니라 이미 세상에 나온 치료를 제때 받을 수 있는 기회입니다.” 김은경 근로복지공단 안산병원 경기남부근로자건강센터장이 최근 국회 보건복지위 소속 국회의원 24명 전원에게 보낸 편지의 일부",
+   "url": "https://n.news.naver.com/mnews/article/025/0003570840",
+   "cluster": "https://news.naver.com/cluster/c_202612071140_00000934/section/103"
+  },
+  {
+   "section": "생활",
+   "count": 8,
+   "title": "대전일보 오늘의 운세 양력 12월 8일, 음력 10월 30일",
+   "press": "대전일보",
+   "lede": "子 쥐띠 36년생 친구들과 어울리는 것이 좋다. 48년생 자신감이 모든 것을 해결한다. 60년생 상대방의 의견에 따르는 게 상책이다. 72년생 의욕은 넘쳐도 독단은 금물이다. 84년생 오후에 이성 친구 만난다. 96",
+   "url": "https://n.news.naver.com/mnews/article/656/0000194789",
+   "cluster": "https://news.naver.com/cluster/c_202612020610_00000152/section/103"
+  },
+  {
+   "section": "IT",
+   "count": 7,
+   "title": "뉴욕 쇼핑거리에 등장한 휴머노이드…일상으로 들어온 로봇",
+   "press": "전자신문",
+   "lede": "미국 뉴욕 맨해튼 대표 쇼핑 지역인 소호에 휴머노이드 로봇 전문 전시장이 등장했다. 휴머노이드 로봇이 일반 소비자가 오가는 도심 상권에 들어선 것으로, 대중화를 위한 행보로 풀이된다. 4일(현지시간) 소호에 위치한",
+   "url": "https://n.news.naver.com/mnews/article/030/0003494147",
+   "cluster": "https://news.naver.com/cluster/c_202612071330_00000001/section/105"
+  },
+  {
+   "section": "IT",
+   "count": 7,
+   "title": "AI가 앱 대신 일하는 시대…애플 '에이전트 앱스토어' 검토",
+   "press": "뉴스1",
+   "lede": "인공지능(AI)이 이용자를 대신해 검색과 쇼핑, 예약 등 다양한 업무를 수행하는 AI 에이전트로 진화하면서 스마트폰 생태계에도 변화가 예고되고 있다. 아이폰과 앱스토어를 중심으로 모바일 생태계를 구축해 온 애플도 A",
+   "url": "https://n.news.naver.com/mnews/article/421/0009330609",
+   "cluster": "https://news.naver.com/cluster/c_202612071300_00000673/section/105"
+  },
+  {
+   "section": "생활",
+   "count": 6,
+   "title": "12월 7일 월요일[오늘의 별자리 운세]",
+   "press": "조선비즈",
+   "lede": "당신의 수호성이 속삭이는 오늘의 별자리 운세와 함께, 빛나는 하루를 위한 우주의 이정표를 찾아보세요. ♑️ 염소자리 (12.22 ~ 1.19): 오래도록 마음에 걸렸던 문제가 해결의 실마리를",
+   "url": "https://n.news.naver.com/mnews/article/366/0001209740",
+   "cluster": "https://news.naver.com/cluster/c_202611262310_00002372/section/103"
+  }
+ ],
+ "popular": [
+  {
+   "title": "테슬라·스페이스X, 기업가치 이견에 합병협상 전격 중단",
+   "url": "https://n.news.naver.com/article/293/0000094397",
+   "presses": [
+    "블로터 1위",
+    "지디넷코리아 1위",
+    "머니투데이 2위",
+    "전자신문 3위",
+    "조선비즈 3위",
+    "아이뉴스24 4위",
+    "SBS Biz 4위"
+   ]
+  },
+  {
+   "title": "李대통령, 김민석·정청래와 약 6시간 만찬…\"당내 갈등 해소 역할\"",
+   "url": "https://n.news.naver.com/article/014/0005615654",
+   "presses": [
+    "파이낸셜뉴스 2위",
+    "머니투데이 5위",
+    "서울경제 5위",
+    "조선비즈 5위"
+   ]
+  },
+  {
+   "title": "\"이혼만 해줘\" 딴살림 차린 남편…집값 3억 오르자 '돌변' [이러쿵저러쿵]",
+   "url": "https://n.news.naver.com/article/015/0005363031",
+   "presses": [
+    "한국경제 1위",
+    "헤럴드경제 1위"
+   ]
+  },
+  {
+   "title": "코스피 9000서 5000으로 빠질때…눈치 빠른 개미들 '33조', 어디로 향했나 봤더니",
+   "url": "https://n.news.naver.com/article/030/0003494128",
+   "presses": [
+    "전자신문 1위",
+    "디지털데일리 2위"
+   ]
+  },
+  {
+   "title": "한준호 측, 조종사 시험 합격 논란에 “최종 아닌 필기 합격”… 기록은 폐기",
+   "url": "https://n.news.naver.com/article/366/0001210014",
+   "presses": [
+    "조선비즈 1위",
+    "파이낸셜뉴스 3위"
+   ]
+  },
+  {
+   "title": "“67만전자·470만닉스 전망 접었다”…노무라, 반년 만에 목표가 하향",
+   "url": "https://n.news.naver.com/article/138/0002251234",
+   "presses": [
+    "디지털데일리 1위",
+    "이데일리 3위"
+   ]
+  },
+  {
+   "title": "\"버는 돈이요? 한 달에 모으는 돈만 820만원이에요\"…고수익 찾아 호주로 가는 日여성들",
+   "url": "https://n.news.naver.com/article/277/0005853134",
+   "presses": [
+    "아시아경제 3위",
+    "매일경제 4위"
+   ]
+  },
+  {
+   "title": "'20일 만에 600%' 속아 6억 눈물…가짜 증권사 앱 주의보",
+   "url": "https://n.news.naver.com/article/374/0000548022",
+   "presses": [
+    "SBS Biz 3위",
+    "헤럴드경제 5위"
+   ]
+  },
+  {
+   "title": "\"28억→450억\"...서장훈, IMF때 낙찰 받은 '양재동 빌딩' 팔리면 순수익만 280억?",
+   "url": "https://n.news.naver.com/article/014/0005615352",
+   "presses": [
+    "파이낸셜뉴스 4위",
+    "이데일리 4위"
+   ]
+  },
+  {
+   "title": "서동주 '반토막' 한탄에…존 리 \"주가 떨어져서 얼마나 좋냐\"",
+   "url": "https://n.news.naver.com/article/015/0005362882",
+   "presses": [
+    "한국경제 4위",
+    "이데일리 5위"
+   ]
+  },
+  {
+   "title": "소년원 송치 의혹에 은퇴 선언했던 조진웅…불의 참지 못하는 형사로 TV 복귀",
+   "url": "https://n.news.naver.com/article/014/0005615484",
+   "presses": [
+    "파이낸셜뉴스 1위"
+   ]
+  },
+  {
+   "title": "서학개미 또 비명 터지나…'젠슨 황 또 짐 싼다' 베팅 절반 육박",
+   "url": "https://n.news.naver.com/article/018/0006421605",
+   "presses": [
+    "이데일리 1위"
+   ]
+  }
+ ]
+}

@@ -161,7 +161,8 @@ def build(d, out_root=None):
             hp = Path(tmp) / f"{name}.html"
             hp.write_text(page, encoding="utf-8")
             jobs.append({"html": str(hp), "w": W, "h": h, "out": str(dst)})
-        r = subprocess.run(["node", "-e", _RENDER_JS, json.dumps(jobs)], capture_output=True, text=True, cwd=str(ROOT))   # node -e 는 cwd 에서 playwright 를 찾는다 — 임시 폴더엔 node_modules 가 없다(CI selftest 12/07)
+        # node -e 는 require 를 cwd 에서 찾는다 — 저장소 밑에서 돌려야 CI(저장소에 npm install)도 playwright 를 찾는다(12/08 selftest 빨간불)
+        r = subprocess.run(["node", "-e", _RENDER_JS, json.dumps(jobs)], capture_output=True, text=True, cwd=ROOT)
     if r.returncode != 0:
         raise RecapError(f"렌더링 실패:\n{r.stderr[-1500:]}")
     report = json.loads(r.stdout.strip().splitlines()[-1])

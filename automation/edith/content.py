@@ -655,7 +655,7 @@ CARD_REPEAT_FROM = "2026-12-02"   # PR #240 — 머지가 12/01 로 늦어 11/28
 # 2026-12-06 14:10 휴대폰 화면 점검(장부 #7 '카드뉴스도 중복 없는지') — 12/06 호 H PICK 장이 제목 '미국 장 23시간' 바로 밑에 큰 숫자 '23시간'을
 # 또 보여 줬다(12/05 '코스피 5% 급락' + '-5.01%', 12/04 '비트코인 14% 급락' + '14%'도 같은 꼴 — 11/17~12/06 소식 장 약 24장).
 # 큰 숫자 칸은 제목에 없는 두 번째 사실을 보여 줄 자리다. 이 날짜 호부터 소식 장 큰 숫자(number)의 숫자가 같은 장 제목(headline)에도 있으면 빌드가 막는다.
-NUMBER_TITLE_FROM = "2026-12-07"
+NUMBER_TITLE_FROM = "2026-12-09"   # PR #249→#245 — 머지가 늦어 12/07·12/08 호는 이 규칙 없이 나갔다(12/08 호 6억원)
 _NUM_TOKEN = re.compile(r"\d[\d,]*(?:\.\d+)?(?:[만억조천]\d*)?")
 
 
@@ -790,7 +790,7 @@ def format3_notes(data):
             out.append(f"표지 타겟 한 줄 '{tg}' {len(tg)}자 — {COVER_TARGET_MAX}자 안으로")
     from .cards import deep_repeat_numbers
     rep = deep_repeat_numbers(data)
-    if rep:   # 12/08 호~ 심층 장이 H PICK 장 숫자를 되풀이하지 않게(운영자 피드백 장부 #7) — 그 상자는 그리지 않는다
+    if rep:   # 12/09 호~ 심층 장이 H PICK 장 숫자를 되풀이하지 않게(운영자 피드백 장부 #7) — 그 상자는 그리지 않는다
         left = len((data.get("big_issue") or {}).get("numbers") or []) - len(rep)
         out.append(f"심층 장(04) 숫자 상자 [{'·'.join(rep)}] — H PICK 장(03)에 이미 있어 빠져요"
                    f"{' — 상자 줄 없이 나가요' if left <= 0 else f' — {left}칸만 남아요'}. H PICK 장에 없는 숫자(배경·비교·지난해)를 "
