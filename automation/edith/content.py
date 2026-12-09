@@ -652,8 +652,32 @@ def _icon_problems(it, data, date_str, where):
 CARD_REPEAT_FROM = "2026-12-02"   # PR #240 — 머지가 12/01 로 늦어 11/28~12/01 호는 이 규칙 없이 나갔다
 
 
+# 2026-12-06 14:10 휴대폰 화면 점검(장부 #7 '카드뉴스도 중복 없는지') — 12/06 호 H PICK 장이 제목 '미국 장 23시간' 바로 밑에 큰 숫자 '23시간'을
+# 또 보여 줬다(12/05 '코스피 5% 급락' + '-5.01%', 12/04 '비트코인 14% 급락' + '14%'도 같은 꼴 — 11/17~12/06 소식 장 약 24장).
+# 큰 숫자 칸은 제목에 없는 두 번째 사실을 보여 줄 자리다. 이 날짜 호부터 소식 장 큰 숫자(number)의 숫자가 같은 장 제목(headline)에도 있으면 빌드가 막는다.
+NUMBER_TITLE_FROM = "2026-12-10"   # PR #249→#245 — 머지가 늦어 12/07~12/09 호는 이 규칙 없이 나갔다(12/08 호 6억원)
+_NUM_TOKEN = re.compile(r"\d[\d,]*(?:\.\d+)?(?:[만억조천]\d*)?")
+
+
+def _num_tokens(text):
+    """'-5.01%' → {'5'}, '1만5000P' → {'1만5000'}, '23시간' → {'23'} — 쉼표·소수점 아래는 뺀다(5.01% 와 '5%'는 같은 숫자로 읽힌다)."""
+    out = set()
+    for t in _NUM_TOKEN.findall(str(text or "").replace("==", "")):
+        t = t.replace(",", "")
+        out.add(re.sub(r"\.\d+", "", t))
+    return out
+
+
+def card_number_in_title(it):
+    """소식 장 큰 숫자가 같은 장 제목에도 있으면 그 숫자 — 없으면 None. compare 장(이전→이후)은 묻지 않는다."""
+    if it.get("compare"):
+        return None
+    hit = _num_tokens(it.get("number")) & _num_tokens(it.get("headline"))
+    return sorted(hit)[0] if hit else None
+
+
 def card_repeat_problems(data, date_str):
-    """카드 묶음 안 되풀이 — 11/28~ 표지 제목 = H PICK 장 제목, '5가지 한눈에' 같은 아이콘 두 줄을 막는다."""
+    """카드 묶음 안 되풀이 — 11/28~ 표지 제목 = H PICK 장 제목, '5가지 한눈에' 같은 아이콘 두 줄, 12/07~ 큰 숫자 = 제목 숫자를 막는다."""
     if date_str < CARD_REPEAT_FROM or data.get("rewind") or (data.get("cards") or {}).get("dive"):
         return []
     from .newsletter import _same_words
@@ -668,6 +692,14 @@ def card_repeat_problems(data, date_str):
         rows = ", ".join(f"{x}({'·'.join(str(i) for i, f in enumerate(firsts, 1) if f == x)}번)" for x in dup)
         out.append(f"cards.issues[].icons: 첫 아이콘이 겹친다 {rows} — '5가지 한눈에' 줄 아이콘이 같아 보인다. "
                    "겹치는 장의 icons 순서를 바꾸거나 다른 아이콘을 첫째로(assets/icons3d/index.json)")
+    if date_str >= NUMBER_TITLE_FROM:
+        for i, it in enumerate(issues, 1):
+            n = card_number_in_title(it)
+            if n:
+                hint = " — H PICK 은 big_issue.numbers 의 다른 숫자(예: 시작 시각·곳 수)를" if i == 1 else ""
+                out.append(f"cards.issues[{i}]: 큰 숫자와 제목에 같은 숫자 {n}(number '{it.get('number')}' · headline '{plain(it.get('headline'))}') — 같은 장에 같은 숫자가 두 번 읽힌다"
+                           f"(12/06 H PICK '미국 장 23시간' + '23시간'). 제목에서 숫자를 빼 훅·각도로 쓰거나, 큰 숫자를 제목에 없는 사실로 바꾼다{hint}"
+                           "(number_label 도 맞춰서 — 운영자 피드백 장부 #7)")
     return out
 
 
@@ -756,6 +788,13 @@ def format3_notes(data):
             out.append("표지 타겟 한 줄(cards.cover.target)이 없어요 — '누가 겪는 일인지 + 고민·상황'(예 '주담대 있는 직장인이라면')을 제목 위에(RUNBOOK '표지 3대장')")
         elif len(tg) > COVER_TARGET_MAX:
             out.append(f"표지 타겟 한 줄 '{tg}' {len(tg)}자 — {COVER_TARGET_MAX}자 안으로")
+    from .cards import deep_repeat_numbers
+    rep = deep_repeat_numbers(data)
+    if rep:   # 12/09 호~ 심층 장이 H PICK 장 숫자를 되풀이하지 않게(운영자 피드백 장부 #7) — 그 상자는 그리지 않는다
+        left = len((data.get("big_issue") or {}).get("numbers") or []) - len(rep)
+        out.append(f"심층 장(04) 숫자 상자 [{'·'.join(rep)}] — H PICK 장(03)에 이미 있어 빠져요"
+                   f"{' — 상자 줄 없이 나가요' if left <= 0 else f' — {left}칸만 남아요'}. H PICK 장에 없는 숫자(배경·비교·지난해)를 "
+                   "big_issue.numbers 에 넣거나 cards.deep.chart 로 바꾸세요(출처 2곳)")
     bt = plain(str((data.get("big_issue") or {}).get("title") or ""))
     if len(bt) > PICK_TITLE_MAX:   # 12/02 첫 호 49자 — 메일 H PICK 제목이 휴대폰에서 3줄로 늘어졌다
         out.append(f"H PICK 제목(big_issue.title)이 {len(bt)}자 — 메일 휴대폰 화면에서 3줄이 돼요. {PICK_TITLE_MAX}자 안(두 줄)으로 줄이세요: '{bt[:40]}…'")

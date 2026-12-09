@@ -1669,6 +1669,36 @@ def v5_chart(ch):
             f'<div style="margin-top:10px;font-weight:600;font-size:22px;color:rgba(255,255,255,.45);">0부터 그린 막대 · 자료 {(plain(ch.get("source") or ""))}</div>')
 
 
+# 2026-12-03 14:10 휴대폰 화면 점검(운영자 피드백 장부 #7 '중복') — 04 심층 장 숫자 상자가 바로 앞 03 H PICK 장 숫자를 그대로 되풀이했다
+# (12/02 호 '5만5000원·1만5000P·1000P' 세 칸 모두, 12/03 호 '96세·5캔' 두 칸 모두 — H PICK 큰 숫자·요점에 이미 있음). 이 날짜 호부터
+# H PICK 장에 이미 나온 숫자 상자는 그리지 않는다(다 빠지면 상자 줄 없이 — 맨 아래 '앞으로'(DEEP_NEXT_FROM)는 그대로). 빌드 경고(format3_notes)가 다른 숫자·그래프를 권한다.
+DEEP_NUM_DEDUPE_FROM = "2026-12-10"   # 12/03 PR #245 — 머지가 12/04~12/09 제작 뒤라 밀림(12/07 호도 '200억 원'이 03·04 장에 두 번)
+
+
+def _pick_card_text(it):
+    """H PICK 장(v5_d2)에 실제로 그려지는 글 — 큰 숫자·설명(_v5_hero 첫 값)·제목·요점. 둘째 지표·compare.from 은 그 장에 안 그려져 넣지 않는다."""
+    val, label, _ = _v5_hero(it)
+    parts = [val, label, it.get("headline"), *(_v5_points(it))]
+    return re.sub(r"[\s\u2060]+", "", plain(" ".join(str(x) for x in parts if x)))
+
+
+def deep_repeat_numbers(d):
+    """심층 장 숫자 상자(big_issue.numbers) 중 H PICK 장에 이미 보이는 값 — 12/09 호~ 그리지 않는다.
+    값 전체가 같을 때만(앞이 숫자·소수점·쉼표면 다른 값 — '1500원' 안의 '500원', '15%' 안의 '5%' 는 겹침이 아니다)."""
+    if str(d.get("date", ""))[:10] < DEEP_NUM_DEDUPE_FROM or (d.get("cards") or {}).get("deep", {}).get("chart"):
+        return []
+    issues = d.get("card_issues") or []
+    if not issues:
+        return []
+    seen = _pick_card_text(issues[0])
+    out = []
+    for n in (d.get("big_issue") or {}).get("numbers") or []:
+        v = re.sub(r"[\s\u2060]+", "", plain(str(n.get("value") or "")))
+        if v and re.search(rf"(?<![\d.,]){re.escape(v)}(?![\d])", seen):
+            out.append(str(n["value"]))
+    return out
+
+
 DEEP_NEXT_FROM = "2026-12-05"   # 12/04 14:10 화면 점검 — 12/03·04 심층 장 아래 약 30% 빈칸(장부 #5) → '앞으로' 한 줄
 
 
@@ -1720,6 +1750,7 @@ def deep_points_without_next(d, points):
 def v5_deep(d):
     """04 심층 — 검정 바탕: 꼬리표 + 강조 제목 + 요점(번호) + 그래프(있으면) 또는 숫자 상자 + 출처."""
     deep, big = d["cards"]["deep"], d["big_issue"]
+    rep = set(deep_repeat_numbers(d))
     nxt_html = "" if deep.get("chart") else _v5_next(d)
     points = deep_points_without_next(d, list(deep["points"])) if nxt_html else deep["points"]
     pts = "".join(
@@ -1730,7 +1761,7 @@ def v5_deep(d):
     if deep.get("chart"):
         lower = v5_chart(deep["chart"])
     else:
-        nums = big.get("numbers") or []
+        nums = [n for n in big.get("numbers") or [] if str(n["value"]) not in rep]
         # 세 칸 숫자를 같은 크기로(12/02 첫 호 — '1000P' 만 커서 들쭉날쭉) — 가장 긴 값에 맞춘다
         num_px = min((_fit(n["value"], 84, 860 // max(len(nums), 1), 40) for n in nums), default=84)
         same = str(d.get("date", ""))[:10] >= "2026-12-03"   # 12/02 호(기록)는 칸마다 따로 맞춘 그대로
@@ -1738,7 +1769,7 @@ def v5_deep(d):
             f'<div style="border-top:3px solid {ACC if i == 0 else "rgba(255,255,255,.35)"};padding-top:20px;min-width:0;">'
             f'<div style="font-weight:900;font-size:{fs(num_px if same else _fit(n["value"], 84, 860 // max(len(nums), 1), 40))};color:#FFFFFF;letter-spacing:-0.04em;white-space:nowrap;">{esc(n["value"])}</div>'
             f'<div style="font-weight:600;font-size:{fs(28)};line-height:1.35;color:rgba(255,255,255,.7);margin-top:10px;">{(plain(n["label"]))}</div></div>'
-            for i, n in enumerate(nums)) + "</div>")
+            for i, n in enumerate(nums)) + "</div>") if nums else ""
     first = d["card_issues"][0]
     kick = f"01 · {deep.get('ask') or '한 걸음 더'}"
     return f"""<section class="card v5" style="background:{INK};">
@@ -1747,7 +1778,7 @@ def v5_deep(d):
   {_v5_kicker(kick)}
   <div style="margin-top:28px;">{_v5_marked(deep["headline"], 100, dark=True, color="#FFFFFF")}</div>
   <div style="margin-top:{fs(44)};border-top:2px solid rgba(255,255,255,.45);">{pts}</div>
-  <div style="margin-top:{fs(64)};">{lower}</div>
+  {f'<div style="margin-top:{fs(64)};">{lower}</div>' if lower else ""}
   {nxt_html}
 </div>
 <div class="a" style="left:{V5_M}px;bottom:52px;font-weight:600;font-size:24px;color:rgba(255,255,255,.5);">{esc(_v5_sources(d, first))}</div>
