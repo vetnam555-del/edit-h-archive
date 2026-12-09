@@ -13,7 +13,7 @@ spec.json (경로는 spec 폴더 기준):
 {
   "tag": "SECURITY ISSUE", "title1": "페이코 606만 명,", "title2": "내 정보도 털렸을까.", "source": "동아일보·한겨레·파이낸셜뉴스",
   "music": "...m4a", "music_ss": 1.7,
-  "cuts": [{"img": "src/s3.jpg", "sec": 4.6, "y": 0.4, "zoom": [1.0, 1.12]}, …],     # 창 안 그림(차례대로)
+  "cuts": [{"img": "src/s3.jpg", "sec": 4.6, "y": 0.4, "zoom": [1.0, 1.12], "badge": "AI 생성 이미지"}, …],  # 창 안 그림(차례대로) · badge 는 창 오른쪽 아래 작은 표시
   "subs": [{"sec": 2.4, "text": "혹시 휴대폰에 <b>페이코</b> 깔려 있나요?"}, …],       # 자막(차례대로, cuts 합과 같은 길이)
   "end": {"kicker": "…", "big": "…", "small": "…"}, "end_sec": 2.8
 }
@@ -68,6 +68,10 @@ def build(spec, base, out):
                                f"<div style='margin-top:44px;border-top:2px solid #fff;padding-top:26px;font-weight:800;font-size:34px;line-height:1.45'>"
                                f"매일 아침 8시, 꼭 알아야 할 10가지<br><span style='color:#8E8A82;font-size:27px;font-weight:600'>프로필 링크에서 무료 구독</span></div></div>",
                          "#000"), 1920, tmp / "end.png"))
+    badges = sorted({c['badge'] for c in spec['cuts'] if c.get('badge')})   # 창 왼쪽 아래 작은 표시('AI 생성 이미지'·'자료 사진' — 오른쪽은 인스타 버튼에 가린다)
+    for k, b in enumerate(badges):
+        jobs.append((nc.page(60, f"<div style='position:absolute;left:64px;bottom:12px;background:rgba(0,0,0,.62);color:#E8E4DC;"
+                                 f"font-weight:700;font-size:22px;padding:5px 12px;border-radius:6px'>{b}</div>"), 60, tmp / f'badge{k}.png'))
     nc.render(jobs, tmp)
 
     # 1) 창 영상: 그림마다 천천히 확대(1080×WIN_H)
@@ -100,7 +104,15 @@ def build(spec, base, out):
         filt += f";[b{i}][{i + 2}:v]overlay=0:{SUB_Y}:enable='between(t,{t:.3f},{t1 - 0.001:.3f})'[b{i + 1}]"
         t = t1
     n = len(spec["subs"])
-    filt += f";[b{n}]format=yuv420p,fps=30[vo]"
+    last, k_in, t = f"b{n}", n + 2, 0.0
+    for i, c in enumerate(spec["cuts"]):
+        t1 = t + float(c["sec"])
+        if c.get("badge"):
+            ins += ["-i", str(tmp / f"badge{badges.index(c['badge'])}.png")]
+            filt += f";[{last}][{k_in}:v]overlay=0:{WIN_Y + WIN_H - 60}:enable='between(t,{t:.3f},{t1 - 0.001:.3f})'[g{i}]"
+            last, k_in = f"g{i}", k_in + 1
+        t = t1
+    filt += f";[{last}]format=yuv420p,fps=30[vo]"
     body = tmp / "body.mp4"
     nc.ff(*ins, "-filter_complex", filt, "-map", "[vo]", "-t", f"{total}", "-c:v", "libx264", "-preset", "medium", "-crf", "17", str(body))
 
