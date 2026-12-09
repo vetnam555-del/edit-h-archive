@@ -88,6 +88,8 @@ def build(spec, base, out):
     total = dur(silent)
     reel = out / "news_reel.mp4"
     m = base / spec["music"]
+    if dur(m) - float(spec.get("music_ss", 0)) < total:   # 12/09 — 6초짜리 곡을 써서 4.3초 뒤 소리가 끊긴 일
+        raise SystemExit(f"음악이 영상보다 짧다: {m.name} {dur(m):.1f}초(시작 {spec.get('music_ss', 0)}) < 영상 {total:.1f}초 — assets/music 의 75초 곡을 쓴다")
     nc.ff("-i", str(silent), "-ss", str(spec.get("music_ss", 0)), "-i", str(m),
           "-filter_complex", f"[1:a]atrim=0:{total},asetpts=PTS-STARTPTS,afade=t=out:st={total - 1.2}:d=1.2,"
                              f"loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[a]",
@@ -100,5 +102,9 @@ if __name__ == "__main__":
     spec = json.loads(sp.read_text(encoding="utf-8"))
     out = Path(sys.argv[2])
     reel, d = build(spec, sp.parent, out)
+    st = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=duration", "-of", "csv=p=0", str(reel)],
+                        capture_output=True, text=True).stdout.strip()
+    if not st or abs(float(st) - d) > 0.3:
+        raise SystemExit(f"소리 길이 {st or 0}초가 영상 {d:.1f}초와 다르다 — 음악·자막을 다시 본다")
     pv = nc.previews(reel, d, out, spec.get("phone_ui"))
     print(f"✓ {reel} {d:.1f}초 · 미리보기 {pv}")

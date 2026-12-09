@@ -112,8 +112,11 @@ def build(spec, base, out):
     silent = tmp / "silent.mp4"
     nc.ff("-f", "concat", "-safe", "0", "-i", str(lst2), "-c", "copy", str(silent))
     whole = dur(silent)
+    music = base / spec["music"]
+    if dur(music) - float(spec.get("music_ss", 0)) < whole:   # 12/09 — 6초짜리 곡을 써서 4.3초 뒤 소리가 끊긴 일
+        raise SystemExit(f"음악이 영상보다 짧다: {music.name} {dur(music):.1f}초(시작 {spec.get('music_ss', 0)}) < 영상 {whole:.1f}초 — assets/music 의 75초 곡을 쓴다")
     reel = out / "news_reel.mp4"
-    nc.ff("-i", str(silent), "-ss", str(spec.get("music_ss", 0)), "-i", str(base / spec["music"]),
+    nc.ff("-i", str(silent), "-ss", str(spec.get("music_ss", 0)), "-i", str(music),
           "-filter_complex", f"[1:a]atrim=0:{whole},asetpts=PTS-STARTPTS,afade=t=out:st={whole - 1.5}:d=1.5,"
                              f"loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[a]",
           "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-t", f"{whole}", str(reel))
@@ -127,5 +130,9 @@ if __name__ == "__main__":
     reel, d, win_len, sub_len = build(spec, sp.parent, out)
     if abs(win_len - sub_len) > 0.2:
         print(f"! 창 길이 {win_len:.1f}초와 자막 길이 {sub_len:.1f}초가 다르다 — cuts·subs 의 sec 합을 맞춘다")
+    st = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=duration", "-of", "csv=p=0", str(reel)],
+                        capture_output=True, text=True).stdout.strip()
+    if not st or abs(float(st) - d) > 0.3:
+        raise SystemExit(f"소리 길이 {st or 0}초가 영상 {d:.1f}초와 다르다 — 음악·자막을 다시 본다")
     pv = nc.previews(reel, d, out, spec.get("phone_ui"))
     print(f"✓ {reel} {d:.1f}초 · 미리보기 {pv}")

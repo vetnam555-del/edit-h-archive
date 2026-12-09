@@ -3,8 +3,8 @@
  "title1": "페이코 606만 명,",
  "title2": "내 정보도 털렸을까.",
  "source": "동아일보 · 한겨레 · 파이낸셜뉴스(12.8) · 이미지 AI 생성",
- "music": "../../automation/pilots/ai_reel/2026-10-31/stems/m1_chase.m4a",
- "music_ss": 1.7,
+ "music": "../../assets/music/ambient_corporate.m4a",
+ "music_ss": 0,
  "cuts": [
   {
    "img": "src/s3.jpg",
@@ -238,5 +238,6 @@
   "small": "피해 회원에겐 8일부터 유출 항목을 문자로 안내 중이에요."
  },
  "end_sec": 2.8,
- "phone_ui": null
+ "phone_ui": null,
+ "music_credit": "음악 · Ambient Corporate — WinnieTheMoog (CC BY 4.0, Wikimedia Commons)"
 }
