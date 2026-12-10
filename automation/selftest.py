@@ -4895,7 +4895,10 @@ def t_format3():
         "02 소제목·문단 수 다름": lambda r: r["items"][0].__setitem__("body", r["items"][0]["body"].replace("\n\n", " ")),
         "H PICK 질문 소제목 없음": lambda r: r["big_issue"].pop("heads"),
         "카드 요점 4줄": lambda r: r["cards"]["issues"][1].__setitem__("points", ["가", "나", "다", "라"]),
-        "소식 장 사진 = 표지 사진": lambda r: r["cards"]["issues"][2].update({"photo": "assets/photos/lib-warehouse.jpg", "credit": "x"}),
+        # 표지는 대체 사진 목록에서 자동으로 고르므로(목록이 바뀌면 다른 사진) 표지를 직접 정해 둔다 — 12/10 목록 변경으로 깨졌던 것
+        "소식 장 사진 = 표지 사진": lambda r: (r["cards"]["cover"].update({"photo": "assets/photos/lib-warehouse.jpg", "credit": "x"}),
+                                        r["cards"]["issues"][2].update({"photo": "assets/photos/lib-warehouse.jpg", "credit": "x"})),
+        "소식 장 두 곳 같은 사진": lambda r: [r["cards"]["issues"][k].update({"photo": "assets/photos/lib-warehouse.jpg", "credit": "x"}) for k in (1, 2)],
     }
     for name, f in bad.items():
         r = copy.deepcopy(raw)
