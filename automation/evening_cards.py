@@ -215,47 +215,55 @@ def build_html(d):
 
 
 def _vs_cover(d, photo, src):
-    """대결 표지(12/10 운영자 — dy1.mag '무신사 vs 올리브영' 같은 문법): 실제 장면 사진 + 두 회사 이름 원 + 회사끼리 말풍선
-    + 흰 굵은 두 줄 제목 + 괄호 반전. 로고는 쓰지 않고 이름 글자만. 말풍선은 각 회사 입장(기사에 나온 것)을 줄인 것 — 아래 작은 글씨로 밝힌다."""
-    from edith.cards import ACC
+    """대결 표지 v2(12/10 운영자 '너무 밤티, 감각 없어' → dy1.mag 문법을 덜어 내고 다시).
+    사진이 주인공: 채도 낮춘 실사 느낌 사진 + 필름 입자. 원은 **하나**(하늘 자리에, 입자 낀 선명한 브랜드 색 + 얇은 붉은 테),
+    다른 쪽 이름은 건물 위 간판처럼 흰 글자. 말풍선은 작게·얇은 선. 제목은 흰 굵은 두 줄(괄호 반전은 같은 줄에),
+    머리 띠·주황 알약·한 줄 판단 줄 없이 아래 가운데 'EDIT H.' 한 번. 말풍선은 기사에 나온 각자 입장을 줄인 것(작은 글씨로 밝힘)."""
     cov = d["cover"]
     vs = cov["vs"]
-    l1, l2 = (esc(x) for x in cov["title"])
-
-    def circle(s, dx, dy, r):
-        x, y, r = s.get("x", dx), s.get("y", dy), s.get("r", r)
-        fs = int(r * (0.30 if len(s["name"]) <= 11 else 0.24))
-        return (f'<div class="a" style="left:{x - r}px;top:{y - r}px;width:{2 * r}px;height:{2 * r}px;border-radius:50%;background:{s.get("bg", "#111")};'
-                f'border:5px solid {s.get("ring", "#B3261E")};display:flex;align-items:center;justify-content:center;text-align:center;z-index:3;'
-                f'box-shadow:0 10px 40px rgba(0,0,0,.35);"><div style="font-weight:900;font-style:italic;font-size:{fs}px;line-height:1.05;'
-                f'letter-spacing:-0.01em;color:{s.get("fg", "#fff")};padding:0 18px;">{esc(s["name"]).replace(chr(10), "<br>")}</div></div>')
-
-    def bubble(s, dx, dy, tail):
-        x, y = s.get("bx", dx), s.get("by", dy)
-        # tail: 꼬리가 향하는 쪽(원 쪽) — 'ul' 왼쪽 위, 'ur' 오른쪽 위
-        tl = "left:70px" if tail == "ul" else "right:70px"
-        skew = "skewX(-25deg)" if tail == "ul" else "skewX(25deg)"
-        return (f'<div class="a" style="left:{x}px;top:{y}px;z-index:4;">'
-                f'<div style="position:relative;background:#fff;color:#111;border:4px solid #111;border-radius:50%;padding:30px 42px;'
-                f'font-weight:800;font-size:40px;line-height:1.3;text-align:center;white-space:nowrap;">{esc(s["say"]).replace(chr(10), "<br>")}'
-                f'<div style="position:absolute;top:-34px;{tl};width:36px;height:46px;background:#fff;border-left:4px solid #111;border-top:4px solid #111;'
-                f'transform:{skew};"></div></div></div>')
     a, b = vs["a"], vs["b"]
-    twist = f'<div style="font-weight:900;font-size:62px;color:{ACC};margin-top:6px;text-shadow:0 4px 18px rgba(0,0,0,.6);">{esc(vs["twist"])}</div>' if vs.get("twist") else ""
+    l1, l2 = (esc(x) for x in cov["title"])
+    twist = f' <span style="font-weight:700;">{esc(vs["twist"])}</span>' if vs.get("twist") else ""
+    cx, cy, r = a.get("x", 800), a.get("y", 380), a.get("r", 215)
+    import base64
+    _svg = ("<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' "
+            "baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/>"
+            "</filter><rect width='100%' height='100%' filter='url(#n)'/></svg>")
+    grain = "url(data:image/svg+xml;base64," + base64.b64encode(_svg.encode()).decode() + ")"
+    fs = int(r * (0.27 if max(len(x) for x in a["name"].split(chr(10))) <= 7 else 0.21))
+
+    def bubble(t, x, y, tail):
+        # 꼬리는 말풍선 몸 뒤에 깔아(몸의 흰 바탕·테두리가 꼬리 윗부분을 덮는다) 바깥 두 변만 보이게 한다
+        down = t.get("down", True)
+        horiz = "left:52px" if tail == "l" else "right:52px"
+        vert = "bottom:-30px" if down else "top:-30px"
+        path = ("M2,0 L38,0 L6,40 Z" if tail == "l" else "M2,0 L38,0 L34,40 Z") if down else \
+               ("M6,0 L38,40 L2,40 Z" if tail == "l" else "M34,0 L38,40 L2,40 Z")
+        return (f'<div class="a" style="left:{x}px;top:{y}px;z-index:4;"><div style="position:relative;">'
+                f'<svg width="40" height="40" style="position:absolute;{vert};{horiz};z-index:0;overflow:visible;">'
+                f'<path d="{path}" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/></svg>'
+                f'<div style="position:relative;z-index:1;background:#fff;color:#111;border:2.5px solid #111;border-radius:50%;padding:20px 32px;'
+                f'font-weight:700;font-size:30px;line-height:1.3;letter-spacing:-0.02em;text-align:center;white-space:nowrap;">'
+                f'{esc(t["say"]).replace(chr(10), "<br>")}</div></div></div>')
     note = esc(vs.get("note") or "말풍선은 두 회사 입장을 줄인 것")
     return f'''<section class="card v5" style="background:#111;">
-<div class="a" style="inset:0;background:url('{photo}') {esc(cov.get("focus") or "center 30%")}/cover no-repeat;"></div>
-<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(13,12,10,.7) 0%,rgba(13,12,10,.15) 12%,rgba(13,12,10,0) 40%,rgba(13,12,10,.55) 66%,rgba(13,12,10,.95) 100%);"></div>
-{_head(d, 1, True, 8, on_photo=True)}
-{circle(a, 300, 470, 170)}{circle(b, 800, 320, 150)}
-{bubble(b, 480, 500, "ur")}{bubble(a, 140, 690, "ul")}
-<div class="body" style="justify-content:flex-end;padding:0 64px 150px;z-index:5;">
- <div style="font-weight:900;font-size:92px;line-height:1.18;letter-spacing:-0.045em;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.6);">{l1}<br>{l2}</div>
- {twist}
- <div style="margin-top:24px;border-left:8px solid {ACC};padding-left:22px;font-weight:800;font-size:36px;line-height:1.45;color:#fff;">{esc(cov["sub"])}</div>
-</div>
-<div class="a" style="left:64px;bottom:84px;font-weight:600;font-size:22px;color:rgba(255,255,255,.7);z-index:5;">{note} · {esc(cov["credit"])}</div>
-<div class="a" style="left:64px;bottom:46px;font-weight:600;font-size:24px;color:rgba(255,255,255,.6);z-index:5;">{src}</div></section>'''
+<div class="a" style="inset:0;background:url('{photo}') {esc(cov.get("focus") or "center 30%")}/cover no-repeat;filter:saturate(.8) contrast(1.04);"></div>
+<div class="a" style="left:{cx - r}px;top:{cy - r}px;width:{2 * r}px;height:{2 * r}px;border-radius:50%;background:{a.get("bg", "#9BD32C")};
+ border:3px solid {a.get("ring", "#B3261E")};display:flex;align-items:center;justify-content:center;z-index:2;overflow:hidden;">
+ <div class="a" style="inset:0;background:{grain};opacity:.35;mix-blend-mode:multiply;"></div>
+ <div style="position:relative;font-weight:900;font-style:italic;font-size:{fs}px;line-height:1.02;letter-spacing:0.01em;color:#fff;text-align:center;
+  text-shadow:0 2px 0 rgba(0,0,0,.08);">{esc(a["name"]).replace(chr(10), "<br>")}</div></div>
+<div class="a" style="left:{b.get("sx", 70)}px;top:{b.get("sy", 860)}px;z-index:2;font-weight:900;font-size:{b.get("size", 40)}px;letter-spacing:0.06em;
+ line-height:1.0;color:rgba(255,255,255,.92);text-shadow:0 0 18px rgba(255,190,200,.45);">{esc(b["name"]).replace(chr(10), "<br>")}</div>
+{bubble(a, a.get("bx", 640), a.get("by", 640), "r")}{bubble(b, b.get("bx", 120), b.get("by", 700), "l")}
+<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(10,10,10,.25) 0%,rgba(10,10,10,0) 14%,rgba(10,10,10,0) 58%,rgba(10,10,10,.7) 78%,rgba(10,10,10,.92) 100%);z-index:1;"></div>
+<div class="a" style="inset:0;background:{grain};opacity:.18;mix-blend-mode:overlay;z-index:3;pointer-events:none;"></div>
+<div class="a" style="left:60px;top:52px;z-index:5;font-weight:700;font-size:24px;letter-spacing:0.04em;color:rgba(255,255,255,.85);">{esc(d.get("kicker") or "오늘의 리드")}</div>
+<div class="a" style="right:60px;top:52px;z-index:5;font-weight:700;font-size:24px;color:rgba(255,255,255,.85);">1/8</div>
+<div class="a" style="left:60px;right:60px;bottom:196px;z-index:5;font-weight:800;font-size:80px;line-height:1.2;letter-spacing:-0.045em;color:#fff;
+ text-shadow:0 2px 14px rgba(0,0,0,.35);">{l1}<br>{l2}{twist}</div>
+<div class="a" style="left:0;right:0;bottom:110px;z-index:5;text-align:center;font-weight:900;font-size:34px;color:#fff;letter-spacing:-0.01em;">EDIT H.</div>
+<div class="a" style="left:60px;right:60px;bottom:40px;z-index:5;text-align:center;font-weight:500;font-size:19px;line-height:1.5;color:rgba(255,255,255,.55);">{note} · {esc(cov["credit"])} · {src}</div></section>'''
 
 
 def build_lead_html(d):
