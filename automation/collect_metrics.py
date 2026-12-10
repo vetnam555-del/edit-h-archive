@@ -167,7 +167,7 @@ def account_week(g, now=None):
         try:
             out.update(_values(g.call("GET", "me/insights", **params).get("data")))
         except IGError as e:
-            out.setdefault("errors", {})[metric] = str(e)[:120]
+            out.setdefault("errors", {})[metric] = _clean_error(e, getattr(g, "token", ""))
     return out
 
 
@@ -222,8 +222,76 @@ def _media_row(g, media_id, own_comments, out):
             out["insights"] = True
         except IGError as e:
             out["insights"] = False
-            out["insights_error"] = str(e)[:160]
+            out["insights_error"] = _clean_error(e, os.environ.get("IG_ACCESS_TOKEN", "").strip())
     return row
+
+
+def _clean_error(e, token=""):
+    """오류 글 — 로그·스냅숏에 남겨도 되게 토큰을 지우고 짧게(12/08~ 'IGError' 이름만 남아 원인을 못 찾았다)."""
+    msg = str(e) if e.__class__.__name__ == "IGError" else type(e).__name__
+    if token:
+        msg = msg.replace(token, "***")
+    return re.sub(r"access_token=[^&\s]+", "access_token=***", msg)[:160]
+
+
+def _watch_s(g, media_id):
+    """릴스 평균 시청 시간(초) — 없거나 막히면 None."""
+    data = g.call("GET", f"{media_id}/insights", metric=REEL_WATCH_METRICS).get("data", [])
+    ms = {d["name"]: _num(d.get("total_value", {}).get("value", (d.get("values") or [{}])[0].get("value"))) for d in data}
+    v = ms.get("ig_reels_avg_watch_time")
+    return None if v is None else round(v / 1000, 1)
+
+
+def _extra_posts(g, days, out, token=""):
+    """그날 호 기록({날짜}.json) 밖의 게시 — 뉴스 영상 릴스({날짜}-newsN.json, 12/08~)·저녁 게시({날짜}-evening.json, 12/03~).
+    2026-12-11 전에는 어디서도 재지 않아 '릴스 조회 1만' 목표(운영자 12/11)의 주력 형식을 숫자로 못 봤다."""
+    from post_instagram import IGError
+    for day in days:
+        for path in sorted((AUTOMATION / "ig_posted").glob(f"{day}-*.json")):
+            key = path.stem
+            kind = "news_reels" if re.fullmatch(r"\d{4}-\d{2}-\d{2}-news\w*", key) else (
+                "evening" if key.endswith("-evening") else None)
+            if not kind:
+                continue
+            log = json.loads(path.read_text(encoding="utf-8"))
+            item = log.get("news_reel") if kind == "news_reels" else log.get("carousel")
+            mid = (item or {}).get("id")
+            if not mid:
+                continue
+            try:
+                row = _media_row(g, mid, 1 if (item or {}).get("first_comment") else 0, out)
+                if kind == "news_reels":
+                    try:
+                        row["avg_watch_s"] = _watch_s(g, mid)
+                    except IGError as e:
+                        row["watch_error"] = _clean_error(e, token)
+                    row["seconds"] = _clip_seconds(key)
+            except IGError as e:
+                row = {"error": _clean_error(e, token)}
+                print(f"  인스타 {key}: {row['error']}")
+            row["at"] = (item or {}).get("at")
+            out.setdefault(kind, {})[key] = row
+
+
+def _clip_seconds(key):
+    """뉴스 영상 릴스 길이(초) — instagram/{key}/news_reel.mp4 의 mvhd 상자에서(ffprobe 없이). 없거나 못 읽으면 None."""
+    f = INSTAGRAM_DIR / key / "news_reel.mp4"
+    try:
+        data = f.read_bytes()
+    except OSError:
+        return None
+    i = data.find(b"mvhd")
+    if i < 4:
+        return None
+    ver = data[i + 4]
+    try:
+        if ver == 1:
+            scale, dur = int.from_bytes(data[i + 24:i + 28], "big"), int.from_bytes(data[i + 28:i + 36], "big")
+        else:
+            scale, dur = int.from_bytes(data[i + 16:i + 20], "big"), int.from_bytes(data[i + 20:i + 24], "big")
+    except IndexError:
+        return None
+    return round(dur / scale, 1) if scale else None
 
 
 def instagram(days, weekly_days=()):
@@ -246,18 +314,22 @@ def instagram(days, weekly_days=()):
         if not cid:
             continue
         own = 1 if (log.get("carousel") or {}).get("first_comment") else 0   # 우리 계정이 단 첫 댓글은 뺀다
-        row = _media_row(g, cid, own, out)
+        try:   # 2026-12-11~ 게시물 하나가 막혀도(지워짐·API 오류) 그 칸만 비우고 나머지는 모은다 — 12/08~12/10 사흘 인스타 성과가 통째로 비었다
+            row = _media_row(g, cid, own, out)
+        except IGError as e:
+            row = {"error": _clean_error(e, token)}
+            print(f"  인스타 {day} 캐러셀: {row['error']}")
         try:   # 프로필 방문·팔로우 — 게시물 기본 지표와 따로(그쪽이 막혀도 시도), 지원 안 되면 이 두 칸만 빠진다(Codex 리뷰)
             row.update(_values(g.call("GET", f"{cid}/insights", metric=FEED_EXTRA_METRICS).get("data")))
         except Exception as e:  # noqa: BLE001 — 덤 지표가 이상해도 그 게시물의 기본 성과는 남긴다
-            row["extra_error"] = (str(e) if isinstance(e, IGError) else type(e).__name__)[:120]
+            row["extra_error"] = _clean_error(e, token)
         rid = (log.get("reel") or {}).get("id")
         if rid:   # 릴스는 피드 격자에 안 올려(릴스 탭 전용) 도달이 따로 잡힌다 — 호 점수에는 둘을 합친다
             try:
                 row["reel"] = _media_row(g, rid, 0, out)
                 row["reel"]["seconds"] = _reel_facts(day)["reel_seconds"]   # 시청 비율(평균 시청 ÷ 길이)용
             except IGError as e:
-                row["reel_error"] = str(e)[:120]
+                row["reel_error"] = _clean_error(e, token)
             if row.get("reel"):
                 try:   # 릴스 도달을 가르는 건 시청 시간 — 평균 시청 시간(초)을 함께 본다(2026-10-01~)
                     data = g.call("GET", f"{rid}/insights", metric=REEL_WATCH_METRICS).get("data", [])
@@ -265,7 +337,7 @@ def instagram(days, weekly_days=()):
                     if ms.get("ig_reels_avg_watch_time") is not None:
                         row["reel"]["avg_watch_s"] = round(ms["ig_reels_avg_watch_time"] / 1000, 1)
                 except IGError as e:
-                    row["reel"]["watch_error"] = str(e)[:120]
+                    row["reel"]["watch_error"] = _clean_error(e, token)
         aid = (log.get("reel_ai") or {}).get("id")
         if aid:   # 그날 릴스와 따로 올린 AI 영상 릴스(10/31 시험판) — 형식 'AI 영상' 비교에 넣는다(Codex 리뷰)
             try:
@@ -276,7 +348,7 @@ def instagram(days, weekly_days=()):
                 if ms.get("ig_reels_avg_watch_time") is not None:
                     row["reel_ai"]["avg_watch_s"] = round(ms["ig_reels_avg_watch_time"] / 1000, 1)
             except IGError as e:
-                row["reel_ai_error"] = str(e)[:120]
+                row["reel_ai_error"] = _clean_error(e, token)
         for slot in sorted(k for k in log if re.fullmatch(r"reel_ai_x\d+", k)):   # 메인 2~5번 AI 영상(운영자가 앱에서, 2026-11-01~)
             xid = (log.get(slot) or {}).get("id")
             if not xid:
@@ -289,13 +361,13 @@ def instagram(days, weekly_days=()):
                 if ms.get("ig_reels_avg_watch_time") is not None:
                     row[slot]["avg_watch_s"] = round(ms["ig_reels_avg_watch_time"] / 1000, 1)
             except IGError as e:
-                row[f"{slot}_error"] = str(e)[:120]
+                row[f"{slot}_error"] = _clean_error(e, token)
         mid = (log.get("comic") or {}).get("id")
         if mid:   # 'H 극장' 만화 캐러셀(2026-11-01~) — 아침 캐러셀과 따로 잰다
             try:
                 row["comic"] = _media_row(g, mid, 0, out)
             except IGError as e:
-                row["comic_error"] = str(e)[:120]
+                row["comic_error"] = _clean_error(e, token)
         story = _story_row(g, day, log)
         if story:
             row["story"] = story
@@ -309,7 +381,8 @@ def instagram(days, weekly_days=()):
             try:
                 out.setdefault("weekly", {})[day] = _media_row(g, wcar["id"], 1 if wcar.get("first_comment") else 0, out)
             except Exception as e:  # noqa: BLE001 — 주간 특집 값이 이상해도 데일리 성과·계정 지표는 남긴다
-                out.setdefault("weekly", {})[day] = {"error": (str(e) if isinstance(e, IGError) else type(e).__name__)[:120]}
+                out.setdefault("weekly", {})[day] = {"error": _clean_error(e, token)}
+    _extra_posts(g, days, out, token)
     try:   # 게시물 인사이트와 따로 — 게시가 쉬었거나 게시물 지표가 막혀도 계정 지표는 모은다(Codex 리뷰)
         out["account"] = account_week(g)
     except Exception as e:  # noqa: BLE001 — 계정 지표가 이상해도 게시물 성과는 남긴다
@@ -585,6 +658,39 @@ def _goal_lines(snap):
     return out
 
 
+REEL_GOAL = 10_000   # 운영자 12/11 '단기적으로 릴스에서 조회수 1만이 넘게'
+
+
+def reel_lines(snap):
+    """'## 릴스 (조회 1만 목표)' — 아침 AI 영상 릴스·뉴스 영상 릴스를 조회 순으로. 시청 비율 = 평균 시청 ÷ 길이."""
+    ig = snap.get("instagram") or {}
+    reels = []
+    for day, p in (ig.get("posts") or {}).items():
+        r = p.get("reel")
+        if isinstance(r, dict) and r.get("views") is not None:
+            reels.append((day, "AI 영상", r))
+    for key, r in (ig.get("news_reels") or {}).items():
+        if r.get("views") is not None:
+            reels.append((key, "뉴스 영상", r))
+    if not reels and not ig.get("news_reels"):
+        return []
+    reels.sort(key=lambda x: -(x[2].get("views") or 0))
+    best = reels[0][2].get("views") if reels else 0
+    out = ["", f"## 릴스 (조회 {REEL_GOAL:,} 목표 — 최근 {DAYS}일)", "",
+           f"- 가장 많이 본 릴스 **{best:,}**회" + (f" · 목표까지 {REEL_GOAL / best:.0f}배" if best else "")
+           + f" · 잰 릴스 {len(reels)}편", "",
+           "| 릴스 | 형식 | 조회 | 도달 | 평균 시청 | 시청 비율 | 공유 | 저장 |", "|---|---|---|---|---|---|---|---|"]
+    for key, kind, r in reels[:12]:
+        sec, w = r.get("seconds"), r.get("avg_watch_s")
+        ratio = f"{w / sec:.0%}" if sec and w is not None else "–"
+        out.append(f"| {key} | {kind} | {r.get('views', '–')} | {r.get('reach', '–')} | "
+                   f"{'–' if w is None else f'{w}초'} | {ratio} | {r.get('shares', '–')} | {r.get('saved', '–')} |")
+    errs = [k for k, r in (ig.get("news_reels") or {}).items() if r.get("error")]
+    if errs:
+        out.append(f"- 못 잰 뉴스 릴스: {', '.join(errs)}")
+    return out
+
+
 def summary_md(snap):
     ig = snap.get("instagram") or {}
     posts = ig.get("posts") or {}
@@ -602,6 +708,8 @@ def summary_md(snap):
               + (" · 도달·저장 인사이트 권한 없음(좋아요·댓글만)" if ig.get("insights") is False else ""),
               f"- 메일 발송 대상 **{sub.get('sending', '–')}**명 (명단 {sub.get('listed', '–')} · 수신 제외 {sub.get('excluded', '–')})"
               f" · 최근 {DAYS}일 구독 신청 {mb.get('signups_14d', '–')} · 수신 거부 {mb.get('unsubs_14d', '–')}"]
+    for name, why in (snap.get("failed_why") or {}).items():
+        lines.append(f"- ⚠ {name} 수집 실패: {why}")
     lines += _goal_lines(snap)
     lines += _account_lines(ig, posts)
     refs = mb.get("signup_refs_14d") or {}
@@ -622,6 +730,7 @@ def summary_md(snap):
         lines.append(f"| {day} | {f['weekday']} | {f['title'][:28]} | {f['title_style']} | {f['cover']} | {f['pick_tag'] or '–'} | "
                      f"{p.get('likes', '–')} | {p.get('comments', '–')} | {p.get('saved', '–')} | {p.get('shares', '–')} | "
                      f"{p.get('reach', '–')}{_story_cell(p)} | {_reel_cell(p)} | {rep} | {sc if sc is not None else '–'} |")
+    lines += reel_lines(snap)
     lines += source_lines(rows)
     # 예비 호(다시 보기)는 편집 선택이 아니라 비교에서 뺀다. 좋아요·저장이 아직 0 인 날이 많아 캐러셀 도달·조회도 함께 보되,
     # 누적 숫자는 오래된 게시물일수록 커지므로 '게시 24시간 뒤 첫 스냅숏'의 값으로 나이를 맞춘다(없으면 그 호는 도달 비교에서 빠진다).
@@ -724,9 +833,11 @@ def main():
         try:
             snap[name] = fn()
         except Exception as e:  # noqa: BLE001 — 한 곳이 막혀도 나머지는 모은다
-            print(f"  {name}: 수집 실패({type(e).__name__}) — 이번엔 빼고 저장")
+            why = _clean_error(e, os.environ.get("IG_ACCESS_TOKEN", "").strip())
+            print(f"  {name}: 수집 실패({type(e).__name__}: {why}) — 이번엔 빼고 저장")
             snap[name] = None
             snap.setdefault("failed", []).append(name)   # 다음 예약 실행·회고 수집 요청이 다시 모으게
+            snap.setdefault("failed_why", {})[name] = why   # 12/11~ 이유도 남긴다 — 회고·점검이 로그를 열지 않고 본다
     polls = {}
     for p in sorted((AUTOMATION / "polls").glob("20*.json")):
         t = json.loads(p.read_text(encoding="utf-8"))
