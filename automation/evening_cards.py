@@ -214,6 +214,50 @@ def build_html(d):
             f"</style></head><body>{c1}{c2}{c3}</body></html>")
 
 
+def _vs_cover(d, photo, src):
+    """대결 표지(12/10 운영자 — dy1.mag '무신사 vs 올리브영' 같은 문법): 실제 장면 사진 + 두 회사 이름 원 + 회사끼리 말풍선
+    + 흰 굵은 두 줄 제목 + 괄호 반전. 로고는 쓰지 않고 이름 글자만. 말풍선은 각 회사 입장(기사에 나온 것)을 줄인 것 — 아래 작은 글씨로 밝힌다."""
+    from edith.cards import ACC
+    cov = d["cover"]
+    vs = cov["vs"]
+    l1, l2 = (esc(x) for x in cov["title"])
+
+    def circle(s, dx, dy, r):
+        x, y, r = s.get("x", dx), s.get("y", dy), s.get("r", r)
+        fs = int(r * (0.30 if len(s["name"]) <= 11 else 0.24))
+        return (f'<div class="a" style="left:{x - r}px;top:{y - r}px;width:{2 * r}px;height:{2 * r}px;border-radius:50%;background:{s.get("bg", "#111")};'
+                f'border:5px solid {s.get("ring", "#B3261E")};display:flex;align-items:center;justify-content:center;text-align:center;z-index:3;'
+                f'box-shadow:0 10px 40px rgba(0,0,0,.35);"><div style="font-weight:900;font-style:italic;font-size:{fs}px;line-height:1.05;'
+                f'letter-spacing:-0.01em;color:{s.get("fg", "#fff")};padding:0 18px;">{esc(s["name"]).replace(chr(10), "<br>")}</div></div>')
+
+    def bubble(s, dx, dy, tail):
+        x, y = s.get("bx", dx), s.get("by", dy)
+        # tail: 꼬리가 향하는 쪽(원 쪽) — 'ul' 왼쪽 위, 'ur' 오른쪽 위
+        tl = "left:70px" if tail == "ul" else "right:70px"
+        skew = "skewX(-25deg)" if tail == "ul" else "skewX(25deg)"
+        return (f'<div class="a" style="left:{x}px;top:{y}px;z-index:4;">'
+                f'<div style="position:relative;background:#fff;color:#111;border:4px solid #111;border-radius:50%;padding:30px 42px;'
+                f'font-weight:800;font-size:40px;line-height:1.3;text-align:center;white-space:nowrap;">{esc(s["say"]).replace(chr(10), "<br>")}'
+                f'<div style="position:absolute;top:-34px;{tl};width:36px;height:46px;background:#fff;border-left:4px solid #111;border-top:4px solid #111;'
+                f'transform:{skew};"></div></div></div>')
+    a, b = vs["a"], vs["b"]
+    twist = f'<div style="font-weight:900;font-size:62px;color:{ACC};margin-top:6px;text-shadow:0 4px 18px rgba(0,0,0,.6);">{esc(vs["twist"])}</div>' if vs.get("twist") else ""
+    note = esc(vs.get("note") or "말풍선은 두 회사 입장을 줄인 것")
+    return f'''<section class="card v5" style="background:#111;">
+<div class="a" style="inset:0;background:url('{photo}') {esc(cov.get("focus") or "center 30%")}/cover no-repeat;"></div>
+<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(13,12,10,.7) 0%,rgba(13,12,10,.15) 12%,rgba(13,12,10,0) 40%,rgba(13,12,10,.55) 66%,rgba(13,12,10,.95) 100%);"></div>
+{_head(d, 1, True, 8, on_photo=True)}
+{circle(a, 300, 470, 170)}{circle(b, 800, 320, 150)}
+{bubble(b, 480, 500, "ur")}{bubble(a, 140, 690, "ul")}
+<div class="body" style="justify-content:flex-end;padding:0 64px 150px;z-index:5;">
+ <div style="font-weight:900;font-size:92px;line-height:1.18;letter-spacing:-0.045em;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.6);">{l1}<br>{l2}</div>
+ {twist}
+ <div style="margin-top:24px;border-left:8px solid {ACC};padding-left:22px;font-weight:800;font-size:36px;line-height:1.45;color:#fff;">{esc(cov["sub"])}</div>
+</div>
+<div class="a" style="left:64px;bottom:84px;font-weight:600;font-size:22px;color:rgba(255,255,255,.7);z-index:5;">{note} · {esc(cov["credit"])}</div>
+<div class="a" style="left:64px;bottom:46px;font-weight:600;font-size:24px;color:rgba(255,255,255,.6);z-index:5;">{src}</div></section>'''
+
+
 def build_lead_html(d):
     """오늘의 리드 8장: 1 결론 · 2 무슨 일 · 3 숫자 · 4 왜 지금 · 5 그래서 나는 · 6 같이 볼 소식 3 · 7 에디터 H 판단 · 8 구독 한 가지."""
     from edith.cards import ACC, CSS, INK, V5_CSS, height_css
@@ -249,6 +293,8 @@ def build_lead_html(d):
 </div>
 <div class="a credit" style="right:64px;bottom:46px;font-size:20px;color:rgba(255,255,255,.6);z-index:5;">{esc(cov["credit"])}</div>
 <div class="a" style="left:64px;bottom:46px;font-weight:600;font-size:24px;color:rgba(255,255,255,.6);z-index:5;">{src}</div></section>'''
+    if cov.get("vs"):
+        c1 = _vs_cover(d, photo, src)
     f, b = d["facts"], d["background"]
     c2 = text_card(2, f.get("label") or "무슨 일이야", f["headline"], f["body"], dark=False)
     rows = "".join(
