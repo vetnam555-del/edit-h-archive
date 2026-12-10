@@ -497,9 +497,25 @@ def post_news(g, uid, key, folder, dry, site_url):
     publish_video(video, key)
     wait_public([url], timeout=900, kind="video")
     print(f"  영상 공개 주소 {url}")
+    # 표지: reel_cover.jpg 가 있으면 그것(12/09 미래코드 — 격자 표지는 영상 첫 화면과 따로, 꽉 찬 장면+딱지+두 줄 제목), 없으면 1초 프레임
+    cover = reel_cover_params(folder, key, site_url)
+    if "cover_url" in cover:
+        publish_video(Path(folder) / REEL_COVER, key)
+        wait_public([cover["cover_url"]], timeout=900)
+        print(f"  릴스 표지 {cover['cover_url']}")
+    else:
+        cover = {"thumb_offset": "1000"}
     params = dict(media_type="REELS", video_url=url, caption=(folder / "caption.txt").read_text(encoding="utf-8").strip(),
-                  share_to_feed="true", thumb_offset="1000")
-    cid = g.call("POST", f"{uid}/media", **params)["id"]
+                  share_to_feed="true", **cover)
+    try:
+        cid = g.call("POST", f"{uid}/media", **params)["id"]
+    except IGError as e:
+        if "cover_url" not in params:
+            raise
+        print(f"  ⚠ 표지(cover_url)로 만들기 실패 — 영상 1초 프레임으로 다시: {e}")
+        params = {k: v for k, v in params.items() if k != "cover_url"}
+        params["thumb_offset"] = "1000"
+        cid = g.call("POST", f"{uid}/media", **params)["id"]
     g.wait_ready(cid, "릴스", timeout=900)
     return publish(g, uid, cid, "릴스")
 
