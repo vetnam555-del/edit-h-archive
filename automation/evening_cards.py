@@ -71,7 +71,7 @@ def check(d):
         prob = cover_photo_problem(photo)
         if prob:
             p.append(prob)
-    if not cov.get("credit"):
+    if not cov.get("credit") and not cov.get("designed"):
         p.append("cover.credit(사진·이미지 출처)이 없어요")
     if cov.get("designed") and not (ROOT / cov["designed"]).exists():
         p.append(f"cover.designed 파일이 없어요({cov['designed']}) — 힉스필드로 만든 표지 한 장")
@@ -125,12 +125,23 @@ def _check_lead(d):
         p.append("action.items 는 2~3개('그래서 나는 뭘 하면 되나')")
     for i, a in enumerate(acts):
         need(f"action.items[{i}]", a, L["action.item"])
-    rel = (d.get("related") or {}).get("items") or []
-    if len(rel) != 3:
-        p.append("related.items 는 정확히 3개(오늘 아침 10가지 중 리드와 이어지는 것)")
-    for i, r in enumerate(rel):
-        need(f"related.items[{i}].title", r.get("title"), L["related.title"])
-        need(f"related.items[{i}].line", r.get("line"), L["related.line"])
+    if d.get("story"):
+        # 한 주제 이어 읽기(12/10 운영자 '내용이 연결돼야지') — 다른 소식(related) 대신 양쪽 말(sides), 2~7장마다 '→ 다음' 한 줄
+        sd = d.get("sides") or {}
+        need("sides.headline", sd.get("headline"), 30)
+        for k in ("a", "b"):
+            x = sd.get(k) or {}
+            need(f"sides.{k}.who", x.get("who"), 16)
+            need(f"sides.{k}.say", x.get("say"), 60)
+        for blk in ("facts", "background", "numbers", "sides", "action", "judgment"):
+            need(f"{blk}.next(다음 장으로 잇는 한 줄)", (d.get(blk) or {}).get("next"), 24)
+    else:
+        rel = (d.get("related") or {}).get("items") or []
+        if len(rel) != 3:
+            p.append("related.items 는 정확히 3개(오늘 아침 10가지 중 리드와 이어지는 것)")
+        for i, r in enumerate(rel):
+            need(f"related.items[{i}].title", r.get("title"), L["related.title"])
+            need(f"related.items[{i}].line", r.get("line"), L["related.line"])
     j = d.get("judgment") or {}
     need("judgment.headline", j.get("headline"), L["judgment.headline"])
     need("judgment.why", j.get("why"), L["judgment.why"])
@@ -286,13 +297,24 @@ def build_lead_html(d):
     def label(t):
         return f'<div style="font-weight:800;font-size:32px;color:{ACC};">● {esc(t)}</div>'
 
-    def text_card(n, lab, head, body, dark):
+    def bridge(blk, dark):
+        """다음 장으로 잇는 한 줄(12/10 운영자 '한 주제를 딥하게 파는 거면 내용이 연결돼야지') — 카드 아래 '→ 근데 왜?' 꼴."""
+        t = (blk or {}).get("next")
+        if not t:
+            return ""
+        col = ACC
+        line = "rgba(255,255,255,.22)" if dark else "rgba(13,12,10,.16)"
+        return (f'<div class="a" style="left:64px;right:64px;bottom:104px;border-top:2px dashed {line};padding-top:26px;z-index:3;'
+                f'font-weight:900;font-size:40px;line-height:1.3;letter-spacing:-0.03em;color:{col};">{esc(t)} <span style="font-size:44px;">→</span></div>')
+
+    def text_card(n, lab, head, body, dark, blk=None):
         bg, fg, sub = (INK, "#fff", "rgba(255,255,255,.85)") if dark else (paper, INK, "#3A372F")
+        pad = "150px 64px 230px" if (blk or {}).get("next") else "150px 64px 120px"
         return (f'<section class="card v5" style="background:{bg};">{_head(d, n, dark, T)}'
-                f'<div class="body" style="justify-content:center;padding:150px 64px 120px;color:{fg};">{label(lab)}'
+                f'<div class="body" style="justify-content:center;padding:{pad};color:{fg};">{label(lab)}'
                 f'<div style="margin-top:18px;font-weight:900;font-size:66px;line-height:1.25;letter-spacing:-0.04em;">{esc(head).replace(chr(10), "<br>")}</div>'
-                f'<div style="margin-top:40px;font-weight:600;font-size:38px;line-height:1.6;color:{sub};">{esc(body)}</div>'
-                f'</div>{foot_dark if dark else foot_paper}</section>')
+                f'<div style="margin-top:40px;font-weight:600;font-size:38px;line-height:1.6;color:{sub};">{esc(body).replace(chr(10), "<br>")}</div>'
+                f'</div>{bridge(blk, dark)}{foot_dark if dark else foot_paper}</section>')
     c1 = f'''<section class="card v5" style="background:{INK};">
 <div class="a" style="inset:0;background:url('{photo}') {esc(cov.get("focus") or "center 30%")}/cover no-repeat;"></div>
 <div class="a" style="inset:0;background:linear-gradient(180deg,rgba(13,12,10,.78) 0%,rgba(13,12,10,.4) 10%,rgba(13,12,10,.05) 22%,rgba(13,12,10,.35) 52%,rgba(13,12,10,.93) 100%);"></div>
@@ -309,41 +331,66 @@ def build_lead_html(d):
         # 12/11~ 저녁 표지는 힉스필드(Nano Banana 3)가 글씨·스티커까지 그린 한 장(운영자 12/10 '저녁 발행본을 이렇게').
         # 그림은 그대로 깔고, 맨 위 작은 줄(말풍선 입장 요약·AI 생성·출처)만 얹는다. 글자 검수는 루틴이 눈으로(routines/evening_pick.md).
         dimg = (ROOT / cov["designed"]).resolve().as_uri()
-        note = esc(cov.get("note") or f"말풍선은 기사에 나온 입장을 줄인 것 · 그림 AI 생성 · {_src_line(d)}")
+        # 운영자 12/10 '두 회사 입장 줄인 것, 그림 AI 생성 이런 건 왜 넣어? 인스타가 AI 표시를 자체로 하니 안 넣어도 돼' — 표지엔 그림만
+        note = cov.get("note")
+        note_html = (f'<div class="a" style="left:54px;max-width:640px;top:{int(cov.get("note_top", 106))}px;z-index:5;font-weight:500;font-size:19px;line-height:1.45;'
+                     f'color:rgba(255,255,255,.8);text-shadow:0 1px 6px rgba(0,0,0,.55);">{esc(note)}</div>') if note else ""
         c1 = (f'<section class="card v5" style="background:#111;"><div class="a" style="inset:0;background:url(\'{dimg}\') center/cover no-repeat;"></div>'
-              f'<div class="a" style="left:54px;max-width:640px;top:{int(cov.get("note_top", 106))}px;z-index:5;font-weight:500;font-size:19px;line-height:1.45;'
-              f'color:rgba(255,255,255,.8);text-shadow:0 1px 6px rgba(0,0,0,.55);">{note}</div></section>')
+              f'{note_html}</section>')
     f, b = d["facts"], d["background"]
-    c2 = text_card(2, f.get("label") or "무슨 일이야", f["headline"], f["body"], dark=False)
+    story = bool(d.get("story"))   # 한 주제 이어 읽기(12/10~): 2 무슨 일 → 3 왜 → 4 숫자 → 5 양쪽 말 → 6 그래서 나는 → 7 판단 → 8 구독, 장마다 '→ 다음' 한 줄
+    c2 = text_card(2, f.get("label") or "무슨 일이야", f["headline"], f["body"], dark=False, blk=f)
     rows = "".join(
         f'<div style="display:flex;align-items:baseline;gap:34px;border-top:2px solid rgba(255,255,255,.22);padding:34px 0;">'
-        f'<div style="flex:none;width:330px;font-weight:900;font-size:{96 if len(it["value"]) <= 6 else 78}px;color:{ACC if i == 0 else "#fff"};letter-spacing:-0.04em;line-height:1;white-space:nowrap;">{esc(it["value"])}</div>'
+        f'<div style="flex:none;width:330px;font-weight:900;font-size:{96 if len(it["value"]) <= 4 else 72 if len(it["value"]) <= 6 else 60}px;color:{ACC if i == 0 else "#fff"};letter-spacing:-0.04em;line-height:1;white-space:nowrap;">{esc(it["value"])}</div>'
         f'<div style="font-weight:700;font-size:36px;line-height:1.4;color:rgba(255,255,255,.85);">{esc(it["label"])}</div></div>'
         for i, it in enumerate(nums["items"]))
-    c3 = (f'<section class="card v5" style="background:{INK};">{_head(d, 3, True, T)}'
-          f'<div class="body" style="justify-content:center;padding:150px 64px 120px;color:#fff;">{label(nums.get("label") or "숫자로 보면")}'
+    n_num, n_bg = (4, 3) if story else (3, 4)
+    c3 = (f'<section class="card v5" style="background:{INK};">{_head(d, n_num, True, T)}'
+          f'<div class="body" style="justify-content:center;padding:150px 64px {230 if nums.get("next") else 120}px;color:#fff;">{label(nums.get("label") or "숫자로 보면")}'
           f'<div style="margin-top:18px;font-weight:900;font-size:66px;line-height:1.25;letter-spacing:-0.04em;">{esc(nums["headline"]).replace(chr(10), "<br>")}</div>'
-          f'<div style="margin-top:46px;">{rows}</div></div>{foot_dark}</section>')
-    c4 = text_card(4, b.get("label") or "왜 지금이야", b["headline"], b["body"], dark=False)
+          f'<div style="margin-top:46px;">{rows}</div></div>{bridge(nums, True)}{foot_dark}</section>')
+    c4 = text_card(n_bg, b.get("label") or "왜 지금이야", b["headline"], b["body"], dark=False, blk=b)
     acts = "".join(f'<div style="display:flex;gap:26px;align-items:flex-start;border-top:2px solid rgba(255,255,255,.22);padding:30px 0;">'
                    f'<div style="flex:none;font-weight:900;font-size:56px;color:{ACC};line-height:1;">{i + 1}</div>'
                    f'<div style="font-weight:800;font-size:42px;line-height:1.4;">{esc(a)}</div></div>' for i, a in enumerate(d["action"]["items"]))
-    c5 = (f'<section class="card v5" style="background:{INK};">{_head(d, 5, True, T)}'
-          f'<div class="body" style="justify-content:center;padding:150px 64px 120px;color:#fff;">{label(d["action"].get("label") or "그래서 나는?")}'
-          f'<div style="margin-top:18px;font-weight:900;font-size:66px;line-height:1.25;letter-spacing:-0.04em;">{esc(d["action"].get("headline") or "지금 할 수 있는 것")}</div>'
-          f'<div style="margin-top:40px;">{acts}</div></div>{foot_dark}</section>')
-    rel = "".join(f'<div style="border-top:2px solid rgba(13,12,10,.18);padding:30px 0;">'
-                  f'<div style="font-weight:900;font-size:44px;line-height:1.3;letter-spacing:-0.03em;">{esc(r["title"])}</div>'
-                  f'<div style="margin-top:10px;font-weight:600;font-size:34px;line-height:1.45;color:#3A372F;">{esc(r["line"])}</div></div>' for r in d["related"]["items"])
-    c6 = (f'<section class="card v5" style="background:{paper};">{_head(d, 6, False, T)}'
-          f'<div class="body" style="justify-content:center;padding:150px 64px 120px;color:{INK};">{label(d["related"].get("label") or "같이 볼 소식")}'
-          f'<div style="margin-top:30px;">{rel}</div></div>{foot_paper}</section>')
+    n_act = 6 if story else 5
+    c5 = (f'<section class="card v5" style="background:{INK};">{_head(d, n_act, True, T)}'
+          f'<div class="body" style="justify-content:center;padding:150px 64px {230 if d["action"].get("next") else 120}px;color:#fff;">{label(d["action"].get("label") or "그래서 나는?")}'
+          f'<div style="margin-top:18px;font-weight:900;font-size:66px;line-height:1.25;letter-spacing:-0.04em;">{esc(d["action"].get("headline") or "지금 할 수 있는 것").replace(chr(10), "<br>")}</div>'
+          f'<div style="margin-top:40px;">{acts}</div></div>{bridge(d["action"], True)}{foot_dark}</section>')
+    if story:
+        sd = d["sides"]
+
+        def side(x, flip):
+            circ = (f'<div style="flex:none;width:170px;height:170px;border-radius:50%;background:{x.get("bg", "#111")};border:3px solid {x.get("ring", "#B3261E")};'
+                    f'display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-style:italic;font-size:{30 if len(x["who"]) <= 8 else 25}px;'
+                    f'line-height:1.05;color:{x.get("fg", "#fff")};padding:0 10px;">{esc(x["who"]).replace(chr(10), "<br>")}</div>')
+            tail = "left:-16px;border-right:20px solid #111" if not flip else "right:-16px;border-left:20px solid #111"
+            tail_in = "left:-11px;border-right:16px solid #fff" if not flip else "right:-11px;border-left:16px solid #fff"
+            bub = (f'<div style="position:relative;flex:1;background:#fff;border:3px solid #111;border-radius:34px;padding:26px 32px;'
+                   f'font-weight:800;font-size:36px;line-height:1.42;letter-spacing:-0.03em;color:#111;">{esc(x["say"]).replace(chr(10), "<br>")}'
+                   f'<div style="position:absolute;top:56px;{tail};border-top:14px solid transparent;border-bottom:14px solid transparent;width:0;height:0;"></div>'
+                   f'<div style="position:absolute;top:59px;{tail_in};border-top:11px solid transparent;border-bottom:11px solid transparent;width:0;height:0;"></div></div>')
+            row = (bub + circ) if flip else (circ + bub)
+            return f'<div style="display:flex;align-items:flex-start;gap:30px;margin-top:40px;">{row}</div>'
+        c6 = (f'<section class="card v5" style="background:{paper};">{_head(d, 5, False, T)}'
+              f'<div class="body" style="justify-content:center;padding:150px 64px {230 if sd.get("next") else 120}px;color:{INK};">{label(sd.get("label") or "누구 말이 맞아?")}'
+              f'<div style="margin-top:18px;font-weight:900;font-size:62px;line-height:1.25;letter-spacing:-0.04em;">{esc(sd["headline"]).replace(chr(10), "<br>")}</div>'
+              f'{side(sd["a"], False)}{side(sd["b"], True)}</div>{bridge(sd, False)}{foot_paper}</section>')
+    else:
+        rel = "".join(f'<div style="border-top:2px solid rgba(13,12,10,.18);padding:30px 0;">'
+                      f'<div style="font-weight:900;font-size:44px;line-height:1.3;letter-spacing:-0.03em;">{esc(r["title"])}</div>'
+                      f'<div style="margin-top:10px;font-weight:600;font-size:34px;line-height:1.45;color:#3A372F;">{esc(r["line"])}</div></div>' for r in d["related"]["items"])
+        c6 = (f'<section class="card v5" style="background:{paper};">{_head(d, 6, False, T)}'
+              f'<div class="body" style="justify-content:center;padding:150px 64px 120px;color:{INK};">{label(d["related"].get("label") or "같이 볼 소식")}'
+              f'<div style="margin-top:30px;">{rel}</div></div>{foot_paper}</section>')
     j = d["judgment"]
     c7 = (f'<section class="card v5" style="background:{INK};">{_head(d, 7, True, T)}'
-          f'<div class="body" style="justify-content:center;padding:150px 64px 120px;color:#fff;">{label(j.get("label") or "에디터 H 의 판단")}'
+          f'<div class="body" style="justify-content:center;padding:150px 64px {230 if j.get("next") else 120}px;color:#fff;">{label(j.get("label") or "에디터 H 의 판단")}'
           f'<div style="margin-top:24px;font-weight:900;font-size:70px;line-height:1.25;letter-spacing:-0.04em;">{esc(j["headline"]).replace(chr(10), "<br>")}</div>'
           f'<div style="margin-top:44px;border-left:8px solid {ACC};padding-left:26px;font-weight:600;font-size:38px;line-height:1.6;color:rgba(255,255,255,.88);"><b style="color:{ACC};">WHY</b> {esc(j["why"])}</div>'
-          f'</div>{foot_dark}</section>')
+          f'</div>{bridge(j, True)}{foot_dark}</section>')
     c = d["cta"]
     c8 = (f'<section class="card v5" style="background:{paper};">{_head(d, 8, False, T)}'
           f'<div class="body" style="justify-content:center;align-items:center;text-align:center;padding:150px 64px 120px;color:{INK};">'
@@ -352,7 +399,7 @@ def build_lead_html(d):
           f'<div style="margin-top:56px;background:{INK};color:#fff;border-radius:999px;padding:28px 64px;font-weight:900;font-size:38px;">프로필 링크에서 무료 구독</div>'
           f'</div>{foot_paper}</section>')
     return (f"<!DOCTYPE html><html lang='ko'><head><meta charset='UTF-8'><style>{font_css()}\n{CSS}\n{height_css(d['date'])}\n{V5_CSS}"
-            f"</style></head><body>{c1}{c2}{c3}{c4}{c5}{c6}{c7}{c8}</body></html>")
+            f"</style></head><body>{c1}{c2}{''.join((c4, c3, c6, c5) if story else (c3, c4, c5, c6))}{c7}{c8}</body></html>")
 
 
 def texts(d):
@@ -386,16 +433,18 @@ def texts(d):
 def _lead_alt(d, key):
     n = [f"0{i}_edit_h_{key}.jpg" for i in range(1, 9)]
     cov, nums = d["cover"], d["numbers"]
-    return {
-        n[0]: f"표지: {' '.join(cov['title'])}. {cov['sub']}. ({cov['credit']})",
-        n[1]: f"{d['facts']['headline']} — {d['facts']['body']}",
-        n[2]: f"{nums.get('label') or '숫자로 보면'}: " + ", ".join(f"{i['value']} — {i['label']}" for i in nums["items"]),
-        n[3]: f"{d['background']['headline']} — {d['background']['body']}",
-        n[4]: "그래서 나는: " + " / ".join(d["action"]["items"]),
-        n[5]: "같이 볼 소식: " + " / ".join(f"{r['title']} — {r['line']}" for r in d["related"]["items"]),
-        n[6]: f"에디터 H 의 판단: {d['judgment']['headline']} — {d['judgment']['why']}",
-        n[7]: f"{d['cta']['headline']} {d['cta']['sub']} 프로필 링크에서 무료 구독",
-    }
+    t_num = f"{nums.get('label') or '숫자로 보면'}: " + ", ".join(f"{i['value']} — {i['label']}" for i in nums["items"])
+    t_bg = f"{d['background']['headline']} — {d['background']['body']}"
+    t_act = "그래서 나는: " + " / ".join(d["action"]["items"])
+    if d.get("story"):
+        mid = [t_bg, t_num, "누구 말이 맞아: " + " / ".join(f"{d['sides'][k]['who']} — {d['sides'][k]['say']}" for k in ("a", "b")), t_act]
+    else:
+        mid = [t_num, t_bg, t_act, "같이 볼 소식: " + " / ".join(f"{r['title']} — {r['line']}" for r in d["related"]["items"])]
+    vals = [f"표지: {' '.join(cov['title'])}. {cov['sub']}.", f"{d['facts']['headline']} — {d['facts']['body']}", *mid,
+            f"에디터 H 의 판단: {d['judgment']['headline']} — {d['judgment']['why']}",
+            f"{d['cta']['headline']} {d['cta']['sub']} 프로필 링크에서 무료 구독"]
+    return {k: v.replace("\n", " ") for k, v in zip(n, vals)}
+
 
 STORY_FRAME = "story/s1_cover.jpg"   # 스토리용 세로 화면(1080×1920) — post_instagram.story_images 가 story/s*.jpg 를 먼저 쓴다
 
@@ -443,9 +492,15 @@ def slide_captions(d):
     """장별 캡션 시험(2026-12-03 운영자) — 장마다 그 장에 맞는 한두 줄. post_instagram 이 장 컨테이너에 caption 으로 붙인다(공용 캡션은 그대로)."""
     key = f"{d['date']}-evening"
     if d["kind"] == "lead":
-        L = [d["caption"]["hook"].strip(), d["facts"]["headline"], " · ".join(f"{i['value']} {i['label']}" for i in d["numbers"]["items"]),
-             d["background"]["headline"], " / ".join(d["action"]["items"]), " / ".join(r["title"] for r in d["related"]["items"]),
-             d["judgment"]["headline"], "매일 아침 8시 10가지는 프로필 링크의 뉴스레터에서."]
+        nums_t = " · ".join(f"{i['value']} {i['label']}" for i in d["numbers"]["items"])
+        if d.get("story"):
+            L = [d["caption"]["hook"].strip(), d["facts"]["headline"], d["background"]["headline"], nums_t,
+                 " / ".join(f"{d['sides'][k]['who']}: {d['sides'][k]['say']}" for k in ("a", "b")), " / ".join(d["action"]["items"]),
+                 d["judgment"]["headline"], "매일 아침 8시 10가지는 프로필 링크의 뉴스레터에서."]
+        else:
+            L = [d["caption"]["hook"].strip(), d["facts"]["headline"], nums_t,
+                 d["background"]["headline"], " / ".join(d["action"]["items"]), " / ".join(r["title"] for r in d["related"]["items"]),
+                 d["judgment"]["headline"], "매일 아침 8시 10가지는 프로필 링크의 뉴스레터에서."]
         return {f"0{i + 1}_edit_h_{key}.jpg": t.replace("\n", " ") for i, t in enumerate(L)}
     nums = d["numbers"]["items"]
     why = d["why"]
