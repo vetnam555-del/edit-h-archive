@@ -4311,7 +4311,23 @@ def t_card_repeat():
     d3 = copy.deepcopy(d)
     d3["rewind"] = True
     expect(content_mod.card_repeat_problems(d3, "2026-12-02") == [], "예비 호는 묻지 않는다")
-    return "표지=H PICK 제목·겹친 아이콘 막기, 지난 호·예비 호 그대로"
+    # 12/11~ 큰 숫자 = 같은 장 제목 숫자(12/06 H PICK '미국 장 23시간' + '23시간') — 12/06 호 그대로, 12/11 로 보면 막힘
+    d6 = content_mod.load("2026-12-06")
+    expect(content_mod.card_repeat_problems(d6, "2026-12-06") == [], "12/06 호(지난 호)가 막혔다")
+    got6 = content_mod.card_repeat_problems(d6, "2026-12-11")
+    expect(len(got6) == 1 and "cards.issues[1]" in got6[0] and "23" in got6[0] and "big_issue.numbers" in got6[0], f"12/06 호를 12/11 로 보면 H PICK 만 막혀야: {got6}")
+    d7 = copy.deepcopy(d6)
+    d7["card_issues"][0]["number"], d7["card_issues"][0]["number_label"] = "오전 11시", "한국시간 7일 거래 시작"
+    expect(content_mod.card_repeat_problems(d7, "2026-12-11") == [], "큰 숫자를 다른 사실로 바꾸면 통과")
+    got5 = content_mod.card_repeat_problems(content_mod.load("2026-12-05"), "2026-12-11")
+    expect(len(got5) == 2 and "issues[1]" in got5[0] and "issues[5]" in got5[1], f"12/05 '-5.01%'·'코스피 5% 급락', '60만원' 두 장이 잡혀야: {got5}")
+    expect(content_mod.card_number_in_title({"number": "12월 4일", "headline": "AI한테 맡긴 장보기,\n==쿠팡은 막는다=="}) is None, "숫자 없는 제목이 잡혔다")
+    expect(content_mod.card_number_in_title({"compare": {}, "number": "", "headline": "122만→87만"}) is None, "compare 장은 묻지 않는다")
+    # 12/10 화면 점검: 12/09 H PICK 제목 '4조 매출로' + 큰 숫자 '4조3000억' — 앞자리 '4조'도 같은 숫자로 본다
+    expect(content_mod.card_number_in_title({"number": "4조3000억", "headline": "대용량 카트 하나가\n==4조 매출로=="}) == "4조", "'4조' + '4조3000억'을 놓쳤다")
+    expect(content_mod.card_number_in_title({"number": "4조3000억", "headline": "카트 하나가 ==5조 매출로=="}) is None, "다른 앞자리(5조)가 잡혔다")
+    expect(content_mod.card_repeat_problems(content_mod.load("2026-12-09"), "2026-12-09") == [], "12/09 호(지난 호)가 막혔다")
+    return "표지=H PICK 제목·겹친 아이콘·큰 숫자=제목 숫자(12/11~) 막기, 지난 호·예비 호 그대로"
 
 
 def t_cards_dedupe():
@@ -5061,6 +5077,36 @@ def t_format3_render():
     return " · ".join(out)
 
 
+def t_check_reel():
+    """릴스 검수(check_reel) — 움직이는 영상은 통과, 정지 사진+천천히 확대·멈춤·소리 끊김은 막는다(운영자 12/10)."""
+    import check_reel
+    out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        lav = ["ffmpeg", "-v", "error", "-y"]
+        tone = ["-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000"]
+        enc = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest"]
+        # 움직이는 영상 6초(testsrc2 는 매 화면 움직인다)
+        subprocess.run(lav + ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=6", *tone, "-af", "volume=0.3",
+                              *enc, "-t", "6", str(t / "ok.mp4")], check=True)
+        # 정지 사진 + 천천히 확대 5초 + 끝 1초
+        subprocess.run(lav + ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=1:d=1", "-frames:v", "1", str(t / "s.png")], check=True)
+        subprocess.run(lav + ["-loop", "1", "-i", str(t / "s.png"), *tone, "-filter_complex",
+                              "[0:v]scale=2160:3840,zoompan=z='1.0+0.04*on/180':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=180:s=1080x1920:fps=30[v]",
+                              "-map", "[v]", "-map", "1:a", "-af", "volume=0.3", *enc, "-t", "6", str(t / "still.mp4")], check=True)
+        # 소리가 2초 끊긴 영상
+        subprocess.run(lav + ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=8", *tone, "-af", "volume=0.3,volume=enable='between(t,2,4.5)':volume=0",
+                              *enc, "-t", "8", str(t / "gap.mp4")], check=True)
+        d, p = check_reel.check(str(t / "ok.mp4"), end=0.5)
+        expect(not [x for x in p if "음량" not in x], f"움직이는 영상을 막는다: {p}")
+        d, p = check_reel.check(str(t / "still.mp4"), end=0.5)
+        expect(any("정지 사진" in x or "화면 멈춤" in x for x in p), f"정지 사진+확대를 못 잡는다: {p}")
+        d, p = check_reel.check(str(t / "gap.mp4"), end=0.5)
+        expect(any("소리 끊김" in x for x in p), f"소리 끊김을 못 잡는다: {p}")
+        out.append("움직임 통과 · 정지 사진 막음 · 소리 끊김 막음")
+    return " · ".join(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="다시 빌드 생략")
@@ -5088,6 +5134,7 @@ def main():
     check("AGENTS.md(GPT 인수인계)가 가리키는 파일", t_agents_doc)
     check("Codex 자동 대체(Claude 가 멈춘 날)", t_codex_fallback)
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
+    check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
     check("메일 양식 B(12/04~)", t_mail_b)
     check("메일 양식 E(12/07~)", t_mail_e)
     check("메일 글꼴 Pretendard(12/08~)", t_mail_font)
@@ -5137,7 +5184,7 @@ def main():
     check("공시 원문(DART, 키 없이)", t_fetch_disclosure)
     check("메일 끝 중복 줄이기(11/27~)", t_tail_v2)
     check("메일 중복 줄이기 2(11/27~)", t_nl_dedupe)
-    check("카드 묶음 되풀이 막기(12/02~)", t_card_repeat)
+    check("카드 묶음 되풀이 막기(12/02~ · 큰 숫자=제목 숫자 12/11~)", t_card_repeat)
     check("카드 중복 줄이기(11/27~)", t_cards_dedupe)
     check("H PICK 숫자 설명·표지 H 자세 돌리기(12/02~)", t_pick_label_pose)
     check("심층 장 요점(12/02~)", t_deep_points)
