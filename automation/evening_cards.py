@@ -146,15 +146,17 @@ def _check_lead(d):
     return p
 
 
-def _head(d, n, dark=True, total=3):
+def _head(d, n, dark=True, total=3, on_photo=False):
     from edith.cards import ACC, INK
     c = "#FFFFFF" if dark else INK
+    # 사진 위(오늘의 리드 표지)에선 주황 글자가 사진에 묻힌다(12/10 운영자 미리보기) — 주황 바탕 알약에 흰 글자로
+    kind_css = (f"background:{ACC};color:#fff;padding:6px 18px 7px;border-radius:999px;" if on_photo else f"color:{ACC};")
     rule = "rgba(255,255,255,.45)" if dark else "rgba(13,12,10,.35)"
     day = parse_date(d["date"])
     return (f'<div class="a" style="left:64px;right:64px;top:44px;display:flex;align-items:center;justify-content:space-between;'
             f'padding-bottom:18px;border-bottom:1.5px solid {rule};z-index:5;">'
             f'<div style="font-weight:900;font-size:36px;color:{c};">EDIT H<span style="color:{ACC};">.</span>'
-            f'<span style="margin-left:16px;font-weight:800;font-size:28px;color:{ACC};letter-spacing:0.02em;">{KINDS[d["kind"]]}</span></div>'
+            f'<span style="margin-left:16px;font-weight:800;font-size:28px;{kind_css}letter-spacing:0.02em;">{KINDS[d["kind"]]}</span></div>'
             f'<div style="font-weight:700;font-size:26px;color:{c};opacity:.85;">{day.month:02d}.{day.day:02d} {WEEK[day.weekday()]} · {n}/{total}</div></div>')
 
 
@@ -217,8 +219,9 @@ def build_html(d):
 def _cover_shade(d):
     """표지 그늘 — PHOTO_TONE_FROM 저녁부터 사진 가운데는 걷고 글씨 뒤(위 머리말·아래 제목)에만(운영자 12/04 '사진들이 채도가 낮네' · '썸네일이 가장 중요')."""
     if str(d["date"])[:10] < PHOTO_TONE_FROM:
-        return "linear-gradient(180deg,rgba(13,12,10,.6) 0%,rgba(13,12,10,.05) 22%,rgba(13,12,10,.35) 52%,rgba(13,12,10,.93) 100%)"
-    return "linear-gradient(180deg,rgba(13,12,10,.45) 0%,rgba(13,12,10,0) 14%,rgba(13,12,10,0) 50%,rgba(13,12,10,.55) 70%,rgba(13,12,10,.9) 100%)"
+        return "linear-gradient(180deg,rgba(13,12,10,.78) 0%,rgba(13,12,10,.4) 10%,rgba(13,12,10,.05) 22%,rgba(13,12,10,.35) 52%,rgba(13,12,10,.93) 100%)"
+    # 위 머리글 자리(0~10%)는 12/10 main 의 진한 그늘 그대로(머리글이 사진 위에서 안 보였다 — 운영자 미리보기), 가운데만 걷는다
+    return "linear-gradient(180deg,rgba(13,12,10,.78) 0%,rgba(13,12,10,.4) 10%,rgba(13,12,10,0) 18%,rgba(13,12,10,0) 50%,rgba(13,12,10,.55) 70%,rgba(13,12,10,.9) 100%)"
 
 
 def build_lead_html(d):
@@ -249,7 +252,7 @@ def build_lead_html(d):
     c1 = f'''<section class="card v5" style="background:{INK};">
 <div class="a" style="inset:0;background:url('{photo}') {esc(cov.get("focus") or "center 30%")}/cover no-repeat;{photo_tone_filter(cov["photo"], d["date"])}"></div>
 <div class="a" style="inset:0;background:{_cover_shade(d)};"></div>
-{_head(d, 1, True, T)}
+{_head(d, 1, True, T, on_photo=True)}
 <div class="body" style="justify-content:flex-end;padding:0 64px 150px;z-index:2;">
  <div><span class="bar" style="background:{INK};color:#fff;font-size:86px;">{l1}</span><br><span class="bar" style="background:#fff;color:{INK};font-size:86px;">{l2}</span></div>
  <div style="margin-top:28px;border-left:8px solid {ACC};padding-left:24px;font-weight:800;font-size:40px;line-height:1.45;color:#fff;">{esc(cov["sub"])}</div>
