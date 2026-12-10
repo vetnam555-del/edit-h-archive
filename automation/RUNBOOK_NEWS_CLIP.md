@@ -93,6 +93,7 @@
 - 끝 화면 2.5초 이하('그래서?' 한 줄 + 구독) — 길면 이탈. 글꼴 Pretendard.
 
 ## 올리기
+- **★ 검수 먼저(운영자 12/10 '정상적으로 작동하는지 이상 없는지 검수하고 올려 줘')**: `python3 automation/check_reel.py instagram/{키}/news_reel.mp4` 가 **'✓ 검수 통과'여야** 미리보기를 보내고 승인을 묻는다(`news_clip.py` 가 만든 뒤 자동으로 돌린다). 멈춤(1초+)·정지 사진+천천히 확대(2.5초+)·검은 화면·소리 끊김(2초+)·음량(-20~-10 LUFS)·크기를 본다. ✗ 면 고쳐서 다시 — 통과 못 한 영상은 올리지 않는다. 게시 직전(GitHub Pages 에 올라간 파일)에도 한 번 더 돌린다: `curl -o /tmp/x.mp4 {Pages 주소}` → `check_reel.py /tmp/x.mp4`. 미리보기 그림만 보고 넘기지 않는다(12/10 연준 편은 그림으로는 멀쩡해 보였다).
 `instagram/{날짜}-news/news_reel.mp4` + `caption.txt`(출처 줄 포함) 커밋·푸시 → Pages 에서 200 확인 →
 `post-instagram.yml` mode=post, key={날짜}-news, only=news (**AI 라벨 없음** — 실제 영상). 같은 키는 한 번만 올라간다.
 

@@ -5061,6 +5061,36 @@ def t_format3_render():
     return " · ".join(out)
 
 
+def t_check_reel():
+    """릴스 검수(check_reel) — 움직이는 영상은 통과, 정지 사진+천천히 확대·멈춤·소리 끊김은 막는다(운영자 12/10)."""
+    import check_reel
+    out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        lav = ["ffmpeg", "-v", "error", "-y"]
+        tone = ["-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000"]
+        enc = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest"]
+        # 움직이는 영상 6초(testsrc2 는 매 화면 움직인다)
+        subprocess.run(lav + ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=6", *tone, "-af", "volume=0.3",
+                              *enc, "-t", "6", str(t / "ok.mp4")], check=True)
+        # 정지 사진 + 천천히 확대 5초 + 끝 1초
+        subprocess.run(lav + ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=1:d=1", "-frames:v", "1", str(t / "s.png")], check=True)
+        subprocess.run(lav + ["-loop", "1", "-i", str(t / "s.png"), *tone, "-filter_complex",
+                              "[0:v]scale=2160:3840,zoompan=z='1.0+0.04*on/180':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=180:s=1080x1920:fps=30[v]",
+                              "-map", "[v]", "-map", "1:a", "-af", "volume=0.3", *enc, "-t", "6", str(t / "still.mp4")], check=True)
+        # 소리가 2초 끊긴 영상
+        subprocess.run(lav + ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=8", *tone, "-af", "volume=0.3,volume=enable='between(t,2,4.5)':volume=0",
+                              *enc, "-t", "8", str(t / "gap.mp4")], check=True)
+        d, p = check_reel.check(str(t / "ok.mp4"), end=0.5)
+        expect(not [x for x in p if "음량" not in x], f"움직이는 영상을 막는다: {p}")
+        d, p = check_reel.check(str(t / "still.mp4"), end=0.5)
+        expect(any("정지 사진" in x or "화면 멈춤" in x for x in p), f"정지 사진+확대를 못 잡는다: {p}")
+        d, p = check_reel.check(str(t / "gap.mp4"), end=0.5)
+        expect(any("소리 끊김" in x for x in p), f"소리 끊김을 못 잡는다: {p}")
+        out.append("움직임 통과 · 정지 사진 막음 · 소리 끊김 막음")
+    return " · ".join(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="다시 빌드 생략")
@@ -5088,6 +5118,7 @@ def main():
     check("AGENTS.md(GPT 인수인계)가 가리키는 파일", t_agents_doc)
     check("Codex 자동 대체(Claude 가 멈춘 날)", t_codex_fallback)
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
+    check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
     check("메일 양식 B(12/04~)", t_mail_b)
     check("메일 양식 E(12/07~)", t_mail_e)
     check("메일 글꼴 Pretendard(12/08~)", t_mail_font)

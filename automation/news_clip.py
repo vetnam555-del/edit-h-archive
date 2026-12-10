@@ -175,3 +175,7 @@ if __name__ == "__main__":
     reel, dur, tmp = build(spec, out)
     pv = previews(reel, dur, out, spec.get("phone_ui"))
     print(f"✓ {reel} {dur:.1f}초 · 미리보기 {pv}")
+    # 운영자 12/10 '정상적으로 작동하는지 이상 없는지 검수하고 올려 줘' — 멈춤·정지 사진·검은 화면·소리 끊김·음량
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import check_reel  # noqa: E402
+    sys.exit(check_reel.main([str(reel)]))
