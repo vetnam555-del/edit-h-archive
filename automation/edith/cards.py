@@ -1679,28 +1679,61 @@ def v5_chart(ch):
 DEEP_NEXT_FROM = "2026-12-05"   # 12/04 14:10 화면 점검 — 12/03·04 심층 장 아래 약 30% 빈칸(장부 #5) → '앞으로' 한 줄
 
 
+def _v5_next_text(d):
+    """'앞으로' 줄에 실제로 보이는 문장 — big_issue.next 첫 문장, 괄호 출처 뺌(없거나 90자 넘으면 빈 문자열)."""
+    nxt = plain(str((d.get("big_issue") or {}).get("next") or "")).strip()
+    nxt = re.sub(r"\s*\([^()]*\)", "", nxt)
+    nxt = (re.split(r"(?<=[.!?])\s+", nxt) or [""])[0].strip()
+    return "" if len(nxt) > 90 else nxt
+
+
 def _v5_next(d):
     """심층 장 맨 아래 '앞으로' 한 줄 — big_issue.next 첫 문장에서 괄호 출처를 뺀 것(없거나 너무 길면 빈 문자열)."""
     if str(d.get("date", ""))[:10] < DEEP_NEXT_FROM:
         return ""
-    nxt = plain(str((d.get("big_issue") or {}).get("next") or "")).strip()
-    nxt = re.sub(r"\s*\([^()]*\)", "", nxt)
-    nxt = (re.split(r"(?<=[.!?])\s+", nxt) or [""])[0].strip()
-    if not nxt or len(nxt) > 90:
+    nxt = _v5_next_text(d)
+    if not nxt:
         return ""
     return (f'<div style="margin-top:{fs(56)};background:rgba(255,255,255,.08);border-left:6px solid {ACC};padding:{fs(22)} {fs(26)};">'
             f'<div style="font-weight:800;font-size:{fs(28)};color:{ACC};">앞으로</div>'
             f'<div class="bal" style="margin-top:8px;font-weight:700;font-size:{fs(32)};line-height:1.45;color:#FFFFFF;">{nxt}</div></div>')
 
 
+DEEP_NEXT_DEDUPE_FROM = "2026-12-06"   # 12/05 14:10 화면 점검 — 12/05 호 요점 03 '다음 주 — 美 물가·금리 회의(FOMC)'를 바로 아래 '앞으로' 줄이 되풀이(장부 #5)
+_NEXT_STOP = {"있어요", "있다는", "있대요", "있어", "AI", "AI가", "AI의", "나와요", "전망이에요", "이어질"}
+_NEXT_LABELS = ("앞으로", "숙제", "다음", "전망", "관건")
+
+
+def deep_points_without_next(d, points):
+    """'앞으로' 줄과 같은 말을 하는 요점 하나를 뺀다(12/06 호~) — 그 줄이 더 자세하니 요점 쪽을 뺀다.
+    요점 낱말(2자 이상) 중 '앞으로' 원문에도 있는 것이 3개 이상이거나, 꼬리표가 앞으로·숙제·다음…이고 2개 이상이면 겹침.
+    요점이 2개 아래로 줄면 빼지 않는다."""
+    if str(d.get("date", ""))[:10] < DEEP_NEXT_DEDUPE_FROM or len(points) < 3:
+        return points
+    nxt = _v5_next_text(d)   # 화면에 보이는 문장과만 비교(뒷문장과 겹친다고 빼면 정보가 사라진다 — PR #248 리뷰)
+    if not nxt:
+        return points
+    best, best_score = None, 0
+    for i, p in enumerate(points):
+        text = plain(str(p))
+        hits = {t for t in re.findall(r"[가-힣A-Za-z0-9]{2,}", text) if t not in _NEXT_STOP and t in nxt}
+        label = text.split("—")[0].strip()
+        score = len(hits)
+        if (score >= 3 or (score >= 2 and label.startswith(_NEXT_LABELS))) and score > best_score:
+            best, best_score = i, score
+    return points if best is None else [p for i, p in enumerate(points) if i != best]
+
+
 def v5_deep(d):
     """04 심층 — 검정 바탕: 꼬리표 + 강조 제목 + 요점(번호) + 그래프(있으면) 또는 숫자 상자 + 출처."""
     deep, big = d["cards"]["deep"], d["big_issue"]
+    nxt_html = "" if deep.get("chart") else _v5_next(d)
+    points = deep_points_without_next(d, list(deep["points"])) if nxt_html else deep["points"]
     pts = "".join(
         f'<div style="display:flex;gap:22px;align-items:baseline;padding:{fs(26)} 0;border-bottom:1px solid rgba(255,255,255,.14);">'
         f'<span style="flex:none;font-weight:900;font-size:{fs(40)};color:{ACC};font-variant-numeric:tabular-nums;">{i:02d}</span>'
         f'<span style="font-weight:700;font-size:{fs(40)};line-height:1.42;color:#FFFFFF;">{(plain(p))}</span></div>'
-        for i, p in enumerate(deep["points"], 1))
+        for i, p in enumerate(points, 1))
     if deep.get("chart"):
         lower = v5_chart(deep["chart"])
     else:
@@ -1722,7 +1755,7 @@ def v5_deep(d):
   <div style="margin-top:28px;">{_v5_marked(deep["headline"], 100, dark=True, color="#FFFFFF")}</div>
   <div style="margin-top:{fs(44)};border-top:2px solid rgba(255,255,255,.45);">{pts}</div>
   <div style="margin-top:{fs(64)};">{lower}</div>
-  {"" if deep.get("chart") else _v5_next(d)}
+  {nxt_html}
 </div>
 <div class="a" style="left:{V5_M}px;bottom:52px;font-weight:600;font-size:24px;color:rgba(255,255,255,.5);">{esc(_v5_sources(d, first))}</div>
 </section>"""

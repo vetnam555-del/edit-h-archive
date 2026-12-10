@@ -1,0 +1,25 @@
+{
+ "src": "/tmp/claude-0/-home-user-edit-h-archive/988c9aec-abe5-592c-9b76-4d554c4e2705/scratchpad/kr/teach.mp4",
+ "zoom": 1.2, "sub_size": 58,
+ "phone_ui": "/tmp/claude-0/-home-user-edit-h-archive/988c9aec-abe5-592c-9b76-4d554c4e2705/scratchpad/short8/phone_ui.png",
+ "title": "우유 늦게 줬다고<br><span class=a>아동학대 신고?</span>",
+ "source": "교육부·보건복지부 브리핑 · 2026.11.26 · 공공누리 1유형 · 편집 EDIT H",
+ "segs": [
+  {"ss": 1120.00, "du": 4.45, "subs": [
+    {"q": true, "who": "기자 질문", "html": "우유를 늦게 줬다는 이유로", "a": 0, "z": 2.0},
+    {"q": true, "who": "기자 질문", "html": "<span class=a>아동학대 신고</span>를 당하거나", "a": 2.0, "z": 4.45}]},
+  {"ss": 1128.75, "du": 4.30, "subs": [
+    {"q": true, "who": "기자 질문", "html": "잠든 아이를 깨웠다가", "a": 0, "z": 2.55},
+    {"q": true, "who": "기자 질문", "html": "<span class=a>폭행 혐의</span>로 신고당한 사례", "a": 2.55, "z": 4.3}]},
+  {"ss": 1133.50, "du": 7.05, "subs": [
+    {"q": true, "who": "기자 질문", "html": "이런 현직 교사들은", "a": 0, "z": 2.25},
+    {"q": true, "who": "기자 질문", "html": "아동학대 신고에서<br><span class=a>자유롭다고 봐도 되나요?</span>", "a": 2.25, "z": 7.05}]},
+  {"ss": 1156.25, "du": 5.50, "subs": [
+    {"who": "교육부 학교정책실장 답변", "html": "수사기관에서 판단할 사항이라", "a": 0, "z": 3.0},
+    {"who": "교육부 학교정책실장 답변", "html": "된다, 안 된다<br><span class=a>판단하기는 어렵고요</span>", "a": 3.0, "z": 5.5}]},
+  {"ss": 1195.45, "du": 6.45, "subs": [
+    {"who": "교육부 학교정책실장 답변", "html": "수사 과정에서도", "a": 0, "z": 2.45},
+    {"who": "교육부 학교정책실장 답변", "html": "<span class=a>신속하게 종결될</span><br>가능성이 높습니다", "a": 2.45, "z": 6.45}]}
+ ],
+ "end": {"kicker": "그래서?", "big": "교사 신고,<br><span class=a>수사 전 종결</span><br>늘린다", "small": "최근 3년 교사 대상 아동학대 신고 2,321건 —<br>교육감이 '정당한 교육활동'이라 본 게 1,719건"}
+}

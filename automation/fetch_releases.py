@@ -13,7 +13,8 @@
   python3 automation/fetch_releases.py --date 2026-10-22 --days 1
   python3 automation/fetch_releases.py --grep 대출 금리      # 제목·요약에 낱말이 든 것만
   python3 automation/fetch_releases.py --read "https://www.fsc.go.kr/no010101/87977"   # 본문(숫자 확인용)
-  (정책브리핑·재정경제부는 본문이 첨부에만 있는 게 많다 — '첨부 PDF' 주소를 curl -sSL -o 로 받아 PDF 로 읽는다)
+  (정책브리핑·재정경제부는 본문이 첨부에만 있는 게 많다 — 본문 칸이 비면 --read 가 첨부 PDF·HWPX 를 받아 글로 함께 보여 준다(12/08~).
+   못 받으면 '첨부 PDF/HWPX' 주소를 curl -sSL -o 로 받아 읽는다)
 
 본문은 사실 확인용으로만 읽는다. 뉴스레터에는 문장을 옮기지 않고 우리 말로 다시 쓴다.
 """
@@ -151,13 +152,45 @@ def read(url):
 
 
 def _pdfs(page, host, href_rx):
-    """본문이 첨부 문서에만 있는 보도자료 — 첨부 PDF 주소(받아서 PDF 로 읽는다). 같은 파일이 두 번 걸려도 한 줄."""
+    """본문이 첨부 문서에만 있는 보도자료 — 첨부 PDF 주소(받아서 PDF 로 읽는다). 같은 파일이 두 번 걸려도 한 줄.
+    PDF 가 없고 한글(.hwpx)만 있으면 그 주소를 '첨부 HWPX' 로 준다(2026-12-08~ — 12/07 H PICK 교육부 'AI 공동구독' 보도자료는
+    첨부가 .hwpx 하나뿐이라 본문이 비어 '못 읽음'으로 원문 × 가 됐다. .hwpx 는 zip 안의 XML 이라 표준 라이브러리로 읽힌다)."""
     out = []
-    for href, name in re.findall(r'<a href="(' + href_rx + r')">\s*(?:<img[^>]*>)?\s*([^<]+?\.pdf)\s*</a>', page):
-        line = f"첨부 PDF: {name.strip()}\n    {host}{html.unescape(re.sub(r';jsessionid=[^?]*', '', href))}"
-        if line not in out:
-            out.append(line)
+    for kind, ext in (("PDF", "pdf"), ("HWPX", "hwpx")):
+        if kind == "HWPX" and out:   # 같은 문서의 PDF 가 있으면 그것만(두 번 받지 않게)
+            break
+        for href, name in re.findall(r'<a href="(' + href_rx + r')">\s*(?:<img[^>]*>)?\s*([^<]+?\.' + ext + r')\s*</a>', page):
+            line = f"첨부 {kind}: {name.strip()}\n    {host}{html.unescape(re.sub(r';jsessionid=[^?]*', '', href))}"
+            if line not in out:
+                out.append(line)
     return out
+
+
+ATTACH_RX = r"첨부 (PDF|HWPX):[^\n]*\n\s*(https?://\S+)"   # read() 결과에서 첨부 주소 줄(check_sources 도 쓴다)
+
+
+def hwpx_plain(data):
+    """.hwpx(한글 문서, zip 안 XML) 바이트 → 문단마다 한 줄 글. zip 이 아니면 ValueError(오류 페이지)."""
+    import io
+    import zipfile
+    try:
+        z = zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile as e:
+        raise ValueError("HWPX 가 아닌 응답(오류 페이지·다른 문서 형식)") from e
+    sections = sorted((n for n in z.namelist() if re.fullmatch(r"Contents/section\d+\.xml", n)),
+                      key=lambda n: int(re.search(r"\d+", n).group()))
+    lines = []
+    for n in sections:
+        for para in re.findall(r"<hp:p\b.*?</hp:p>", z.read(n).decode("utf-8", "replace"), re.S):
+            # 줄바꿈·탭은 글 조각 안팎 어디 있든 띄어쓰기로 — 지우면 '200' 줄바꿈 '167' 이 200167 이 된다(PR #251 리뷰)
+            para = re.sub(r"<hp:(?:lineBreak|tab)\b[^>]*?(?:/>|>.*?</hp:(?:lineBreak|tab)>)", "</hp:t><hp:t> </hp:t><hp:t>", para, flags=re.S)
+            t = html.unescape(re.sub(r"<[^>]+>", "", "".join(re.findall(r"<hp:t\b[^>]*>(.*?)</hp:t>", para, re.S))))
+            t = re.sub(r"[ \t]{2,}", " ", t).strip()
+            if t:
+                lines.append(t)
+    if not lines:
+        raise ValueError("HWPX 안에 글이 없음")
+    return "\n".join(lines)
 
 
 def read_page(page):
@@ -189,7 +222,17 @@ def main():
     ap.add_argument("--read", metavar="URL", help="보도자료 본문 읽기")
     args = ap.parse_args()
     if args.read:
-        print(read(args.read))
+        text = read(args.read)
+        print(text)
+        body = re.sub(ATTACH_RX, "", text).strip()
+        if len(body) < 300:   # 본문 칸이 비었다(문서 보기 창·첨부에만) — 첨부를 받아 글로 함께 보여 준다(12/07 교육부 hwpx)
+            import check_sources
+            for kind, url in re.findall(ATTACH_RX, text)[:2]:
+                try:
+                    doc = check_sources.pdf_text(url) if kind == "PDF" else check_sources.hwpx_text(url)
+                    print(f"\n── 첨부 {kind} 본문 ──\n{doc[:8000]}")
+                except Exception as e:   # 끊김·형식 오류 — 주소는 위에 있으니 손으로 받아 읽는다
+                    print(f"\n(첨부 {kind} 를 못 읽음: {str(e)[:80]} — 위 주소를 curl -sSL -o 로 받아 읽기)")
         return 0
     end = dt.date.fromisoformat(args.date) if args.date else now_kst().date()
     days = [(end - dt.timedelta(days=k)).isoformat() for k in range(args.days)]
