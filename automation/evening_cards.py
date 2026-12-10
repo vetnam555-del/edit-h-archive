@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""저녁 게시 카드 3장 — '↗ 지금 뜨는 것'(평소) · '● 놓치면 안 될 것'(큰 소식 날) (2026-12-03~, routines/evening_pick.md).
+"""저녁 게시 카드 — '↗ 지금 뜨는 것'·'● 놓치면 안 될 것'(3장) · '◆ 오늘의 리드'(8장, 2026-12-11~ 2주 시험) (routines/evening_pick.md).
 
 2026-12-02 운영자: 아침 호 말고 하루 한 번 더 — '지금 뜨는 것'(추천안) + 큰 소식 날은 '놓치면 안 될 것'('특보' 말고 이 이름 — 운영자 12/02).
 시안: automation/reviews/2026-12-02-flash/sample_evening_both.jpg. 카드 v5(아침 카드)와 같은 글꼴·색·머리줄 문법.
@@ -25,12 +25,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from edith.common import AUTOMATION, ROOT, cover_photo_problem, parse_date  # noqa: E402
 
-KINDS = {"trend": "↗ 지금 뜨는 것", "mustknow": "● 놓치면 안 될 것"}
+KINDS = {"trend": "↗ 지금 뜨는 것", "mustknow": "● 놓치면 안 될 것", "lead": "◆ 오늘의 리드"}
 FOOT = {"trend": "↗ 지금 뜨는 것 — EDIT H 가 저녁마다 오늘 뜬 트렌드 하나를 골라 드려요.",
-        "mustknow": "● 놓치면 안 될 것 — 오늘 꼭 알아 둘 큰 소식을 EDIT H 가 정리했어요."}
+        "mustknow": "● 놓치면 안 될 것 — 오늘 꼭 알아 둘 큰 소식을 EDIT H 가 정리했어요.",
+        "lead": ""}
 WEEK = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
 LIMITS = {"cover.title": 13, "cover.sub": 46, "numbers.headline": 30, "numbers.value": 9, "numbers.label": 30,
           "why.headline": 16, "why.mark": 12, "why.body": 130, "why.conclusion": 38}
+# 오늘의 리드(2026-12-11~ 2주 시험, 운영자 12/10 — 메타 AI 제안 6·7 추천안): 8장
+LEAD_LIMITS = {"facts.headline": 30, "facts.body": 150, "background.headline": 30, "background.body": 150,
+               "action.item": 42, "related.title": 26, "related.line": 40, "judgment.headline": 34, "judgment.why": 130,
+               "cta.headline": 26, "cta.sub": 44}
 
 
 class EveningError(Exception):
@@ -79,7 +84,9 @@ def check(d):
             p.append(f"numbers 설명 '{it.get('label')}' 1~{LIMITS['numbers.label']}자")
     if not nums.get("headline") or len(nums["headline"].replace("\n", "")) > LIMITS["numbers.headline"]:
         p.append(f"numbers.headline 1~{LIMITS['numbers.headline']}자")
-    why = d.get("why") or {}
+    if d.get("kind") == "lead":
+        p += _check_lead(d)
+    why = d.get("why") or {} if d.get("kind") != "lead" else {"headline": "-", "mark": "-", "body": "-", "conclusion": "-"}
     for k in ("headline", "mark", "body", "conclusion"):
         v = str(why.get(k) or "")
         if not v or len(v) > LIMITS[f"why.{k}"]:
@@ -98,16 +105,58 @@ def check(d):
     return p
 
 
-def _head(d, n, dark=True):
+def _check_lead(d):
+    """오늘의 리드 8장 원고 검사(덧붙임)."""
+    p = []
+    L = LEAD_LIMITS
+
+    def need(path, v, lim):
+        v = str(v or "")
+        if not v or len(v.replace("\n", "")) > lim:
+            p.append(f"{path} 1~{lim}자 (지금 {len(v)}자)")
+    for blk in ("facts", "background"):
+        b = d.get(blk) or {}
+        need(f"{blk}.headline", b.get("headline"), L[f"{blk}.headline"])
+        need(f"{blk}.body", b.get("body"), L[f"{blk}.body"])
+    acts = (d.get("action") or {}).get("items") or []
+    if not 2 <= len(acts) <= 3:
+        p.append("action.items 는 2~3개('그래서 나는 뭘 하면 되나')")
+    for i, a in enumerate(acts):
+        need(f"action.items[{i}]", a, L["action.item"])
+    rel = (d.get("related") or {}).get("items") or []
+    if len(rel) != 3:
+        p.append("related.items 는 정확히 3개(오늘 아침 10가지 중 리드와 이어지는 것)")
+    for i, r in enumerate(rel):
+        need(f"related.items[{i}].title", r.get("title"), L["related.title"])
+        need(f"related.items[{i}].line", r.get("line"), L["related.line"])
+    j = d.get("judgment") or {}
+    need("judgment.headline", j.get("headline"), L["judgment.headline"])
+    need("judgment.why", j.get("why"), L["judgment.why"])
+    c = d.get("cta") or {}
+    need("cta.headline", c.get("headline"), L["cta.headline"])
+    need("cta.sub", c.get("sub"), L["cta.sub"])
+    cap = d.get("caption") or {}
+    if not cap.get("question"):
+        p.append("caption.question — 리드 이슈에 한 줄로 답할 수 있는 질문 하나")
+    if len(cap.get("tags") or []) > 3:
+        p.append("caption.tags 는 3개까지(#EDITH 포함 4개)")
+    if "구독" in str(cap.get("body", "")) + str(cap.get("question", "")):
+        p.append("캡션에 구독 권유를 넣지 않아요 — 구독 권유(CTA)는 8장 한 곳뿐")
+    return p
+
+
+def _head(d, n, dark=True, total=3, on_photo=False):
     from edith.cards import ACC, INK
     c = "#FFFFFF" if dark else INK
+    # 사진 위(오늘의 리드 표지)에선 주황 글자가 사진에 묻힌다(12/10 운영자 미리보기) — 주황 바탕 알약에 흰 글자로
+    kind_css = (f"background:{ACC};color:#fff;padding:6px 18px 7px;border-radius:999px;" if on_photo else f"color:{ACC};")
     rule = "rgba(255,255,255,.45)" if dark else "rgba(13,12,10,.35)"
     day = parse_date(d["date"])
     return (f'<div class="a" style="left:64px;right:64px;top:44px;display:flex;align-items:center;justify-content:space-between;'
             f'padding-bottom:18px;border-bottom:1.5px solid {rule};z-index:5;">'
             f'<div style="font-weight:900;font-size:36px;color:{c};">EDIT H<span style="color:{ACC};">.</span>'
-            f'<span style="margin-left:16px;font-weight:800;font-size:28px;color:{ACC};letter-spacing:0.02em;">{KINDS[d["kind"]]}</span></div>'
-            f'<div style="font-weight:700;font-size:26px;color:{c};opacity:.85;">{day.month:02d}.{day.day:02d} {WEEK[day.weekday()]} · {n}/3</div></div>')
+            f'<span style="margin-left:16px;font-weight:800;font-size:28px;{kind_css}letter-spacing:0.02em;">{KINDS[d["kind"]]}</span></div>'
+            f'<div style="font-weight:700;font-size:26px;color:{c};opacity:.85;">{day.month:02d}.{day.day:02d} {WEEK[day.weekday()]} · {n}/{total}</div></div>')
 
 
 def _src_line(d):
@@ -121,6 +170,8 @@ def _src_line(d):
 
 
 def build_html(d):
+    if d.get("kind") == "lead":
+        return build_lead_html(d)
     from edith.cards import ACC, CSS, INK, V5_CSS, height_css
     from edith.fonts import font_css
     paper = "#F5F1E8"
@@ -132,7 +183,7 @@ def build_html(d):
         l2 = l2.replace(esc(cov["mark"]), f'<span style="color:{ACC};">{esc(cov["mark"])}</span>', 1)
     c1 = f'''<section class="card v5" style="background:{INK};">
 <div class="a" style="inset:0;background:url('{photo}') {esc(cov.get("focus") or "center 30%")}/cover no-repeat;"></div>
-<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(13,12,10,.6) 0%,rgba(13,12,10,.05) 22%,rgba(13,12,10,.35) 52%,rgba(13,12,10,.93) 100%);"></div>
+<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(13,12,10,.78) 0%,rgba(13,12,10,.4) 10%,rgba(13,12,10,.05) 22%,rgba(13,12,10,.35) 52%,rgba(13,12,10,.93) 100%);"></div>
 {_head(d, 1)}
 <div class="body" style="justify-content:flex-end;padding:0 64px 150px;z-index:2;">
  <div><span class="bar" style="background:{INK};color:#fff;font-size:86px;">{l1}</span><br><span class="bar" style="background:#fff;color:{INK};font-size:86px;">{l2}</span></div>
@@ -163,6 +214,83 @@ def build_html(d):
             f"</style></head><body>{c1}{c2}{c3}</body></html>")
 
 
+def build_lead_html(d):
+    """오늘의 리드 8장: 1 결론 · 2 무슨 일 · 3 숫자 · 4 왜 지금 · 5 그래서 나는 · 6 같이 볼 소식 3 · 7 에디터 H 판단 · 8 구독 한 가지."""
+    from edith.cards import ACC, CSS, INK, V5_CSS, height_css
+    from edith.fonts import font_css
+    paper = "#F5F1E8"
+    T = 8
+    cov, nums = d["cover"], d["numbers"]
+    src = esc(_src_line(d))
+    photo = (ROOT / cov["photo"]).resolve().as_uri()
+    l1, l2 = (esc(x) for x in cov["title"])
+    if cov.get("mark") and esc(cov["mark"]) in l2:
+        l2 = l2.replace(esc(cov["mark"]), f'<span style="color:{ACC};">{esc(cov["mark"])}</span>', 1)
+    foot_dark = f'<div class="a" style="left:64px;bottom:46px;font-weight:600;font-size:24px;color:rgba(255,255,255,.6);">{src}</div>'
+    foot_paper = f'<div class="a" style="left:64px;bottom:46px;font-weight:600;font-size:24px;color:rgba(13,12,10,.5);">{src}</div>'
+
+    def label(t):
+        return f'<div style="font-weight:800;font-size:32px;color:{ACC};">● {esc(t)}</div>'
+
+    def text_card(n, lab, head, body, dark):
+        bg, fg, sub = (INK, "#fff", "rgba(255,255,255,.85)") if dark else (paper, INK, "#3A372F")
+        return (f'<section class="card v5" style="background:{bg};">{_head(d, n, dark, T)}'
+                f'<div class="body" style="justify-content:center;padding:150px 64px 120px;color:{fg};">{label(lab)}'
+                f'<div style="margin-top:18px;font-weight:900;font-size:66px;line-height:1.25;letter-spacing:-0.04em;">{esc(head).replace(chr(10), "<br>")}</div>'
+                f'<div style="margin-top:40px;font-weight:600;font-size:38px;line-height:1.6;color:{sub};">{esc(body)}</div>'
+                f'</div>{foot_dark if dark else foot_paper}</section>')
+    c1 = f'''<section class="card v5" style="background:{INK};">
+<div class="a" style="inset:0;background:url('{photo}') {esc(cov.get("focus") or "center 30%")}/cover no-repeat;"></div>
+<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(13,12,10,.78) 0%,rgba(13,12,10,.4) 10%,rgba(13,12,10,.05) 22%,rgba(13,12,10,.35) 52%,rgba(13,12,10,.93) 100%);"></div>
+{_head(d, 1, True, T, on_photo=True)}
+<div class="body" style="justify-content:flex-end;padding:0 64px 150px;z-index:2;">
+ <div><span class="bar" style="background:{INK};color:#fff;font-size:86px;">{l1}</span><br><span class="bar" style="background:#fff;color:{INK};font-size:86px;">{l2}</span></div>
+ <div style="margin-top:28px;border-left:8px solid {ACC};padding-left:24px;font-weight:800;font-size:40px;line-height:1.45;color:#fff;">{esc(cov["sub"])}</div>
+</div>
+<div class="a credit" style="right:64px;bottom:46px;font-size:20px;color:rgba(255,255,255,.6);z-index:5;">{esc(cov["credit"])}</div>
+<div class="a" style="left:64px;bottom:46px;font-weight:600;font-size:24px;color:rgba(255,255,255,.6);z-index:5;">{src}</div></section>'''
+    f, b = d["facts"], d["background"]
+    c2 = text_card(2, f.get("label") or "무슨 일이야", f["headline"], f["body"], dark=False)
+    rows = "".join(
+        f'<div style="display:flex;align-items:baseline;gap:34px;border-top:2px solid rgba(255,255,255,.22);padding:34px 0;">'
+        f'<div style="flex:none;width:330px;font-weight:900;font-size:{96 if len(it["value"]) <= 6 else 78}px;color:{ACC if i == 0 else "#fff"};letter-spacing:-0.04em;line-height:1;white-space:nowrap;">{esc(it["value"])}</div>'
+        f'<div style="font-weight:700;font-size:36px;line-height:1.4;color:rgba(255,255,255,.85);">{esc(it["label"])}</div></div>'
+        for i, it in enumerate(nums["items"]))
+    c3 = (f'<section class="card v5" style="background:{INK};">{_head(d, 3, True, T)}'
+          f'<div class="body" style="justify-content:center;padding:150px 64px 120px;color:#fff;">{label(nums.get("label") or "숫자로 보면")}'
+          f'<div style="margin-top:18px;font-weight:900;font-size:66px;line-height:1.25;letter-spacing:-0.04em;">{esc(nums["headline"]).replace(chr(10), "<br>")}</div>'
+          f'<div style="margin-top:46px;">{rows}</div></div>{foot_dark}</section>')
+    c4 = text_card(4, b.get("label") or "왜 지금이야", b["headline"], b["body"], dark=False)
+    acts = "".join(f'<div style="display:flex;gap:26px;align-items:flex-start;border-top:2px solid rgba(255,255,255,.22);padding:30px 0;">'
+                   f'<div style="flex:none;font-weight:900;font-size:56px;color:{ACC};line-height:1;">{i + 1}</div>'
+                   f'<div style="font-weight:800;font-size:42px;line-height:1.4;">{esc(a)}</div></div>' for i, a in enumerate(d["action"]["items"]))
+    c5 = (f'<section class="card v5" style="background:{INK};">{_head(d, 5, True, T)}'
+          f'<div class="body" style="justify-content:center;padding:150px 64px 120px;color:#fff;">{label(d["action"].get("label") or "그래서 나는?")}'
+          f'<div style="margin-top:18px;font-weight:900;font-size:66px;line-height:1.25;letter-spacing:-0.04em;">{esc(d["action"].get("headline") or "지금 할 수 있는 것")}</div>'
+          f'<div style="margin-top:40px;">{acts}</div></div>{foot_dark}</section>')
+    rel = "".join(f'<div style="border-top:2px solid rgba(13,12,10,.18);padding:30px 0;">'
+                  f'<div style="font-weight:900;font-size:44px;line-height:1.3;letter-spacing:-0.03em;">{esc(r["title"])}</div>'
+                  f'<div style="margin-top:10px;font-weight:600;font-size:34px;line-height:1.45;color:#3A372F;">{esc(r["line"])}</div></div>' for r in d["related"]["items"])
+    c6 = (f'<section class="card v5" style="background:{paper};">{_head(d, 6, False, T)}'
+          f'<div class="body" style="justify-content:center;padding:150px 64px 120px;color:{INK};">{label(d["related"].get("label") or "같이 볼 소식")}'
+          f'<div style="margin-top:30px;">{rel}</div></div>{foot_paper}</section>')
+    j = d["judgment"]
+    c7 = (f'<section class="card v5" style="background:{INK};">{_head(d, 7, True, T)}'
+          f'<div class="body" style="justify-content:center;padding:150px 64px 120px;color:#fff;">{label(j.get("label") or "에디터 H 의 판단")}'
+          f'<div style="margin-top:24px;font-weight:900;font-size:70px;line-height:1.25;letter-spacing:-0.04em;">{esc(j["headline"]).replace(chr(10), "<br>")}</div>'
+          f'<div style="margin-top:44px;border-left:8px solid {ACC};padding-left:26px;font-weight:600;font-size:38px;line-height:1.6;color:rgba(255,255,255,.88);"><b style="color:{ACC};">WHY</b> {esc(j["why"])}</div>'
+          f'</div>{foot_dark}</section>')
+    c = d["cta"]
+    c8 = (f'<section class="card v5" style="background:{paper};">{_head(d, 8, False, T)}'
+          f'<div class="body" style="justify-content:center;align-items:center;text-align:center;padding:150px 64px 120px;color:{INK};">'
+          f'<div style="font-weight:900;font-size:76px;line-height:1.25;letter-spacing:-0.04em;">{esc(c["headline"]).replace(chr(10), "<br>")}</div>'
+          f'<div style="margin-top:30px;font-weight:600;font-size:38px;line-height:1.5;color:#3A372F;">{esc(c["sub"])}</div>'
+          f'<div style="margin-top:56px;background:{INK};color:#fff;border-radius:999px;padding:28px 64px;font-weight:900;font-size:38px;">프로필 링크에서 무료 구독</div>'
+          f'</div>{foot_paper}</section>')
+    return (f"<!DOCTYPE html><html lang='ko'><head><meta charset='UTF-8'><style>{font_css()}\n{CSS}\n{height_css(d['date'])}\n{V5_CSS}"
+            f"</style></head><body>{c1}{c2}{c3}{c4}{c5}{c6}{c7}{c8}</body></html>")
+
+
 def texts(d):
     """(caption, first_comment, alt_text dict) — 파일 이름은 01~03_edit_h_{날짜}-evening.jpg."""
     key = f"{d['date']}-evening"
@@ -171,9 +299,15 @@ def texts(d):
     parts = [cap["hook"].strip(), cap["body"].strip()]
     if cap.get("question"):
         parts.append(cap["question"].strip())
-    parts += [FOOT[d["kind"]] + "\n매일 아침 8시 10가지 소식은 프로필 링크의 뉴스레터에서.", tags]
+    if d["kind"] == "lead":   # CTA 는 8장 하나뿐 — 캡션엔 구독 줄 없이 질문으로 끝(메타 AI 제안 6, 운영자 12/10)
+        tags = " ".join("#" + t.lstrip("#") for t in (cap.get("tags") or [])[:3] + ["EDITH"])
+        parts.append(tags)
+    else:
+        parts += [FOOT[d["kind"]] + "\n매일 아침 8시 10가지 소식은 프로필 링크의 뉴스레터에서.", tags]
     # 출처는 매체 이름·날짜 한 줄만(2026-12-03 운영자 '출처 링크는 다 넣으면 더러워지잖아') — 원문 주소는 원고(automation/evening)에 남는다
     first = f"카드에 쓴 자료 출처예요\n{_src_line(d).replace('출처 · ', '')}"
+    if d["kind"] == "lead":
+        return "\n\n".join(parts) + "\n", first + "\n", _lead_alt(d, key)
     names = [f"0{i}_edit_h_{key}.jpg" for i in (1, 2, 3)]
     cov, nums, why = d["cover"], d["numbers"], d["why"]
     alt = {
@@ -183,6 +317,21 @@ def texts(d):
     }
     return "\n\n".join(parts) + "\n", first + "\n", alt
 
+
+
+def _lead_alt(d, key):
+    n = [f"0{i}_edit_h_{key}.jpg" for i in range(1, 9)]
+    cov, nums = d["cover"], d["numbers"]
+    return {
+        n[0]: f"표지: {' '.join(cov['title'])}. {cov['sub']}. ({cov['credit']})",
+        n[1]: f"{d['facts']['headline']} — {d['facts']['body']}",
+        n[2]: f"{nums.get('label') or '숫자로 보면'}: " + ", ".join(f"{i['value']} — {i['label']}" for i in nums["items"]),
+        n[3]: f"{d['background']['headline']} — {d['background']['body']}",
+        n[4]: "그래서 나는: " + " / ".join(d["action"]["items"]),
+        n[5]: "같이 볼 소식: " + " / ".join(f"{r['title']} — {r['line']}" for r in d["related"]["items"]),
+        n[6]: f"에디터 H 의 판단: {d['judgment']['headline']} — {d['judgment']['why']}",
+        n[7]: f"{d['cta']['headline']} {d['cta']['sub']} 프로필 링크에서 무료 구독",
+    }
 
 STORY_FRAME = "story/s1_cover.jpg"   # 스토리용 세로 화면(1080×1920) — post_instagram.story_images 가 story/s*.jpg 를 먼저 쓴다
 
@@ -206,7 +355,7 @@ def build(d, out_root=None):
     out = (out_root or ROOT / "instagram") / key
     jdir = out / "ig"
     jdir.mkdir(parents=True, exist_ok=True)
-    pngs = [f"0{i}_edit_h_{key}.png" for i in (1, 2, 3)]
+    pngs = [f"0{i}_edit_h_{key}.png" for i in range(1, (9 if d["kind"] == "lead" else 4))]
     with tempfile.TemporaryDirectory() as tmp:
         hp = Path(tmp) / "evening.html"
         hp.write_text(build_html(d), encoding="utf-8")
@@ -229,6 +378,11 @@ def build(d, out_root=None):
 def slide_captions(d):
     """장별 캡션 시험(2026-12-03 운영자) — 장마다 그 장에 맞는 한두 줄. post_instagram 이 장 컨테이너에 caption 으로 붙인다(공용 캡션은 그대로)."""
     key = f"{d['date']}-evening"
+    if d["kind"] == "lead":
+        L = [d["caption"]["hook"].strip(), d["facts"]["headline"], " · ".join(f"{i['value']} {i['label']}" for i in d["numbers"]["items"]),
+             d["background"]["headline"], " / ".join(d["action"]["items"]), " / ".join(r["title"] for r in d["related"]["items"]),
+             d["judgment"]["headline"], "매일 아침 8시 10가지는 프로필 링크의 뉴스레터에서."]
+        return {f"0{i + 1}_edit_h_{key}.jpg": t.replace("\n", " ") for i, t in enumerate(L)}
     nums = d["numbers"]["items"]
     why = d["why"]
     return {
@@ -257,7 +411,7 @@ def main(argv=None):
         print(f"✗ {e}")
         return 2
     over = [c for c in report.get("cards", []) if c.get("overflow")]
-    print(f"✓ {out.relative_to(ROOT)} — 카드 3장·캡션·첫 댓글·대체 텍스트" + (f" (넘침 경고 {len(over)}장 — 눈으로 확인)" if over else ""))
+    print(f"✓ {out.relative_to(ROOT)} — 카드 {8 if d['kind'] == 'lead' else 3}장·캡션·첫 댓글·대체 텍스트" + (f" (넘침 경고 {len(over)}장 — 눈으로 확인)" if over else ""))
     return 0
 
 

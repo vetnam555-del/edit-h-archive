@@ -4332,7 +4332,23 @@ def t_card_repeat():
     d3 = copy.deepcopy(d)
     d3["rewind"] = True
     expect(content_mod.card_repeat_problems(d3, "2026-12-02") == [], "예비 호는 묻지 않는다")
-    return "표지=H PICK 제목·겹친 아이콘 막기, 지난 호·예비 호 그대로"
+    # 12/11~ 큰 숫자 = 같은 장 제목 숫자(12/06 H PICK '미국 장 23시간' + '23시간') — 12/06 호 그대로, 12/11 로 보면 막힘
+    d6 = content_mod.load("2026-12-06")
+    expect(content_mod.card_repeat_problems(d6, "2026-12-06") == [], "12/06 호(지난 호)가 막혔다")
+    got6 = content_mod.card_repeat_problems(d6, "2026-12-11")
+    expect(len(got6) == 1 and "cards.issues[1]" in got6[0] and "23" in got6[0] and "big_issue.numbers" in got6[0], f"12/06 호를 12/11 로 보면 H PICK 만 막혀야: {got6}")
+    d7 = copy.deepcopy(d6)
+    d7["card_issues"][0]["number"], d7["card_issues"][0]["number_label"] = "오전 11시", "한국시간 7일 거래 시작"
+    expect(content_mod.card_repeat_problems(d7, "2026-12-11") == [], "큰 숫자를 다른 사실로 바꾸면 통과")
+    got5 = content_mod.card_repeat_problems(content_mod.load("2026-12-05"), "2026-12-11")
+    expect(len(got5) == 2 and "issues[1]" in got5[0] and "issues[5]" in got5[1], f"12/05 '-5.01%'·'코스피 5% 급락', '60만원' 두 장이 잡혀야: {got5}")
+    expect(content_mod.card_number_in_title({"number": "12월 4일", "headline": "AI한테 맡긴 장보기,\n==쿠팡은 막는다=="}) is None, "숫자 없는 제목이 잡혔다")
+    expect(content_mod.card_number_in_title({"compare": {}, "number": "", "headline": "122만→87만"}) is None, "compare 장은 묻지 않는다")
+    # 12/10 화면 점검: 12/09 H PICK 제목 '4조 매출로' + 큰 숫자 '4조3000억' — 앞자리 '4조'도 같은 숫자로 본다
+    expect(content_mod.card_number_in_title({"number": "4조3000억", "headline": "대용량 카트 하나가\n==4조 매출로=="}) == "4조", "'4조' + '4조3000억'을 놓쳤다")
+    expect(content_mod.card_number_in_title({"number": "4조3000억", "headline": "카트 하나가 ==5조 매출로=="}) is None, "다른 앞자리(5조)가 잡혔다")
+    expect(content_mod.card_repeat_problems(content_mod.load("2026-12-09"), "2026-12-09") == [], "12/09 호(지난 호)가 막혔다")
+    return "표지=H PICK 제목·겹친 아이콘·큰 숫자=제목 숫자(12/11~) 막기, 지난 호·예비 호 그대로"
 
 
 def t_cards_dedupe():
@@ -4916,7 +4932,10 @@ def t_format3():
         "02 소제목·문단 수 다름": lambda r: r["items"][0].__setitem__("body", r["items"][0]["body"].replace("\n\n", " ")),
         "H PICK 질문 소제목 없음": lambda r: r["big_issue"].pop("heads"),
         "카드 요점 4줄": lambda r: r["cards"]["issues"][1].__setitem__("points", ["가", "나", "다", "라"]),
-        "소식 장 사진 = 표지 사진": lambda r: r["cards"]["issues"][2].update({"photo": "assets/photos/lib-warehouse.jpg", "credit": "x"}),
+        # 표지는 대체 사진 목록에서 자동으로 고르므로(목록이 바뀌면 다른 사진) 표지를 직접 정해 둔다 — 12/10 목록 변경으로 깨졌던 것
+        "소식 장 사진 = 표지 사진": lambda r: (r["cards"]["cover"].update({"photo": "assets/photos/lib-warehouse.jpg", "credit": "x"}),
+                                        r["cards"]["issues"][2].update({"photo": "assets/photos/lib-warehouse.jpg", "credit": "x"})),
+        "소식 장 두 곳 같은 사진": lambda r: [r["cards"]["issues"][k].update({"photo": "assets/photos/lib-warehouse.jpg", "credit": "x"}) for k in (1, 2)],
     }
     for name, f in bad.items():
         r = copy.deepcopy(raw)
@@ -5140,7 +5159,7 @@ def main():
     check("공시 원문(DART, 키 없이)", t_fetch_disclosure)
     check("메일 끝 중복 줄이기(11/27~)", t_tail_v2)
     check("메일 중복 줄이기 2(11/27~)", t_nl_dedupe)
-    check("카드 묶음 되풀이 막기(12/02~)", t_card_repeat)
+    check("카드 묶음 되풀이 막기(12/02~ · 큰 숫자=제목 숫자 12/11~)", t_card_repeat)
     check("카드 중복 줄이기(11/27~)", t_cards_dedupe)
     check("H PICK 숫자 설명·표지 H 자세 돌리기(12/02~)", t_pick_label_pose)
     check("심층 장 요점(12/02~)", t_deep_points)
