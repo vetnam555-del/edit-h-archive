@@ -33,6 +33,13 @@
     12/08 news1·2·4 는 이 근거가 있어 지울 일까지는 아니다(운영자에게 12/09 밤 정정).
 - 사생활·성 추문·사건만인 대목은 쓰지 않는다(RUNBOOK 원칙) — 돈·일·소비에 닿는 대목만.
 
+## 국회 영상회의록 (12/11~, 운영자 12/10 밤 '청문회 하이라이트 3개 릴스로')
+- **써도 된다**: 국회사무처가 만든 회의 영상(국회 영상회의록·의사중계 다시 보기) — 국가 공공저작물(저작권법 24조의2), 공공데이터포털의 국회사무처 의정활동 정보도 '이용허락범위 제한 없음'. 출처 '국회 영상회의록(날짜 위원회)'. **다른 계정·방송사가 자른 청문회 쇼츠는 쓰지 않는다**(운영자가 보낸 릴스는 장면 고르기 참고만).
+- **받는 법**: ① `w3.assembly.go.kr/main/service/calendar.do?cmd=calendar&xdate=YYYY-MM-DD`(그 달 회의 목록 — mc·ct1·ct2·ct3) → ② `movie.do?cmd=movieInfo&mc=..&ct1=..&ct2=..&ct3=..`(발언자별 목록 — no·시각·길이, '주호영 위원 질의 / 한준호 후보자 답변'처럼 **말한 사람이 적혀 있어 화자 확인이 된다**) → ③ `movie.do?cmd=fileInfo&...&no=<번호>&wv=0`(filePath 720p·startFrame). **w3.assembly.go.kr 는 클라우드에서 막혀 있어 ①~③은 운영자 컴퓨터(Remote Control 폴더 '동영상', `_host`)에서 curl** 로 묻는다. ④ 스트림 `m.webcast.go.kr/vod/...` 은 클라우드에서 바로 받힌다 — `python3 automation/fetch_assembly_hls.py https://m.webcast.go.kr/vod/.../파일.mp4 <startFrame/1e6> <길이> 저장.mp4`(fMP4 영상·소리 조각만 받아 합침, ffmpeg 직접은 빈 파일).
+- **받아쓰기**: faster-whisper `medium`, language ko(`scratchpad/hearjs/asr_ko.py` 꼴). 짧은 답(예 '경위… 경정')은 돌릴 때마다 달라질 수 있다 — 두 번 이상 같은 말만 자막에, 아니면 확실한 앞부분만('경위…').
+- **★ 의원 PPT 화면은 멈춘 화면이다**: 질의 중 '화면 띄워 주세요' 하면 중계가 PPT(문자 캡처·유튜브 캡처)만 오래 비춘다 — 12/11 '청와대 문자' 장면은 세 의원 질의 모두 PPT 라 실제 사람 장면으로 못 만들었다(대신 같은 이야기를 한 다른 의원의 얼굴 나오는 대목). 고를 때 `check_reel.py` 가 막는다 — 프레임 시트로 사람 나오는 구간부터 찾는다.
+- 여야가 맞붙는 장면은 **한쪽만 고르지 않는다**(12/11 세 편: 국민의힘 2·조국혁신당 1), 자막은 문답 그대로, 판단은 넣지 않고 끝 화면은 확인된 사실 한 줄(정정·인정·제도 사실).
+
 ## 만들기 (상원 예: `banking.senate.gov/hearings/...` → ISVP `filename`)
 1. HLS `https://www-senate-gov-media-srs.akamaized.net/hls/live/{번호}/{위원회}/{filename}/master.m3u8` — 공식 영어 자막(text_1.m3u8 의 vtt)을 받아 굴러가는 자막을 문장으로 합친다.
 2. 고른 문장의 자막 시각 ±30초 창을 `ffmpeg -ss … -c copy` 로 받고, `silencedetect` 쉼 + 2초 간격 화면(누가 말하나)으로 말 시작·끝을 맞춘다(자막은 말보다 약 4초 늦다).

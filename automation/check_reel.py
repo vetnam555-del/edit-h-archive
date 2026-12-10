@@ -97,7 +97,7 @@ def check(path, end=2.5):
         se = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", log)]
         for i, s in enumerate(ss):
             e = se[i] if i < len(se) else dur
-            if s < body_end - 0.2:
+            if s < body_end - 0.5:   # 끝 화면 바로 앞 0.5초 안의 쉼은 말이 끝난 자연스러운 쉼(12/11 청문회 편)
                 probs.append(f"소리 끊김 {s:.1f}~{e:.1f}초")
         # ⑥ 음량
         log = _filter_log(path, af="ebur128")
