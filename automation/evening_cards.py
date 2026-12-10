@@ -73,6 +73,8 @@ def check(d):
             p.append(prob)
     if not cov.get("credit"):
         p.append("cover.credit(사진·이미지 출처)이 없어요")
+    if cov.get("designed") and not (ROOT / cov["designed"]).exists():
+        p.append(f"cover.designed 파일이 없어요({cov['designed']}) — 힉스필드로 만든 표지 한 장")
     nums = d.get("numbers") or {}
     items = nums.get("items") or []
     if len(items) != 3:
@@ -303,6 +305,14 @@ def build_lead_html(d):
 <div class="a" style="left:64px;bottom:46px;font-weight:600;font-size:24px;color:rgba(255,255,255,.6);z-index:5;">{src}</div></section>'''
     if cov.get("vs"):
         c1 = _vs_cover(d, photo, src)
+    if cov.get("designed"):
+        # 12/11~ 저녁 표지는 힉스필드(Nano Banana 3)가 글씨·스티커까지 그린 한 장(운영자 12/10 '저녁 발행본을 이렇게').
+        # 그림은 그대로 깔고, 맨 위 작은 줄(말풍선 입장 요약·AI 생성·출처)만 얹는다. 글자 검수는 루틴이 눈으로(routines/evening_pick.md).
+        dimg = (ROOT / cov["designed"]).resolve().as_uri()
+        note = esc(cov.get("note") or f"말풍선은 기사에 나온 입장을 줄인 것 · 그림 AI 생성 · {_src_line(d)}")
+        c1 = (f'<section class="card v5" style="background:#111;"><div class="a" style="inset:0;background:url(\'{dimg}\') center/cover no-repeat;"></div>'
+              f'<div class="a" style="left:54px;max-width:640px;top:{int(cov.get("note_top", 106))}px;z-index:5;font-weight:500;font-size:19px;line-height:1.45;'
+              f'color:rgba(255,255,255,.8);text-shadow:0 1px 6px rgba(0,0,0,.55);">{note}</div></section>')
     f, b = d["facts"], d["background"]
     c2 = text_card(2, f.get("label") or "무슨 일이야", f["headline"], f["body"], dark=False)
     rows = "".join(
