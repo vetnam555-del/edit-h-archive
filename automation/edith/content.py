@@ -656,6 +656,23 @@ CARD_REPEAT_FROM = "2026-12-02"   # PR #240 — 머지가 12/01 로 늦어 11/28
 # 또 보여 줬다(12/05 '코스피 5% 급락' + '-5.01%', 12/04 '비트코인 14% 급락' + '14%'도 같은 꼴 — 11/17~12/06 소식 장 약 24장).
 # 큰 숫자 칸은 제목에 없는 두 번째 사실을 보여 줄 자리다. 이 날짜 호부터 소식 장 큰 숫자(number)의 숫자가 같은 장 제목(headline)에도 있으면 빌드가 막는다.
 NUMBER_TITLE_FROM = "2026-12-11"   # PR #249 — 머지가 늦어 12/07~12/10 호는 이 규칙 없이 나갔다(12/08 ② '6억'·12/09 ⑤ '100조' 두 번)
+# 2026-12-11 14:10 휴대폰 화면 점검(장부 #7) — 12/11 호 표지 '자정에 주문하면 새벽 도착, ==네이버도 한다==' 다음 H PICK 장
+# '새벽배송 하면 쿠팡? ==네이버도 한다==' — 강조 줄이 두 장 연속 같은 말. CARD_REPEAT_FROM 은 제목 전체가 같을 때만 막아 빠졌다
+# (11/06·11/14·11/15·11/19·11/27 도 한 줄이 같았다). 이 날짜 호부터 표지 제목과 H PICK 장 제목에 같은 줄(띄어쓰기·문장부호 빼고 4자 이상)이 있으면 막는다.
+LINE_REPEAT_FROM = "2026-12-12"
+LINE_REPEAT_MIN = 4
+
+
+def shared_title_line(cover, headline):
+    """표지 제목과 H PICK 장 제목에 같은 줄이 있으면 그 줄(원래 글자) — 없으면 None. 줄 = 제목의 \n 으로 나뉜 한 줄."""
+    k = lambda s: re.sub(r"[^0-9A-Za-z가-힣]", "", plain(str(s or "")))   # noqa: E731
+    cov = {k(x) for x in str(cover or "").split("\n")}
+    for line in str(headline or "").split("\n"):
+        if len(k(line)) >= LINE_REPEAT_MIN and k(line) in cov:
+            return plain(line).strip()
+    return None
+
+
 _NUM_TOKEN = re.compile(r"\d[\d,]*(?:\.\d+)?(?:[만억조천]\d*)?")
 
 
@@ -680,7 +697,7 @@ def card_number_in_title(it):
 
 
 def card_repeat_problems(data, date_str):
-    """카드 묶음 안 되풀이 — 11/28~ 표지 제목 = H PICK 장 제목, '5가지 한눈에' 같은 아이콘 두 줄, 12/11~ 큰 숫자 = 제목 숫자를 막는다."""
+    """카드 묶음 안 되풀이 — 11/28~ 표지 제목 = H PICK 장 제목(12/12~ 한 줄이라도), '5가지 한눈에' 같은 아이콘 두 줄, 12/11~ 큰 숫자 = 제목 숫자를 막는다."""
     if date_str < CARD_REPEAT_FROM or data.get("rewind") or (data.get("cards") or {}).get("dive"):
         return []
     from .newsletter import _same_words
@@ -689,6 +706,10 @@ def card_repeat_problems(data, date_str):
     if issues and _same_words(issues[0].get("headline"), cover):
         out.append("cards.issues[1].headline: 표지 제목과 같은 말 — 표지 → '5가지 한눈에' → H PICK 장에서 같은 문장이 세 번 읽힌다(11/27 호). "
                    "H PICK 장 제목은 더 구체적으로(날짜·범위·숫자 — 예: '내일부터 홈플러스 마트 전 점포 휴업')")
+    elif issues and date_str >= LINE_REPEAT_FROM and shared_title_line(cover, issues[0].get("headline")):
+        line = shared_title_line(cover, issues[0].get("headline"))
+        out.append(f"cards.issues[1].headline: 표지 제목과 같은 줄 '{line}' — 표지를 넘기자마자 같은 강조 줄이 또 읽힌다(12/11 호 '네이버도 한다' 두 번). "
+                   "H PICK 장은 표지에 없는 사실로(시각·범위·숫자 — 예: '자정 주문, 서울 전역 새벽 도착') — 운영자 피드백 장부 #7")
     firsts = [] if data.get("format3") else [(it.get("icons") or [None])[0] for it in issues]
     dup = sorted({x for x in firsts if x and firsts.count(x) > 1})
     if dup:
