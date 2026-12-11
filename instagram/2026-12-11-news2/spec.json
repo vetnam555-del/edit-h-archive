@@ -70,5 +70,13 @@
   "kicker": "그래서?",
   "big": "문자 속 한 줄<br><span class=a>'진영 대결로 갈 것 같다'</span>",
   "small": "청와대 관계자와 주고받은 문자였고,<br>한 후보자는 이 내용에 '동의하지 않는다'고 했어요"
+ },
+ "cold_open": {
+  "from_reel_sec": [
+   6.1,
+   9.2
+  ],
+  "kicker": "행안부 장관 인사청문회",
+  "hook": "조국혁신당 의원이<br><span class=a>청와대를 향해 던진 말</span>"
  }
 }
