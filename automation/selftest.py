@@ -4375,7 +4375,20 @@ def t_card_repeat():
     expect(content_mod.card_number_in_title({"number": "4조3000억", "headline": "대용량 카트 하나가\n==4조 매출로=="}) == "4조", "'4조' + '4조3000억'을 놓쳤다")
     expect(content_mod.card_number_in_title({"number": "4조3000억", "headline": "카트 하나가 ==5조 매출로=="}) is None, "다른 앞자리(5조)가 잡혔다")
     expect(content_mod.card_repeat_problems(content_mod.load("2026-12-09"), "2026-12-09") == [], "12/09 호(지난 호)가 막혔다")
-    return "표지=H PICK 제목·겹친 아이콘·큰 숫자=제목 숫자(12/11~) 막기, 지난 호·예비 호 그대로"
+    # 12/12~ 표지와 H PICK 장 제목에 같은 줄(12/11 호 '네이버도 한다' 두 번) — 12/11 호 그대로, 12/12 로 보면 막힘
+    d11 = content_mod.load("2026-12-11")
+    expect(content_mod.card_repeat_problems(d11, "2026-12-11") == [], "12/11 호(지난 호)가 막혔다")
+    got11 = content_mod.card_repeat_problems(d11, "2026-12-12")
+    expect(len(got11) == 1 and "같은 줄 '네이버도 한다'" in got11[0], f"12/11 호를 12/12 로 보면 같은 줄이 막혀야: {got11}")
+    d12 = copy.deepcopy(d11)
+    d12["card_issues"][0]["headline"] = "새벽배송 하면 쿠팡?\n==자정 주문, 서울 전역=="
+    expect(content_mod.card_repeat_problems(d12, "2026-12-12") == [], "다른 줄로 바꾸면 통과")
+    expect(content_mod.shared_title_line("내 AI 비서,\n쿠팡엔 못 들어간다?", "AI한테 맡긴 장보기,\n==쿠팡은 막는다==?") is None, "비슷한 줄이 잡혔다")
+    expect(content_mod.shared_title_line("젠슨 황 사임에\n코스피 5300 아래로?", "젠슨 황 사임에\n코스피 ==5300== 아래로") == "젠슨 황 사임에", "11/14 같은 줄을 놓쳤다")
+    for day in ("2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10"):
+        hit = [x for x in content_mod.card_repeat_problems(content_mod.load(day), "2026-12-12") if "같은 줄" in x]
+        expect(not hit, f"{day} 호(표지와 같은 줄 없음)가 같은 줄로 잡혔다: {hit}")
+    return "표지=H PICK 제목(12/12~ 한 줄이라도)·겹친 아이콘·큰 숫자=제목 숫자(12/11~) 막기, 지난 호·예비 호 그대로"
 
 
 def t_cards_dedupe():
@@ -5217,7 +5230,7 @@ def main():
     check("공시 원문(DART, 키 없이)", t_fetch_disclosure)
     check("메일 끝 중복 줄이기(11/27~)", t_tail_v2)
     check("메일 중복 줄이기 2(11/27~)", t_nl_dedupe)
-    check("카드 묶음 되풀이 막기(12/02~ · 큰 숫자=제목 숫자 12/11~)", t_card_repeat)
+    check("카드 묶음 되풀이 막기(12/02~ · 큰 숫자=제목 숫자 12/11~ · 표지와 같은 줄 12/12~)", t_card_repeat)
     check("카드 중복 줄이기(11/27~)", t_cards_dedupe)
     check("H PICK 숫자 설명·표지 H 자세 돌리기(12/02~)", t_pick_label_pose)
     check("심층 장 요점(12/02~)", t_deep_points)
