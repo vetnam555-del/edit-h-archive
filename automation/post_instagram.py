@@ -104,16 +104,22 @@ def save_log(key, log):
     (LOG_DIR / f"{key}.json").write_text(json.dumps(log, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
-def wait_public(urls, timeout=900, kind="jpeg"):
-    """GitHub Pages 배포가 끝나 이미지(또는 영상, kind="video")가 공개 주소로 열릴 때까지 기다린다(인스타 서버가 이 주소에서 가져간다)."""
-    start, pending = time.time(), list(urls)
+def wait_public(urls, timeout=900, kind="jpeg", sizes=None):
+    """GitHub Pages 배포가 끝나 이미지(또는 영상, kind="video")가 공개 주소로 열릴 때까지 기다린다(인스타 서버가 이 주소에서 가져간다).
+    sizes={url: 바이트} 를 주면 공개 파일 크기가 같아질 때까지도 기다린다 — 12/11 사고: 영상을 다시 편집해 머지한 직후 게시했더니
+    Pages 가 아직 옛 영상을 내주던 때라 인스타가 옛 편집본을 가져갔다(주소는 같고 내용만 옛것)."""
+    start, pending, sizes = time.time(), list(urls), sizes or {}
     while pending:
         still = []
         for u in pending:
             try:
                 req = urllib.request.Request(u, method="HEAD")
                 with urllib.request.urlopen(req, timeout=20) as r:
+                    length = r.headers.get("Content-Length")
                     if r.status != 200 or kind not in (r.headers.get("Content-Type") or ""):
+                        still.append(u)
+                    elif u in sizes and length is not None and int(length) != sizes[u]:
+                        print(f"  … 공개 파일이 아직 옛 버전({length}B ≠ {sizes[u]}B) — Pages 배포 기다림")
                         still.append(u)
             except (urllib.error.URLError, OSError):
                 still.append(u)
@@ -419,7 +425,7 @@ def post_reel(g, uid, key, folder, cfg, dry, ffmpeg, site_url):
         return None, track
     publish_video(out, key)
     url = f"{site_url}/instagram/{key}/{out.name}"
-    wait_public([url], timeout=900, kind="video")
+    wait_public([url], timeout=900, kind="video", sizes={url: out.stat().st_size})
     print(f"  영상 공개 주소 {url}")
     feed = reel_to_feed(cfg, key)
     track["feed"] = feed
@@ -472,7 +478,7 @@ def post_extra(g, uid, key, n, cfg, dry, ffmpeg, site_url):
         return None, track
     publish_video(video, key)
     url = f"{site_url}/instagram/{key}/{EXTRA_DIR}/{n}/{AI_REEL}"
-    wait_public([url], timeout=900, kind="video")
+    wait_public([url], timeout=900, kind="video", sizes={url: video.stat().st_size})
     print(f"  영상 공개 주소 {url}")
     track["feed"] = reel_to_feed(cfg, key)
     params = dict(media_type="REELS", video_url=url, caption=reel_caption(folder, track),
@@ -495,7 +501,7 @@ def post_news(g, uid, key, folder, dry, site_url):
         return None
     url = f"{site_url}/instagram/{key}/{NEWS_REEL}"
     publish_video(video, key)
-    wait_public([url], timeout=900, kind="video")
+    wait_public([url], timeout=900, kind="video", sizes={url: video.stat().st_size})
     print(f"  영상 공개 주소 {url}")
     # 표지: reel_cover.jpg 가 있으면 그것(12/09 미래코드 — 격자 표지는 영상 첫 화면과 따로, 꽉 찬 장면+딱지+두 줄 제목), 없으면 1초 프레임
     cover = reel_cover_params(folder, key, site_url)

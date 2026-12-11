@@ -5074,6 +5074,34 @@ def t_format3_render():
     return " · ".join(out)
 
 
+def t_wait_public_size():
+    """게시 직전 공개 영상이 옛 버전이면 기다린다(12/11 — 다시 편집해 머지한 직후 게시해 인스타가 옛 편집본을 가져감)."""
+    import post_instagram, urllib.request
+    seq = iter(["100", "100", "250"])
+    calls = []
+
+    class R:
+        status = 200
+        def __init__(self):
+            self.headers = {"Content-Type": "video/mp4", "Content-Length": next(seq)}
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    saved_open, saved_sleep = urllib.request.urlopen, post_instagram.time.sleep
+    urllib.request.urlopen = lambda req, timeout=20: (calls.append(1), R())[1]
+    post_instagram.time.sleep = lambda s: None
+    try:
+        post_instagram.wait_public(["https://x/v.mp4"], timeout=60, kind="video", sizes={"https://x/v.mp4": 250})
+    finally:
+        urllib.request.urlopen, post_instagram.time.sleep = saved_open, saved_sleep
+    expect(len(calls) == 3, f"옛 크기에서 멈추지 않았다(확인 {len(calls)}번)")
+    src = (ROOT / "automation" / "post_instagram.py").read_text(encoding="utf-8")
+    expect(src.count('kind="video", sizes={url:') == 3, "영상 게시 세 곳이 모두 크기 확인을 하지 않는다")
+    return "옛 크기 2번 기다린 뒤 새 크기에서 통과 · 영상 게시 3곳 크기 확인"
+
+
 def t_check_reel():
     """릴스 검수(check_reel) — 움직이는 영상은 통과, 정지 사진+천천히 확대·멈춤·소리 끊김은 막는다(운영자 12/10)."""
     import check_reel
@@ -5132,6 +5160,7 @@ def main():
     check("Codex 자동 대체(Claude 가 멈춘 날)", t_codex_fallback)
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
+    check("게시 직전 공개 영상이 새 버전인지(12/11~)", t_wait_public_size)
     check("메일 양식 B(12/04~)", t_mail_b)
     check("메일 양식 E(12/07~)", t_mail_e)
     check("메일 글꼴 Pretendard(12/08~)", t_mail_font)
