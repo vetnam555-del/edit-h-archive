@@ -1,0 +1,26 @@
+✓ instagram/2026-12-12-evening — 카드 8장·캡션·첫 댓글·대체 텍스트
+tmp_out/eve3:
+build.log
+montage.jpg
+out
+
+tmp_out/eve3/out:
+alt_text.json
+caption.txt
+first_comment.txt
+ig
+slide_captions.json
+story
+
+tmp_out/eve3/out/ig:
+01_edit_h_2026-12-12-evening.jpg
+02_edit_h_2026-12-12-evening.jpg
+03_edit_h_2026-12-12-evening.jpg
+04_edit_h_2026-12-12-evening.jpg
+05_edit_h_2026-12-12-evening.jpg
+06_edit_h_2026-12-12-evening.jpg
+07_edit_h_2026-12-12-evening.jpg
+08_edit_h_2026-12-12-evening.jpg
+
+tmp_out/eve3/out/story:
+s1_cover.jpg
