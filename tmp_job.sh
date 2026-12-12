@@ -11,5 +11,5 @@ dl() { curl -sfL "$B/$2" -o /tmp/p$1.png && ffmpeg -y -loglevel error -i /tmp/p$
 #dl 8 hf_20261212_130132_76c26465-881f-4686-8304-6212b1eb0db9.png
 python3 automation/evening_cards.py automation/evening/2026-12-12.json > tmp_out/eve4/build.log 2>&1 || echo "BUILD EXIT $?" >> tmp_out/eve4/build.log
 rm -rf tmp_out/eve4/out; cp -r instagram/2026-12-12-evening tmp_out/eve4/out 2>/dev/null || true
-cd tmp_out/eve4/out/ig && ffmpeg -y -loglevel error -i 01_edit_h_2026-12-12-evening.jpg -i 02_edit_h_2026-12-12-evening.jpg -i 03_edit_h_2026-12-12-evening.jpg -i 04_edit_h_2026-12-12-evening.jpg -i 05_edit_h_2026-12-12-evening.jpg -i 06_edit_h_2026-12-12-evening.jpg -i 07_edit_h_2026-12-12-evening.jpg -i 08_edit_h_2026-12-12-evening.jpg -filter_complex "[0][1][2][3]hstack=4[t];[4][5][6][7]hstack=4[b];[t][b]vstack,scale=2160:-2" -q:v 3 ../../montage.jpg; cd -
+cd tmp_out/eve4/out/ig && ffmpeg -y -loglevel error -i 01_edit_h_2026-12-12-evening.jpg -i 02_edit_h_2026-12-12-evening.jpg -i 03_edit_h_2026-12-12-evening.jpg -i 04_edit_h_2026-12-12-evening.jpg -i 05_edit_h_2026-12-12-evening.jpg -i 06_edit_h_2026-12-12-evening.jpg -i 07_edit_h_2026-12-12-evening.jpg -filter_complex "[0][1][2][3]hstack=4[t];[4][5][6]hstack=3,pad=4320:1440:0:0:color=0xF5F1E8[b];[t][b]vstack,scale=2160:-2" -q:v 3 ../../montage.jpg; cd -
 ls -R tmp_out/eve4 >> tmp_out/eve4/build.log
