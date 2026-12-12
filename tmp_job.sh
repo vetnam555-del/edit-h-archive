@@ -1,23 +1,9 @@
-mkdir -p tmp_out/pul
-python3 - <<'PY'
-import urllib.request,re,html,urllib.parse
-q=urllib.parse.quote('풀무원 개인정보 유출 57만')
-r=urllib.request.urlopen(urllib.request.Request(f'https://news.google.com/rss/search?q={q}&hl=ko&gl=KR&ceid=KR:ko',headers={'User-Agent':'Mozilla/5.0'}),timeout=30).read().decode()
-items=re.findall(r'<item>(.*?)</item>',r,re.S)[:15]
-with open('tmp_out/pul/rss.txt','w') as f:
-  for it in items:
-    t=html.unescape(re.search(r'<title>(.*?)</title>',it).group(1)); d=re.search(r'<pubDate>(.*?)</pubDate>',it).group(1)
-    f.write(f"{d} | {t}\n")
-PY
-python3 automation/read_article.py "https://www.econovill.com/news/articleView.html?idxno=760585" > tmp_out/pul/econovill.txt 2>&1
-python3 - <<'PY'
-import urllib.request,re,html,urllib.parse,subprocess
-q=urllib.parse.quote('풀무원 개인정보 유출')
-for sec in ['']:
-  r=urllib.request.urlopen(urllib.request.Request(f'https://search.naver.com/search.naver?where=news&query={q}&sort=1',headers={'User-Agent':'Mozilla/5.0'}),timeout=30).read().decode('utf-8','ignore')
-  urls=list(dict.fromkeys(re.findall(r'https://n\.news\.naver\.com/mnews/article/\d+/\d+',r)))[:6]
-  open('tmp_out/pul/naver_urls.txt','w').write("\n".join(urls))
-  for i,u in enumerate(urls):
-    out=subprocess.run(['python3','automation/read_article.py',u],capture_output=True,text=True,timeout=90)
-    open(f'tmp_out/pul/n{i}.txt','w').write(u+"\n"+out.stdout[:5000]+out.stderr[-500:])
-PY
+NEED_BROWSER=1
+set -e
+mkdir -p tmp_out/eve
+curl -sSL --max-time 90 -o tmp_out/eve/hf.png "https://d8j0ntlcm91z4.cloudfront.net/user_393frgdfobPEaoW5VmHQW6B6OLM/hf_20261212_115715_54bc2a7b-0020-4d17-a00b-e0334b17db21.png"
+ffmpeg -y -loglevel error -i tmp_out/eve/hf.png -q:v 3 assets/photos/2026-12-12-evening.jpg
+cp assets/photos/2026-12-12-evening.jpg tmp_out/eve/
+python3 automation/evening_cards.py automation/evening/2026-12-12.json > tmp_out/eve/build.log 2>&1 || true
+cp -r instagram/2026-12-12-evening tmp_out/eve/out 2>/dev/null || true
+ls -R tmp_out/eve >> tmp_out/eve/build.log
