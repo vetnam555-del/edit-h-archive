@@ -4,6 +4,7 @@
 매일 14:10 개선 루틴(`RUNBOOK_IMPROVE.md`)과 일요일 21:00 주간 루틴이 적는다. 편집 회고는 `learnings.md`, 조사·실험은 `references.md`.
 
 ### 2026-12-12 (운영 대화)
+- AI 소식 칸(12/13 호~): 운영자 '우리 뉴스파트를 ai쪽으로도 넓히자' → 아침 10가지 중 AI 소식 2~3개(RUNBOOK 1-4 표·1-2 검색어, `content.format3_notes` 가 세어 경고), 저녁 게시는 최근 7일 중 2번 이상 AI 소재(evening_pick.md).
 - 저녁 4주 시험(12/13~1/10): 댓글·릴스·저장형 리스트를 매일 돌려 가며, 위클리는 금·일 18:30 두 번씩, 기록 `automation/evening_test_log.py` → `metrics/evening_test.csv·.md`(수집 워크플로가 매일). 같은 기사·출처 중복은 빌드가 막는다. 캡션 첫 줄 행동 표시 `caption.action`, 8장 버튼 `cta.button`.
 - 늦은 발행 — 11:03 예비 호(VOL.170 '놓쳤다면…')가 옛 양식으로 나가 운영자가 정규 호 재발송 요청 → `routines/late_issue.md` 대로 오늘 정규 호(형식 3)를 만들어 예비 호를 대체. 예비 호 기록은 `automation/replaced/2026-12-12/`로 옮김 — 확인: build_issue --check·check_sources 통과, 카드 9장·메일 미리보기 확인.
 
