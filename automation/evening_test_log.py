@@ -27,7 +27,7 @@ WEEKLY_DAYS = {dt.date(2026, 12, 18), dt.date(2026, 12, 27), dt.date(2027, 1, 3)
 WD = "월화수목금토일"
 CSV = AUTOMATION / "metrics" / "evening_test.csv"
 MD = AUTOMATION / "metrics" / "evening_test.md"
-COLS = ["date", "weekday", "type", "key", "posted_at", "likes", "comments", "saved", "shares", "reach", "profile_visits", "follows"]
+COLS = ["date", "weekday", "type", "planned", "key", "posted_at", "likes", "comments", "saved", "shares", "reach", "profile_visits", "follows"]
 
 
 def plan():
@@ -56,7 +56,8 @@ def _media(day, kind):
     if not f.exists():
         return None
     log = json.loads(f.read_text(encoding="utf-8"))
-    m = (log.get("reel") if kind == "reel" and log.get("reel") else log.get("carousel")) or {}
+    reel = log.get("reel") or log.get("news_reel")   # 실제 화면 릴스는 뉴스 클립 경로(news_reel)로 올라갈 수 있다(Codex 리뷰)
+    m = (reel if kind == "reel" and reel else log.get("carousel")) or {}
     if not m.get("id"):
         return None
     return m["id"], str(m.get("at") or "")[11:16], 1 if m.get("first_comment") else 0
@@ -73,8 +74,12 @@ def collect():
     for day, kind in plan().items():
         if day > today:
             break
-        row = {"date": day.isoformat(), "weekday": WD[day.weekday()], "type": kind, "key": _key(day, kind)}
-        got = _media(day, kind)
+        actual = kind
+        src = AUTOMATION / "evening" / f"{day.isoformat()}.json"
+        if kind != "weekly" and src.exists():   # 대체한 날(릴스 → 리스트)은 원고의 실제 유형으로 센다(Codex 리뷰)
+            actual = json.loads(src.read_text(encoding="utf-8")).get("test_type") or kind
+        row = {"date": day.isoformat(), "weekday": WD[day.weekday()], "type": actual, "planned": kind, "key": _key(day, kind)}
+        got = _media(day, actual)
         if got:
             mid, at, own = got
             row["posted_at"] = at
@@ -96,7 +101,22 @@ def collect():
     return rows
 
 
+def merge_old(rows):
+    """이번 수집에서 못 가져온 지표는 지난 기록 값을 둔다 — 한 번의 API 장애로 쌓인 숫자가 지워지지 않게(Codex 리뷰)."""
+    if not CSV.exists():
+        return rows
+    with CSV.open(encoding="utf-8") as f:
+        old = {r["key"]: r for r in csv.DictReader(f)}
+    for r in rows:
+        prev = old.get(r["key"]) or {}
+        for c in COLS[COLS.index("posted_at"):]:
+            if r.get(c) in (None, "") and prev.get(c) not in (None, ""):
+                r[c] = prev[c]
+    return rows
+
+
 def write(rows):
+    rows = merge_old(rows)
     CSV.parent.mkdir(parents=True, exist_ok=True)
     with CSV.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLS)
@@ -113,7 +133,7 @@ def write(rows):
         def avg(c):
             vals = [float(r[c]) for r in rs if str(r.get(c, "")).strip() not in ("", "None")]
             return f"{sum(vals) / len(vals):.1f}" if vals else "-"
-        lines.append(f"| {k} | {len(rs)} | " + " | ".join(avg(c) for c in COLS[5:]) + " |")
+        lines.append(f"| {k} | {len(rs)} | " + " | ".join(avg(c) for c in COLS[COLS.index("likes"):]) + " |")
     MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"  저녁 시험 기록: {len(rows)}일, 게시 {sum(len(v) for v in by.values())}건")
 
