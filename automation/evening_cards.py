@@ -331,7 +331,8 @@ def build_lead_html(d):
     from edith.cards import ACC, CSS, INK, V5_CSS, height_css
     from edith.fonts import font_css
     paper = "#F5F1E8"
-    T = 8
+    drop = _drop_sides(d)   # 12/12 운영자 '이것도 구려' — 양쪽 말 장을 빼고 7장
+    T = 7 if drop else 8
     cov, nums = d["cover"], d["numbers"]
     src = esc(_src_line(d))
     photo = (ROOT / cov["photo"]).resolve().as_uri()
@@ -354,6 +355,7 @@ def build_lead_html(d):
                 f'<div class="a" style="left:0;right:0;top:0;height:{h + 2}px;background:linear-gradient(180deg,rgba(13,12,10,.72) 0%,rgba(13,12,10,0) 22%,rgba(13,12,10,0) 70%,{bg} 100%);"></div>'), h + 30
 
     def head(n, dark, blk):
+        n = n - 1 if drop and n > 5 else n
         return _head(d, n, True, T, on_photo=True) if (blk or {}).get("photo") else _head(d, n, dark, T)
 
     def hl(t):
@@ -446,7 +448,7 @@ def build_lead_html(d):
             def quote(x, first):
                 line = "" if first else "border-top:2px solid rgba(13,12,10,.18);"
                 return (f'<div style="{line}padding:{24 if first else 30}px 0 6px;display:flex;gap:26px;align-items:flex-start;">'
-                        f'<div style="flex:none;font-family:Georgia,serif;font-weight:900;font-size:120px;line-height:.8;color:{ACC};margin-top:6px;">&ldquo;</div>'
+                        + (f'<div style="flex:none;font-family:Georgia,serif;font-weight:900;font-size:120px;line-height:.8;color:{ACC};margin-top:6px;">&ldquo;</div>' if x.get("mark", True) else '<div style="flex:none;width:58px;"></div>') +
                         f'<div><div style="font-weight:800;font-size:28px;letter-spacing:0.02em;color:{"#6B675E" if first else ACC};">{esc(x.get("tag") or x["who"])}</div>'
                         f'<div style="margin-top:10px;font-weight:900;font-size:{sd.get("say_px", 48)}px;line-height:1.3;letter-spacing:-0.045em;color:{INK};">{hl(x["say"])}</div></div></div>')
             sides_html = quote(sd["a"], True) + quote(sd["b"], False)
@@ -479,7 +481,7 @@ def build_lead_html(d):
           f'<div style="margin-top:56px;background:{INK};color:#fff;border-radius:999px;padding:28px 64px;font-weight:900;font-size:38px;">{esc(c.get("button") or CTA_BUTTON)}</div>'
           f'</div>{foot_paper}</section>')
     return (f"<!DOCTYPE html><html lang='ko'><head><meta charset='UTF-8'><style>{font_css()}\n{CSS}\n{height_css(d['date'])}\n{V5_CSS}"
-            f"</style></head><body>{c1}{c2}{''.join((c4, c3, c6, c5) if story else (c3, c4, c5, c6))}{c7}{c8}</body></html>")
+            f"</style></head><body>{c1}{c2}{''.join(((c4, c3, c5) if drop else (c4, c3, c6, c5)) if story else (c3, c4, c5, c6))}{c7}{c8}</body></html>")
 
 
 def texts(d):
@@ -513,6 +515,11 @@ def texts(d):
 
 
 
+def _drop_sides(d):
+    """양쪽 말(sides) 장을 뺄지 — story 원고에서 sides.drop: true 면 7장(12/12 운영자 '이것도 구려')."""
+    return bool(d.get("story")) and bool((d.get("sides") or {}).get("drop"))
+
+
 def _lead_alt(d, key):
     n = [f"0{i}_edit_h_{key}.jpg" for i in range(1, 9)]
     cov, nums = d["cover"], d["numbers"]
@@ -520,7 +527,7 @@ def _lead_alt(d, key):
     t_bg = f"{d['background']['headline']} — {d['background']['body']}"
     t_act = "그래서 나는: " + " / ".join(d["action"]["items"])
     if d.get("story"):
-        mid = [t_bg, t_num, "누구 말이 맞아: " + " / ".join(f"{d['sides'][k]['who']} — {d['sides'][k]['say']}" for k in ("a", "b")), t_act]
+        mid = [t_bg, t_num, *([] if _drop_sides(d) else ["누구 말이 맞아: " + " / ".join(f"{d['sides'][k]['who']} — {d['sides'][k]['say']}" for k in ("a", "b"))]), t_act]
     else:
         mid = [t_num, t_bg, t_act, "같이 볼 소식: " + " / ".join(f"{r['title']} — {r['line']}" for r in d["related"]["items"])]
     vals = [f"표지: {' '.join(cov['title'])}. {cov['sub']}.", f"{d['facts']['headline']} — {d['facts']['body']}", *mid,
@@ -551,7 +558,9 @@ def build(d, out_root=None):
     out = (out_root or ROOT / "instagram") / key
     jdir = out / "ig"
     jdir.mkdir(parents=True, exist_ok=True)
-    pngs = [f"0{i}_edit_h_{key}.png" for i in range(1, (9 if d["kind"] == "lead" else 4))]
+    pngs = [f"0{i}_edit_h_{key}.png" for i in range(1, ((8 if _drop_sides(d) else 9) if d["kind"] == "lead" else 4))]
+    for old in jdir.glob(f"*_edit_h_{key}.jpg"):   # 장 수가 줄면 옛 마지막 장이 남지 않게
+        old.unlink()
     with tempfile.TemporaryDirectory() as tmp:
         hp = Path(tmp) / "evening.html"
         hp.write_text(build_html(d), encoding="utf-8")
@@ -580,7 +589,7 @@ def slide_captions(d):
         nums_t = " · ".join(f"{i['value']} {i['label']}" for i in d["numbers"]["items"])
         if d.get("story"):
             L = [d["caption"]["hook"].strip(), d["facts"]["headline"], d["background"]["headline"], nums_t,
-                 " / ".join(f"{d['sides'][k]['who']}: {d['sides'][k]['say']}" for k in ("a", "b")), " / ".join(d["action"]["items"]),
+                 *([] if _drop_sides(d) else [" / ".join(f"{d['sides'][k]['who']}: {d['sides'][k]['say']}" for k in ("a", "b"))]), " / ".join(d["action"]["items"]),
                  d["judgment"]["headline"], "매일 아침 8시 10가지는 프로필 링크의 뉴스레터에서."]
         else:
             L = [d["caption"]["hook"].strip(), d["facts"]["headline"], nums_t,
