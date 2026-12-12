@@ -1,5 +1,40 @@
-✗ 원고 문제 — 고쳐서 다시:
-  cover.credit(사진·이미지 출처)이 없어요
-BUILD EXIT 2
+Traceback (most recent call last):
+  File "/home/runner/work/edit-h-archive/edit-h-archive/automation/evening_cards.py", line 538, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/runner/work/edit-h-archive/edit-h-archive/automation/evening_cards.py", line 528, in main
+    out, report = build(d)
+                  ^^^^^^^^
+  File "/home/runner/work/edit-h-archive/edit-h-archive/automation/evening_cards.py", line 482, in build
+    story_frame(jdir / f"01_edit_h_{key}.jpg", out / STORY_FRAME)
+  File "/home/runner/work/edit-h-archive/edit-h-archive/automation/evening_cards.py", line 456, in story_frame
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(card_jpg), "-vf",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/usr/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'ffmpeg'
+BUILD EXIT 1
 tmp_out/eve:
 build.log
+out
+
+tmp_out/eve/out:
+ig
+story
+
+tmp_out/eve/out/ig:
+01_edit_h_2026-12-12-evening.jpg
+02_edit_h_2026-12-12-evening.jpg
+03_edit_h_2026-12-12-evening.jpg
+04_edit_h_2026-12-12-evening.jpg
+05_edit_h_2026-12-12-evening.jpg
+06_edit_h_2026-12-12-evening.jpg
+07_edit_h_2026-12-12-evening.jpg
+08_edit_h_2026-12-12-evening.jpg
+
+tmp_out/eve/out/story:
