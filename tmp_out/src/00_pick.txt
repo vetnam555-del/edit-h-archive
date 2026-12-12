@@ -1,0 +1,2 @@
+URL https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793439
+ERR <urlopen error timed out>
