@@ -1,0 +1,32 @@
+# 임시: 12/12 정규 호 작업용(출처 수집·검사·빌드만). 발송·게시 없음. 이 브랜치에서만 돈다.
+name: Work issue (temporary)
+on:
+  push:
+    branches: ["work/issue-2026-12-12"]
+permissions:
+  contents: write
+concurrency:
+  group: work-issue-tmp
+  cancel-in-progress: false
+jobs:
+  job:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: |
+          sudo apt-get install -y poppler-utils > /dev/null 2>&1 || true
+          if grep -q '^NEED_BROWSER=1' tmp_job.sh; then npm install --no-save --no-package-lock playwright > /dev/null && npx playwright install --with-deps chromium > /dev/null; fi
+      - run: |
+          mkdir -p tmp_out
+          bash tmp_job.sh > tmp_out/log.txt 2>&1 || echo "EXIT $?" >> tmp_out/log.txt
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "tmp job output" || true
+          git pull --rebase -q origin work/issue-2026-12-12 || true
+          git push origin HEAD:work/issue-2026-12-12
