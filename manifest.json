@@ -3655,23 +3655,23 @@
       "vol": "170",
       "date": "2026-12-12",
       "weekday": "토",
-      "emoji": "🔁",
-      "title": "놓쳤다면, 다시 볼 만한 5가지",
-      "subtitle": "지난 호 다시 보기 — 우체국 등기 받은 날, 내 주소도 샜을까? · 알리는 '눈속임 결제', 컴포즈는 '스탬프 삭제'로 과징금 · 페이코 회원 570만 명 정보 유출, 신분증 사본까지 · \"20일 만에 600%\" 믿었다가, 6억 원 날렸다 · AI로 일은 줄었는데, 신입 자리도 준다?",
+      "emoji": "⛽",
+      "title": "기름값 상한, 리터당 60원 또 내렸다",
+      "subtitle": "석유 최고가격 60원 인하·독감 입원 6년 만에 최다·네이버 AI 비서 '버드'·GPT-6.3 아스트라·현대차 협력사 8.5조 외 — 오늘의 10가지",
       "filename": "2026-12-12.html",
       "type": "daily",
       "key_keywords": [
-        "우체국 유출",
-        "쇼핑 멤버십",
-        "정보 유출",
-        "투자 사기",
-        "AI와 채용"
+        "석유 최고가격",
+        "독감 유행",
+        "네이버 버드",
+        "GPT-6.3 아스트라",
+        "라이너AI역"
       ],
-      "source_count": 11,
-      "source_mode": "rewind",
-      "published_at_kst": "2026-12-12T11:00:14+09:00",
+      "source_count": 24,
+      "source_mode": "fallback",
+      "published_at_kst": "2026-12-12T08:00:00+09:00",
       "public_url": "https://vetnam555-del.github.io/edit-h-archive/2026-12-12.html",
-      "card_count": 10,
+      "card_count": 9,
       "cards_url": "https://vetnam555-del.github.io/edit-h-archive/instagram/2026-12-12/"
     }
   ]
