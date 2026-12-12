@@ -1,0 +1,6 @@
++ python3 automation/fetch_headlines.py --save
++ python3 automation/fetch_trends.py --save
++ python3 automation/fetch_trends.py --hours 30 --grep 단독 AI 에이전트 커머스 광고 플랫폼 구독 종료 출시 앱
++ python3 automation/fetch_releases.py
++ python3 automation/fetch_anjang.py --since 2026-12-11
+EXIT 3
