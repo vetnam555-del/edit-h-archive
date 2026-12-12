@@ -432,6 +432,27 @@ def t_anjang_wait():
     return "07:16 fallback 막음 · 07:56·주말·안장 호·접속 실패·글 확인은 통과"
 
 
+def t_wallet_missed():
+    """독자 지갑 큰 소식 놓침 경고(2026-12-07 호~, 12/06 주간 루틴) — 많이 다룬 경제 소식 중 지갑 낱말이 있고 우리 호에 없는 것만, 인사·부고는 빼고."""
+    import compare_anjang
+    import build_issue
+    snap = {"clusters": [
+        {"section": "경제", "count": 95, "title": "국산 전기차값 내려갈까…생산세액공제에 쏠린 눈"},
+        {"section": "경제", "count": 74, "title": "차기 신한은행장에 AX 이끈 김정남"},
+        {"section": "경제", "count": 60, "title": "기준금리 오르자 은행 예금금리도 인상…연 4%대"},
+        {"section": "경제", "count": 30, "title": "카드 수수료 또 내린다"},
+        {"section": "사회", "count": 90, "title": "연금 개혁 집회"}],
+        "popular": [{"title": "OECD, 내년 韓 성장 전망 3.1%로 상향", "presses": ["a", "b", "c"]},
+                    {"title": "전세 사기 피해 지원금 확대", "presses": ["a", "b"]}]}
+    mine = {"title": "예금금리 4% 시대", "big_issue": {"tag": "예금금리", "paragraphs": ["은행 예금금리 인상 연 4%대 상품"]}, "items": []}
+    got = compare_anjang.wallet_missed(snap, mine)
+    expect([t for _, t in got] == ["국산 전기차값 내려갈까…생산세액공제에 쏠린 눈", "OECD, 내년 韓 성장 전망 3.1%로 상향"],
+           f"지갑 큰 소식 놓침: 인사·35건 아래·사회·두 곳 많이 본·이미 다룬 예금금리는 빠져야 한다 — {got}")
+    expect(build_issue.WALLET_FROM == "2026-12-07", "지갑 큰 소식 경고 시작일")
+    rb = (ROOT / "automation" / "RUNBOOK.md").read_text(encoding="utf-8")
+    expect("독자 지갑에 닿는데 10가지에 없어 보이는 것" in rb, "RUNBOOK 1-1c 에 지갑 큰 소식 경고 안내가 없다")
+
+
 def t_compare_anjang():
     """안장출근길 비교(회고 잣대) — 같은 소식은 고유 낱말 2개 이상, 'AI·주문' 같은 흔한 말만 겹치면 다른 소식(10/15 오판)."""
     import compare_anjang
@@ -5145,6 +5166,7 @@ def main():
     check("워크플로 서버 고정", t_runners)
     check("봇 커밋 이름은 KST 날짜", t_commit_dates)
     check("안장출근길 비교(회고 잣대)", t_compare_anjang)
+    check("지갑 큰 소식 놓침 경고(2026-12-07 호~)", t_wallet_missed)
     check("평일 안장 글 기다리기(07:30 전 fallback 빌드 막음)", t_anjang_wait)
     check("카드 마크·큰 숫자 단위(11/04~)", t_card_marks)
     check("카드 '그래서 나는?' 이어짐(11/04~)", t_card_takeaway_link)
