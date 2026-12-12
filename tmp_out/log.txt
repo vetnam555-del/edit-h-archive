@@ -1,6 +1,37 @@
-+ python3 tmp_scripts/gather.py
-bithumb 4 ['이데일리', '비즈워치', '뉴스1', '머니투데이']
-hyundai 4 ['서울경제', '중앙SUNDAY', '한국경제', '매일경제']
-freeai 4 ['아시아경제', '뉴시스', '전자신문', '동아일보']
-+ python3 automation/fetch_releases.py --read 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793345'
-EXIT 1
++ python3 automation/build_issue.py 2026-12-12 --check
+✗ 콘텐츠 검증 실패
+content/2026-12-12.json items[03] '네이버 AI 비서 이름은 '버드', ': body 247자 — 02~05 는 4~6문장 280자 이상(무슨 일 → 왜·배경 숫자 → 누가 어떻게 움직이나)
++ python3 automation/check_sources.py
+✗ 콘텐츠 검증 실패
+content/2026-12-12.json items[03] '네이버 AI 비서 이름은 '버드', ': body 247자 — 02~05 는 4~6문장 280자 이상(무슨 일 → 왜·배경 숫자 → 누가 어떻게 움직이나)
++ python3 automation/build_issue.py 2026-12-12
+✗ 콘텐츠 검증 실패
+content/2026-12-12.json items[03] '네이버 AI 비서 이름은 '버드', ': body 247자 — 02~05 는 4~6문장 280자 이상(무슨 일 → 왜·배경 숫자 → 누가 어떻게 움직이나)
++ grep -c pretendardvariable-dynamic-subset 2026-12-12.html
+2
++ ls instagram/2026-12-12/ig/
+01_edit_h_2026-12-12_cover.jpg
+02_edit_h_2026-12-12_summary.jpg
+03_edit_h_2026-12-12_pick.jpg
+04_edit_h_2026-12-12_deep.jpg
+05_edit_h_2026-12-12_issue2.jpg
+06_edit_h_2026-12-12_issue3.jpg
+07_edit_h_2026-12-12_issue4.jpg
+08_edit_h_2026-12-12_issue5.jpg
+09_edit_h_2026-12-12_note.jpg
+10_edit_h_2026-12-12_cta.jpg
++ mkdir -p tmp_out/nl tmp_out/cards
++ node automation/preview_newsletter.cjs 2026-12-12.html tmp_out/nl
+tmp_out/nl_0.png
+tmp_out/nl_1.png
+tmp_out/nl_2.png
+tmp_out/nl_3.png
++ cp instagram/2026-12-12/ig/01_edit_h_2026-12-12_cover.jpg instagram/2026-12-12/ig/02_edit_h_2026-12-12_summary.jpg instagram/2026-12-12/ig/03_edit_h_2026-12-12_pick.jpg instagram/2026-12-12/ig/04_edit_h_2026-12-12_deep.jpg instagram/2026-12-12/ig/05_edit_h_2026-12-12_issue2.jpg instagram/2026-12-12/ig/06_edit_h_2026-12-12_issue3.jpg instagram/2026-12-12/ig/07_edit_h_2026-12-12_issue4.jpg instagram/2026-12-12/ig/08_edit_h_2026-12-12_issue5.jpg instagram/2026-12-12/ig/09_edit_h_2026-12-12_note.jpg instagram/2026-12-12/ig/10_edit_h_2026-12-12_cta.jpg tmp_out/cards/
++ git status --short
++ head -40
+ M tmp_out/log.txt
+?? tmp_out/cards/
+?? tmp_out/nl_0.png
+?? tmp_out/nl_1.png
+?? tmp_out/nl_2.png
+?? tmp_out/nl_3.png
