@@ -1,0 +1,2 @@
+https://n.news.naver.com/mnews/article/057/0001982415
+✗ n.news.naver.com 에 접속하지 못했습니다(The read operation timed out) — 허용 목록 밖 도메인이면 --search 로 같은 기사의 네이버 뉴스판(n.news.naver.com)을 찾아 읽으세요.
