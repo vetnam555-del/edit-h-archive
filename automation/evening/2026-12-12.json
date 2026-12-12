@@ -19,7 +19,7 @@
   "body": "**9일 저녁 8시 32분**, 풀무원이 자사 온라인몰에서 개인정보가 새 나간 걸 확인했어요. 피해 고객은 약 **57만 명**이에요.",
   "next": "근데 왜 이렇게 많아?",
   "photo": "assets/photos/2026-12-12-evening-2.jpg",
-  "photo_h": 560
+  "photo_h": 720
  },
  "background": {
   "label": "왜 이렇게 많냐면",
@@ -27,7 +27,7 @@
   "body": "57만 명 중 **약 39만 명**은 오래 접속하지 않은 휴면 회원이에요. '선물하기'로 받은 **약 1만4천 명**도 들어 있어요.",
   "next": "뭐가 나갔는지 숫자로",
   "photo": "assets/photos/2026-12-12-evening-3.jpg",
-  "photo_h": 540
+  "photo_h": 700
  },
  "numbers": {
   "label": "숫자로 보면",
@@ -65,7 +65,7 @@
   },
   "next": "그럼 나는 뭘 하면 돼?",
   "photo": "assets/photos/2026-12-12-evening-5.jpg",
-  "photo_h": 520,
+  "photo_h": 580,
   "say_px": 44,
   "gap": 34
  },
@@ -79,7 +79,7 @@
   ],
   "next": "에디터 H 생각은?",
   "photo": "assets/photos/2026-12-12-evening-6.jpg",
-  "photo_h": 460,
+  "photo_h": 580,
   "item_px": 40
  },
  "judgment": {
@@ -88,7 +88,7 @@
   "why": "택배용으로 적어 둔 **공동현관 비밀번호 5,800건**이 함께 나갔어요. 온라인몰은 이 정보를 메모가 아니라 집 열쇠처럼 지켜야 해요.",
   "next": "이런 이야기, 매일 아침에",
   "photo": "assets/photos/2026-12-12-evening-7.jpg",
-  "photo_h": 500
+  "photo_h": 600
  },
  "cta": {
   "headline": "이런 이야기\n매일 아침 10가지",
