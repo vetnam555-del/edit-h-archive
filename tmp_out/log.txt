@@ -5,22 +5,19 @@
   ↘ 형식 3 점검(RUNBOOK 1-4 고르는 기준·2-3 할 일) — 고칠 수 있으면 고쳐서 다시 빌드, 아니면 보고에 한 줄:
       이미지: 표지·01·02·03·04·05 사진을 대체 목록에서 자동으로 골랐어요 — 사람이 고르지 않은 사진이에요. 사진만 봐도 무슨 소식인지 짐작되게 fetch_photo.py "영어 검색어" --pick N --date {날짜} --slot NN 으로 장면·사물 사진을 찾아 넣으세요(RUNBOOK '사진 5장', SPEC 3-3b)
 + python3 automation/check_sources.py
-  · 못 읽음 https://n.news.naver.com/mnews/article/030/0003496105 (본문에서 숫자를 3개도 못 찾음(본문이 첨부 문서에만 있거나 본문 칸을 못 찾음))
-  · 못 읽음 https://n.news.naver.com/mnews/article/277/0005855461 (The read operation timed out)
+  · 못 읽음 https://n.news.naver.com/mnews/article/030/0003496105 (The read operation timed out)
   · 못 읽음 https://n.news.naver.com/mnews/article/009/0005776710 (본문에서 숫자를 3개도 못 찾음(본문이 첨부 문서에만 있거나 본문 칸을 못 찾음))
-숫자 2곳 대조: 막음 0 · 경고 4 · 기사 21/24곳 읽음
+숫자 2곳 대조: 막음 0 · 경고 4 · 기사 22/24곳 읽음
   ↘ [석유 최고가격] '11월' — 산업통상부 보도자료에만 있어요(why 1) — 날짜는 다른 기사가 '지난달·오는'처럼 쓸 수 있어 경고만
-  ↘ [AI 비서] 기사 3곳 중 1곳만 읽음(전자신문·아시아경제 못 읽음) — 이 이슈 숫자는 2곳 대조를 못 했어요. read_article.py 로 다시 읽거나 --search 로 같은 사실의 다른 매체 기사를 찾아 sources 에 더하세요
+  ↘ [AI 비서] 기사 3곳 중 2곳만 읽음(전자신문 못 읽음) — 이 이슈 숫자는 2곳 대조를 못 했어요. read_article.py 로 다시 읽거나 --search 로 같은 사실의 다른 매체 기사를 찾아 sources 에 더하세요
   ↘ [상생 투자] '15일' — 한국경제에만 있어요(body) — 날짜는 다른 기사가 '지난달·오는'처럼 쓸 수 있어 경고만
   ↘ [역명 마케팅] 기사 2곳 중 1곳만 읽음(매일경제 못 읽음) — 이 이슈 숫자는 2곳 대조를 못 했어요. read_article.py 로 다시 읽거나 --search 로 같은 사실의 다른 매체 기사를 찾아 sources 에 더하세요
 + python3 automation/build_issue.py 2026-12-12
   ↘ [석유 최고가격] '11월' — 산업통상부 보도자료에만 있어요(why 1) — 날짜는 다른 기사가 '지난달·오는'처럼 쓸 수 있어 경고만
-  ↘ [AI 비서] 기사 3곳 중 1곳만 읽음(전자신문·아시아경제 못 읽음) — 이 이슈 숫자는 2곳 대조를 못 했어요. read_article.py 로 다시 읽거나 --search 로 같은 사실의 다른 매체 기사를 찾아 sources 에 더하세요
+  ↘ [AI 비서] 기사 3곳 중 2곳만 읽음(전자신문 못 읽음) — 이 이슈 숫자는 2곳 대조를 못 했어요. read_article.py 로 다시 읽거나 --search 로 같은 사실의 다른 매체 기사를 찾아 sources 에 더하세요
   ↘ [상생 투자] '15일' — 한국경제에만 있어요(body) — 날짜는 다른 기사가 '지난달·오는'처럼 쓸 수 있어 경고만
   ↘ [역명 마케팅] 기사 2곳 중 1곳만 읽음(매일경제 못 읽음) — 이 이슈 숫자는 2곳 대조를 못 했어요. read_article.py 로 다시 읽거나 --search 로 같은 사실의 다른 매체 기사를 찾아 sources 에 더하세요
   사진 자동 고름(원고에 적어 둠 — 바꾸려면 photo·credit 을 직접 쓰고 다시 빌드): 표지 assets/photos/ai-fuel-nozzle.jpg · 01 assets/photos/lib-seoul-night.jpg · 02 assets/photos/ai-subway-morning.jpg · 03 assets/photos/2026-11-18.jpg · 04 assets/photos/2026-12-10-02.jpg · 05 assets/photos/2026-11-19.jpg
-  시세판  automation/market/2026-12-12.json (12/11(금) 마감 · 네이버 증권)
-  ⚠ '오늘 챙길 것'이 '그래서 뭐가 달라져?'와 거의 같은 말 — 더 구체적인 행동·날짜로 바꾸기(RUNBOOK todo): 무료 접종 대상이면 이번 주말 독감 백신 맞기
   세로 릴스  instagram/2026-12-12/reel_frames/ (4장)
   아침 스토리  instagram/2026-12-12/story/ (브리핑 4장 + 훅 화면)
 ✓ VOL.170 2026-12-12 빌드 완료
@@ -55,41 +52,15 @@ tmp_out/nl_5.png
 + head -40
  M 2026-12-12.html
  M content/2026-12-12.json
- M feed.xml
- M index.html
- M instagram/2026-12-12/01_edit_h_2026-12-12_cover.png
- D instagram/2026-12-12/02_edit_h_2026-12-12_summary.png
- M instagram/2026-12-12/03_edit_h_2026-12-12_pick.png
- M instagram/2026-12-12/04_edit_h_2026-12-12_deep.png
- M instagram/2026-12-12/05_edit_h_2026-12-12_issue2.png
  M instagram/2026-12-12/06_edit_h_2026-12-12_issue3.png
- M instagram/2026-12-12/07_edit_h_2026-12-12_issue4.png
- M instagram/2026-12-12/08_edit_h_2026-12-12_issue5.png
- D instagram/2026-12-12/09_edit_h_2026-12-12_note.png
- D instagram/2026-12-12/10_edit_h_2026-12-12_cta.png
  M instagram/2026-12-12/alt_text.json
- M instagram/2026-12-12/caption.txt
- M instagram/2026-12-12/first_comment.txt
- M instagram/2026-12-12/ig/01_edit_h_2026-12-12_cover.jpg
- D instagram/2026-12-12/ig/02_edit_h_2026-12-12_summary.jpg
- M instagram/2026-12-12/ig/03_edit_h_2026-12-12_pick.jpg
- M instagram/2026-12-12/ig/04_edit_h_2026-12-12_deep.jpg
- M instagram/2026-12-12/ig/05_edit_h_2026-12-12_issue2.jpg
  M instagram/2026-12-12/ig/06_edit_h_2026-12-12_issue3.jpg
- M instagram/2026-12-12/ig/07_edit_h_2026-12-12_issue4.jpg
- M instagram/2026-12-12/ig/08_edit_h_2026-12-12_issue5.jpg
- D instagram/2026-12-12/ig/09_edit_h_2026-12-12_note.jpg
- D instagram/2026-12-12/ig/10_edit_h_2026-12-12_cta.jpg
- M instagram/2026-12-12/index.html
- M instagram/2026-12-12/reel_caption.txt
- D instagram/2026-12-12/story/s1_hook.jpg
- D instagram/2026-12-12/story/s2_pick.jpg
- D instagram/2026-12-12/story/s3_news1.jpg
- D instagram/2026-12-12/story/s4_news2.jpg
- M manifest.json
- M tmp_out/cards/01_edit_h_2026-12-12_cover.jpg
- M tmp_out/cards/03_edit_h_2026-12-12_pick.jpg
- M tmp_out/cards/04_edit_h_2026-12-12_deep.jpg
- M tmp_out/cards/05_edit_h_2026-12-12_issue2.jpg
+ M instagram/2026-12-12/story/s2_news1.jpg
  M tmp_out/cards/06_edit_h_2026-12-12_issue3.jpg
- M tmp_out/cards/07_edit_h_2026-12-12_issue4.jpg
+ M tmp_out/log.txt
+ M tmp_out/nl_0.png
+ M tmp_out/nl_1.png
+ M tmp_out/nl_2.png
+ M tmp_out/nl_3.png
+ M tmp_out/nl_4.png
+ M tmp_out/nl_5.png
