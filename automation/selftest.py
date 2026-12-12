@@ -2186,6 +2186,67 @@ def t_views_diag():
     return "보내기 한 줄·피드 공유 날짜·계정 지표"
 
 
+def t_ig_partial():
+    """인스타 성과 수집(2026-12-11~): 게시물 하나가 막혀도 계정 전체를 버리지 않고, 뉴스 영상 릴스도 재고, 실패 이유는 토큰 없이 남긴다."""
+    import collect_metrics
+    import post_instagram
+    day = "2026-12-10"
+    car = json.loads((AUTOMATION / "ig_posted" / f"{day}.json").read_text(encoding="utf-8"))["carousel"]["id"]
+    news = json.loads((AUTOMATION / "ig_posted" / f"{day}-news1.json").read_text(encoding="utf-8"))["news_reel"]["id"]
+
+    class FakeGraph:
+        def __init__(self, *a):
+            pass
+
+        def call(self, method, path, **params):
+            if path == "me":
+                return {"followers_count": 170, "media_count": 200}
+            if path.startswith(car):
+                raise post_instagram.IGError("400 OAuthException (code 100): Object does not exist access_token=SECRET")
+            m = params.get("metric", "")
+            if m.startswith("ig_reels_avg_watch_time"):
+                return {"data": [{"name": "ig_reels_avg_watch_time", "total_value": {"value": 9000}}]}
+            if m:
+                return {"data": [{"name": x, "total_value": {"value": 5}} for x in m.split(",")]}
+            return {"like_count": 2, "comments_count": 0}
+
+    saved_env, saved_graph = os.environ.get("IG_ACCESS_TOKEN"), post_instagram.Graph
+    os.environ["IG_ACCESS_TOKEN"] = "SECRET"
+    post_instagram.Graph = FakeGraph
+    try:
+        got = collect_metrics.instagram([day])
+    finally:
+        post_instagram.Graph = saved_graph
+        if saved_env is None:
+            os.environ.pop("IG_ACCESS_TOKEN", None)
+        else:
+            os.environ["IG_ACCESS_TOKEN"] = saved_env
+    err = (got["posts"].get(day) or {}).get("error", "")
+    expect(got.get("followers") == 170 and "Object does not exist" in err, f"캐러셀 하나가 막히자 계정 수집을 버리거나 이유를 안 남긴다: {got.get('posts')}")
+    expect("SECRET" not in json.dumps(got, ensure_ascii=False), "수집 결과에 토큰이 남는다")
+    nr = (got.get("news_reels") or {}).get(f"{day}-news1") or {}
+    expect(nr.get("views") == 5 and nr.get("avg_watch_s") == 9.0 and nr.get("seconds"), f"뉴스 영상 릴스를 안 잰다: {nr}")
+    expect(news and (got.get("evening") or {}).get(f"{day}-evening", {}).get("reach") == 5, "저녁 게시를 안 잰다")
+    md = collect_metrics.summary_md({"collected_at": "x", "issues": {}, "instagram": got,
+                                     "failed_why": {"mail": collect_metrics._clean_error(post_instagram.IGError("x access_token=SECRET"))}})
+    expect("## 릴스 (조회 10,000 목표" in md and f"{day}-news1" in md and "SECRET" not in md and "⚠ mail 수집 실패" in md,
+           "성과표에 릴스 조회 표·실패 이유가 없다(또는 토큰이 보인다)")
+    expect(collect_metrics.score({"error": "x", "follows": 1}) is None, "수집이 막힌 캐러셀을 반응 0으로 점수 매긴다")
+    saved_metrics = collect_metrics.METRICS
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "daily").mkdir()
+        for name, at, row in (("a", "2026-12-11T21:30:00+09:00", {"error": "x"}),
+                              ("b", "2026-12-12T21:30:00+09:00", {"reach": 40, "likes": 1})):
+            (Path(tmp) / "daily" / f"{name}.json").write_text(json.dumps({"collected_at": at, "instagram": {"posts": {day: row}}}), encoding="utf-8")
+        collect_metrics.METRICS = Path(tmp)
+        try:
+            later = collect_metrics._at_age(day, {})
+        finally:
+            collect_metrics.METRICS = saved_metrics
+    expect(later.get("reach") == 40, f"24시간 뒤 첫 스냅숏이 막혔으면 다음 스냅숏을 써야 한다: {later}")
+    return "캐러셀 하나 막힘·뉴스 릴스·저녁 게시·실패 이유·막힌 칸은 비교에서 뺌"
+
+
 def t_first_issue():
     """구독 즉시 첫 메일(2026-10-09): 이미 발송된 가장 최근 호를 바로, 오늘 호가 곧 나갈 참이면 안 보냄(두 번 받지 않게), 맨 위 안내·제목."""
     import sync_subscribers as ss
@@ -4950,6 +5011,15 @@ def t_format3():
     expect(any("'~해 봐요'" in n for n in notes), f"막연한 할 일을 알리지 않는다: {notes}")
     expect(any(n.startswith("이미지:") for n in notes), f"자동으로 고른 사진을 경고하지 않는다(SPEC 3-3b): {notes}")
     expect(not content.vague_takeaway("12월에 오사카 가는 사람이라면 — 글리코 간판은 내년 봄까지 가림막이에요"), "날짜 있는 할 일을 막연하다고 본다")
+    # AI 소식 칸(12/13 호~) — 10가지 중 2~3개, 모자라면 경고(막지 않음)
+    ai_dd = copy.deepcopy(dd)
+    ai_dd["date"] = content.AI_FROM
+    for it in ai_dd["all_items"]:
+        it["tag"], it["title"] = "소비", "편의점 도시락 값이 또 올랐다"
+    expect(any("AI 소식 0/10" in n for n in content.format3_notes(ai_dd)), "AI 소식이 하나도 없는 10가지를 알리지 않는다")
+    ai_dd["all_items"][1]["title"] = "네이버 AI 비서 이름은 '버드'"
+    ai_dd["all_items"][2]["title"] = "오픈AI 새 모델, 광고 문구 자동으로"
+    expect(not any("AI 소식" in n for n in content.format3_notes(ai_dd)), "AI 소식 2개인 10가지를 경고한다")
     # 지난 호·예비 호는 형식 2 그대로
     for day in ("2026-12-01", "2026-11-28"):
         old = content.load(day)
@@ -5187,6 +5257,7 @@ def main():
     check("저녁 일정 사슬(evening)", t_evening)
     check("인스타 검색 노출(해시태그·키워드·대체 텍스트)", t_ig_seo)
     check("조회수 진단(보내기 한 줄·릴스 피드·계정 지표)", t_views_diag)
+    check("인스타 성과 수집 — 게시물 하나 막힘·뉴스 릴스(12/11~)", t_ig_partial)
     check("구독 즉시 첫 메일(sync_subscribers)", t_first_issue)
     check("릴스 첫 장 훅(E8)", t_reel_hook)
     check("아침 스토리(E9)", t_story)
