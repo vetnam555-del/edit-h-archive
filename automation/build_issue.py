@@ -267,6 +267,41 @@ def market_for(date):
     return data
 
 
+# 2026-12-13 호~ 카드 사진은 모두 힉스필드 AI 장면(운영자 12/12 "이미지가 중요하니 뉴스발행할때 힉스필드써 기본이미지 쓰니까 너무 구려보이잖아").
+# 사진 목록 자동 고르기·실사·핵심어 표지로 나가지 않게 빌드가 막는다 — 힉스필드가 안 되면 발행을 멈추고 운영자에게 알린다.
+HF_PHOTOS_FROM = "2026-12-13"
+HF_CREDIT = "Higgsfield"
+
+
+def higgsfield_photo_problem(d):
+    """표지·소식 장 사진 중 힉스필드 AI 장면이 아닌 것. 빈 목록이면 통과."""
+    if str(d.get("date")) < HF_PHOTOS_FROM:
+        return []
+    cards = d.get("cards") or {}
+    slots = [("표지", cards.get("cover") or {})]
+    slots += [(f"소식 {c.get('no', i + 1):02d}" if isinstance(c.get("no", i + 1), int) else f"소식 {i + 1}", c)
+              for i, c in enumerate(d.get("card_issues") or cards.get("issues") or [])]
+    bad = []
+    for name, c in slots:
+        if not c.get("photo"):
+            bad.append(f"{name}: 사진 없음")
+        elif c.get("photo_auto"):
+            bad.append(f"{name}: 사진 목록에서 자동으로 고름({c['photo']})")
+        elif HF_CREDIT not in str(c.get("credit") or ""):
+            bad.append(f"{name}: 힉스필드 사진 아님({c['photo']} · {c.get('credit') or '출처 없음'})")
+    return bad
+
+
+def stop_if_not_higgsfield(d):
+    bad = higgsfield_photo_problem(d)
+    if bad:
+        print("✗ 카드 사진은 모두 힉스필드 AI 장면이어야 합니다(2026-12-13~, 운영자 12/12). 기본·실사 사진으로 발행하지 않고 멈춥니다:")
+        for b in bad:
+            print(f"    {b}")
+        print("  → RUNBOOK '사진 5장'대로 힉스필드로 다시 만드세요. 힉스필드가 안 되면(잔액·오류) 발행하지 말고 운영자에게 알리세요.")
+        sys.exit(6)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("date", help="YYYY-MM-DD (KST)")
@@ -280,6 +315,7 @@ def main():
         d = content.load(args.date)
     except content.ContentError as e:
         raise SystemExit(f"✗ 콘텐츠 검증 실패\n{e}")
+    stop_if_not_higgsfield(d)
     if args.check:
         print(f"✓ content/{args.date}.json 검증 통과 (VOL.{d['vol']}, 아이템 {len(d['all_items'])}개{', 형식 3' if d.get('format3') else ''})")
         print_style(d)
@@ -301,6 +337,7 @@ def main():
             print(f"    {b}")
         sys.exit(5)
 
+    stop_if_not_higgsfield(d)   # 사진 목록 자동 고르기를 원고에 적기 전에 막는다
     site_url = args.site_url or cfg["site_url"]
     if d.get("format3"):
         record_auto_photos(d)

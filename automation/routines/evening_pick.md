@@ -43,7 +43,7 @@
    - **운영자가 좋다고 한 예(12/08 '오늘 페이코 발행 건 기사 좋았어')**: '● 놓치면 안 될 것 — 페이코 606만 명 개인정보 유출'(`automation/evening/2026-12-08.json`, https://www.instagram.com/p/DgrsQurIBDq/). 좋았던 점 — ① **오늘 낮에 터진 소식**(아침 호엔 없던 것) ② 독자 다수가 쓰는 서비스·큰 숫자(606만) ③ 무엇이 새나갔고 **무엇은 안 새나갔는지**(비밀번호·카드 정보 아님)를 나눠 불안을 정리 ④ '지금 할 한 가지'(페이코라며 인증번호·계좌 묻는 연락은 끊기) ⑤ '휴대폰에 페이코 앱 아직 깔려 있나요?' 질문으로 끝. 고를 때 이 다섯을 기준으로 본다.
 2. **확인(10분)** — 원 기사를 `python3 automation/read_article.py <주소>` 로 읽는다. 카드에 쓰는 숫자·날짜·이름은 **서로 다른 매체 2곳**에서 같은 값을 직접 찾은 것만
    (RUNBOOK 1-3 그대로, 통신사 2건으로 채우지 않음). 확인 못 한 건 쓰지 않는다. 출처는 `sources` 에 주소와 함께.
-3. **그림(5분)** — 힉스필드 `balance` → `python3 automation/higgsfield_budget.py check 0.15 --balance <잔액>`(✗ 이면 `assets/photos/library.json` 의 맞는 사진, 없으면 쉰다).
+3. **그림(5분)** — 힉스필드 `balance` → `python3 automation/higgsfield_budget.py check 0.15 --balance <잔액>`(12/13~ ✗ 여도 만든다 — 운영자 12/12 '뉴스 발행엔 힉스필드, 기본 이미지 금지'. 힉스필드가 안 되면 사진 목록으로 메우지 말고 그날은 쉬고 보고).
    `z_image`, `aspect_ratio "3:4"` 1장 — RUNBOOK '사진 5장'의 AI 장면 기준 그대로(소식을 비유한 재치 있는 장면 하나, 주인공은 위쪽 2/3, 화면이 주인공인 기기 피하기,
    "no text, no logos, no brand names, no identifiable faces"). 실존 인물(부고 포함)은 그리지 않고 사물·장소로 표현한다(예: 빈 안락의자에 신문과 안경).
    받은 그림을 Read 로 보고, 1초에 무슨 소식인지 안 읽히면 한 번만 다시(0.15). `ffmpeg -loglevel error -i 받은.png -q:v 3 assets/photos/{날짜}-evening.jpg`,
