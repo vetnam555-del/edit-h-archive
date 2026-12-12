@@ -102,9 +102,55 @@ def check(d):
     cap = d.get("caption") or {}
     if not cap.get("hook") or not cap.get("body"):
         p.append("caption.hook·body 가 필요해요")
-    if "저장" in " ".join(str(v) for v in cap.values()):
-        p.append("캡션에 '저장' 권유를 쓰지 않아요(아침 캡션과 같은 규칙)")
+    if "저장" in " ".join(str(v) for k, v in cap.items() if k != "action"):
+        p.append("캡션에 '저장' 권유를 쓰지 않아요(아침 캡션과 같은 규칙) — 저장을 바라는 날은 caption.action 표시 하나로")
+    if cap.get("action") and cap["action"] not in ACTION_TAGS:
+        p.append(f"caption.action 은 {' · '.join(ACTION_TAGS)} 중 하나")
+    tt = d.get("test_type")
+    if tt and tt not in TEST_TYPES:
+        p.append(f"test_type 은 {' · '.join(TEST_TYPES)} 중 하나(저녁 4주 시험 — routines/evening_pick.md)")
+    p += duplicate_problems(d)
     return p
+
+
+CTA_BUTTON = "프로필 링크에서 무료 구독"   # 댓글 리드마그넷 날은 cta.button 으로 바꾼다(예: "댓글에 '체크' 남기기")
+ACTION_TAGS = ("저장", "댓글공유", "댓글")   # 캡션 첫 줄 맨 앞 '(저장)' — 게시물마다 바라는 행동 하나(12/12 운영자, 뮤즈 안)
+TEST_TYPES = ("comment", "reel", "list")     # 4주 저녁 시험 세 유형(12/13~1/10) — automation/evening_test_log.py 가 날짜별 유형을 정한다
+DUP_DAYS = 7
+
+
+def _urls(obj):
+    out = set()
+    if isinstance(obj, dict):
+        for v in obj.values():
+            out |= _urls(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            out |= _urls(v)
+    elif isinstance(obj, str) and obj.startswith("http"):
+        out.add(obj.split("#")[0].rstrip("/"))
+    return out
+
+
+def duplicate_problems(d):
+    """같은 날 아침 호·최근 7일 저녁 게시와 같은 기사(주소)를 쓰면 막는다(12/12 운영자 '소스 및 기사가 중복되는건 피로도를 유발할수있어')."""
+    import datetime as _dt
+    mine = _urls(d.get("sources") or [])
+    if not mine:
+        return []
+    day = _dt.date.fromisoformat(d["date"])
+    seen = {}
+    morning = ROOT / "content" / f"{d['date']}.json"
+    if morning.exists():
+        for u in _urls(json.loads(morning.read_text(encoding="utf-8"))):
+            seen.setdefault(u, f"오늘 아침 호")
+    for i in range(1, DUP_DAYS + 1):
+        prev = (day - _dt.timedelta(days=i)).isoformat()
+        f = ROOT / "automation" / "evening" / f"{prev}.json"
+        if f.exists():
+            for u in _urls(json.loads(f.read_text(encoding="utf-8")).get("sources") or []):
+                seen.setdefault(u, f"{prev} 저녁 게시")
+    return [f"출처 '{u}' 는 {seen[u]}에 이미 썼어요 — 다른 기사·다른 소식으로" for u in sorted(mine) if u in seen]
 
 
 def _check_lead(d):
@@ -396,7 +442,7 @@ def build_lead_html(d):
           f'<div class="body" style="justify-content:center;align-items:center;text-align:center;padding:150px 64px 120px;color:{INK};">'
           f'<div style="font-weight:900;font-size:76px;line-height:1.25;letter-spacing:-0.04em;">{esc(c["headline"]).replace(chr(10), "<br>")}</div>'
           f'<div style="margin-top:30px;font-weight:600;font-size:38px;line-height:1.5;color:#3A372F;">{esc(c["sub"])}</div>'
-          f'<div style="margin-top:56px;background:{INK};color:#fff;border-radius:999px;padding:28px 64px;font-weight:900;font-size:38px;">프로필 링크에서 무료 구독</div>'
+          f'<div style="margin-top:56px;background:{INK};color:#fff;border-radius:999px;padding:28px 64px;font-weight:900;font-size:38px;">{esc(c.get("button") or CTA_BUTTON)}</div>'
           f'</div>{foot_paper}</section>')
     return (f"<!DOCTYPE html><html lang='ko'><head><meta charset='UTF-8'><style>{font_css()}\n{CSS}\n{height_css(d['date'])}\n{V5_CSS}"
             f"</style></head><body>{c1}{c2}{''.join((c4, c3, c6, c5) if story else (c3, c4, c5, c6))}{c7}{c8}</body></html>")
@@ -407,7 +453,10 @@ def texts(d):
     key = f"{d['date']}-evening"
     cap = d["caption"]
     tags = " ".join("#" + t.lstrip("#") for t in (cap.get("tags") or [])[:5] + ["EDITH"])
-    parts = [cap["hook"].strip(), cap["body"].strip()]
+    hook = cap["hook"].strip()
+    if cap.get("action"):   # 첫 줄 맨 앞 행동 표시 '(저장)' 하나
+        hook = f"({cap['action']}) {hook}"
+    parts = [hook, cap["body"].strip()]
     if cap.get("question"):
         parts.append(cap["question"].strip())
     if d["kind"] == "lead":   # CTA 는 8장 하나뿐 — 캡션엔 구독 줄 없이 질문으로 끝(메타 AI 제안 6, 운영자 12/10)
@@ -442,7 +491,7 @@ def _lead_alt(d, key):
         mid = [t_num, t_bg, t_act, "같이 볼 소식: " + " / ".join(f"{r['title']} — {r['line']}" for r in d["related"]["items"])]
     vals = [f"표지: {' '.join(cov['title'])}. {cov['sub']}.", f"{d['facts']['headline']} — {d['facts']['body']}", *mid,
             f"에디터 H 의 판단: {d['judgment']['headline']} — {d['judgment']['why']}",
-            f"{d['cta']['headline']} {d['cta']['sub']} 프로필 링크에서 무료 구독"]
+            f"{d['cta']['headline']} {d['cta']['sub']} {d['cta'].get('button') or CTA_BUTTON}"]
     return {k: v.replace("\n", " ") for k, v in zip(n, vals)}
 
 

@@ -3,6 +3,9 @@
 운영자 12/06: 머니그라피 'WEEKLY RECAP' 같은 주간 정리를 우리도 — 시안을 보고 '주간은 그냥 이대로 해 줘'(시안 `automation/reviews/2026-12-06-weekly-edit/`).
 인스타 피드 2장(WEEKLY EDIT · 구독 안내) + 스토리 1장. **새 취재 없이** 그 주(월~금) 호에서 고른다. 지켜보는 사람이 없으니 질문하지 말고 끝까지 한다(30분 안).
 
+**★ 2026-12-13~2027-01-10 요일 시험(운영자 12/12 '4주로 하자')**: 토요일 10:47 실행은 **쉰다**. 대신 그날 18:30 저녁 실행이 이 문서대로 만들어 올린다 — 날짜는 12/18(금) · 12/27(일) · 1/3(일) · 1/8(금) **18:30**(그날 저녁 게시 대신, `evening_test_log.py --type-of` 가 `weekly`). 금요일은 그 주 월~목 호에서 고른다. 성과는 `automation/metrics/evening_test.csv` 에 위클리(요일)로 쌓인다.
+
+
 0. 한 줄씩 따로: `git fetch origin main` → `git checkout main` → `git pull --ff-only origin main`. 날짜는 오늘(토, KST).
    **쉬는 날**: `instagram/{날짜}-recap/` 이 이미 있는 날(다른 실행이 함) · 그 주 정규 호가 3개 미만인 주.
 1. **고르기(10분)** — 이번 주 월~금 `content/{날짜}.json` 의 H PICK·items 와 `automation/metrics/summary.md`(도달·저장 많았던 호)를 본다.
