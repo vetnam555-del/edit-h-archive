@@ -17,6 +17,7 @@
 import argparse
 import html
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -343,6 +344,22 @@ def build_lead_html(d):
     def label(t):
         return f'<div style="font-weight:800;font-size:32px;color:{ACC};">● {esc(t)}</div>'
 
+    def band(blk, bg):
+        """장마다 힉스필드 그림 띠(12/12 운영자 '전부 다 아쉬운데' — 위 절반이 비고 말풍선만 있어 밋밋했다). blk.photo 가 있을 때만."""
+        if not (blk or {}).get("photo"):
+            return "", 150
+        h = int(blk.get("photo_h") or 600)
+        img = (ROOT / blk["photo"]).resolve().as_uri()
+        return (f'<div class="a" style="left:0;right:0;top:0;height:{h}px;background:url(\'{img}\') {esc(blk.get("focus") or "center")}/cover no-repeat;"></div>'
+                f'<div class="a" style="left:0;right:0;top:0;height:{h + 2}px;background:linear-gradient(180deg,rgba(13,12,10,.72) 0%,rgba(13,12,10,0) 22%,rgba(13,12,10,0) 70%,{bg} 100%);"></div>'), h + 30
+
+    def head(n, dark, blk):
+        return _head(d, n, True, T, on_photo=True) if (blk or {}).get("photo") else _head(d, n, dark, T)
+
+    def hl(t):
+        """**강조** → 주황 굵은 글씨(핵심 숫자가 눈에 들어오게)."""
+        return re.sub(r"\*\*(.+?)\*\*", lambda m: f'<b style="color:{ACC};font-weight:900;">{m.group(1)}</b>', esc(t)).replace(chr(10), "<br>")
+
     def bridge(blk, dark):
         """다음 장으로 잇는 한 줄(12/10 운영자 '한 주제를 딥하게 파는 거면 내용이 연결돼야지') — 카드 아래 '→ 근데 왜?' 꼴."""
         t = (blk or {}).get("next")
@@ -353,20 +370,22 @@ def build_lead_html(d):
         return (f'<div class="a" style="left:64px;right:64px;bottom:104px;border-top:2px dashed {line};padding-top:26px;z-index:3;'
                 f'font-weight:900;font-size:40px;line-height:1.3;letter-spacing:-0.03em;color:{col};">{esc(t)} <span style="font-size:44px;">→</span></div>')
 
-    def text_card(n, lab, head, body, dark, blk=None):
+    def text_card(n, lab, hd, body, dark, blk=None):
         bg, fg, sub = (INK, "#fff", "rgba(255,255,255,.85)") if dark else (paper, INK, "#3A372F")
-        pad = "150px 64px 230px" if (blk or {}).get("next") else "150px 64px 120px"
-        return (f'<section class="card v5" style="background:{bg};">{_head(d, n, dark, T)}'
-                f'<div class="body" style="justify-content:center;padding:{pad};color:{fg};">{label(lab)}'
-                f'<div style="margin-top:18px;font-weight:900;font-size:66px;line-height:1.25;letter-spacing:-0.04em;">{esc(head).replace(chr(10), "<br>")}</div>'
-                f'<div style="margin-top:40px;font-weight:600;font-size:38px;line-height:1.6;color:{sub};">{esc(body).replace(chr(10), "<br>")}</div>'
+        bnd, top = band(blk, bg)
+        big = bool(bnd)
+        pad = f"{top}px 64px {230 if (blk or {}).get('next') else 120}px"
+        return (f'<section class="card v5" style="background:{bg};">{bnd}{head(n, dark, blk)}'
+                f'<div class="body" style="justify-content:{"flex-start" if big else "center"};padding:{pad};color:{fg};">{label(lab)}'
+                f'<div style="margin-top:18px;font-weight:900;font-size:{82 if big else 66}px;line-height:1.2;letter-spacing:-0.045em;">{esc(hd).replace(chr(10), "<br>")}</div>'
+                f'<div style="margin-top:34px;font-weight:600;font-size:{40 if big else 38}px;line-height:1.55;color:{sub};">{hl(body)}</div>'
                 f'</div>{bridge(blk, dark)}{foot_dark if dark else foot_paper}</section>')
     c1 = f'''<section class="card v5" style="background:{INK};">
 <div class="a" style="inset:0;background:url('{photo}') {esc(cov.get("focus") or "center 30%")}/cover no-repeat;"></div>
 <div class="a" style="inset:0;background:linear-gradient(180deg,rgba(13,12,10,.78) 0%,rgba(13,12,10,.4) 10%,rgba(13,12,10,.05) 22%,rgba(13,12,10,.35) 52%,rgba(13,12,10,.93) 100%);"></div>
 {_head(d, 1, True, T, on_photo=True)}
 <div class="body" style="justify-content:flex-end;padding:0 64px 150px;z-index:2;">
- <div><span class="bar" style="background:{INK};color:#fff;font-size:86px;">{l1}</span><br><span class="bar" style="background:#fff;color:{INK};font-size:86px;">{l2}</span></div>
+ <div><span class="bar" style="background:{INK};color:#fff;font-size:{cov.get("title_px", 86)}px;">{l1}</span><br><span class="bar" style="background:#fff;color:{INK};font-size:{cov.get("title_px", 86)}px;">{l2}</span></div>
  <div style="margin-top:28px;border-left:8px solid {ACC};padding-left:24px;font-weight:800;font-size:40px;line-height:1.45;color:#fff;">{esc(cov["sub"])}</div>
 </div>
 <div class="a credit" style="right:64px;bottom:46px;font-size:20px;color:rgba(255,255,255,.6);z-index:5;">{esc(cov["credit"])}</div>
@@ -387,9 +406,9 @@ def build_lead_html(d):
     story = bool(d.get("story"))   # 한 주제 이어 읽기(12/10~): 2 무슨 일 → 3 왜 → 4 숫자 → 5 양쪽 말 → 6 그래서 나는 → 7 판단 → 8 구독, 장마다 '→ 다음' 한 줄
     c2 = text_card(2, f.get("label") or "무슨 일이야", f["headline"], f["body"], dark=False, blk=f)
     rows = "".join(
-        f'<div style="display:flex;align-items:baseline;gap:34px;border-top:2px solid rgba(255,255,255,.22);padding:34px 0;">'
-        f'<div style="flex:none;width:330px;font-weight:900;font-size:{96 if len(it["value"]) <= 4 else 72 if len(it["value"]) <= 6 else 60}px;color:{ACC if i == 0 else "#fff"};letter-spacing:-0.04em;line-height:1;white-space:nowrap;">{esc(it["value"])}</div>'
-        f'<div style="font-weight:700;font-size:36px;line-height:1.4;color:rgba(255,255,255,.85);">{esc(it["label"])}</div></div>'
+        f'<div style="display:{"block" if nums.get("big") else "flex"};align-items:baseline;gap:34px;border-top:2px solid rgba(255,255,255,.22);padding:{40 if nums.get("big") else 34}px 0;">'
+        f'<div style="flex:none;width:{"auto" if nums.get("big") else "330px"};font-weight:900;font-size:{130 if nums.get("big") else (96 if len(it["value"]) <= 4 else 72 if len(it["value"]) <= 6 else 60)}px;color:{ACC if i == 0 else "#fff"};letter-spacing:-0.04em;line-height:1;white-space:nowrap;">{esc(it["value"])}</div>'
+        f'<div style="margin-top:{14 if nums.get("big") else 0}px;font-weight:700;font-size:{40 if nums.get("big") else 36}px;line-height:1.4;color:rgba(255,255,255,.88);">{esc(it["label"])}</div></div>'
         for i, it in enumerate(nums["items"]))
     n_num, n_bg = (4, 3) if story else (3, 4)
     c3 = (f'<section class="card v5" style="background:{INK};">{_head(d, n_num, True, T)}'
@@ -399,12 +418,13 @@ def build_lead_html(d):
     c4 = text_card(n_bg, b.get("label") or "왜 지금이야", b["headline"], b["body"], dark=False, blk=b)
     acts = "".join(f'<div style="display:flex;gap:26px;align-items:flex-start;border-top:2px solid rgba(255,255,255,.22);padding:30px 0;">'
                    f'<div style="flex:none;font-weight:900;font-size:56px;color:{ACC};line-height:1;">{i + 1}</div>'
-                   f'<div style="font-weight:800;font-size:42px;line-height:1.4;">{esc(a)}</div></div>' for i, a in enumerate(d["action"]["items"]))
+                   f'<div style="font-weight:800;font-size:{d["action"].get("item_px", 42)}px;line-height:1.38;">{hl(a)}</div></div>' for i, a in enumerate(d["action"]["items"]))
     n_act = 6 if story else 5
-    c5 = (f'<section class="card v5" style="background:{INK};">{_head(d, n_act, True, T)}'
-          f'<div class="body" style="justify-content:center;padding:150px 64px {230 if d["action"].get("next") else 120}px;color:#fff;">{label(d["action"].get("label") or "그래서 나는?")}'
-          f'<div style="margin-top:18px;font-weight:900;font-size:66px;line-height:1.25;letter-spacing:-0.04em;">{esc(d["action"].get("headline") or "지금 할 수 있는 것").replace(chr(10), "<br>")}</div>'
-          f'<div style="margin-top:40px;">{acts}</div></div>{bridge(d["action"], True)}{foot_dark}</section>')
+    a_bnd, a_top = band(d["action"], INK)
+    c5 = (f'<section class="card v5" style="background:{INK};">{a_bnd}{head(n_act, True, d["action"])}'
+          f'<div class="body" style="justify-content:{"flex-start" if a_bnd else "center"};padding:{a_top}px 64px {230 if d["action"].get("next") else 120}px;color:#fff;">{label(d["action"].get("label") or "그래서 나는?")}'
+          f'<div style="margin-top:18px;font-weight:900;font-size:{78 if a_bnd else 66}px;line-height:1.25;letter-spacing:-0.04em;">{esc(d["action"].get("headline") or "지금 할 수 있는 것").replace(chr(10), "<br>")}</div>'
+          f'<div style="margin-top:{20 if a_bnd else 40}px;">{acts}</div></div>{bridge(d["action"], True)}{foot_dark}</section>')
     if story:
         sd = d["sides"]
 
@@ -415,14 +435,15 @@ def build_lead_html(d):
             tail = "left:-16px;border-right:20px solid #111" if not flip else "right:-16px;border-left:20px solid #111"
             tail_in = "left:-11px;border-right:16px solid #fff" if not flip else "right:-11px;border-left:16px solid #fff"
             bub = (f'<div style="position:relative;flex:1;background:#fff;border:3px solid #111;border-radius:34px;padding:26px 32px;'
-                   f'font-weight:800;font-size:36px;line-height:1.42;letter-spacing:-0.03em;color:#111;">{esc(x["say"]).replace(chr(10), "<br>")}'
+                   f'font-weight:900;font-size:{sd.get("say_px", 36)}px;line-height:1.36;letter-spacing:-0.04em;color:#111;">{hl(x["say"])}'
                    f'<div style="position:absolute;top:56px;{tail};border-top:14px solid transparent;border-bottom:14px solid transparent;width:0;height:0;"></div>'
                    f'<div style="position:absolute;top:59px;{tail_in};border-top:11px solid transparent;border-bottom:11px solid transparent;width:0;height:0;"></div></div>')
             row = (bub + circ) if flip else (circ + bub)
-            return f'<div style="display:flex;align-items:flex-start;gap:30px;margin-top:40px;">{row}</div>'
-        c6 = (f'<section class="card v5" style="background:{paper};">{_head(d, 5, False, T)}'
-              f'<div class="body" style="justify-content:center;padding:150px 64px {230 if sd.get("next") else 120}px;color:{INK};">{label(sd.get("label") or "누구 말이 맞아?")}'
-              f'<div style="margin-top:18px;font-weight:900;font-size:62px;line-height:1.25;letter-spacing:-0.04em;">{esc(sd["headline"]).replace(chr(10), "<br>")}</div>'
+            return f'<div style="display:flex;align-items:center;gap:30px;margin-top:{sd.get("gap", 40)}px;">{row}</div>'
+        s_bnd, s_top = band(sd, paper)
+        c6 = (f'<section class="card v5" style="background:{paper};">{s_bnd}{head(5, False, sd)}'
+              f'<div class="body" style="justify-content:{"flex-start" if s_bnd else "center"};padding:{s_top}px 64px {230 if sd.get("next") else 120}px;color:{INK};">{label(sd.get("label") or "누구 말이 맞아?")}'
+              f'<div style="margin-top:18px;font-weight:900;font-size:{78 if s_bnd else 62}px;line-height:1.25;letter-spacing:-0.04em;">{esc(sd["headline"]).replace(chr(10), "<br>")}</div>'
               f'{side(sd["a"], False)}{side(sd["b"], True)}</div>{bridge(sd, False)}{foot_paper}</section>')
     else:
         rel = "".join(f'<div style="border-top:2px solid rgba(13,12,10,.18);padding:30px 0;">'
@@ -432,15 +453,17 @@ def build_lead_html(d):
               f'<div class="body" style="justify-content:center;padding:150px 64px 120px;color:{INK};">{label(d["related"].get("label") or "같이 볼 소식")}'
               f'<div style="margin-top:30px;">{rel}</div></div>{foot_paper}</section>')
     j = d["judgment"]
-    c7 = (f'<section class="card v5" style="background:{INK};">{_head(d, 7, True, T)}'
-          f'<div class="body" style="justify-content:center;padding:150px 64px {230 if j.get("next") else 120}px;color:#fff;">{label(j.get("label") or "에디터 H 의 판단")}'
-          f'<div style="margin-top:24px;font-weight:900;font-size:70px;line-height:1.25;letter-spacing:-0.04em;">{esc(j["headline"]).replace(chr(10), "<br>")}</div>'
-          f'<div style="margin-top:44px;border-left:8px solid {ACC};padding-left:26px;font-weight:600;font-size:38px;line-height:1.6;color:rgba(255,255,255,.88);"><b style="color:{ACC};">WHY</b> {esc(j["why"])}</div>'
+    j_bnd, j_top = band(j, INK)
+    c7 = (f'<section class="card v5" style="background:{INK};">{j_bnd}{head(7, True, j)}'
+          f'<div class="body" style="justify-content:{"flex-start" if j_bnd else "center"};padding:{j_top}px 64px {230 if j.get("next") else 120}px;color:#fff;">{label(j.get("label") or "에디터 H 의 판단")}'
+          f'<div style="margin-top:20px;font-weight:900;font-size:{84 if j_bnd else 70}px;line-height:1.25;letter-spacing:-0.04em;">{esc(j["headline"]).replace(chr(10), "<br>")}</div>'
+          f'<div style="margin-top:44px;border-left:8px solid {ACC};padding-left:26px;font-weight:600;font-size:38px;line-height:1.55;color:rgba(255,255,255,.88);"><b style="color:{ACC};">WHY</b> {hl(j["why"])}</div>'
           f'</div>{bridge(j, True)}{foot_dark}</section>')
     c = d["cta"]
-    c8 = (f'<section class="card v5" style="background:{paper};">{_head(d, 8, False, T)}'
-          f'<div class="body" style="justify-content:center;align-items:center;text-align:center;padding:150px 64px 120px;color:{INK};">'
-          f'<div style="font-weight:900;font-size:76px;line-height:1.25;letter-spacing:-0.04em;">{esc(c["headline"]).replace(chr(10), "<br>")}</div>'
+    c_bnd, c_top = band(c, paper)
+    c8 = (f'<section class="card v5" style="background:{paper};">{c_bnd}{head(8, False, c)}'
+          f'<div class="body" style="justify-content:center;align-items:center;text-align:center;padding:{c_top}px 64px 120px;color:{INK};">'
+          f'<div style="font-weight:900;font-size:{88 if c_bnd else 76}px;line-height:1.25;letter-spacing:-0.04em;">{esc(c["headline"]).replace(chr(10), "<br>")}</div>'
           f'<div style="margin-top:30px;font-weight:600;font-size:38px;line-height:1.5;color:#3A372F;">{esc(c["sub"])}</div>'
           f'<div style="margin-top:56px;background:{INK};color:#fff;border-radius:999px;padding:28px 64px;font-weight:900;font-size:38px;">{esc(c.get("button") or CTA_BUTTON)}</div>'
           f'</div>{foot_paper}</section>')
@@ -530,10 +553,12 @@ def build(d, out_root=None):
         raise EveningError("Pretendard 글꼴이 로드되지 않았어요 — 대체 글꼴로 찍혔을 수 있어요")
     story_frame(jdir / f"01_edit_h_{key}.jpg", out / STORY_FRAME)
     cap, first, alt = texts(d)
+    cap, first = cap.replace("**", ""), first.replace("**", "")   # 카드 본문 강조(**…**)는 글자로 안 나가게
+    alt = {k: v.replace("**", "") for k, v in alt.items()}
     (out / "caption.txt").write_text(cap, encoding="utf-8")
     (out / "first_comment.txt").write_text(first, encoding="utf-8")
     (out / "alt_text.json").write_text(json.dumps(alt, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    (out / "slide_captions.json").write_text(json.dumps(slide_captions(d), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (out / "slide_captions.json").write_text(json.dumps({k: v.replace("**", "") for k, v in slide_captions(d).items()}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return out, report
 
 
