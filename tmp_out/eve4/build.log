@@ -1,4 +1,8 @@
-✓ instagram/2026-12-12-evening — 카드 8장·캡션·첫 댓글·대체 텍스트
+  File "/home/runner/work/edit-h-archive/edit-h-archive/automation/evening_cards.py", line 448
+    return (f'<div style="{line}padding:{24 if first else 30}px 0 6px;display:flex;gap:26px;align-items:flex-start;">'
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
+BUILD EXIT 1
 tmp_out/eve4:
 build.log
 montage.jpg
