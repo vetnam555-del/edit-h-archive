@@ -446,7 +446,7 @@ def build_lead_html(d):
             def quote(x, first):
                 line = "" if first else "border-top:2px solid rgba(13,12,10,.18);"
                 return (f'<div style="{line}padding:{24 if first else 30}px 0 6px;display:flex;gap:26px;align-items:flex-start;">'
-                        f'<div style="flex:none;font-family:Georgia,serif;font-weight:900;font-size:120px;line-height:.8;color:{ACC};margin-top:6px;">&ldquo;</div>'
+                        (f'<div style="flex:none;font-family:Georgia,serif;font-weight:900;font-size:120px;line-height:.8;color:{ACC};margin-top:6px;">&ldquo;</div>' if x.get("mark", True) else '<div style="flex:none;width:58px;"></div>')
                         f'<div><div style="font-weight:800;font-size:28px;letter-spacing:0.02em;color:{"#6B675E" if first else ACC};">{esc(x.get("tag") or x["who"])}</div>'
                         f'<div style="margin-top:10px;font-weight:900;font-size:{sd.get("say_px", 48)}px;line-height:1.3;letter-spacing:-0.045em;color:{INK};">{hl(x["say"])}</div></div></div>')
             sides_html = quote(sd["a"], True) + quote(sd["b"], False)
