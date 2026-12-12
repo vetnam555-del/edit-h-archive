@@ -1,0 +1,7 @@
+photo 2 ok
+photo 3 ok
+photo 5 ok
+photo 6 ok
+photo 7 ok
+photo 8 ok
+/home/runner/work/edit-h-archive/edit-h-archive
