@@ -1,0 +1,18 @@
+{
+ "date": "2026-12-12",
+ "month": "December",
+ "week": 2,
+ "range": "12.07–12.11",
+ "rows": [
+  {"cat": "ECONOMY", "issue": "2026-12-10", "title": "미국, 금리 또 올렸다", "sub": "0.25%p 인상, 연 4.00~4.25%", "photo": "assets/photos/2026-12-10.jpg", "pos": "center 40%"},
+  {"cat": "BRAND", "issue": "2026-12-11", "title": "네이버도 새벽배송", "sub": "내년 말 서울 전역, 자정 주문", "photo": "assets/photos/lib-warehouse.jpg", "pos": "center 40%"},
+  {"cat": "AI", "issue": "2026-12-07", "title": "AI 구독료, 학교가 낸다", "sub": "내년 3월부터, 정부 200억 원 지원", "photo": "assets/photos/2026-12-07.jpg", "pos": "center 40%"},
+  {"cat": "MONEY", "issue": "2026-12-09", "title": "트레이더스, 매출 4조 넘본다", "sub": "1~3분기 3조2196억원, 12.3%↑", "photo": "assets/photos/2026-12-09.jpg", "pos": "center 40%"},
+  {"cat": "LIFE", "issue": "2026-12-08", "title": "시야제한석, 미리 알려야", "sub": "공정위, 예매 전 안내 의무화", "photo": "assets/photos/2026-12-08.jpg", "pos": "center 40%"}
+ ],
+ "caption": {
+  "hook": "바빴던 한 주, 이 다섯 개만 기억해요 🗓️ 12월 둘째 주 WEEKLY EDIT",
+  "body": "트럼프가 내리라던 미국 금리는 오히려 올랐고, 네이버는 쿠팡처럼 서울 어디서나 새벽배송을 하겠다고 나섰어요. 내년엔 학교가 대학생 AI 구독료를 내 주고, 창고형 마트 트레이더스는 매출 4조 원을 넘볼 만큼 컸어요. 공연 표를 살 땐 무대가 가린 자리를 미리 알 수 있게 돼요.",
+  "tags": ["주간뉴스", "경제뉴스", "새벽배송", "미국금리"]
+ }
+}
