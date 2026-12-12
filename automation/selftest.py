@@ -5011,6 +5011,15 @@ def t_format3():
     expect(any("'~해 봐요'" in n for n in notes), f"막연한 할 일을 알리지 않는다: {notes}")
     expect(any(n.startswith("이미지:") for n in notes), f"자동으로 고른 사진을 경고하지 않는다(SPEC 3-3b): {notes}")
     expect(not content.vague_takeaway("12월에 오사카 가는 사람이라면 — 글리코 간판은 내년 봄까지 가림막이에요"), "날짜 있는 할 일을 막연하다고 본다")
+    # AI 소식 칸(12/13 호~) — 10가지 중 2~3개, 모자라면 경고(막지 않음)
+    ai_dd = copy.deepcopy(dd)
+    ai_dd["date"] = content.AI_FROM
+    for it in ai_dd["all_items"]:
+        it["tag"], it["title"] = "소비", "편의점 도시락 값이 또 올랐다"
+    expect(any("AI 소식 0/10" in n for n in content.format3_notes(ai_dd)), "AI 소식이 하나도 없는 10가지를 알리지 않는다")
+    ai_dd["all_items"][1]["title"] = "네이버 AI 비서 이름은 '버드'"
+    ai_dd["all_items"][2]["title"] = "오픈AI 새 모델, 광고 문구 자동으로"
+    expect(not any("AI 소식" in n for n in content.format3_notes(ai_dd)), "AI 소식 2개인 10가지를 경고한다")
     # 지난 호·예비 호는 형식 2 그대로
     for day in ("2026-12-01", "2026-11-28"):
         old = content.load(day)
