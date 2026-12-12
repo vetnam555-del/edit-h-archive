@@ -4,6 +4,7 @@
 매일 14:10 개선 루틴(`RUNBOOK_IMPROVE.md`)과 일요일 21:00 주간 루틴이 적는다. 편집 회고는 `learnings.md`, 조사·실험은 `references.md`.
 
 ### 2026-12-12 (운영 대화)
+- 저녁 리드 기준: 7장(양쪽 말 장 뺌, `sides.drop`), 원·말풍선 금지, 빈 곳 없이, 원문 아닌 인용 금지 — `routines/evening_pick.md` (운영자 '이것도 구려').
 - 저녁 리드 카드 장마다 그림: 운영자 '전부 다 아쉬운데 상세히 봐가지고 지금 다시 올려'(5장 위 절반 빈칸·말풍선만·핵심 문장 작음) → `evening_cards.py` 에 장별 그림 띠(`photo`·`photo_h`), 큰 숫자 세로(`numbers.big`), `**강조**` 주황, 큰 제목. 12/12 풀무원 8장 다시 그림.
 - AI 소식 칸(12/13 호~): 운영자 '우리 뉴스파트를 ai쪽으로도 넓히자' → 아침 10가지 중 AI 소식 2~3개(RUNBOOK 1-4 표·1-2 검색어, `content.format3_notes` 가 세어 경고), 저녁 게시는 최근 7일 중 2번 이상 AI 소재(evening_pick.md).
 - 저녁 4주 시험(12/13~1/10): 댓글·릴스·저장형 리스트를 매일 돌려 가며, 위클리는 금·일 18:30 두 번씩, 기록 `automation/evening_test_log.py` → `metrics/evening_test.csv·.md`(수집 워크플로가 매일). 같은 기사·출처 중복은 빌드가 막는다. 캡션 첫 줄 행동 표시 `caption.action`, 8장 버튼 `cta.button`.
