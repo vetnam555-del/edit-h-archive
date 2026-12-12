@@ -1,0 +1,2 @@
+tmp_job.sh: line 5: ffmpeg: command not found
+EXIT 127
