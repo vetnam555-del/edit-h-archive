@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/runner/work/edit-h-archive/edit-h-archive/automation/fetch_releases.py", line 249, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/runner/work/edit-h-archive/edit-h-archive/automation/fetch_releases.py", line 225, in main
+    text = read(args.read)
+           ^^^^^^^^^^^^^^^
+  File "/home/runner/work/edit-h-archive/edit-h-archive/automation/fetch_releases.py", line 151, in read
+    return read_page(get(url))
+                     ^^^^^^^^
+  File "/home/runner/work/edit-h-archive/edit-h-archive/automation/fetch_releases.py", line 60, in get
+    raise OSError(f"{url}: {last}")
+OSError: https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793345: <urlopen error timed out>

@@ -1,13 +1,6 @@
 + python3 tmp_scripts/gather.py
-oil 4 ['강원도민일보', '데일리안', '연합뉴스', 'TV조선']
-flu 4 ['MBN', '조선비즈', '세계일보', '동아일보']
-freeai 4 ['게임메카', 'MBN', '동아일보', '연합뉴스TV']
-bird 4 ['서울경제', '아시아경제', '이데일리', '뉴시스']
-astra 4 ['SBS Biz', 'MBN', '블로터', '지디넷코리아']
-liner 4 ['디지털데일리', '연합뉴스', '더팩트', '매일경제']
-bbq 0 []
-poe2 3 ['아이뉴스24', '시대신문', '게임메카']
-sell 4 ['연합뉴스TV', '한경비즈니스', '파이낸셜뉴스', 'TV조선']
-watcha 4 ['헤럴드경제', '국제신문', '디지털데일리', '뉴스1']
-+ python3 automation/fetch_releases.py --read 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793439'
-+ python3 automation/fetch_releases.py --read 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793326'
+bithumb 4 ['이데일리', '비즈워치', '뉴스1', '머니투데이']
+hyundai 4 ['서울경제', '중앙SUNDAY', '한국경제', '매일경제']
+freeai 4 ['아시아경제', '뉴시스', '전자신문', '동아일보']
++ python3 automation/fetch_releases.py --read 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793345'
+EXIT 1
