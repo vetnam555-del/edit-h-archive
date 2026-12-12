@@ -2231,7 +2231,20 @@ def t_ig_partial():
                                      "failed_why": {"mail": collect_metrics._clean_error(post_instagram.IGError("x access_token=SECRET"))}})
     expect("## 릴스 (조회 10,000 목표" in md and f"{day}-news1" in md and "SECRET" not in md and "⚠ mail 수집 실패" in md,
            "성과표에 릴스 조회 표·실패 이유가 없다(또는 토큰이 보인다)")
-    return "캐러셀 하나 막힘·뉴스 릴스·저녁 게시·실패 이유"
+    expect(collect_metrics.score({"error": "x", "follows": 1}) is None, "수집이 막힌 캐러셀을 반응 0으로 점수 매긴다")
+    saved_metrics = collect_metrics.METRICS
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "daily").mkdir()
+        for name, at, row in (("a", "2026-12-11T21:30:00+09:00", {"error": "x"}),
+                              ("b", "2026-12-12T21:30:00+09:00", {"reach": 40, "likes": 1})):
+            (Path(tmp) / "daily" / f"{name}.json").write_text(json.dumps({"collected_at": at, "instagram": {"posts": {day: row}}}), encoding="utf-8")
+        collect_metrics.METRICS = Path(tmp)
+        try:
+            later = collect_metrics._at_age(day, {})
+        finally:
+            collect_metrics.METRICS = saved_metrics
+    expect(later.get("reach") == 40, f"24시간 뒤 첫 스냅숏이 막혔으면 다음 스냅숏을 써야 한다: {later}")
+    return "캐러셀 하나 막힘·뉴스 릴스·저녁 게시·실패 이유·막힌 칸은 비교에서 뺌"
 
 
 def t_first_issue():

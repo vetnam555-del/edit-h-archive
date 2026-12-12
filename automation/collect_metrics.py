@@ -460,7 +460,7 @@ def subscribers():
 
 def score(row):
     """비교용 한 숫자. 저장·공유는 '다시 볼 가치'라 무겁게, 댓글은 대화라 좋아요보다 무겁게. 릴스 반응도 더한다."""
-    if not row:
+    if not row or row.get("error"):   # 캐러셀 수집이 막힌 칸은 '반응 0'이 아니라 '못 잼' — 평균을 끌어내리지 않게 뺀다(2026-12-12 Codex)
         return None
     s = (row.get("likes") or 0) + 2 * (row.get("comments") or 0) + 3 * (row.get("saved") or 0) + 3 * (row.get("shares") or 0)
     return s + (score(row["reel"]) or 0 if row.get("reel") else 0)
@@ -496,7 +496,8 @@ def _at_age(day, snap, hours=24, kind="carousel"):
         row = ((s.get("instagram") or {}).get("posts") or {}).get(day)
         if kind != "carousel":
             row = (row or {}).get(kind)
-        if row and s.get("collected_at") and dt.datetime.fromisoformat(s["collected_at"]) >= due:
+        if row and not row.get("error") and s.get("collected_at") and dt.datetime.fromisoformat(s["collected_at"]) >= due:
+            # 막혀서 못 잰 스냅숏은 건너뛰고 다음 스냅숏을 쓴다 — 하루 막혔다고 그 호가 비교에서 영영 빠지지 않게(2026-12-12 Codex)
             return row
     return {}
 
