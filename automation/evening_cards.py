@@ -441,10 +441,21 @@ def build_lead_html(d):
             row = (bub + circ) if flip else (circ + bub)
             return f'<div style="display:flex;align-items:center;gap:30px;margin-top:{sd.get("gap", 40)}px;">{row}</div>'
         s_bnd, s_top = band(sd, paper)
+        if sd.get("style") == "quote":
+            # 12/12 운영자 '초등학생도 안 만드는 디자인' — 원 아바타·둥근 말풍선 대신 편집 인용 두 칸(작은 라벨·큰 따옴표·굵은 인용·얇은 선)
+            def quote(x, first):
+                line = "" if first else "border-top:2px solid rgba(13,12,10,.18);"
+                return (f'<div style="{line}padding:{24 if first else 30}px 0 6px;display:flex;gap:26px;align-items:flex-start;">'
+                        f'<div style="flex:none;font-family:Georgia,serif;font-weight:900;font-size:120px;line-height:.8;color:{ACC};margin-top:6px;">&ldquo;</div>'
+                        f'<div><div style="font-weight:800;font-size:28px;letter-spacing:0.02em;color:{"#6B675E" if first else ACC};">{esc(x.get("tag") or x["who"])}</div>'
+                        f'<div style="margin-top:10px;font-weight:900;font-size:{sd.get("say_px", 48)}px;line-height:1.3;letter-spacing:-0.045em;color:{INK};">{hl(x["say"])}</div></div></div>')
+            sides_html = quote(sd["a"], True) + quote(sd["b"], False)
+        else:
+            sides_html = None
         c6 = (f'<section class="card v5" style="background:{paper};">{s_bnd}{head(5, False, sd)}'
               f'<div class="body" style="justify-content:{"flex-start" if s_bnd else "center"};padding:{s_top}px 64px {230 if sd.get("next") else 120}px;color:{INK};">{label(sd.get("label") or "누구 말이 맞아?")}'
               f'<div style="margin-top:18px;font-weight:900;font-size:{78 if s_bnd else 62}px;line-height:1.25;letter-spacing:-0.04em;">{esc(sd["headline"]).replace(chr(10), "<br>")}</div>'
-              f'{side(sd["a"], False)}{side(sd["b"], True)}</div>{bridge(sd, False)}{foot_paper}</section>')
+              f'{sides_html or (side(sd["a"], False) + side(sd["b"], True))}</div>{bridge(sd, False)}{foot_paper}</section>')
     else:
         rel = "".join(f'<div style="border-top:2px solid rgba(13,12,10,.18);padding:30px 0;">'
                       f'<div style="font-weight:900;font-size:44px;line-height:1.3;letter-spacing:-0.03em;">{esc(r["title"])}</div>'
