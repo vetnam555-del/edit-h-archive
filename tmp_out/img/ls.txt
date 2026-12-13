@@ -1,0 +1,4 @@
+total 8
+drwxr-xr-x  2 runner runner 4096 Dec 13 05:30 .
+drwxr-xr-x 11 runner runner 4096 Dec 13 05:29 ..
+-rw-r--r--  1 runner runner    0 Dec 13 05:30 ls.txt
