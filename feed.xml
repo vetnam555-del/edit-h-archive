@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>매일 아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Sat, 12 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Sun, 13 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.171 택배비 4천 원 냈는데, 270만 원 결제됐다</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-13.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-13.html</guid>
+    <pubDate>Sun, 13 Dec 2026 08:00:00 +0900</pubDate>
+    <description>택배비·범칙금 사칭 스미싱 경보·메타 뮤즈 KTX 예매·모두의 AI 15일 출시·연 4% 예금·겨울 딸기 5년 만에 최저 외 — 오늘의 10가지</description>
+  </item>
   <item>
     <title>VOL.170 기름값 상한, 리터당 60원 또 내렸다</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-12.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-13.html</guid>
     <pubDate>Fri, 13 Nov 2026 08:30:00 +0900</pubDate>
     <description>네이버 물류 1조·구글 지도 반출 확정·AI 안경 시험 대응·치킨 &#x27;이름 베끼기&#x27;·&#x27;사지 마&#x27; 스카프 품절 — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.141 해외서 산 비만치료제, 3개월치 들고 온다고?</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-11-12.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-12.html</guid>
-    <pubDate>Thu, 12 Nov 2026 08:30:00 +0900</pubDate>
-    <description>해외 처방약 3개월치 반입·이마트 분기 매출 첫 5조·클로드 기업 계정 유출 조사·증권사 숨은 이용료·유류세 인하 연장 — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>
