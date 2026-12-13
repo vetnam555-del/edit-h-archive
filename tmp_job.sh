@@ -1,6 +1,29 @@
-mkdir -p tmp_out/src
-python3 automation/fetch_headlines.py --save > tmp_out/src/headlines.txt 2>&1
-python3 automation/fetch_trends.py --save > tmp_out/src/trends.txt 2>&1
-python3 automation/fetch_trends.py --hours 30 --grep 단독 AI 에이전트 커머스 광고 플랫폼 구독 종료 출시 앱 > tmp_out/src/trends_grep.txt 2>&1
-python3 automation/fetch_releases.py > tmp_out/src/releases.txt 2>&1
-cp automation/headlines/2026-12-13.json automation/trends/2026-12-13.json tmp_out/src/ 2>/dev/null
+mkdir -p tmp_out/r2
+R(){ n=$1; shift; python3 automation/read_article.py --chars 2600 "$@" > tmp_out/r2/$n.txt 2>&1; }
+S(){ n=$1; shift; python3 automation/read_article.py --chars 1800 --n 4 --search "$@" > tmp_out/r2/$n.txt 2>&1; }
+R 01a "https://www.fss.or.kr/fss/bbs/B0000188/view.do?nttId=250479&menuNo=200218"
+R 01b "https://n.news.naver.com/article/009/0005777053"
+S 01c "택배 교통범칙금 스미싱 소비자경보"
+R 02a "https://www.digitaltoday.co.kr/news/articleView.html?idxno=722261"
+S 02b "뮤즈 KTX 예매"
+R 03a "https://www.inews24.com/view/2036582"
+S 03b "AWS 쇼핑 에이전트 바이 포 미"
+R 03c "https://www.inews24.com/view/2036720"
+R 04a "https://n.news.naver.com/article/031/0001083472"
+S 04b "연 4% 예금 은행"
+R 05a "https://n.news.naver.com/mnews/article/022/0004182599"
+S 05b "이마트 딸기 8990원"
+R 06a "https://n.news.naver.com/mnews/article/018/0006424502"
+S 06b "중고폰 고려 스마트폰 가격"
+R 07a "https://www.madtimes.co.kr/news/articleView.html?idxno=30041"
+S 07b "경쟁 PT 광고대행사 11월"
+R 08a "https://n.news.naver.com/mnews/article/028/0002836568"
+S 08b "휘발유 30주 연속 하락"
+R 09a "https://n.news.naver.com/article/030/0003496260"
+S 09b "무인 자율주행택시 서울 세계 3번째"
+R 10a "https://n.news.naver.com/mnews/article/009/0005777071"
+S 10b "직장인 구조조정 공포"
+R 11a "https://n.news.naver.com/mnews/article/015/0005364958"
+S 11b "넷플릭스 월드컵 중계권"
+R 12a "https://www.econovill.com/news/articleView.html?idxno=760612"
+S 12b "비스포크 AI 키친핏"
