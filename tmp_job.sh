@@ -1,7 +1,7 @@
 NEED_BROWSER=1
 pip install -q pillow > /dev/null 2>&1
-mkdir -p tmp_out/b5
-python3 - <<'P' > tmp_out/b5/img.txt 2>&1
+mkdir -p tmp_out/b6
+python3 - <<'P' > tmp_out/b6/img.txt 2>&1
 import urllib.request, io
 from PIL import Image
 B="https://d8j0ntlcm91z4.cloudfront.net/user_393frgdfobPEaoW5VmHQW6B6OLM/"
@@ -18,9 +18,9 @@ for line in L.splitlines():
     im.save("assets/photos/" + name, quality=88)
     print(name, im.size)
 P
-python3 automation/check_sources.py --date 2026-12-13 > tmp_out/b5/sources.txt 2>&1; echo "exit $?" >> tmp_out/b5/sources.txt
-python3 automation/build_issue.py 2026-12-13 > tmp_out/b5/build.txt 2>&1; echo "exit $?" >> tmp_out/b5/build.txt
-python3 - <<'P' > tmp_out/b5/montage.txt 2>&1
+python3 automation/check_sources.py --date 2026-12-13 > tmp_out/b6/sources.txt 2>&1; echo "exit $?" >> tmp_out/b6/sources.txt
+python3 automation/build_issue.py 2026-12-13 > tmp_out/b6/build.txt 2>&1; echo "exit $?" >> tmp_out/b6/build.txt
+python3 - <<'P' > tmp_out/b6/montage.txt 2>&1
 from PIL import Image
 import glob
 fs=sorted(glob.glob("instagram/2026-12-13/0*_edit_h_*.png"))
@@ -30,5 +30,5 @@ w=540; h=int(ims[0].height*w/ims[0].width)
 for half,group in enumerate([ims[:5],ims[5:]]):
     M=Image.new("RGB",(w*len(group),h),"white")
     for i,im in enumerate(group): M.paste(im.resize((w,h)),(i*w,0))
-    M.save(f"tmp_out/b5/cards{half}.jpg",quality=80)
+    M.save(f"tmp_out/b6/cards{half}.jpg",quality=80)
 P
