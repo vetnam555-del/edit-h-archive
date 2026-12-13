@@ -800,6 +800,25 @@ def today_rows(data):
     return out
 
 
+def deep_dropped_note(data):
+    """심층 장 요점이 '앞으로' 줄과 겹쳐 카드에서 조용히 빠지면 알린다(12/13 호 — 첫 요점(왜·판단)이 빠진 채 빌드가 통과했다).
+    빼는 규칙은 cards.deep_points_without_next 그대로 — 여기선 빠질 요점을 미리 보여 주기만 한다."""
+    deep = (data.get("cards") or {}).get("deep") or {}
+    pts = [p for p in deep.get("points") or [] if str(p).strip()]
+    if not pts or deep.get("chart"):
+        return []
+    from . import cards as _cards
+    if not _cards._v5_next(data):
+        return []
+    kept = _cards.deep_points_without_next(data, list(pts))
+    if len(kept) == len(pts):
+        return []
+    # 위치로 찾는다 — 같은 문장이 두 번 있으면 값으로는 못 찾는다(PR #262 리뷰)
+    i = next((j for j, (a, b) in enumerate(zip(pts, kept)) if a != b), len(pts) - 1)
+    why = "첫 요점(왜·판단)이라 장의 결론이 사라져요. " if i == 0 else ""
+    return [f"심층 장 요점 {i + 1} '{plain(str(pts[i]))[:30]}' 이 바로 아래 '앞으로' 줄과 겹쳐 카드에서 빠져요 — {why}'앞으로'에 없는 말로 바꾸세요"]
+
+
 def format3_notes(data):
     """형식 3 빌드 경고(막지 않음) — 고르는 기준 표(SPEC 2-2)·할 일 개수·막연한 할 일. 6단계 보고에 한 줄씩."""
     if not data.get("format3"):
@@ -812,6 +831,7 @@ def format3_notes(data):
             out.append("표지 타겟 한 줄(cards.cover.target)이 없어요 — '누가 겪는 일인지 + 고민·상황'(예 '주담대 있는 직장인이라면')을 제목 위에(RUNBOOK '표지 3대장')")
         elif len(tg) > COVER_TARGET_MAX:
             out.append(f"표지 타겟 한 줄 '{tg}' {len(tg)}자 — {COVER_TARGET_MAX}자 안으로")
+    out += deep_dropped_note(data)
     bt = plain(str((data.get("big_issue") or {}).get("title") or ""))
     if len(bt) > PICK_TITLE_MAX:   # 12/02 첫 호 49자 — 메일 H PICK 제목이 휴대폰에서 3줄로 늘어졌다
         out.append(f"H PICK 제목(big_issue.title)이 {len(bt)}자 — 메일 휴대폰 화면에서 3줄이 돼요. {PICK_TITLE_MAX}자 안(두 줄)으로 줄이세요: '{bt[:40]}…'")
