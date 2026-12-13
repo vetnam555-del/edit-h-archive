@@ -77,7 +77,7 @@
   ],
   "next": "에디터 H 생각은?",
   "photo": "assets/photos/2026-12-13-evening-5.jpg",
-  "photo_h": 720,
+  "photo_h": 660,
   "item_px": 42
  },
  "judgment": {
@@ -86,7 +86,7 @@
   "why": "기능은 구글·삼성이 채웠고, 젠틀몬스터는 **16가지 디자인**과 매장 체험을 맡았어요. 매일 얼굴에 쓰는 기기라 성능표보다 **써도 어색하지 않은지**가 구매를 가를 거예요.",
   "next": "이런 이야기, 매일 아침에",
   "photo": "assets/photos/2026-12-13-evening-6.jpg",
-  "photo_h": 600
+  "photo_h": 690
  },
  "cta": {
   "headline": "이런 이야기\n매일 아침 10가지",
