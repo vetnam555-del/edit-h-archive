@@ -118,6 +118,27 @@ def compare_big(snapshot, content, big=BIG, scored=SCORED):
             [x for x in picked if x[0].get("section") not in scored])
 
 
+# 독자 지갑 큰 소식 놓침 — 빌드 경고(2026-12-07 호~, 12/06 주간 루틴). 형식 3 첫 주(12/01~12/06) 큰 소식 다룸 1/18·7/22·2/21·2/24·5/17·4/11 —
+# 놓친 '많이 다룬' 소식 대부분은 임원 인사·무형유산이라 놓쳐도 됐지만, 예금금리 4%대(12/01 — 뉴닉이 다뤄 '진 이유')·국산 전기차값(12/03·12/04
+# 회고 '놓친 것 중 맞았던 것' 이틀)·OECD 성장 전망(12/06)처럼 독자 지갑에 닿는 것도 섞였다. 회고(밤)만 알아채서 그날 호엔 못 넣었다 —
+# 제작이 빌드 때 보게 한다. 낱말 맞춤이라 이미 다룬 소식을 '없음'으로 볼 수 있어(12/03 물가 2.7%) 막지 않고 경고만.
+WALLET_MIN = 35   # 관련 기사 이만큼 이상(경제·IT·생활)이거나 경제·IT 매체 세 곳 이상 '많이 본'
+_WALLET = re.compile(r"금리|예금|대출|물가|집값|전세|월세|요금|세금|세액|공제|연금|정년|관세|환율|성장률|성장 전망|"
+                     r"전기차값|정부 지원|지원금|보조금|최저임금|수수료|건보료|보험료|기름값|가격 인상|값 인상")
+_NOT_WALLET = re.compile(r"인사|승진|내정|연임|선임|조직개편|임원|별세|부고|무형")
+
+
+def wallet_missed(snapshot, content, limit=3):
+    """[(구분 글, 제목)] — 경제·IT·생활 관련 기사 WALLET_MIN 건 이상 또는 경제·IT 매체 3곳 이상 많이 본 소식 중
+    독자 지갑 낱말이 있고(인사·부고 빼고) 우리 호(H PICK·메인)에 없어 보이는 것, 많은 순으로 limit 개."""
+    clusters, popular, _ = compare_big(snapshot, content)
+    out = [(c["count"], f"{c['section']} {c['count']}", c["title"]) for c, w in clusters
+           if not w and c.get("count", 0) >= WALLET_MIN and _WALLET.search(c["title"]) and not _NOT_WALLET.search(c["title"])]
+    out += [(len(g["presses"]) * 10, f"많이 본 {len(g['presses'])}곳", g["title"]) for g, w in popular
+            if not w and len(g.get("presses") or []) >= 3 and _WALLET.search(g["title"]) and not _NOT_WALLET.search(g["title"])]
+    return [(k, t) for _, k, t in sorted(out, key=lambda x: -x[0])[:limit]]
+
+
 def big_report(day, content):
     """제작 때 저장한 큰 소식 기록(automation/headlines/{날짜}.json)과 견준다. 기록이 없으면 False."""
     path = AUTOMATION / "headlines" / f"{day}.json"
