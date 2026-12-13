@@ -1,28 +1,10 @@
 + pip install -q pillow
-+ mkdir -p tmp_out/e3 tmp_dl
-+ B=https://d8j0ntlcm91z4.cloudfront.net/user_393frgdfobPEaoW5VmHQW6B6OLM
-+ dl c hf_20261213_062951_0318fde5-9168-499e-9db1-c7f0019e7db8.png
-+ curl -sSfL -o tmp_dl/c.png https://d8j0ntlcm91z4.cloudfront.net/user_393frgdfobPEaoW5VmHQW6B6OLM/hf_20261213_062951_0318fde5-9168-499e-9db1-c7f0019e7db8.png
-+ dl 2 hf_20261213_062949_cd64baa4-c30c-4ca7-a77f-99752972b041.png
-+ curl -sSfL -o tmp_dl/2.png https://d8j0ntlcm91z4.cloudfront.net/user_393frgdfobPEaoW5VmHQW6B6OLM/hf_20261213_062949_cd64baa4-c30c-4ca7-a77f-99752972b041.png
-+ dl 3 hf_20261213_062948_37dea2b2-c1e0-489d-b3f3-7cc24cc8d955.png
-+ curl -sSfL -o tmp_dl/3.png https://d8j0ntlcm91z4.cloudfront.net/user_393frgdfobPEaoW5VmHQW6B6OLM/hf_20261213_062948_37dea2b2-c1e0-489d-b3f3-7cc24cc8d955.png
-+ dl 5 hf_20261213_062952_c23d9b7a-a1f2-4bb0-8fef-35d01bf53482.png
-+ curl -sSfL -o tmp_dl/5.png https://d8j0ntlcm91z4.cloudfront.net/user_393frgdfobPEaoW5VmHQW6B6OLM/hf_20261213_062952_c23d9b7a-a1f2-4bb0-8fef-35d01bf53482.png
-+ dl 6 hf_20261213_062951_d2f5fcdd-909a-4977-b454-b53186d8610e.png
-+ curl -sSfL -o tmp_dl/6.png https://d8j0ntlcm91z4.cloudfront.net/user_393frgdfobPEaoW5VmHQW6B6OLM/hf_20261213_062951_d2f5fcdd-909a-4977-b454-b53186d8610e.png
-+ dl 7 hf_20261213_062949_c4c3ea02-824c-419a-9e54-a6fe55ebe79a.png
-+ curl -sSfL -o tmp_dl/7.png https://d8j0ntlcm91z4.cloudfront.net/user_393frgdfobPEaoW5VmHQW6B6OLM/hf_20261213_062949_c4c3ea02-824c-419a-9e54-a6fe55ebe79a.png
-+ python3 -
-assets/photos/2026-12-13-evening.jpg (1200, 1600)
-assets/photos/2026-12-13-evening-2.jpg (1600, 900)
-assets/photos/2026-12-13-evening-3.jpg (1600, 900)
-assets/photos/2026-12-13-evening-5.jpg (1600, 900)
-assets/photos/2026-12-13-evening-6.jpg (1600, 900)
-assets/photos/2026-12-13-evening-7.jpg (1600, 900)
-+ rm -rf tmp_dl
++ sudo apt-get update -qq
++ sudo apt-get install -y -qq ffmpeg
++ mkdir -p tmp_out/e4
++ rm -rf instagram/2026-12-13-evening
 + python3 automation/evening_cards.py automation/evening/2026-12-13.json
-+ echo 'exit 1'
++ echo 'exit 0'
 + python3 -
-['instagram/2026-12-13-evening/ig/01_edit_h_2026-12-13-evening.jpg', 'instagram/2026-12-13-evening/ig/02_edit_h_2026-12-13-evening.jpg', 'instagram/2026-12-13-evening/ig/03_edit_h_2026-12-13-evening.jpg', 'instagram/2026-12-13-evening/ig/04_edit_h_2026-12-13-evening.jpg', 'instagram/2026-12-13-evening/ig/05_edit_h_2026-12-13-evening.jpg', 'instagram/2026-12-13-evening/ig/06_edit_h_2026-12-13-evening.jpg', 'instagram/2026-12-13-evening/ig/07_edit_h_2026-12-13-evening.jpg']
 + ls -R instagram/2026-12-13-evening
++ cp instagram/2026-12-13-evening/caption.txt instagram/2026-12-13-evening/first_comment.txt tmp_out/e4/
