@@ -20,17 +20,17 @@ def hl(s):
     return re.sub(r"\*\*(.+?)\*\*", r"<b style='color:#FF5A36'>\1</b>", s)
 css = """*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Pretendard',sans-serif;background:#111}
 .card{width:1080px;height:1440px;position:relative;overflow:hidden;background:#0E0E0E}
-.ph{position:absolute;left:0;top:0;width:1080px;height:760px;object-fit:cover}
+.ph{position:absolute;left:0;top:0;width:1080px;height:660px;object-fit:cover}
 .shade{position:absolute;left:0;top:0;width:1080px;height:200px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0))}
 .hd{position:absolute;left:64px;right:64px;top:52px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:800;font-size:30px}
 .pill{background:#FF5A36;color:#fff;border-radius:999px;padding:8px 22px;font-size:26px;margin-left:18px}
-.body{position:absolute;left:0;right:0;top:760px;bottom:0;padding:44px 64px 0;color:#fff;display:flex;flex-direction:column}
-.no{font-weight:900;font-size:120px;line-height:1;color:#FF5A36;letter-spacing:-0.04em}
+.body{position:absolute;left:0;right:0;top:660px;bottom:0;padding:40px 64px 0;color:#fff;display:flex;flex-direction:column}
+.no{font-weight:900;font-size:104px;line-height:1;color:#FF5A36;letter-spacing:-0.04em}
 .lb{font-weight:700;font-size:30px;color:#bbb;margin-left:22px}
 .tt{margin-top:22px;font-weight:900;font-size:68px;line-height:1.2;letter-spacing:-0.04em}
 .ln{margin-top:26px;border-top:2px solid #333}
-.li{font-weight:700;font-size:38px;line-height:1.3;padding:16px 0;border-bottom:1px solid #2a2a2a}
-.nx{position:absolute;left:64px;bottom:96px;color:#FF5A36;font-weight:800;font-size:34px}
+.li{font-weight:700;font-size:38px;line-height:1.3;padding:14px 0;border-bottom:1px solid #2a2a2a}
+.nx{position:absolute;left:64px;bottom:92px;color:#FF5A36;font-weight:800;font-size:34px}
 .ft{position:absolute;left:64px;bottom:40px;color:#888;font-size:22px}"""
 secs = []
 for pg,no,lb,tt,lines,nx,ph in cards:
@@ -40,14 +40,14 @@ for pg,no,lb,tt,lines,nx,ph in cards:
       f"<div class='tt'>{html.escape(tt).replace(chr(10),'<br>')}</div><div class='ln'>"
       + "".join(f"<div class='li'>{hl(l)}</div>" for l in lines) +
       f"</div></div><div class='nx'>{html.escape(nx)} →</div><div class='ft'>출처 · 스포츠서울 · 국제신문</div></section>")
-Path('tmp_out/e7').mkdir(parents=True, exist_ok=True)
-hp = R/'tmp_out/e7/mock.html'
+Path('tmp_out/e8').mkdir(parents=True, exist_ok=True)
+hp = R/'tmp_out/e8/mock.html'
 hp.write_text(f"<!DOCTYPE html><html lang='ko'><head><meta charset='UTF-8'><style>{font_css()}\n{css}</style></head><body>{''.join(secs)}</body></html>", encoding='utf-8')
-r = subprocess.run(['node','automation/render_cards.cjs',str(hp),'tmp_out/e7','m1.png','m2.png','m3.png'],capture_output=True,text=True)
+r = subprocess.run(['node','automation/render_cards.cjs',str(hp),'tmp_out/e8','m1.png','m2.png','m3.png'],capture_output=True,text=True)
 print(r.stdout[-800:], r.stderr[-800:])
 from PIL import Image, ImageDraw, ImageFont
 cur = [Image.open(f'instagram/2026-12-13-evening/ig/0{i}_edit_h_2026-12-13-evening.jpg').convert('RGB') for i in (2,3,5)]
-new = [Image.open(f'tmp_out/e7/m{i}.png').convert('RGB') for i in (1,2,3)]
+new = [Image.open(f'tmp_out/e8/m{i}.png').convert('RGB') for i in (1,2,3)]
 s=0.5; w,h=int(1080*s),int(1440*s); top=70; gap=16
 out = Image.new('RGB',(w*3+gap*4, (h+top)*2+gap*2),'white')
 f = ImageFont.truetype('/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf',34)
@@ -58,4 +58,4 @@ for row,(imgs,lab) in enumerate([(cur,'지금 양식 (오늘 저녁 2·3·5장)'
     for i,im in enumerate(imgs):
         out.paste(im.resize((w,h)),(gap+i*(w+gap),y0+top))
 Path('/tmp/edh').mkdir(exist_ok=True)
-out.save('tmp_out/e7/compare.jpg',quality=88); print(out.size)
+out.save('tmp_out/e8/compare.jpg',quality=88); print(out.size)
