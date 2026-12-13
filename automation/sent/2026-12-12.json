@@ -1,8 +1,8 @@
 {
   "date": "2026-12-12",
   "vol": "170",
-  "sent_at_kst": "2026-12-12T11:03:22+09:00",
-  "trigger": "workflow_dispatch",
+  "sent_at_kst": "2026-12-12T11:50:02+09:00",
+  "trigger": "push",
   "sent": 13,
   "failed": 0,
   "failures": []

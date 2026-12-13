@@ -836,6 +836,7 @@ def format3_notes(data):
     econ = sum(bool(re.search(r"금리|증시|코스피|코스닥|주가|부동산|아파트|집값|전세|세금|세액|물가|환율|대출|예금|적금|배당|채권|ETF", t)) for t in text)
     trend = sum(bool(re.search(r"트렌드|소비|쇼핑|마케팅|광고|브랜드|유통|커머스|구매|선물|팝업|MZ|Z세대|콘텐츠|음악|영상|여행|외식|패션|뷰티", t)) for t in text)
     event = sum(bool(re.search(r"유출|금지|시행|소송|사고|제재|과징금|해킹|규제|파업|리콜", t)) for t in text)
+    ai = sum(bool(AI_WORDS.search(t)) for t in text)
     try:
         import fetch_trends
         trade = sum(any(fetch_trends.is_trade(s) for s in it.get("sources") or [] if isinstance(s, dict)) for it in items)
@@ -849,7 +850,18 @@ def format3_notes(data):
         out.append(f"고르는 기준: 업계지 출처 {trade}/10 — 2개 이상(fetch_trends.py)")
     if event > 3:
         out.append(f"고르는 기준: 사건·규제·사고 {event}/10 — 3개 이하로")
+    if str(data.get("date", ""))[:10] >= AI_FROM:
+        if ai < AI_MIN:
+            out.append(f"고르는 기준: AI 소식 {ai}/10 — {AI_MIN}~{AI_MAX}개로(운영자 12/12 '뉴스파트를 ai쪽으로도 넓히자' — 마케팅·광고 AI 도구, 플랫폼 AI 기능, AI 업계 발표)")
+        elif ai > AI_MAX:
+            out.append(f"고르는 기준: AI 소식 {ai}/10 — {AI_MAX}개 넘으면 다른 갈래가 줄어요({AI_MIN}~{AI_MAX}개)")
     return out
+
+
+# AI 소식 칸(2026-12-13 호~, 운영자 12/12 '우리 뉴스파트를 ai쪽으로도 넓히자') — 10가지 중 2~3개. tag·제목 낱말로 대략 센다(경고만).
+AI_FROM = "2026-12-13"
+AI_MIN, AI_MAX = 2, 3
+AI_WORDS = re.compile(r"(?<![A-Za-z])AI(?![A-Za-z])|인공지능|생성형|챗GPT|ChatGPT|오픈AI|OpenAI|제미나이|Gemini|클로드|Claude|LLM|AI에이전트|에이전트|코파일럿|Copilot|딥시크|퍼플렉시티|Sora")
 
 
 def _format3_items(items, where):
