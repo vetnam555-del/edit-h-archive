@@ -1,0 +1,9 @@
+  · 못 읽음 https://n.news.naver.com/mnews/article/001/0016495840 (본문에서 숫자를 3개도 못 찾음(본문이 첨부 문서에만 있거나 본문 칸을 못 찾음))
+  · 못 읽음 https://n.news.naver.com/mnews/article/031/0001083472 (The read operation timed out)
+  · 못 읽음 https://n.news.naver.com/mnews/article/020/0003769324 (The read operation timed out)
+숫자 2곳 대조: 막음 0 · 경고 4 · 기사 19/22곳 읽음
+  ↘ [AI 에이전트] 기사 2곳 중 1곳만 읽음(연합뉴스 못 읽음) — 이 이슈 숫자는 2곳 대조를 못 했어요. read_article.py 로 다시 읽거나 --search 로 같은 사실의 다른 매체 기사를 찾아 sources 에 더하세요
+  ↘ [예금 금리] 기사 2곳 중 1곳만 읽음(아이뉴스24 못 읽음) — 이 이슈 숫자는 2곳 대조를 못 했어요. read_article.py 로 다시 읽거나 --search 로 같은 사실의 다른 매체 기사를 찾아 sources 에 더하세요
+  ↘ [예금 금리] 비즈워치 한 곳에서만 확인된 숫자: 13개월 · 4.0% · 1억 · 3억 원 · 3조 원 · 3.9% · 2조 원 · 5,000억 원 외 1개 — 다른 매체 한 곳에서 더 찾거나 빼세요(원칙 2)
+  ↘ [자율주행] 기사 2곳 중 1곳만 읽음(동아일보 못 읽음) — 이 이슈 숫자는 2곳 대조를 못 했어요. read_article.py 로 다시 읽거나 --search 로 같은 사실의 다른 매체 기사를 찾아 sources 에 더하세요
+exit 0
