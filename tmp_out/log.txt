@@ -1,10 +1,10 @@
 + pip install -q pillow
 + sudo apt-get update -qq
 + sudo apt-get install -y -qq ffmpeg
-+ mkdir -p tmp_out/e4
++ mkdir -p tmp_out/e5
 + rm -rf instagram/2026-12-13-evening
 + python3 automation/evening_cards.py automation/evening/2026-12-13.json
 + echo 'exit 0'
 + python3 -
 + ls -R instagram/2026-12-13-evening
-+ cp instagram/2026-12-13-evening/caption.txt instagram/2026-12-13-evening/first_comment.txt tmp_out/e4/
++ cp instagram/2026-12-13-evening/caption.txt instagram/2026-12-13-evening/first_comment.txt tmp_out/e5/
