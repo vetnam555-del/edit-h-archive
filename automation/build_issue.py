@@ -439,7 +439,8 @@ def main():
             # 2026-10-22 운영자: 같은 표지가 1~2주 간격으로 반복됐다 — 30일 안에 쓴 사진이면 알린다
             print(f"  ↘ 표지 사진 {cover['photo']} 을 {last} 호에도 썼어요 — {fetch_photo.RECENT_DAYS}일 안에 같은 표지는 피드에서 반복으로 보인다."
                   " 위키미디어에서 새 사진을 찾거나 --library 가 주는 다른 후보를 쓰세요")
-        if not fetch_photo.registered(cover["photo"]):
+        # 힉스필드 그림은 그날 소식 전용이라 library.json 에 넣지 않는다(RUNBOOK '사진 5장') — 12/12·12/13 호에 넣으라는 경고가 거꾸로 떴다
+        if not fetch_photo.registered(cover["photo"]) and "higgsfield" not in str(cover.get("credit") or "").lower():
             print(f"  ↘ 새 표지 사진 {cover['photo']} — 대체 사진 목록(assets/photos/library.json)에 subject·tags 한 줄을 더해 두세요")
     if overflow:
         print("✗ 넘친 카드(20% 축소로도 안 들어감) — 해당 카드 문장을 줄인 뒤 다시 빌드하세요:")
