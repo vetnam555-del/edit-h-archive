@@ -1,0 +1,3 @@
+usage: check_sources.py [-h] [--date DATE] [--offline] [--json]
+check_sources.py: error: unrecognized arguments: 2026-12-13
+exit 2
