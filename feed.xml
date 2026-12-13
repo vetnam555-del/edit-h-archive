@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>매일 아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Sun, 13 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 08:05:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.172 놓쳤다면, 다시 볼 만한 5가지</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-14.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-14.html</guid>
+    <pubDate>Mon, 14 Dec 2026 08:05:00 +0900</pubDate>
+    <description>지난 호 다시 보기: 창고형 마트, 케이크 예약, 구글플레이, 유튜브 광고, 대출 금리</description>
+  </item>
   <item>
     <title>VOL.171 택배비 4천 원 냈는데, 270만 원 결제됐다</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-13.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-14.html</guid>
     <pubDate>Sat, 14 Nov 2026 08:00:00 +0900</pubDate>
     <description>젠슨 황 사임과 코스피·세종 첫 맥도날드 오픈런·AI가 부른 노래 멜론 1위·쏘카 &#x27;타던 차 팔고 구독&#x27;·토스증권 수수료 3배 — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.142 네이버, 배송에 1조 쏟는다고?</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-11-13.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-13.html</guid>
-    <pubDate>Fri, 13 Nov 2026 08:30:00 +0900</pubDate>
-    <description>네이버 물류 1조·구글 지도 반출 확정·AI 안경 시험 대응·치킨 &#x27;이름 베끼기&#x27;·&#x27;사지 마&#x27; 스카프 품절 — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>
