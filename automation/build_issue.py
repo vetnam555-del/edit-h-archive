@@ -351,6 +351,10 @@ def main():
         print("  ⚠ 오늘의 그래프(cards.deep.chart)가 없다 — 2026-11-22~ 매일 넣는 칸(RUNBOOK). H PICK·다른 4가지에서 같은 잣대 숫자 3개를 찾아 보기")
     for line in (newsletter.todo_repeats(d) if args.date >= newsletter.H_VOICE_FROM else []):
         print(f"  ⚠ '오늘 챙길 것'이 '그래서 뭐가 달라져?'와 거의 같은 말 — 더 구체적인 행동·날짜로 바꾸기(RUNBOOK todo): {line}")
+    pick = (d.get("card_issues") or [{}])[0]
+    if args.date >= content.BIG_DATE_WARN_FROM and not d.get("rewind") and content.card_number_is_date(pick):
+        print(f"  ⚠ H PICK 큰 숫자가 날짜·기간 '{pick.get('number')}' — 독자 몫(금액·비율·사람 수)을 큰 숫자로, 날짜는 number_label·제목으로"
+              "(12/01·12/04·12/08·12/12 네 번 — 2026-12-13 주간 루틴)")
     if newsletter.pick_title_repeats(d):
         print("  ⚠ H PICK 제목이 표지 제목과 같은 말 — big_issue.title 에 더 구체적인 제목(날짜·범위·숫자)을 따로 쓰기(RUNBOOK cards·big_issue)")
     if args.date >= fetch_trends.TREND_FROM and not d.get("rewind"):
