@@ -663,6 +663,21 @@ LINE_REPEAT_FROM = "2026-12-12"
 LINE_REPEAT_MIN = 4
 
 
+# 2026-12-13 주간 루틴 — H PICK 큰 숫자가 날짜·기간인 호가 12/01~12/12 열두 호 중 넷('12월 4일' 두 번·'28일'·'2주'). 큰 숫자 칸은
+# 독자의 돈·자리(얼마, 몇 %, 몇 명)를 1초에 보여 줄 자리인데 날짜는 '그래서 나는?'을 못 준다(owner_feedback 12/08 '다음 후보'). 이 날짜 호부터 빌드가
+# 경고한다(막지는 않는다 — 마감 날짜 자체가 소식인 날도 있다). 날짜는 number_label 이나 제목으로, 큰 숫자는 금액·비율·사람 수로.
+BIG_DATE_WARN_FROM = "2026-12-14"
+_DATE_NUMBER = re.compile(r"(\d{1,2}월\s*)?\d{1,2}일|\d+\s*(주|개월|달)|\d{4}년|\d{1,2}월")
+
+
+def card_number_is_date(it):
+    """소식 장 큰 숫자가 날짜·기간('12월 4일'·'28일'·'2주'·'3개월')뿐이면 True. compare 장은 묻지 않는다."""
+    if it.get("compare"):
+        return False
+    n = plain(str(it.get("number") or "")).replace("==", "").strip()
+    return bool(n) and bool(_DATE_NUMBER.fullmatch(n))
+
+
 def shared_title_line(cover, headline):
     """표지 제목과 H PICK 장 제목에 같은 줄이 있으면 그 줄(원래 글자) — 없으면 None. 줄 = 제목의 \n 으로 나뉜 한 줄."""
     k = lambda s: re.sub(r"[^0-9A-Za-z가-힣]", "", plain(str(s or "")))   # noqa: E731
