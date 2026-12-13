@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/home/runner/work/edit-h-archive/edit-h-archive/automation/evening_cards.py", line 632, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/runner/work/edit-h-archive/edit-h-archive/automation/evening_cards.py", line 622, in main
+    out, report = build(d)
+                  ^^^^^^^^
+  File "/home/runner/work/edit-h-archive/edit-h-archive/automation/evening_cards.py", line 574, in build
+    story_frame(jdir / f"01_edit_h_{key}.jpg", out / STORY_FRAME)
+  File "/home/runner/work/edit-h-archive/edit-h-archive/automation/evening_cards.py", line 546, in story_frame
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(card_jpg), "-vf",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/usr/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'ffmpeg'
+exit 1
