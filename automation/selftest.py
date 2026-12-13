@@ -5092,6 +5092,8 @@ def t_format3_outputs():
     expect(len(note) == 1 and "요점 1" in note[0] and "첫 요점" in note[0], f"겹쳐 빠질 첫 요점을 경고하지 않았다: {note}")
     dd["cards"]["deep"]["points"] = ["오른 이유 — 반도체 기대", "떨어진 이유 — 매출 정체 보도", "숙제 — 실적이 받쳐 줄지"]
     expect(content.deep_dropped_note(dd) == [], "겹치는 요점이 없는데 경고했다")
+    dd["cards"]["deep"]["points"] = ["다음 주 — 美 물가·금리 회의(FOMC)", "다음 주 — 美 물가·금리 회의(FOMC)", "오른 이유 — 반도체 기대"]
+    expect(len(content.deep_dropped_note(dd)) == 1, "같은 요점이 두 번일 때 빠질 요점을 못 찾았다(PR #262 리뷰)")
     sp, sf = story_frames.build_briefing(d, True, font_css())
     expect(sf and "mascot" not in sp and not [x for x in labels if x in sp], f"형식 3 아침 스토리에 캐릭터·이름표가 있거나 못 만든다: {sf}")
     return "메일 질문 소제목·06–10·이름표 없음 · 캡션 10가지 · 카드 9장(캐릭터·저장·이름표 없음·심층 장 앞으로 줄·겹친 요점 빼기) · 스토리 " + str(len(sf)) + "장"

@@ -813,7 +813,8 @@ def deep_dropped_note(data):
     kept = _cards.deep_points_without_next(data, list(pts))
     if len(kept) == len(pts):
         return []
-    i = next(i for i, p in enumerate(pts) if p not in kept)
+    # 위치로 찾는다 — 같은 문장이 두 번 있으면 값으로는 못 찾는다(PR #262 리뷰)
+    i = next((j for j, (a, b) in enumerate(zip(pts, kept)) if a != b), len(pts) - 1)
     why = "첫 요점(왜·판단)이라 장의 결론이 사라져요. " if i == 0 else ""
     return [f"심층 장 요점 {i + 1} '{plain(str(pts[i]))[:30]}' 이 바로 아래 '앞으로' 줄과 겹쳐 카드에서 빠져요 — {why}'앞으로'에 없는 말로 바꾸세요"]
 
