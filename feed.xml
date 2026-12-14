@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>매일 아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Mon, 14 Dec 2026 08:05:00 +0900</lastBuildDate>
+  <lastBuildDate>Tue, 15 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.173 KTX 예매, 카톡은 되고 전화는 아직</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-15.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-15.html</guid>
+    <pubDate>Tue, 15 Dec 2026 08:00:00 +0900</pubDate>
+    <description>모두의 AI로 기차표 사는 법, 신혼부부 소득, 코스닥 반등, 이케아 매장 마라톤, 아파트 택배 로봇 외 오늘의 10가지</description>
+  </item>
   <item>
     <title>VOL.172 놓쳤다면, 다시 볼 만한 5가지</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-14.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-15.html</guid>
     <pubDate>Sun, 15 Nov 2026 08:00:00 +0900</pubDate>
     <description>노란우산 유출 정황·테슬라 사이버캡·극장 관객 올해 최저·에스에프씨 청약·MS 36시간 장애 — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.143 젠슨 황 사임에, 코스피 5300 아래로?</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-11-14.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-14.html</guid>
-    <pubDate>Sat, 14 Nov 2026 08:00:00 +0900</pubDate>
-    <description>젠슨 황 사임과 코스피·세종 첫 맥도날드 오픈런·AI가 부른 노래 멜론 1위·쏘카 &#x27;타던 차 팔고 구독&#x27;·토스증권 수수료 3배 — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>
