@@ -3415,6 +3415,17 @@ def t_brand_v2():
 
 
 
+def t_pick_lane():
+    """H PICK 갈래(12/18~): 생활 경제 메인은 경고, 마케팅·AI 메인과 lane_why 붙은 메인은 통과, 12/17 이전은 안 봄."""
+    from edith import content as c
+    d = {"date": "2026-12-18", "big_issue": {"tag": "연말정산", "title": "올해 연말정산, 자녀 학원비·주말부부 월세 공제 확대"}}
+    expect(c.pick_lane_note(d), "생활 경제 H PICK 은 경고")
+    expect(not c.pick_lane_note({**d, "date": "2026-12-17"}), "12/17 이전은 안 봄")
+    expect(not c.pick_lane_note({**d, "big_issue": {"tag": "AI 커머스", "title": "광고 오던 카톡 채널에서, AI 점원이 주문까지 받는다"}}), "카톡 AI 점원은 통과")
+    expect(not c.pick_lane_note({**d, "big_issue": {**d["big_issue"], "lane_why": "연말 소비 패턴이 바뀌어 학원 광고 시즌이 당겨진다"}}), "lane_why 있으면 통과")
+    return "생활 경제 H PICK 경고 · 마케팅·AI 통과"
+
+
 def t_higgsfield_photo_rewind():
     """예비 호는 힉스필드 사진 검사에 막히지 않는다(12/16 사고), 정규 호는 그대로 막힌다."""
     import build_issue as b
@@ -5318,6 +5329,7 @@ def main():
     check("트렌드·업계지 소스(12/01~)", t_fetch_trends)
     check("힉스필드 연동 계정 전체 한 달 1,500(11/22~, 11/27~ 계정 기준)", t_higgsfield_budget)
     check("예비 호는 힉스필드 사진 검사 예외(12/16 사고)", t_higgsfield_photo_rewind)
+    check("H PICK 갈래 — 마케팅·광고·플랫폼·AI 먼저(12/18~)", t_pick_lane)
     check("금요일 주간 특집 퀴즈형(11/27~)", t_weekly_quiz)
     check("오늘 호 바로 가기 latest.html(11/22~)", t_latest_page)
     check("캡션 오늘 호 전문은 프로필 링크(11/23~)", t_today_link)
