@@ -3421,7 +3421,11 @@ def t_higgsfield_photo_rewind():
     d = {"date": "2026-12-20", "cards": {"cover": {"photo": "x.jpg", "credit": "Wikimedia"}}, "card_issues": []}
     expect(b.higgsfield_photo_problem(d), "정규 호의 실사 표지는 막힌다")
     expect(not b.higgsfield_photo_problem({**d, "rewind": True}), "예비 호는 막지 않는다")
-    expect(not b.higgsfield_photo_problem({**d, "date": "2026-12-18"}), "12/17~12/18 쉼")
+    p18 = {**d, "date": "2026-12-18"}
+    expect(b.higgsfield_photo_problem(p18), "12/18(기사 사진 기간)에도 실사 목록 사진은 막힌다")
+    art = {**p18, "cards": {"cover": {"photo": "x.jpg", "credit": "사진 = 연합뉴스 기사 사진"}}}
+    expect(not b.higgsfield_photo_problem(art), "12/18 기사 사진은 통과")
+    expect(b.higgsfield_photo_problem({**art, "date": "2026-12-19"}), "12/19부터는 다시 힉스필드만")
 
 def t_higgsfield_budget():
     """힉스필드 EDIT H 몫(2026-11-22 운영자 '친구랑 같이 써서 한 달 1500 만'): 한 달 경계(18일)·합계·넘으면 막음·장부 파일."""

@@ -271,15 +271,18 @@ def market_for(date):
 # 사진 목록 자동 고르기·실사·핵심어 표지로 나가지 않게 빌드가 막는다 — 힉스필드가 안 되면 발행을 멈추고 운영자에게 알린다.
 HF_PHOTOS_FROM = "2026-12-13"
 HF_CREDIT = "Higgsfield"
-# 2026-12-17~12-18 힉스필드 쉼(운영자 12/17 "내일까지는 힉스필드 쓰지 말고") — 이 날짜 호는 사진 목록·기본 사진으로 발행한다(예비 호 포함).
+# 2026-12-17~12-18 힉스필드 쉼(운영자 12/17 "내일까지는 힉스필드 쓰지 말고" → 대신 "기사 사진으로"). 이 날짜 호는 카드마다 그 소식 기사에 실린 사진
+# (`read_article.py <주소> --photo`, 출처 '사진 = ○○ 기사 사진')만 쓴다 — 사진 목록 자동 고르기·기본 사진은 그대로 막는다. 12/19 호부터 다시 힉스필드.
 HF_PAUSE = ("2026-12-17", "2026-12-18")
+ARTICLE_CREDIT = "기사 사진"
 
 
 def higgsfield_photo_problem(d):
     """표지·소식 장 사진 중 힉스필드 AI 장면이 아닌 것. 빈 목록이면 통과."""
     # 예비 호(rewind)는 지난 호 사진을 다시 쓰므로 검사하지 않는다 — 12/16 예비 호가 이 검사(exit 6)에 막혀 발행·발송이 모두 빠졌다.
-    if d.get("rewind") or str(d.get("date")) < HF_PHOTOS_FROM or str(d.get("date")) in HF_PAUSE:
+    if d.get("rewind") or str(d.get("date")) < HF_PHOTOS_FROM or str(d.get("date")) == "2026-12-17":   # 12/17 호는 힉스필드로 이미 나갔다(다시 빌드해도 막지 않게)
         return []
+    need, what = (ARTICLE_CREDIT, "기사 사진") if str(d.get("date")) in HF_PAUSE else (HF_CREDIT, "힉스필드 사진")
     cards = d.get("cards") or {}
     slots = [("표지", cards.get("cover") or {})]
     slots += [(f"소식 {c.get('no', i + 1):02d}" if isinstance(c.get("no", i + 1), int) else f"소식 {i + 1}", c)
@@ -290,14 +293,20 @@ def higgsfield_photo_problem(d):
             bad.append(f"{name}: 사진 없음")
         elif c.get("photo_auto"):
             bad.append(f"{name}: 사진 목록에서 자동으로 고름({c['photo']})")
-        elif HF_CREDIT not in str(c.get("credit") or ""):
-            bad.append(f"{name}: 힉스필드 사진 아님({c['photo']} · {c.get('credit') or '출처 없음'})")
+        elif need not in str(c.get("credit") or ""):
+            bad.append(f"{name}: {what} 아님({c['photo']} · {c.get('credit') or '출처 없음'})")
     return bad
 
 
 def stop_if_not_higgsfield(d):
     bad = higgsfield_photo_problem(d)
     if bad:
+        if str(d.get("date")) in HF_PAUSE:
+            print("✗ 12/17~12/18 호 카드 사진은 모두 그 소식 기사에 실린 사진이어야 합니다(운영자 12/17 '기사 사진으로'). 사진 목록·기본 사진으로 발행하지 않고 멈춥니다:")
+            for b in bad:
+                print(f"    {b}")
+            print("  → 카드마다 `python3 automation/read_article.py <그 소식 기사 주소> --photo assets/photos/{날짜}-0N.jpg` 로 받아 photo·credit 을 넣고 다시 빌드하세요. 힉스필드는 쓰지 않습니다.")
+            sys.exit(6)
         print("✗ 카드 사진은 모두 힉스필드 AI 장면이어야 합니다(2026-12-13~, 운영자 12/12). 기본·실사 사진으로 발행하지 않고 멈춥니다:")
         for b in bad:
             print(f"    {b}")
