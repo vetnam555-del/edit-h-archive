@@ -277,7 +277,8 @@ HF_PAUSE = ("2026-12-17", "2026-12-18")
 
 def higgsfield_photo_problem(d):
     """표지·소식 장 사진 중 힉스필드 AI 장면이 아닌 것. 빈 목록이면 통과."""
-    if str(d.get("date")) < HF_PHOTOS_FROM or str(d.get("date")) in HF_PAUSE:
+    # 예비 호(rewind)는 지난 호 사진을 다시 쓰므로 검사하지 않는다 — 12/16 예비 호가 이 검사(exit 6)에 막혀 발행·발송이 모두 빠졌다.
+    if d.get("rewind") or str(d.get("date")) < HF_PHOTOS_FROM or str(d.get("date")) in HF_PAUSE:
         return []
     cards = d.get("cards") or {}
     slots = [("표지", cards.get("cover") or {})]

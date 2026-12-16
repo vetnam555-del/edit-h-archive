@@ -3414,6 +3414,15 @@ def t_brand_v2():
     return f"{newsletter.BRAND_V2_FROM} 호부터 · '{newsletter.BRAND_LINE}' · 마크 그림 {newsletter.MARK_IMG_FROM}~"
 
 
+
+def t_higgsfield_photo_rewind():
+    """예비 호는 힉스필드 사진 검사에 막히지 않는다(12/16 사고), 정규 호는 그대로 막힌다."""
+    import build_issue as b
+    d = {"date": "2026-12-20", "cards": {"cover": {"photo": "x.jpg", "credit": "Wikimedia"}}, "card_issues": []}
+    expect(b.higgsfield_photo_problem(d), "정규 호의 실사 표지는 막힌다")
+    expect(not b.higgsfield_photo_problem({**d, "rewind": True}), "예비 호는 막지 않는다")
+    expect(not b.higgsfield_photo_problem({**d, "date": "2026-12-18"}), "12/17~12/18 쉼")
+
 def t_higgsfield_budget():
     """힉스필드 EDIT H 몫(2026-11-22 운영자 '친구랑 같이 써서 한 달 1500 만'): 한 달 경계(18일)·합계·넘으면 막음·장부 파일."""
     import importlib
@@ -5304,6 +5313,7 @@ def main():
     check("금요일 이번 주 퀴즈(11/27~)", t_friday_quiz)
     check("트렌드·업계지 소스(12/01~)", t_fetch_trends)
     check("힉스필드 연동 계정 전체 한 달 1,500(11/22~, 11/27~ 계정 기준)", t_higgsfield_budget)
+    check("예비 호는 힉스필드 사진 검사 예외(12/16 사고)", t_higgsfield_photo_rewind)
     check("금요일 주간 특집 퀴즈형(11/27~)", t_weekly_quiz)
     check("오늘 호 바로 가기 latest.html(11/22~)", t_latest_page)
     check("캡션 오늘 호 전문은 프로필 링크(11/23~)", t_today_link)
