@@ -271,11 +271,13 @@ def market_for(date):
 # 사진 목록 자동 고르기·실사·핵심어 표지로 나가지 않게 빌드가 막는다 — 힉스필드가 안 되면 발행을 멈추고 운영자에게 알린다.
 HF_PHOTOS_FROM = "2026-12-13"
 HF_CREDIT = "Higgsfield"
+# 2026-12-17~12-18 힉스필드 쉼(운영자 12/17 "내일까지는 힉스필드 쓰지 말고") — 이 날짜 호는 사진 목록·기본 사진으로 발행한다(예비 호 포함).
+HF_PAUSE = ("2026-12-17", "2026-12-18")
 
 
 def higgsfield_photo_problem(d):
     """표지·소식 장 사진 중 힉스필드 AI 장면이 아닌 것. 빈 목록이면 통과."""
-    if str(d.get("date")) < HF_PHOTOS_FROM:
+    if str(d.get("date")) < HF_PHOTOS_FROM or str(d.get("date")) in HF_PAUSE:
         return []
     cards = d.get("cards") or {}
     slots = [("표지", cards.get("cover") or {})]
