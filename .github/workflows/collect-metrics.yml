@@ -54,6 +54,13 @@ jobs:
           elif [ "$EVENT" = "schedule" ] || [ "$IN_SKIP" = "true" ]; then python3 automation/collect_metrics.py --skip-if-fresh
           else python3 automation/collect_metrics.py; fi
 
+      - name: Evening 4-week test log
+        # 저녁 18:30 4주 시험(12/13~1/10) 유형별 성과 — 실패해도 다른 기록은 남긴다
+        if: ${{ inputs.dry_run != true }}
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: python3 automation/evening_test_log.py || echo "evening test log failed (ignored)"
+
       - name: Record metrics
         run: |
           if [ -n "$(git status --porcelain automation/metrics)" ]; then

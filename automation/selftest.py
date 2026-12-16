@@ -2210,6 +2210,67 @@ def t_views_diag():
     return "보내기 한 줄·피드 공유 날짜·계정 지표"
 
 
+def t_ig_partial():
+    """인스타 성과 수집(2026-12-11~): 게시물 하나가 막혀도 계정 전체를 버리지 않고, 뉴스 영상 릴스도 재고, 실패 이유는 토큰 없이 남긴다."""
+    import collect_metrics
+    import post_instagram
+    day = "2026-12-10"
+    car = json.loads((AUTOMATION / "ig_posted" / f"{day}.json").read_text(encoding="utf-8"))["carousel"]["id"]
+    news = json.loads((AUTOMATION / "ig_posted" / f"{day}-news1.json").read_text(encoding="utf-8"))["news_reel"]["id"]
+
+    class FakeGraph:
+        def __init__(self, *a):
+            pass
+
+        def call(self, method, path, **params):
+            if path == "me":
+                return {"followers_count": 170, "media_count": 200}
+            if path.startswith(car):
+                raise post_instagram.IGError("400 OAuthException (code 100): Object does not exist access_token=SECRET")
+            m = params.get("metric", "")
+            if m.startswith("ig_reels_avg_watch_time"):
+                return {"data": [{"name": "ig_reels_avg_watch_time", "total_value": {"value": 9000}}]}
+            if m:
+                return {"data": [{"name": x, "total_value": {"value": 5}} for x in m.split(",")]}
+            return {"like_count": 2, "comments_count": 0}
+
+    saved_env, saved_graph = os.environ.get("IG_ACCESS_TOKEN"), post_instagram.Graph
+    os.environ["IG_ACCESS_TOKEN"] = "SECRET"
+    post_instagram.Graph = FakeGraph
+    try:
+        got = collect_metrics.instagram([day])
+    finally:
+        post_instagram.Graph = saved_graph
+        if saved_env is None:
+            os.environ.pop("IG_ACCESS_TOKEN", None)
+        else:
+            os.environ["IG_ACCESS_TOKEN"] = saved_env
+    err = (got["posts"].get(day) or {}).get("error", "")
+    expect(got.get("followers") == 170 and "Object does not exist" in err, f"캐러셀 하나가 막히자 계정 수집을 버리거나 이유를 안 남긴다: {got.get('posts')}")
+    expect("SECRET" not in json.dumps(got, ensure_ascii=False), "수집 결과에 토큰이 남는다")
+    nr = (got.get("news_reels") or {}).get(f"{day}-news1") or {}
+    expect(nr.get("views") == 5 and nr.get("avg_watch_s") == 9.0 and nr.get("seconds"), f"뉴스 영상 릴스를 안 잰다: {nr}")
+    expect(news and (got.get("evening") or {}).get(f"{day}-evening", {}).get("reach") == 5, "저녁 게시를 안 잰다")
+    md = collect_metrics.summary_md({"collected_at": "x", "issues": {}, "instagram": got,
+                                     "failed_why": {"mail": collect_metrics._clean_error(post_instagram.IGError("x access_token=SECRET"))}})
+    expect("## 릴스 (조회 10,000 목표" in md and f"{day}-news1" in md and "SECRET" not in md and "⚠ mail 수집 실패" in md,
+           "성과표에 릴스 조회 표·실패 이유가 없다(또는 토큰이 보인다)")
+    expect(collect_metrics.score({"error": "x", "follows": 1}) is None, "수집이 막힌 캐러셀을 반응 0으로 점수 매긴다")
+    saved_metrics = collect_metrics.METRICS
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "daily").mkdir()
+        for name, at, row in (("a", "2026-12-11T21:30:00+09:00", {"error": "x"}),
+                              ("b", "2026-12-12T21:30:00+09:00", {"reach": 40, "likes": 1})):
+            (Path(tmp) / "daily" / f"{name}.json").write_text(json.dumps({"collected_at": at, "instagram": {"posts": {day: row}}}), encoding="utf-8")
+        collect_metrics.METRICS = Path(tmp)
+        try:
+            later = collect_metrics._at_age(day, {})
+        finally:
+            collect_metrics.METRICS = saved_metrics
+    expect(later.get("reach") == 40, f"24시간 뒤 첫 스냅숏이 막혔으면 다음 스냅숏을 써야 한다: {later}")
+    return "캐러셀 하나 막힘·뉴스 릴스·저녁 게시·실패 이유·막힌 칸은 비교에서 뺌"
+
+
 def t_first_issue():
     """구독 즉시 첫 메일(2026-10-09): 이미 발송된 가장 최근 호를 바로, 오늘 호가 곧 나갈 참이면 안 보냄(두 번 받지 않게), 맨 위 안내·제목."""
     import sync_subscribers as ss
@@ -3377,6 +3438,19 @@ def t_brand_v2():
     return f"{newsletter.BRAND_V2_FROM} 호부터 · '{newsletter.BRAND_LINE}' · 마크 그림 {newsletter.MARK_IMG_FROM}~"
 
 
+
+def t_higgsfield_photo_rewind():
+    """예비 호는 힉스필드 사진 검사에 막히지 않는다(12/16 사고), 정규 호는 그대로 막힌다."""
+    import build_issue as b
+    d = {"date": "2026-12-20", "cards": {"cover": {"photo": "x.jpg", "credit": "Wikimedia"}}, "card_issues": []}
+    expect(b.higgsfield_photo_problem(d), "정규 호의 실사 표지는 막힌다")
+    expect(not b.higgsfield_photo_problem({**d, "rewind": True}), "예비 호는 막지 않는다")
+    p18 = {**d, "date": "2026-12-18"}
+    expect(b.higgsfield_photo_problem(p18), "12/18(기사 사진 기간)에도 실사 목록 사진은 막힌다")
+    art = {**p18, "cards": {"cover": {"photo": "x.jpg", "credit": "사진 = 연합뉴스 기사 사진"}}}
+    expect(not b.higgsfield_photo_problem(art), "12/18 기사 사진은 통과")
+    expect(b.higgsfield_photo_problem({**art, "date": "2026-12-19"}), "12/19부터는 다시 힉스필드만")
+
 def t_higgsfield_budget():
     """힉스필드 EDIT H 몫(2026-11-22 운영자 '친구랑 같이 써서 한 달 1500 만'): 한 달 경계(18일)·합계·넘으면 막음·장부 파일."""
     import importlib
@@ -3393,15 +3467,15 @@ def t_higgsfield_budget():
             {"date": "2026-12-18", "credits": 50}]
     real_extra = hb.cap_extra
     # 2026-12-04 운영자 '50 크레딧만 더 써' → 12/07 '추가로 100 더'(잔액 1,022.58 에서 100 — 606.42) — 그 달만 더하는 한도(cap_extra). 기본 규칙은 더한 몫 없이 본다
-    expect(real_extra(D(2026, 11, 18)) == 677.27 and real_extra(D(2026, 12, 18)) == 0,
-           "이번 달(11/18~)만 +677.27(12/08 운영자 '이번 달 25 더'), 다음 달(12/18~)은 다시 1500 이어야 한다(config.higgsfield.cap_extra)")
+    expect(real_extra(D(2026, 11, 18)) == 688.27 and real_extra(D(2026, 12, 18)) == 0,
+           "이번 달(11/18~)만 +688.27(12/08 '25 더'·12/10 '6 더'·'5 더'), 다음 달(12/18~)은 다시 1500 이어야 한다(config.higgsfield.cap_extra)")
     hb.cap_extra = lambda start: 0.0
     try:
         ok, s = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
     finally:
         hb.cap_extra = real_extra
     ok_x, s_x = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
-    expect(ok_x and s_x["cap"] == 1500 + 677.27, f"이번 달 더한 몫(cap_extra)이 한도에 안 더해진다: {s_x}")
+    expect(ok_x and s_x["cap"] == 1500 + 688.27, f"이번 달 더한 몫(cap_extra)이 한도에 안 더해진다: {s_x}")
     hb.cap_extra = lambda start: 0.0
     try:
         ok50 = hb.can_spend(50, 1580.03, D(2026, 11, 30), rows)[0]
@@ -4335,7 +4409,36 @@ def t_card_repeat():
     d3 = copy.deepcopy(d)
     d3["rewind"] = True
     expect(content_mod.card_repeat_problems(d3, "2026-12-02") == [], "예비 호는 묻지 않는다")
-    return "표지=H PICK 제목·겹친 아이콘 막기, 지난 호·예비 호 그대로"
+    # 12/11~ 큰 숫자 = 같은 장 제목 숫자(12/06 H PICK '미국 장 23시간' + '23시간') — 12/06 호 그대로, 12/11 로 보면 막힘
+    d6 = content_mod.load("2026-12-06")
+    expect(content_mod.card_repeat_problems(d6, "2026-12-06") == [], "12/06 호(지난 호)가 막혔다")
+    got6 = content_mod.card_repeat_problems(d6, "2026-12-11")
+    expect(len(got6) == 1 and "cards.issues[1]" in got6[0] and "23" in got6[0] and "big_issue.numbers" in got6[0], f"12/06 호를 12/11 로 보면 H PICK 만 막혀야: {got6}")
+    d7 = copy.deepcopy(d6)
+    d7["card_issues"][0]["number"], d7["card_issues"][0]["number_label"] = "오전 11시", "한국시간 7일 거래 시작"
+    expect(content_mod.card_repeat_problems(d7, "2026-12-11") == [], "큰 숫자를 다른 사실로 바꾸면 통과")
+    got5 = content_mod.card_repeat_problems(content_mod.load("2026-12-05"), "2026-12-11")
+    expect(len(got5) == 2 and "issues[1]" in got5[0] and "issues[5]" in got5[1], f"12/05 '-5.01%'·'코스피 5% 급락', '60만원' 두 장이 잡혀야: {got5}")
+    expect(content_mod.card_number_in_title({"number": "12월 4일", "headline": "AI한테 맡긴 장보기,\n==쿠팡은 막는다=="}) is None, "숫자 없는 제목이 잡혔다")
+    expect(content_mod.card_number_in_title({"compare": {}, "number": "", "headline": "122만→87만"}) is None, "compare 장은 묻지 않는다")
+    # 12/10 화면 점검: 12/09 H PICK 제목 '4조 매출로' + 큰 숫자 '4조3000억' — 앞자리 '4조'도 같은 숫자로 본다
+    expect(content_mod.card_number_in_title({"number": "4조3000억", "headline": "대용량 카트 하나가\n==4조 매출로=="}) == "4조", "'4조' + '4조3000억'을 놓쳤다")
+    expect(content_mod.card_number_in_title({"number": "4조3000억", "headline": "카트 하나가 ==5조 매출로=="}) is None, "다른 앞자리(5조)가 잡혔다")
+    expect(content_mod.card_repeat_problems(content_mod.load("2026-12-09"), "2026-12-09") == [], "12/09 호(지난 호)가 막혔다")
+    # 12/12~ 표지와 H PICK 장 제목에 같은 줄(12/11 호 '네이버도 한다' 두 번) — 12/11 호 그대로, 12/12 로 보면 막힘
+    d11 = content_mod.load("2026-12-11")
+    expect(content_mod.card_repeat_problems(d11, "2026-12-11") == [], "12/11 호(지난 호)가 막혔다")
+    got11 = content_mod.card_repeat_problems(d11, "2026-12-12")
+    expect(len(got11) == 1 and "같은 줄 '네이버도 한다'" in got11[0], f"12/11 호를 12/12 로 보면 같은 줄이 막혀야: {got11}")
+    d12 = copy.deepcopy(d11)
+    d12["card_issues"][0]["headline"] = "새벽배송 하면 쿠팡?\n==자정 주문, 서울 전역=="
+    expect(content_mod.card_repeat_problems(d12, "2026-12-12") == [], "다른 줄로 바꾸면 통과")
+    expect(content_mod.shared_title_line("내 AI 비서,\n쿠팡엔 못 들어간다?", "AI한테 맡긴 장보기,\n==쿠팡은 막는다==?") is None, "비슷한 줄이 잡혔다")
+    expect(content_mod.shared_title_line("젠슨 황 사임에\n코스피 5300 아래로?", "젠슨 황 사임에\n코스피 ==5300== 아래로") == "젠슨 황 사임에", "11/14 같은 줄을 놓쳤다")
+    for day in ("2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10"):
+        hit = [x for x in content_mod.card_repeat_problems(content_mod.load(day), "2026-12-12") if "같은 줄" in x]
+        expect(not hit, f"{day} 호(표지와 같은 줄 없음)가 같은 줄로 잡혔다: {hit}")
+    return "표지=H PICK 제목(12/12~ 한 줄이라도)·겹친 아이콘·큰 숫자=제목 숫자(12/11~) 막기, 지난 호·예비 호 그대로"
 
 
 def t_cards_dedupe():
@@ -4919,7 +5022,10 @@ def t_format3():
         "02 소제목·문단 수 다름": lambda r: r["items"][0].__setitem__("body", r["items"][0]["body"].replace("\n\n", " ")),
         "H PICK 질문 소제목 없음": lambda r: r["big_issue"].pop("heads"),
         "카드 요점 4줄": lambda r: r["cards"]["issues"][1].__setitem__("points", ["가", "나", "다", "라"]),
-        "소식 장 사진 = 표지 사진": lambda r: r["cards"]["issues"][2].update({"photo": "assets/photos/lib-warehouse.jpg", "credit": "x"}),
+        # 표지는 대체 사진 목록에서 자동으로 고르므로(목록이 바뀌면 다른 사진) 표지를 직접 정해 둔다 — 12/10 목록 변경으로 깨졌던 것
+        "소식 장 사진 = 표지 사진": lambda r: (r["cards"]["cover"].update({"photo": "assets/photos/lib-warehouse.jpg", "credit": "x"}),
+                                        r["cards"]["issues"][2].update({"photo": "assets/photos/lib-warehouse.jpg", "credit": "x"})),
+        "소식 장 두 곳 같은 사진": lambda r: [r["cards"]["issues"][k].update({"photo": "assets/photos/lib-warehouse.jpg", "credit": "x"}) for k in (1, 2)],
     }
     for name, f in bad.items():
         r = copy.deepcopy(raw)
@@ -4942,6 +5048,15 @@ def t_format3():
     expect(any("'~해 봐요'" in n for n in notes), f"막연한 할 일을 알리지 않는다: {notes}")
     expect(any(n.startswith("이미지:") for n in notes), f"자동으로 고른 사진을 경고하지 않는다(SPEC 3-3b): {notes}")
     expect(not content.vague_takeaway("12월에 오사카 가는 사람이라면 — 글리코 간판은 내년 봄까지 가림막이에요"), "날짜 있는 할 일을 막연하다고 본다")
+    # AI 소식 칸(12/13 호~) — 10가지 중 2~3개, 모자라면 경고(막지 않음)
+    ai_dd = copy.deepcopy(dd)
+    ai_dd["date"] = content.AI_FROM
+    for it in ai_dd["all_items"]:
+        it["tag"], it["title"] = "소비", "편의점 도시락 값이 또 올랐다"
+    expect(any("AI 소식 0/10" in n for n in content.format3_notes(ai_dd)), "AI 소식이 하나도 없는 10가지를 알리지 않는다")
+    ai_dd["all_items"][1]["title"] = "네이버 AI 비서 이름은 '버드'"
+    ai_dd["all_items"][2]["title"] = "오픈AI 새 모델, 광고 문구 자동으로"
+    expect(not any("AI 소식" in n for n in content.format3_notes(ai_dd)), "AI 소식 2개인 10가지를 경고한다")
     # 지난 호·예비 호는 형식 2 그대로
     for day in ("2026-12-01", "2026-11-28"):
         old = content.load(day)
@@ -5007,6 +5122,15 @@ def t_format3_outputs():
     d2n = dict(dn, date="2026-12-06", big_issue=dict(dn["big_issue"], next="주총에서 추모 자리를 마련해요. 에이블 CEO가 현금을 어디에 쓸지가 첫 시험대예요."))
     expect(len(cards.deep_points_without_next(d2n, ["검소 — 맥도날드", "신뢰 — 신문 1면", "숙제 — 에이블 CEO가 현금을 어디에 쓸지"])) == 3,
            "'앞으로' 줄에 안 보이는 둘째 문장과 겹친다고 요점을 뺐다(PR #248 리뷰)")
+    # 12/13 호 — 겹쳐서 빠질 요점을 빌드 경고로 미리 알린다(첫 요점이 조용히 빠졌다)
+    dd = dict(dn, date="2026-12-06")
+    dd["cards"] = dict(dn["cards"], deep=dict(dn["cards"]["deep"], points=["다음 주 — 美 물가·금리 회의(FOMC)", "오른 이유 — 반도체 기대", "떨어진 이유 — 매출 정체 보도"]))
+    note = content.deep_dropped_note(dd)
+    expect(len(note) == 1 and "요점 1" in note[0] and "첫 요점" in note[0], f"겹쳐 빠질 첫 요점을 경고하지 않았다: {note}")
+    dd["cards"]["deep"]["points"] = ["오른 이유 — 반도체 기대", "떨어진 이유 — 매출 정체 보도", "숙제 — 실적이 받쳐 줄지"]
+    expect(content.deep_dropped_note(dd) == [], "겹치는 요점이 없는데 경고했다")
+    dd["cards"]["deep"]["points"] = ["다음 주 — 美 물가·금리 회의(FOMC)", "다음 주 — 美 물가·금리 회의(FOMC)", "오른 이유 — 반도체 기대"]
+    expect(len(content.deep_dropped_note(dd)) == 1, "같은 요점이 두 번일 때 빠질 요점을 못 찾았다(PR #262 리뷰)")
     sp, sf = story_frames.build_briefing(d, True, font_css())
     expect(sf and "mascot" not in sp and not [x for x in labels if x in sp], f"형식 3 아침 스토리에 캐릭터·이름표가 있거나 못 만든다: {sf}")
     return "메일 질문 소제목·06–10·이름표 없음 · 캡션 10가지 · 카드 9장(캐릭터·저장·이름표 없음·심층 장 앞으로 줄·겹친 요점 빼기) · 스토리 " + str(len(sf)) + "장"
@@ -5066,6 +5190,64 @@ def t_format3_render():
     return " · ".join(out)
 
 
+def t_wait_public_size():
+    """게시 직전 공개 영상이 옛 버전이면 기다린다(12/11 — 다시 편집해 머지한 직후 게시해 인스타가 옛 편집본을 가져감)."""
+    import post_instagram, urllib.request
+    seq = iter(["100", "100", "250"])
+    calls = []
+
+    class R:
+        status = 200
+        def __init__(self):
+            self.headers = {"Content-Type": "video/mp4", "Content-Length": next(seq)}
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    saved_open, saved_sleep = urllib.request.urlopen, post_instagram.time.sleep
+    urllib.request.urlopen = lambda req, timeout=20: (calls.append(1), R())[1]
+    post_instagram.time.sleep = lambda s: None
+    try:
+        post_instagram.wait_public(["https://x/v.mp4"], timeout=60, kind="video", sizes={"https://x/v.mp4": 250})
+    finally:
+        urllib.request.urlopen, post_instagram.time.sleep = saved_open, saved_sleep
+    expect(len(calls) == 3, f"옛 크기에서 멈추지 않았다(확인 {len(calls)}번)")
+    src = (ROOT / "automation" / "post_instagram.py").read_text(encoding="utf-8")
+    expect(src.count('kind="video", sizes={url:') == 3, "영상 게시 세 곳이 모두 크기 확인을 하지 않는다")
+    return "옛 크기 2번 기다린 뒤 새 크기에서 통과 · 영상 게시 3곳 크기 확인"
+
+
+def t_check_reel():
+    """릴스 검수(check_reel) — 움직이는 영상은 통과, 정지 사진+천천히 확대·멈춤·소리 끊김은 막는다(운영자 12/10)."""
+    import check_reel
+    out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        lav = ["ffmpeg", "-v", "error", "-y"]
+        tone = ["-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000"]
+        enc = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest"]
+        # 움직이는 영상 6초(testsrc2 는 매 화면 움직인다)
+        subprocess.run(lav + ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=6", *tone, "-af", "volume=0.3",
+                              *enc, "-t", "6", str(t / "ok.mp4")], check=True)
+        # 정지 사진 + 천천히 확대 5초 + 끝 1초
+        subprocess.run(lav + ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=1:d=1", "-frames:v", "1", str(t / "s.png")], check=True)
+        subprocess.run(lav + ["-loop", "1", "-i", str(t / "s.png"), *tone, "-filter_complex",
+                              "[0:v]scale=2160:3840,zoompan=z='1.0+0.04*on/180':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=180:s=1080x1920:fps=30[v]",
+                              "-map", "[v]", "-map", "1:a", "-af", "volume=0.3", *enc, "-t", "6", str(t / "still.mp4")], check=True)
+        # 소리가 2초 끊긴 영상
+        subprocess.run(lav + ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=8", *tone, "-af", "volume=0.3,volume=enable='between(t,2,4.5)':volume=0",
+                              *enc, "-t", "8", str(t / "gap.mp4")], check=True)
+        d, p = check_reel.check(str(t / "ok.mp4"), end=0.5)
+        expect(not [x for x in p if "음량" not in x], f"움직이는 영상을 막는다: {p}")
+        d, p = check_reel.check(str(t / "still.mp4"), end=0.5)
+        expect(any("정지 사진" in x or "화면 멈춤" in x for x in p), f"정지 사진+확대를 못 잡는다: {p}")
+        d, p = check_reel.check(str(t / "gap.mp4"), end=0.5)
+        expect(any("소리 끊김" in x for x in p), f"소리 끊김을 못 잡는다: {p}")
+        out.append("움직임 통과 · 정지 사진 막음 · 소리 끊김 막음")
+    return " · ".join(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="다시 빌드 생략")
@@ -5093,6 +5275,8 @@ def main():
     check("AGENTS.md(GPT 인수인계)가 가리키는 파일", t_agents_doc)
     check("Codex 자동 대체(Claude 가 멈춘 날)", t_codex_fallback)
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
+    check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
+    check("게시 직전 공개 영상이 새 버전인지(12/11~)", t_wait_public_size)
     check("메일 양식 B(12/04~)", t_mail_b)
     check("메일 양식 E(12/07~)", t_mail_e)
     check("메일 글꼴 Pretendard(12/08~)", t_mail_font)
@@ -5119,6 +5303,7 @@ def main():
     check("저녁 일정 사슬(evening)", t_evening)
     check("인스타 검색 노출(해시태그·키워드·대체 텍스트)", t_ig_seo)
     check("조회수 진단(보내기 한 줄·릴스 피드·계정 지표)", t_views_diag)
+    check("인스타 성과 수집 — 게시물 하나 막힘·뉴스 릴스(12/11~)", t_ig_partial)
     check("구독 즉시 첫 메일(sync_subscribers)", t_first_issue)
     check("릴스 첫 장 훅(E8)", t_reel_hook)
     check("아침 스토리(E9)", t_story)
@@ -5142,7 +5327,7 @@ def main():
     check("공시 원문(DART, 키 없이)", t_fetch_disclosure)
     check("메일 끝 중복 줄이기(11/27~)", t_tail_v2)
     check("메일 중복 줄이기 2(11/27~)", t_nl_dedupe)
-    check("카드 묶음 되풀이 막기(12/02~)", t_card_repeat)
+    check("카드 묶음 되풀이 막기(12/02~ · 큰 숫자=제목 숫자 12/11~ · 표지와 같은 줄 12/12~)", t_card_repeat)
     check("카드 중복 줄이기(11/27~)", t_cards_dedupe)
     check("H PICK 숫자 설명·표지 H 자세 돌리기(12/02~)", t_pick_label_pose)
     check("심층 장 요점(12/02~)", t_deep_points)
@@ -5156,6 +5341,7 @@ def main():
     check("금요일 이번 주 퀴즈(11/27~)", t_friday_quiz)
     check("트렌드·업계지 소스(12/01~)", t_fetch_trends)
     check("힉스필드 연동 계정 전체 한 달 1,500(11/22~, 11/27~ 계정 기준)", t_higgsfield_budget)
+    check("예비 호는 힉스필드 사진 검사 예외(12/16 사고)", t_higgsfield_photo_rewind)
     check("금요일 주간 특집 퀴즈형(11/27~)", t_weekly_quiz)
     check("오늘 호 바로 가기 latest.html(11/22~)", t_latest_page)
     check("캡션 오늘 호 전문은 프로필 링크(11/23~)", t_today_link)

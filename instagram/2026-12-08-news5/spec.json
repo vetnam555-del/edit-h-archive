@@ -1,0 +1,37 @@
+{
+ "title": "\"20일에 600%\"<br><span class=a>믿었다가 6억 날렸다</span>",
+ "source": "출처 파이낸셜뉴스·SBS Biz(2026.12.7) · 이미지 AI 생성 · EDIT H",
+ "phone_ui": "/tmp/claude-0/-home-user-edit-h-archive/988c9aec-abe5-592c-9b76-4d554c4e2705/scratchpad/short8/phone_ui.png",
+ "shots": [
+  {
+   "img": "s0.png",
+   "voice": "stems/v1.mp3",
+   "sub": "20일 만에 <span class=a>600%</span>,<br>이 말 믿고 <span class=a>6억</span>을 날렸어요"
+  },
+  {
+   "img": "s1.png",
+   "voice": "stems/v2.mp3",
+   "sub": "증권사 직원 사칭 리딩방이<br><span class=a>가짜 주식 앱</span>으로 투자하게"
+  },
+  {
+   "img": "s2.png",
+   "voice": "stems/v3.mp3",
+   "sub": "수익은 쌓였는데<br>출금하자 <span class=a>접속 차단</span>"
+  },
+  {
+   "img": "s3.png",
+   "voice": "stems/v4.mp3",
+   "sub": "피해 85건 중<br><span class=a>3명에 1명</span>은 1억 넘게 잃어"
+  },
+  {
+   "img": "s4.png",
+   "voice": "stems/v5.mp3",
+   "sub": "투자 권유받았다면?<br><span class=a>회사 대표번호</span>로 재직 확인"
+  }
+ ],
+ "end": {
+  "kicker": "그래서?",
+  "big": "'따로 앱 설치'<br>요구하면<br><span class=a>사기 신호</span>",
+  "small": "금감원 소비자경보 '주의'(12.7)<br>나이 확인된 피해자 절반 넘게 50~60대"
+ }
+}

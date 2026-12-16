@@ -267,6 +267,53 @@ def market_for(date):
     return data
 
 
+# 2026-12-13 호~ 카드 사진은 모두 힉스필드 AI 장면(운영자 12/12 "이미지가 중요하니 뉴스발행할때 힉스필드써 기본이미지 쓰니까 너무 구려보이잖아").
+# 사진 목록 자동 고르기·실사·핵심어 표지로 나가지 않게 빌드가 막는다 — 힉스필드가 안 되면 발행을 멈추고 운영자에게 알린다.
+HF_PHOTOS_FROM = "2026-12-13"
+HF_CREDIT = "Higgsfield"
+# 2026-12-17~12-18 힉스필드 쉼(운영자 12/17 "내일까지는 힉스필드 쓰지 말고" → 대신 "기사 사진으로"). 이 날짜 호는 카드마다 그 소식 기사에 실린 사진
+# (`read_article.py <주소> --photo`, 출처 '사진 = ○○ 기사 사진')만 쓴다 — 사진 목록 자동 고르기·기본 사진은 그대로 막는다. 12/19 호부터 다시 힉스필드.
+HF_PAUSE = ("2026-12-17", "2026-12-18")
+ARTICLE_CREDIT = "기사 사진"
+
+
+def higgsfield_photo_problem(d):
+    """표지·소식 장 사진 중 힉스필드 AI 장면이 아닌 것. 빈 목록이면 통과."""
+    # 예비 호(rewind)는 지난 호 사진을 다시 쓰므로 검사하지 않는다 — 12/16 예비 호가 이 검사(exit 6)에 막혀 발행·발송이 모두 빠졌다.
+    if d.get("rewind") or str(d.get("date")) < HF_PHOTOS_FROM or str(d.get("date")) == "2026-12-17":   # 12/17 호는 힉스필드로 이미 나갔다(다시 빌드해도 막지 않게)
+        return []
+    need, what = (ARTICLE_CREDIT, "기사 사진") if str(d.get("date")) in HF_PAUSE else (HF_CREDIT, "힉스필드 사진")
+    cards = d.get("cards") or {}
+    slots = [("표지", cards.get("cover") or {})]
+    slots += [(f"소식 {c.get('no', i + 1):02d}" if isinstance(c.get("no", i + 1), int) else f"소식 {i + 1}", c)
+              for i, c in enumerate(d.get("card_issues") or cards.get("issues") or [])]
+    bad = []
+    for name, c in slots:
+        if not c.get("photo"):
+            bad.append(f"{name}: 사진 없음")
+        elif c.get("photo_auto"):
+            bad.append(f"{name}: 사진 목록에서 자동으로 고름({c['photo']})")
+        elif need not in str(c.get("credit") or ""):
+            bad.append(f"{name}: {what} 아님({c['photo']} · {c.get('credit') or '출처 없음'})")
+    return bad
+
+
+def stop_if_not_higgsfield(d):
+    bad = higgsfield_photo_problem(d)
+    if bad:
+        if str(d.get("date")) in HF_PAUSE:
+            print("✗ 12/17~12/18 호 카드 사진은 모두 그 소식 기사에 실린 사진이어야 합니다(운영자 12/17 '기사 사진으로'). 사진 목록·기본 사진으로 발행하지 않고 멈춥니다:")
+            for b in bad:
+                print(f"    {b}")
+            print("  → 카드마다 `python3 automation/read_article.py <그 소식 기사 주소> --photo assets/photos/{날짜}-0N.jpg` 로 받아 photo·credit 을 넣고 다시 빌드하세요. 힉스필드는 쓰지 않습니다.")
+            sys.exit(6)
+        print("✗ 카드 사진은 모두 힉스필드 AI 장면이어야 합니다(2026-12-13~, 운영자 12/12). 기본·실사 사진으로 발행하지 않고 멈춥니다:")
+        for b in bad:
+            print(f"    {b}")
+        print("  → RUNBOOK '사진 5장'대로 힉스필드로 다시 만드세요. 힉스필드가 안 되면(잔액·오류) 발행하지 말고 운영자에게 알리세요.")
+        sys.exit(6)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("date", help="YYYY-MM-DD (KST)")
@@ -280,6 +327,7 @@ def main():
         d = content.load(args.date)
     except content.ContentError as e:
         raise SystemExit(f"✗ 콘텐츠 검증 실패\n{e}")
+    stop_if_not_higgsfield(d)
     if args.check:
         print(f"✓ content/{args.date}.json 검증 통과 (VOL.{d['vol']}, 아이템 {len(d['all_items'])}개{', 형식 3' if d.get('format3') else ''})")
         print_style(d)
@@ -301,6 +349,7 @@ def main():
             print(f"    {b}")
         sys.exit(5)
 
+    stop_if_not_higgsfield(d)   # 사진 목록 자동 고르기를 원고에 적기 전에 막는다
     site_url = args.site_url or cfg["site_url"]
     if d.get("format3"):
         record_auto_photos(d)
@@ -314,6 +363,10 @@ def main():
         print("  ⚠ 오늘의 그래프(cards.deep.chart)가 없다 — 2026-11-22~ 매일 넣는 칸(RUNBOOK). H PICK·다른 4가지에서 같은 잣대 숫자 3개를 찾아 보기")
     for line in (newsletter.todo_repeats(d) if args.date >= newsletter.H_VOICE_FROM else []):
         print(f"  ⚠ '오늘 챙길 것'이 '그래서 뭐가 달라져?'와 거의 같은 말 — 더 구체적인 행동·날짜로 바꾸기(RUNBOOK todo): {line}")
+    pick = (d.get("card_issues") or [{}])[0]
+    if args.date >= content.BIG_DATE_WARN_FROM and not d.get("rewind") and content.card_number_is_date(pick):
+        print(f"  ⚠ H PICK 큰 숫자가 날짜·기간 '{pick.get('number')}' — 독자 몫(금액·비율·사람 수)을 큰 숫자로, 날짜는 number_label·제목으로"
+              "(12/01·12/04·12/08·12/12 네 번 — 2026-12-13 주간 루틴)")
     if newsletter.pick_title_repeats(d):
         print("  ⚠ H PICK 제목이 표지 제목과 같은 말 — big_issue.title 에 더 구체적인 제목(날짜·범위·숫자)을 따로 쓰기(RUNBOOK cards·big_issue)")
     if args.date >= fetch_trends.TREND_FROM and not d.get("rewind"):
@@ -402,7 +455,8 @@ def main():
             # 2026-10-22 운영자: 같은 표지가 1~2주 간격으로 반복됐다 — 30일 안에 쓴 사진이면 알린다
             print(f"  ↘ 표지 사진 {cover['photo']} 을 {last} 호에도 썼어요 — {fetch_photo.RECENT_DAYS}일 안에 같은 표지는 피드에서 반복으로 보인다."
                   " 위키미디어에서 새 사진을 찾거나 --library 가 주는 다른 후보를 쓰세요")
-        if not fetch_photo.registered(cover["photo"]):
+        # 힉스필드 그림은 그날 소식 전용이라 library.json 에 넣지 않는다(RUNBOOK '사진 5장') — 12/12·12/13 호에 넣으라는 경고가 거꾸로 떴다
+        if not fetch_photo.registered(cover["photo"]) and "higgsfield" not in str(cover.get("credit") or "").lower():
             print(f"  ↘ 새 표지 사진 {cover['photo']} — 대체 사진 목록(assets/photos/library.json)에 subject·tags 한 줄을 더해 두세요")
     if overflow:
         print("✗ 넘친 카드(20% 축소로도 안 들어감) — 해당 카드 문장을 줄인 뒤 다시 빌드하세요:")

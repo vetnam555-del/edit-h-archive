@@ -17,7 +17,7 @@
 | 08:40 등 | 빠진 일 알림 메일 | `alerts.yml` |
 | 17:30~21:30 | 주간 특집(금)·저녁 게시(웹툰 — 이미지를 이어 붙인 릴스는 2026-11-13~ 올리지 않는다)·성과 수집 | `evening.yml` |
 | 토 10:47 | 'WEEKLY EDIT' — 이번 주 소식 5개를 한 장에(인스타 피드 2장·스토리). Claude 루틴(`automation/routines/weekly_recap.md`, 2026-12-06~)이 `weekly_recap.py` 로 만들어 `post-instagram.yml` 로 올린다 | (루틴) |
-| 18:30 | 저녁 게시 '↗ 지금 뜨는 것'·'● 놓치면 안 될 것' — Claude 루틴(`automation/routines/evening_pick.md`, 2026-12-03~ 2주 시험 E33)이 카드 3장을 만들어 `post-instagram.yml` 로 올린다 | (루틴) |
+| 18:30 | 저녁 게시 — 2026-12-11~12-24 는 '◆ 오늘의 리드'(아침 H PICK 하나를 깊게 + 관련 3개, 카드 8장, 시험 E35 — 운영자 12/10), 그 전 12/03~12/10 '↗ 지금 뜨는 것'·'● 놓치면 안 될 것'(E33). Claude 루틴(`automation/routines/evening_pick.md`)이 만들어 `post-instagram.yml` 로 올린다 | (루틴) |
 | 새 호 푸시 직후 | 네이버·빙에 새 호 페이지 알림(IndexNow, 2026-10-31~) | `indexnow.yml` |
 | 07~00시 20분마다 | 댓글 '에디트'·'구독' → 구독 링크 DM(공식 API 비공개 답장, 권한 없으면 공개 답글로 안내, 2026-11-02~) | `comment-dm.yml` |
 | 일요일 12:00 | 경쟁 매체 인스타 지표(공식 API, 운영자 토큰을 넣은 뒤부터, 2026-11-01~) | `competitors-ig.yml` |
@@ -88,6 +88,7 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
 4. `git add automation/learnings.md && git commit -m "Editor retrospective {날짜}" && git push origin HEAD:main`.
 
 ### 2-6. 07:45 AI 릴스 '오늘 아침 5가지' + 5가지 웹툰
+- **⛔ 2026-12-11~ 릴스 중단(운영자 '릴스 이제 올리지 말자 — 토큰 부족')** — 뉴스 클립·AI 영상 릴스 모두 하지 않는다. 아래는 다시 할 때를 위한 기록.
 - `automation/RUNBOOK_REEL.md` 를 처음부터 읽고 그대로. **2026-11-28~ AI 영상 릴스는 주 1회 월요일만**(운영자 11/27 '월·금만' → 같은 날 힉스필드 몫을 보고 '매주 한 개만', `config.instagram.ai_video_days_2`), 그 전 **2026-11-23~11-27 은 월·수·금만, 웹툰은 만들지 않는다**(운영자 11/22 — `config.instagram.ai_video_days`·`comic_until`, 웹툰 13편 도달 2~9·저장 0). 그 전 11/21~11/22 은 매일 AI 영상 릴스 + 웹툰(아침 게시) — 운영자 11/21 '조회수 1만 되도록 노력해 줘'(`config.instagram.ai_video_daily_from`). 그 전 11/18~11/20 은 월요일만, 화~일 웹툰만(19:30 저녁 사슬)
   — 2026-11-17 운영자 '릴스는 일주일에 한 번, 월요일 아침으로 4주 — 대신 퀄리티(내용·소스 전체)가 높아져야 한다'(RUNBOOK_REEL (Q)).
   그 전: 11/13~11/17 평일 매일, 11/05~11/12 짝수 날만.

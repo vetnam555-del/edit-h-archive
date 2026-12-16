@@ -652,8 +652,67 @@ def _icon_problems(it, data, date_str, where):
 CARD_REPEAT_FROM = "2026-12-02"   # PR #240 — 머지가 12/01 로 늦어 11/28~12/01 호는 이 규칙 없이 나갔다
 
 
+# 2026-12-06 14:10 휴대폰 화면 점검(장부 #7 '카드뉴스도 중복 없는지') — 12/06 호 H PICK 장이 제목 '미국 장 23시간' 바로 밑에 큰 숫자 '23시간'을
+# 또 보여 줬다(12/05 '코스피 5% 급락' + '-5.01%', 12/04 '비트코인 14% 급락' + '14%'도 같은 꼴 — 11/17~12/06 소식 장 약 24장).
+# 큰 숫자 칸은 제목에 없는 두 번째 사실을 보여 줄 자리다. 이 날짜 호부터 소식 장 큰 숫자(number)의 숫자가 같은 장 제목(headline)에도 있으면 빌드가 막는다.
+NUMBER_TITLE_FROM = "2026-12-11"   # PR #249 — 머지가 늦어 12/07~12/10 호는 이 규칙 없이 나갔다(12/08 ② '6억'·12/09 ⑤ '100조' 두 번)
+# 2026-12-11 14:10 휴대폰 화면 점검(장부 #7) — 12/11 호 표지 '자정에 주문하면 새벽 도착, ==네이버도 한다==' 다음 H PICK 장
+# '새벽배송 하면 쿠팡? ==네이버도 한다==' — 강조 줄이 두 장 연속 같은 말. CARD_REPEAT_FROM 은 제목 전체가 같을 때만 막아 빠졌다
+# (11/06·11/14·11/15·11/19·11/27 도 한 줄이 같았다). 이 날짜 호부터 표지 제목과 H PICK 장 제목에 같은 줄(띄어쓰기·문장부호 빼고 4자 이상)이 있으면 막는다.
+LINE_REPEAT_FROM = "2026-12-12"
+LINE_REPEAT_MIN = 4
+
+
+# 2026-12-13 주간 루틴 — H PICK 큰 숫자가 날짜·기간인 호가 12/01~12/12 열두 호 중 넷('12월 4일' 두 번·'28일'·'2주'). 큰 숫자 칸은
+# 독자의 돈·자리(얼마, 몇 %, 몇 명)를 1초에 보여 줄 자리인데 날짜는 '그래서 나는?'을 못 준다(owner_feedback 12/08 '다음 후보'). 이 날짜 호부터 빌드가
+# 경고한다(막지는 않는다 — 마감 날짜 자체가 소식인 날도 있다). 날짜는 number_label 이나 제목으로, 큰 숫자는 금액·비율·사람 수로.
+BIG_DATE_WARN_FROM = "2026-12-14"
+_DATE_NUMBER = re.compile(r"(\d{1,2}월\s*)?\d{1,2}일|\d+\s*(주|개월|달)|\d{4}년|\d{1,2}월")
+
+
+def card_number_is_date(it):
+    """소식 장 큰 숫자가 날짜·기간('12월 4일'·'28일'·'2주'·'3개월')뿐이면 True. compare 장은 묻지 않는다."""
+    if it.get("compare"):
+        return False
+    n = plain(str(it.get("number") or "")).replace("==", "").strip()
+    return bool(n) and bool(_DATE_NUMBER.fullmatch(n))
+
+
+def shared_title_line(cover, headline):
+    """표지 제목과 H PICK 장 제목에 같은 줄이 있으면 그 줄(원래 글자) — 없으면 None. 줄 = 제목의 \n 으로 나뉜 한 줄."""
+    k = lambda s: re.sub(r"[^0-9A-Za-z가-힣]", "", plain(str(s or "")))   # noqa: E731
+    cov = {k(x) for x in str(cover or "").split("\n")}
+    for line in str(headline or "").split("\n"):
+        if len(k(line)) >= LINE_REPEAT_MIN and k(line) in cov:
+            return plain(line).strip()
+    return None
+
+
+_NUM_TOKEN = re.compile(r"\d[\d,]*(?:\.\d+)?(?:[만억조천]\d*)?")
+
+
+def _num_tokens(text):
+    """'-5.01%' → {'5'}, '1만5000P' → {'1만5000', '1만'}, '23시간' → {'23'} — 쉼표·소수점 아래는 뺀다(5.01% 와 '5%'는 같은 숫자로 읽힌다)."""
+    out = set()
+    for t in _NUM_TOKEN.findall(str(text or "").replace("==", "")):
+        t = re.sub(r"\.\d+", "", t.replace(",", ""))
+        out.add(t)
+        m = re.match(r"\d+[만억조천]", t)   # '4조3000' 도 앞자리 '4조'로 읽힌다(12/09 H PICK 제목 '4조 매출로' + 큰 숫자 '4조3000억')
+        if m:
+            out.add(m.group(0))
+    return out
+
+
+def card_number_in_title(it):
+    """소식 장 큰 숫자가 같은 장 제목에도 있으면 그 숫자 — 없으면 None. compare 장(이전→이후)은 묻지 않는다."""
+    if it.get("compare"):
+        return None
+    hit = _num_tokens(it.get("number")) & _num_tokens(it.get("headline"))
+    return sorted(hit)[0] if hit else None
+
+
 def card_repeat_problems(data, date_str):
-    """카드 묶음 안 되풀이 — 11/28~ 표지 제목 = H PICK 장 제목, '5가지 한눈에' 같은 아이콘 두 줄을 막는다."""
+    """카드 묶음 안 되풀이 — 11/28~ 표지 제목 = H PICK 장 제목(12/12~ 한 줄이라도), '5가지 한눈에' 같은 아이콘 두 줄, 12/11~ 큰 숫자 = 제목 숫자를 막는다."""
     if date_str < CARD_REPEAT_FROM or data.get("rewind") or (data.get("cards") or {}).get("dive"):
         return []
     from .newsletter import _same_words
@@ -662,12 +721,24 @@ def card_repeat_problems(data, date_str):
     if issues and _same_words(issues[0].get("headline"), cover):
         out.append("cards.issues[1].headline: 표지 제목과 같은 말 — 표지 → '5가지 한눈에' → H PICK 장에서 같은 문장이 세 번 읽힌다(11/27 호). "
                    "H PICK 장 제목은 더 구체적으로(날짜·범위·숫자 — 예: '내일부터 홈플러스 마트 전 점포 휴업')")
+    elif issues and date_str >= LINE_REPEAT_FROM and shared_title_line(cover, issues[0].get("headline")):
+        line = shared_title_line(cover, issues[0].get("headline"))
+        out.append(f"cards.issues[1].headline: 표지 제목과 같은 줄 '{line}' — 표지를 넘기자마자 같은 강조 줄이 또 읽힌다(12/11 호 '네이버도 한다' 두 번). "
+                   "H PICK 장은 표지에 없는 사실로(시각·범위·숫자 — 예: '자정 주문, 서울 전역 새벽 도착') — 운영자 피드백 장부 #7")
     firsts = [] if data.get("format3") else [(it.get("icons") or [None])[0] for it in issues]
     dup = sorted({x for x in firsts if x and firsts.count(x) > 1})
     if dup:
         rows = ", ".join(f"{x}({'·'.join(str(i) for i, f in enumerate(firsts, 1) if f == x)}번)" for x in dup)
         out.append(f"cards.issues[].icons: 첫 아이콘이 겹친다 {rows} — '5가지 한눈에' 줄 아이콘이 같아 보인다. "
                    "겹치는 장의 icons 순서를 바꾸거나 다른 아이콘을 첫째로(assets/icons3d/index.json)")
+    if date_str >= NUMBER_TITLE_FROM:
+        for i, it in enumerate(issues, 1):
+            n = card_number_in_title(it)
+            if n:
+                hint = " — H PICK 은 big_issue.numbers 의 다른 숫자(예: 시작 시각·곳 수)를" if i == 1 else ""
+                out.append(f"cards.issues[{i}]: 큰 숫자와 제목에 같은 숫자 {n}(number '{it.get('number')}' · headline '{plain(it.get('headline'))}') — 같은 장에 같은 숫자가 두 번 읽힌다"
+                           f"(12/06 H PICK '미국 장 23시간' + '23시간'). 제목에서 숫자를 빼 훅·각도로 쓰거나, 큰 숫자를 제목에 없는 사실로 바꾼다{hint}"
+                           "(number_label 도 맞춰서 — 운영자 피드백 장부 #7)")
     return out
 
 
@@ -744,6 +815,25 @@ def today_rows(data):
     return out
 
 
+def deep_dropped_note(data):
+    """심층 장 요점이 '앞으로' 줄과 겹쳐 카드에서 조용히 빠지면 알린다(12/13 호 — 첫 요점(왜·판단)이 빠진 채 빌드가 통과했다).
+    빼는 규칙은 cards.deep_points_without_next 그대로 — 여기선 빠질 요점을 미리 보여 주기만 한다."""
+    deep = (data.get("cards") or {}).get("deep") or {}
+    pts = [p for p in deep.get("points") or [] if str(p).strip()]
+    if not pts or deep.get("chart"):
+        return []
+    from . import cards as _cards
+    if not _cards._v5_next(data):
+        return []
+    kept = _cards.deep_points_without_next(data, list(pts))
+    if len(kept) == len(pts):
+        return []
+    # 위치로 찾는다 — 같은 문장이 두 번 있으면 값으로는 못 찾는다(PR #262 리뷰)
+    i = next((j for j, (a, b) in enumerate(zip(pts, kept)) if a != b), len(pts) - 1)
+    why = "첫 요점(왜·판단)이라 장의 결론이 사라져요. " if i == 0 else ""
+    return [f"심층 장 요점 {i + 1} '{plain(str(pts[i]))[:30]}' 이 바로 아래 '앞으로' 줄과 겹쳐 카드에서 빠져요 — {why}'앞으로'에 없는 말로 바꾸세요"]
+
+
 def format3_notes(data):
     """형식 3 빌드 경고(막지 않음) — 고르는 기준 표(SPEC 2-2)·할 일 개수·막연한 할 일. 6단계 보고에 한 줄씩."""
     if not data.get("format3"):
@@ -756,6 +846,7 @@ def format3_notes(data):
             out.append("표지 타겟 한 줄(cards.cover.target)이 없어요 — '누가 겪는 일인지 + 고민·상황'(예 '주담대 있는 직장인이라면')을 제목 위에(RUNBOOK '표지 3대장')")
         elif len(tg) > COVER_TARGET_MAX:
             out.append(f"표지 타겟 한 줄 '{tg}' {len(tg)}자 — {COVER_TARGET_MAX}자 안으로")
+    out += deep_dropped_note(data)
     bt = plain(str((data.get("big_issue") or {}).get("title") or ""))
     if len(bt) > PICK_TITLE_MAX:   # 12/02 첫 호 49자 — 메일 H PICK 제목이 휴대폰에서 3줄로 늘어졌다
         out.append(f"H PICK 제목(big_issue.title)이 {len(bt)}자 — 메일 휴대폰 화면에서 3줄이 돼요. {PICK_TITLE_MAX}자 안(두 줄)으로 줄이세요: '{bt[:40]}…'")
@@ -780,6 +871,7 @@ def format3_notes(data):
     econ = sum(bool(re.search(r"금리|증시|코스피|코스닥|주가|부동산|아파트|집값|전세|세금|세액|물가|환율|대출|예금|적금|배당|채권|ETF", t)) for t in text)
     trend = sum(bool(re.search(r"트렌드|소비|쇼핑|마케팅|광고|브랜드|유통|커머스|구매|선물|팝업|MZ|Z세대|콘텐츠|음악|영상|여행|외식|패션|뷰티", t)) for t in text)
     event = sum(bool(re.search(r"유출|금지|시행|소송|사고|제재|과징금|해킹|규제|파업|리콜", t)) for t in text)
+    ai = sum(bool(AI_WORDS.search(t)) for t in text)
     try:
         import fetch_trends
         trade = sum(any(fetch_trends.is_trade(s) for s in it.get("sources") or [] if isinstance(s, dict)) for it in items)
@@ -793,7 +885,18 @@ def format3_notes(data):
         out.append(f"고르는 기준: 업계지 출처 {trade}/10 — 2개 이상(fetch_trends.py)")
     if event > 3:
         out.append(f"고르는 기준: 사건·규제·사고 {event}/10 — 3개 이하로")
+    if str(data.get("date", ""))[:10] >= AI_FROM:
+        if ai < AI_MIN:
+            out.append(f"고르는 기준: AI 소식 {ai}/10 — {AI_MIN}~{AI_MAX}개로(운영자 12/12 '뉴스파트를 ai쪽으로도 넓히자' — 마케팅·광고 AI 도구, 플랫폼 AI 기능, AI 업계 발표)")
+        elif ai > AI_MAX:
+            out.append(f"고르는 기준: AI 소식 {ai}/10 — {AI_MAX}개 넘으면 다른 갈래가 줄어요({AI_MIN}~{AI_MAX}개)")
     return out
+
+
+# AI 소식 칸(2026-12-13 호~, 운영자 12/12 '우리 뉴스파트를 ai쪽으로도 넓히자') — 10가지 중 2~3개. tag·제목 낱말로 대략 센다(경고만).
+AI_FROM = "2026-12-13"
+AI_MIN, AI_MAX = 2, 3
+AI_WORDS = re.compile(r"(?<![A-Za-z])AI(?![A-Za-z])|인공지능|생성형|챗GPT|ChatGPT|오픈AI|OpenAI|제미나이|Gemini|클로드|Claude|LLM|AI에이전트|에이전트|코파일럿|Copilot|딥시크|퍼플렉시티|Sora")
 
 
 def _format3_items(items, where):
