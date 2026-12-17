@@ -77,7 +77,7 @@ jobs:
           LANG_IN: ${{ inputs.lang }}
         run: |
           set -e
-          pip install -q faster-whisper
+          pip install -q faster-whisper numpy
           out="instagram/$KEY"; mkdir -p "$out"; w="$RUNNER_TEMP/w"; mkdir -p "$w"
           python3 - <<'PY'
           import os, sys
@@ -96,8 +96,11 @@ jobs:
           import json, os
           from faster_whisper import WhisperModel
           ss = float(os.environ["SS"]); key = os.environ["KEY"]
+          import wave, numpy as np  # 파일 경로를 주면 PyAV 판 차이로 깨진다(12/18 첫 실행) — 16kHz wav 를 직접 읽어 넘긴다
+          with wave.open(os.environ["RUNNER_TEMP"] + "/w/a.wav") as wf:
+              pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
           m = WhisperModel("small", device="cpu", compute_type="int8")
-          segs, info = m.transcribe(os.environ["RUNNER_TEMP"] + "/w/a.wav", language=os.environ.get("LANG_IN") or None, word_timestamps=True, vad_filter=False)
+          segs, info = m.transcribe(pcm, language=os.environ.get("LANG_IN") or None, word_timestamps=True, vad_filter=False)
           rows = []
           for s in segs:
               rows.append({"a": round(ss + s.start, 2), "z": round(ss + s.end, 2), "text": s.text.strip(),
