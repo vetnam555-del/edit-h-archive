@@ -46,7 +46,7 @@
   → Meta 앱이 **개발 모드**이거나 **댓글 읽기(`instagram_business_manage_comments`) 고급 권한**이 없는 것으로 본다. 운영자 할 일:
   ⓐ 앱 대시보드에서 앱 모드가 **'라이브'** 인지 ⓑ 권한에 `instagram_business_manage_comments`·`instagram_business_manage_messages` 가 둘 다 있는지
   ⓒ 둘 다 맞는데도 안 되면 앱 검수(고급 액세스) — 검수 신청 문안 초안은 Claude 가 써 준다. 고쳤다고 알려 주면 `comment-dm.yml` 을 수동으로 돌려 확인부터 다시 본다.
-- [ ] **구글 서치 콘솔에 웹 보관함 등록** — 구글은 IndexNow 를 받지 않는다(네이버·빙은 10/31~ 자동).
+- ✅ **구글 서치 콘솔에 웹 보관함 등록(2026-12-18 자비스, vetnam555@gmail.com)** — HTML 파일 확인(`google33555cf259f4f3cf.html`, 지우지 말 것) + `sitemap.xml` 제출. 계획 v2: `automation/reviews/2026-12-18-growth-10k-v2.md`.
 - [ ] (비용 — 결정만) **광고 시험** 하루 1만 원 × 7일로 신청 1명당 비용 재기. 하지 않아도 된다.
 
 ## 지금 바로 (10분)
