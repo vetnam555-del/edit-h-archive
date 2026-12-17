@@ -851,6 +851,7 @@ def format3_notes(data):
     if len(bt) > PICK_TITLE_MAX:   # 12/02 첫 호 49자 — 메일 H PICK 제목이 휴대폰에서 3줄로 늘어졌다
         out.append(f"H PICK 제목(big_issue.title)이 {len(bt)}자 — 메일 휴대폰 화면에서 3줄이 돼요. {PICK_TITLE_MAX}자 안(두 줄)으로 줄이세요: '{bt[:40]}…'")
     out += pick_lane_note(data)
+    out += items_lane_note(data)
     items = data.get("all_items") or []
     tks = [(it["no"], it.get("takeaway")) for it in items if str(it.get("takeaway") or "").strip()]
     if len(tks) > TAKEAWAY_DAY_MAX:
@@ -905,7 +906,8 @@ AI_WORDS = re.compile(r"(?<![A-Za-z])AI(?![A-Za-z])|인공지능|생성형|챗GP
 PICK_LANE_FROM = "2026-12-18"
 PICK_LANE_WHY_MAX = 60
 PICK_LANE_WORDS = re.compile(r"마케팅|마케터|광고|브랜드|매체|플랫폼|커머스|쇼핑|유통|판매|구매|소비|트렌드|크리에이터|인플루언서|콘텐츠|검색|SNS|마트|매장|리테일|편의점|백화점|"
-                             r"카카오|카톡|네이버|쿠팡|배민|토스|구글|유튜브|메타|인스타|틱톡|애플|아마존|오픈AI")
+                             r"카카오|카톡|네이버|쿠팡|배민|토스|구글|유튜브|메타|인스타|틱톡|애플|아마존|오픈AI|"
+                             r"결제|구독|페이|앱|개인정보|넷플릭스|무신사|올리브영|컬리|당근|이커머스|e커머스|팝업|굿즈|MZ|소비자")
 PICK_ECON_WORDS = re.compile(r"연말정산|세금|세액|공제|금리|증시|코스피|코스닥|주가|부동산|아파트|집값|전세|월세|물가|환율|대출|예금|적금|배당|채권|"
                              r"취업자|고용|실업|연금|건강보험|최저임금")
 
@@ -923,6 +925,31 @@ def pick_lane_note(data):
     kind = "생활 경제" if PICK_ECON_WORDS.search(text) else "마케팅·광고·플랫폼·AI 밖"
     return [f"H PICK 갈래: '{plain(str(bi.get('title') or ''))[:30]}' 는 {kind} 소식이에요 — 마케팅·광고·플랫폼·커머스·AI 소식을 H PICK 으로 올리고 "
             "이건 아래 꼭지로(RUNBOOK 1-4 'H PICK 갈래'). 마케터 일·소비 흐름에 바로 닿으면 big_issue.lane_why 에 그 연결 한 줄"]
+
+
+# 10가지 갈래 비율(2026-12-18 호~, 운영자 12/17 안장 12/16 호 분석 뒤 '수집 구멍과 주제 비율') — 안장은 10개 모두 광고·플랫폼·AI·소비였고
+# 우리 12/03~12/17 호는 10개 중 4~6개였다(연말정산·청년 고용·증시·날씨 등). H PICK + 9 꼭지 중 7개 이상을 마케터 갈래로. 막지는 않는다(채점표 7번 감점).
+ITEMS_LANE_FROM = "2026-12-18"
+ITEMS_LANE_MIN = 7
+
+
+def lane_hit(story):
+    """한 소식이 마케터 갈래(광고·플랫폼·커머스·AI·소비 흐름)인가 — tag·제목 낱말, 또는 lane_why(마케터 일·소비 흐름 연결 한 줄)."""
+    text = f"{story.get('tag', '')} {plain(str(story.get('title') or ''))}"
+    return bool(AI_WORDS.search(text) or PICK_LANE_WORDS.search(text) or plain(str(story.get("lane_why") or "")).strip())
+
+
+def items_lane_note(data):
+    if str(data.get("date", ""))[:10] < ITEMS_LANE_FROM:
+        return []
+    stories = [data.get("big_issue") or {}] + list(data.get("items") or [])
+    out_lane = [plain(str(s.get("title") or ""))[:18] for s in stories if not lane_hit(s)]
+    hit = len(stories) - len(out_lane)
+    if hit >= ITEMS_LANE_MIN:
+        return []
+    return [f"10가지 갈래: 마케터 갈래(광고·플랫폼·커머스·AI·소비) {hit}/{len(stories)} — {ITEMS_LANE_MIN}개 이상으로(RUNBOOK 1-4). "
+            f"갈래 밖: {' · '.join(out_lane)}. 생활 경제는 마케터 일·소비 흐름에 닿을 때만 남기고 그 꼭지에 lane_why 한 줄, 아니면 "
+            "fetch_trends 맨 위 '마케터 갈래 후보'에서 바꾸기"]
 
 
 def _format3_items(items, where):

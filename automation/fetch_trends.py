@@ -8,6 +8,11 @@
   python3 automation/fetch_trends.py                    # 최근 36시간, 갈래별 업계지·트렌드 매체 제목 + 구글 급상승 검색어
   python3 automation/fetch_trends.py --hours 24 --grep AI 편의점
   python3 automation/fetch_trends.py --save             # automation/trends/{날짜}.json 에도 남긴다(회고·비교용)
+  python3 automation/fetch_trends.py --pool             # 지금 RSS 를 '수집 창고'(automation/trends/pool.json, 48시간)에 더한다 — trends-pool.yml 이 13:17·21:17 KST
+
+2026-12-17 운영자 '수집 구멍과 주제 비율': 바쁜 매체(디지털투데이·블로터·이코노믹리뷰·전자신문 등)는 RSS 가 최신 30~50건만 줘서
+'최근 36시간'이라 해도 실제로는 12~17시간치만 보였다(12/17 아침 디지털투데이는 전날 18:53 이후만). 안장 12/16 호의 디지털투데이·이코노믹리뷰
+전날 낮 기사가 우리 목록에 없었다. 그래서 낮·밤에 미리 모아 둔 창고를 아침 목록에 합치고, 화면 맨 위에 마케터 갈래·저장형 후보를 따로 보여 준다.
 
 출력은 '단서'다. 소재를 고른 뒤 원 기사(업계지 주소)를 read_article.py 로 읽고, 숫자는 다른 매체 1곳 이상과 맞춘다(RUNBOOK 1-3).
 RSS 는 각 매체가 공개한 구독용 주소만 읽는다. 종료 코드: 0 = 한 곳 이상 읽음, 2 = 모두 접속 실패.
@@ -109,7 +114,34 @@ def recent(rows, hours, now):
     return [r for r in rows if not r["at"] or datetime.fromisoformat(r["at"]) >= cut]
 
 
-def collect(hours=36, get=_get, now=None):
+POOL = AUTOMATION / "trends" / "pool.json"
+POOL_HOURS = 48
+POOL_KEYS = ("source", "kind", "title", "url", "at")
+
+
+def load_pool(path=POOL):
+    """수집 창고의 글 목록. 없거나 못 읽으면 빈 목록."""
+    try:
+        return [r for r in json.loads(Path(path).read_text(encoding="utf-8")).get("feeds", []) if r.get("url") and r.get("title")]
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def update_pool(rows, now, path=POOL):
+    """rows 를 창고에 더하고 48시간 지난 것·날짜 없는 것은 버린다(주소로 중복 제거). 남은 수를 돌려준다."""
+    by = {}
+    for r in load_pool(path) + list(rows):
+        if r.get("url") and r.get("title") and r.get("at"):
+            by[r["url"]] = {k: r.get(k, "") for k in POOL_KEYS}
+    keep = sorted(recent(list(by.values()), POOL_HOURS, now), key=lambda r: r["at"], reverse=True)
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps({"updated": now.isoformat(timespec="minutes"), "hours": POOL_HOURS, "feeds": keep},
+                                     ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    return len(keep)
+
+
+def collect(hours=36, get=_get, now=None, pool=None):
+    """pool=None 이면 수집 창고(POOL)를 읽어 합친다 — 바쁜 매체의 RSS 가 덮지 못하는 시간대를 메운다. pool=[] 이면 지금 RSS 만."""
     now = now or now_kst()
     feeds, failed = [], []
     for name, url, kind in FEEDS:
@@ -117,6 +149,9 @@ def collect(hours=36, get=_get, now=None):
             feeds += recent(parse_feed(get(url), name, kind), hours, now)
         except Exception as e:   # noqa: BLE001 — 한 매체가 막혀도 나머지는 읽는다
             failed.append(f"{name}: {type(e).__name__}")
+    live = {r["url"] for r in feeds}
+    pooled = [r for r in recent(load_pool() if pool is None else pool, hours, now) if r.get("at") and r["url"] not in live]
+    feeds = sorted(feeds + pooled, key=lambda r: r.get("at") or "", reverse=True)
     try:
         google = parse_google(get(GOOGLE[1]))
     except Exception as e:   # noqa: BLE001
@@ -127,7 +162,48 @@ def collect(hours=36, get=_get, now=None):
         if key not in seen:
             seen.add(key)
             uniq.append(r)
-    return {"date": now.date().isoformat(), "hours": hours, "google": google, "feeds": uniq, "failed": failed}
+    return {"date": now.date().isoformat(), "hours": hours, "google": google, "feeds": uniq, "failed": failed, "from_pool": len(pooled)}
+
+
+# 화면 맨 위 두 묶음(2026-12-18 호~) — 매체마다 최신 몇 건만 보면 전날 낮의 마케팅·플랫폼 소식이 묻힌다.
+SAVE_WORDS = re.compile(r"리포트|보고서|백서|전망|조사|설문|분석 결과|분석해|분석했|연말결산|결산 |1년|돌아보|순위|랭킹|데이터로|통계")
+NOISE_WORDS = re.compile(r"\[인사\]|\[부고\]|\[포토\]|\[게시판\]|\[프로필\]|인사이동|임원인사|부음|시상|수상|협약|MOU|맞손|기부|봉사|배당|기준일|인증 획득")
+
+
+MKT_WORDS = re.compile(r"마케팅|마케터|광고|브랜드|커머스|쇼핑|유통|소비|매장|리테일|편의점|백화점|마트|팝업|굿즈|구독|결제|크리에이터|인플루언서|트렌드|MZ|고객|"
+                       r"매출|판매|출시|가격|할인|프로모션|캠페인|협업|콜라보|이모티콘|캐릭터|앱|체류|이용자|회원|가입자")
+PLATFORM_WORDS = re.compile(r"카카오|카톡|네이버|쿠팡|배민|토스|유튜브|메타|인스타|틱톡|넷플릭스|무신사|올리브영|컬리|당근|구글|애플|아마존|오픈AI|챗GPT|SNS")
+# (낱말, 최대 수, 한 매체 최대) — 위 갈래일수록 먼저·많이. 한 매체 상한으로 디지털투데이처럼 많이 쓰는 곳이 목록을 덮지 않게.
+LANE_TIERS = (("광고·커머스·소비", MKT_WORDS, 45, 10), ("플랫폼", PLATFORM_WORDS, 15, 4), ("AI", None, 12, 3))
+
+
+def lane_rows(rows, limit=None):
+    """마케터 갈래 후보를 [(갈래, [글…])] 로 — RUNBOOK 1-4 '마케터 갈래 7개 이상'의 후보. 같은 글은 위 갈래 하나에만."""
+    from edith.content import AI_WORDS
+    rows = [r for r in rows if not NOISE_WORDS.search(r["title"])]
+    used, out = set(), []
+    for name, rx, cap, per in LANE_TIERS:
+        cand = [r for r in rows if r["url"] not in used and (rx.search(r["title"]) if rx else AI_WORDS.search(r["title"]))]
+        got, count = [], {}
+        for r in cand:   # rows 는 최신순
+            if count.get(r["source"], 0) < per:
+                got.append(r)
+                count[r["source"]] = count.get(r["source"], 0) + 1
+            if len(got) >= (cap if limit is None else min(cap, limit)):
+                break
+        used |= {r["url"] for r in got}
+        out.append((name, got))
+    return out
+
+
+def save_rows(rows, per=3):
+    """저장형(리포트·전망·조사·1년 뒤) 제목 — 하루 하나 넣을 후보(한 매체 per 건까지, 최신순)."""
+    out, count = [], {}
+    for r in rows:
+        if not NOISE_WORDS.search(r["title"]) and SAVE_WORDS.search(r["title"]) and count.get(r["source"], 0) < per:
+            out.append(r)
+            count[r["source"]] = count.get(r["source"], 0) + 1
+    return out
 
 
 TREND_FROM = "2026-12-01"   # 이 날 호부터 빌드가 '업계지·트렌드 매체 소재'와 '한 매체 쏠림'을 센다(경고)
@@ -159,11 +235,18 @@ def source_mix(d):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="트렌드·업계지 소스(RSS) + 구글 급상승 검색어")
     ap.add_argument("--hours", type=int, default=36)
-    ap.add_argument("--per", type=int, default=8, help="매체마다 보여 줄 제목 수")
+    ap.add_argument("--per", type=int, default=6, help="매체마다 보여 줄 제목 수")
+    ap.add_argument("--pool", action="store_true", help="지금 RSS 를 수집 창고에 더하고 끝낸다(trends-pool.yml)")
     ap.add_argument("--grep", nargs="*", default=[], help="제목에 이 말이 든 것만")
     ap.add_argument("--save", action="store_true")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
+    if a.pool:
+        now = now_kst()
+        got = collect(POOL_HOURS, now=now, pool=[])
+        n = update_pool(got["feeds"], now)
+        print(f"수집 창고: 지금 {len(got['feeds'])}건 읽음 → 창고 {n}건(최근 {POOL_HOURS}시간)" + (f" · 못 읽음 {got['failed']}" if got["failed"] else ""))
+        return 0 if got["feeds"] else 2
     data = collect(a.hours)
     if a.grep:
         data["feeds"] = [r for r in data["feeds"] if any(g.lower() in r["title"].lower() for g in a.grep)]
@@ -178,6 +261,18 @@ def main(argv=None):
         for g in data["google"][:12]:
             top = g["news"][0] if g["news"] else {}
             print(f"  · {g['keyword']} ({g['traffic']}) — {top.get('title', '')} [{top.get('source', '')}]")
+        tiers = lane_rows(data["feeds"])
+        total = sum(len(g) for _, g in tiers)
+        print(f"\n■ 마케터 갈래 후보 {total}건 — 광고·커머스·소비 먼저, 한 매체 상한, 최신순"
+              f"{' · 수집 창고(낮·밤에 모아 둔 것)에서 ' + str(data.get('from_pool', 0)) + '건 합침' if data.get('from_pool') else ''}")
+        for name, got in tiers:
+            print(f"  ▸ {name} {len(got)}건")
+            for r in got:
+                print(f"  · {r['at'][5:16].replace('T', ' ')} [{r['source']}] {r['title']}  {r['url']}")
+        keep = save_rows(data["feeds"])
+        print(f"\n■ 저장형 후보(리포트·전망·조사·1년 뒤) — {len(keep)}건 중 {min(len(keep), 12)}건")
+        for r in keep[:12]:
+            print(f"  · {r['at'][5:16].replace('T', ' ')} [{r['source']}] {r['title']}  {r['url']}")
         by = {}
         for r in data["feeds"]:
             by.setdefault((r["kind"], r["source"]), []).append(r)

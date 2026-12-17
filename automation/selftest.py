@@ -1321,7 +1321,7 @@ def t_fetch_trends():
          '<pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><ht:news_item><ht:news_item_title>김장 비용 올랐다</ht:news_item_title>'
          '<ht:news_item_url>https://example.com/k</ht:news_item_url><ht:news_item_source>예시일보</ht:news_item_source></ht:news_item></item></channel></rss>').encode()
     now = dt.datetime(2026, 12, 1, 3, 0, tzinfo=ft.KST)
-    got = ft.collect(36, get=lambda url: g if "trends.google" in url else rss, now=now)
+    got = ft.collect(36, get=lambda url: g if "trends.google" in url else rss, now=now, pool=[])
     expect([r["title"] for r in got["feeds"]] == ["유튜브 쇼핑, G마켓과 연동"] and not got["failed"],
            f"업계지 RSS 를 못 읽거나 36시간 밖 글·같은 제목을 남긴다: {got['feeds'][:3]}")
     expect(got["google"] and got["google"][0]["keyword"] == "김장" and got["google"][0]["news"][0]["source"] == "예시일보",
@@ -1330,6 +1330,27 @@ def t_fetch_trends():
          "items": [{"sources": [{"name": "모비인사이드", "url": "https://www.mobiinside.co.kr/a"}, {"name": "서울경제", "url": "x"}]},
                    {"sources": [{"name": "서울경제", "url": "y"}]}, {"sources": [{"name": "서울경제", "url": "z"}]}]}
     expect(ft.source_mix(d) == (1, 4, "서울경제", 4), f"업계지 소재 수·쏠린 매체를 잘못 센다: {ft.source_mix(d)}")
+    # 수집 창고(12/17 운영자 '수집 구멍') — RSS 가 덮지 못한 전날 낮 글을 창고에서 합치고, 48시간 지난 것·같은 주소는 버린다
+    pool_rows = [{"source": "디지털투데이", "kind": "IT·유통", "title": "카톡 친구목록 복원 1년, 광고 성장", "url": "https://www.digitaltoday.co.kr/p1",
+                  "at": "2026-11-30T10:00:00+09:00"},
+                 {"source": "모비인사이드", "kind": "광고·마케팅", "title": "같은 글", "url": "https://www.mobiinside.co.kr/a", "at": "2026-11-30T17:47:50+09:00"},
+                 {"source": "디지털투데이", "kind": "IT·유통", "title": "아주 오래된 글", "url": "https://www.digitaltoday.co.kr/old", "at": "2026-11-20T10:00:00+09:00"}]
+    got = ft.collect(36, get=lambda url: g if "trends.google" in url else rss, now=now, pool=pool_rows)
+    titles = [r["title"] for r in got["feeds"]]
+    expect(titles == ["유튜브 쇼핑, G마켓과 연동", "카톡 친구목록 복원 1년, 광고 성장"] and got["from_pool"] == 1,
+           f"수집 창고를 못 합치거나 같은 주소·36시간 밖 글을 남긴다: {titles} · from_pool={got.get('from_pool')}")
+    with tempfile.TemporaryDirectory() as tmp:
+        pp = Path(tmp) / "pool.json"
+        n1 = ft.update_pool(pool_rows, now, pp)
+        n2 = ft.update_pool(pool_rows[:1], now, pp)
+        expect(n1 == 2 and n2 == 2 and len(ft.load_pool(pp)) == 2, f"창고가 48시간 지난 글을 남기거나 같은 주소를 두 번 넣는다: {n1}, {n2}")
+    tiers = dict(ft.lane_rows([{"source": "a", "title": "카톡 친구목록 복원 1년, 광고 성장", "url": "u1", "at": "x"},
+                               {"source": "a", "title": "[인사] 아무개 상무", "url": "u2", "at": "x"},
+                               {"source": "b", "title": "오픈AI, 새 모델 공개", "url": "u3", "at": "x"}]))
+    expect([r["url"] for r in tiers["광고·커머스·소비"]] == ["u1"] and [r["url"] for r in tiers["플랫폼"]] == ["u3"] and not tiers["AI"],
+           f"마케터 갈래 후보 묶음이 틀리다: {tiers}")
+    wf = (ROOT / ".github" / "workflows" / "trends-pool.yml").read_text(encoding="utf-8")
+    expect("fetch_trends.py --pool" in wf and "automation/trends/pool.json" in wf, "trends-pool.yml 이 창고를 채우지 않는다")
     rb = (AUTOMATION / "RUNBOOK.md").read_text(encoding="utf-8")
     expect("fetch_trends.py --save" in rb and "1-1d" in rb, "RUNBOOK 에 트렌드·업계지 단계(1-1d)가 없다")
     return f"{len(ft.FEEDS)}개 업계지 RSS + 구글 급상승 · {ft.TREND_FROM}~ 빌드가 업계지 0/5·한 매체 쏠림 경고"
@@ -3423,7 +3444,18 @@ def t_pick_lane():
     expect(not c.pick_lane_note({**d, "date": "2026-12-17"}), "12/17 이전은 안 봄")
     expect(not c.pick_lane_note({**d, "big_issue": {"tag": "AI 커머스", "title": "광고 오던 카톡 채널에서, AI 점원이 주문까지 받는다"}}), "카톡 AI 점원은 통과")
     expect(not c.pick_lane_note({**d, "big_issue": {**d["big_issue"], "lane_why": "연말 소비 패턴이 바뀌어 학원 광고 시즌이 당겨진다"}}), "lane_why 있으면 통과")
-    return "생활 경제 H PICK 경고 · 마케팅·AI 통과"
+    # 10가지 갈래 비율(12/18~) — 마케터 갈래 7개 이상
+    pick = {"tag": "AI 커머스", "title": "광고 오던 카톡 채널에서, AI 점원이 주문까지 받는다"}
+    lane = [{"tag": "광고", "title": f"광고 소식 {i}"} for i in range(6)]
+    econ = [{"tag": "고용", "title": "청년 취업자 14만 6천 명 줄어"}, {"tag": "증시", "title": "코스닥 반등"}, {"tag": "날씨", "title": "눈 온다"}]
+    d2 = {"date": "2026-12-18", "big_issue": pick, "items": lane + econ}
+    expect(not c.items_lane_note(d2), "7/10 은 통과")
+    d3 = {**d2, "items": lane[:5] + econ + [{"tag": "항공", "title": "통합 대한항공 출범"}]}
+    expect(c.items_lane_note(d3) and "6/10" in c.items_lane_note(d3)[0], "6/10 은 경고")
+    expect(not c.items_lane_note({**d3, "items": d3["items"][:-1] + [{"tag": "항공", "title": "통합 대한항공 출범", "lane_why": "마일리지 통합이 카드 제휴 마케팅을 바꾼다"}]}),
+           "lane_why 붙은 꼭지는 갈래로 센다")
+    expect(not c.items_lane_note({**d3, "date": "2026-12-17"}), "12/17 이전은 안 봄")
+    return "생활 경제 H PICK 경고 · 마케팅·AI 통과 · 10가지 중 마케터 갈래 7개 이상"
 
 
 def t_higgsfield_photo_rewind():
@@ -5329,7 +5361,7 @@ def main():
     check("트렌드·업계지 소스(12/01~)", t_fetch_trends)
     check("힉스필드 연동 계정 전체 한 달 1,500(11/22~, 11/27~ 계정 기준)", t_higgsfield_budget)
     check("예비 호는 힉스필드 사진 검사 예외(12/16 사고)", t_higgsfield_photo_rewind)
-    check("H PICK 갈래 — 마케팅·광고·플랫폼·AI 먼저(12/18~)", t_pick_lane)
+    check("H PICK·10가지 갈래 — 마케팅·광고·플랫폼·AI 먼저, 7/10 이상(12/18~)", t_pick_lane)
     check("금요일 주간 특집 퀴즈형(11/27~)", t_weekly_quiz)
     check("오늘 호 바로 가기 latest.html(11/22~)", t_latest_page)
     check("캡션 오늘 호 전문은 프로필 링크(11/23~)", t_today_link)

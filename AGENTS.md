@@ -18,6 +18,7 @@
 | 17:30~21:30 | 주간 특집(금)·저녁 게시(웹툰 — 이미지를 이어 붙인 릴스는 2026-11-13~ 올리지 않는다)·성과 수집 | `evening.yml` |
 | 토 10:47 | 'WEEKLY EDIT' — 이번 주 소식 5개를 한 장에(인스타 피드 2장·스토리). Claude 루틴(`automation/routines/weekly_recap.md`, 2026-12-06~)이 `weekly_recap.py` 로 만들어 `post-instagram.yml` 로 올린다 | (루틴) |
 | 18:30 | 저녁 게시 — 2026-12-11~12-24 는 '◆ 오늘의 리드'(아침 H PICK 하나를 깊게 + 관련 3개, 카드 8장, 시험 E35 — 운영자 12/10), 그 전 12/03~12/10 '↗ 지금 뜨는 것'·'● 놓치면 안 될 것'(E33). Claude 루틴(`automation/routines/evening_pick.md`)이 만들어 `post-instagram.yml` 로 올린다 | (루틴) |
+| 13:17·21:17 | 업계지 RSS 를 '수집 창고'(`automation/trends/pool.json`, 48시간)에 모아 둠 — 아침 제작의 `fetch_trends.py` 가 합친다(2026-12-17~) | `trends-pool.yml` |
 | 새 호 푸시 직후 | 네이버·빙에 새 호 페이지 알림(IndexNow, 2026-10-31~) | `indexnow.yml` |
 | 07~00시 20분마다 | 댓글 '에디트'·'구독' → 구독 링크 DM(공식 API 비공개 답장, 권한 없으면 공개 답글로 안내, 2026-11-02~) | `comment-dm.yml` |
 | 일요일 12:00 | 경쟁 매체 인스타 지표(공식 API, 운영자 토큰을 넣은 뒤부터, 2026-11-01~) | `competitors-ig.yml` |
