@@ -76,6 +76,7 @@ def check(d):
         p.append("cover.credit(사진·이미지 출처)이 없어요")
     if cov.get("designed") and not (ROOT / cov["designed"]).exists():
         p.append(f"cover.designed 파일이 없어요({cov['designed']}) — 힉스필드로 만든 표지 한 장")
+    p += article_photo_problems(d)
     nums = d.get("numbers") or {}
     items = nums.get("items") or []
     if len(items) != 3:
@@ -152,6 +153,36 @@ def duplicate_problems(d):
             for u in _urls(json.loads(f.read_text(encoding="utf-8")).get("sources") or []):
                 seen.setdefault(u, f"{prev} 저녁 게시")
     return [f"출처 '{u}' 는 {seen[u]}에 이미 썼어요 — 다른 기사·다른 소식으로" for u in sorted(mine) if u in seen]
+
+
+# 12/17·12/18 은 힉스필드 쉼 — 기사 사진만(운영자 12/17 '내일까지는 힉스필드 쓰지 마' → '기사 사진으로'). 12/19 부터 원래대로.
+ARTICLE_PAUSE = ("2026-12-17", "2026-12-18")
+ARTICLE_CREDIT = "기사 사진"
+
+
+def article_photo_problems(d):
+    """쉼 기간에 힉스필드 표지(cover.designed)나 '기사 사진' 출처 없는 사진이 있으면 막는다."""
+    if str(d.get("date", ""))[:10] not in ARTICLE_PAUSE:
+        return []
+    p = []
+    cov = d.get("cover") or {}
+    how = "read_article.py <기사 주소> --photo assets/photos/{날짜}-evening-N.jpg 로 받고 credit '사진 = ○○ 기사 사진'"
+    if cov.get("designed"):
+        p.append(f"cover.designed(힉스필드 표지)는 12/17·12/18 엔 쓰지 않아요 — 기사 사진으로 코드 표지({how})")
+    if ARTICLE_CREDIT not in str(cov.get("credit") or ""):
+        p.append(f"cover.credit 에 '{ARTICLE_CREDIT}'가 없어요 — 12/17·12/18 표지는 기사 사진만({how})")
+
+    def walk(o, path):
+        if isinstance(o, dict):
+            if path != "cover" and o.get("photo") and ARTICLE_CREDIT not in str(o.get("credit") or ""):
+                p.append(f"{path}.photo 에 '{ARTICLE_CREDIT}' credit 이 없어요 — 12/17·12/18 은 기사 사진만, 없으면 그 장 그림을 빼요")
+            for k, v in o.items():
+                walk(v, f"{path}.{k}" if path else k)
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                walk(v, f"{path}[{i}]")
+    walk(d, "")
+    return p
 
 
 def _check_lead(d):
@@ -351,7 +382,9 @@ def build_lead_html(d):
             return "", 150
         h = int(blk.get("photo_h") or 600)
         img = (ROOT / blk["photo"]).resolve().as_uri()
-        return (f'<div class="a" style="left:0;right:0;top:0;height:{h}px;background:url(\'{img}\') {esc(blk.get("focus") or "center")}/cover no-repeat;"></div>'
+        cr = (f'<div class="a" style="right:40px;top:{h - 52}px;font-size:18px;color:rgba(255,255,255,.7);z-index:5;">{esc(blk["credit"])}</div>'
+              if blk.get("credit") else "")
+        return (cr + f'<div class="a" style="left:0;right:0;top:0;height:{h}px;background:url(\'{img}\') {esc(blk.get("focus") or "center")}/cover no-repeat;"></div>'
                 f'<div class="a" style="left:0;right:0;top:0;height:{h + 2}px;background:linear-gradient(180deg,rgba(13,12,10,.72) 0%,rgba(13,12,10,0) 22%,rgba(13,12,10,0) 70%,{bg} 100%);"></div>'), h + 30
 
     def head(n, dark, blk):
