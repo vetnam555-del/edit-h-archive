@@ -74,6 +74,8 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
   (2026-11-18~ AI 영상은 주 1회 월요일 — 22:25 알림 메일도 온다). 이미 돌고 있는 실행이 있으면 기다린다(중복 실행 금지).
 - `instagram/{날짜}/reel_frames/` 에 r1~r4 JPEG 가 있나, 어제 `evening.yml` 이 성공했나, 어제 성과 스냅숏(`automation/metrics/daily/`)이 21:00 뒤에 모였나.
 - 평일이면 `python3 automation/compare_anjang.py` 의 '겹침 N/10' 과 '큰 소식 다룸 N/M' 을 붙여 **모두 정상이면 한 줄**로 보고.
+- **점수판**(2026-12-17~): `python3 automation/scoreboard.py update` — 세 줄(놓친 중요 ≤1/일 · 마케터 갈래 ≥7/10 · 발행 누락 0)과 단계(2주 연속 초록이면 안장 비교 월요일만)를 보고 첫머리에.
+  RUNBOOK 에 규칙을 직접 더하지 않는다 — `learnings.md` '시스템 개선 요청'에 한 줄(주간 루틴이 빨간 줄일 때만, 하나 더하면 하나 빼서 고친다).
 
 ### 2-3. 14:10 개선 (선택 — 사용량이 넉넉할 때만)
 - `automation/RUNBOOK_IMPROVE.md` 0~5단계 그대로. **하루 PR 하나**, 고치는 건 1~2건, `python3 automation/selftest.py` 가 '✓ 자동 점검 통과' 여야 PR.
@@ -119,7 +121,8 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
 
 | 파일 | 내용 |
 |---|---|
-| `automation/RUNBOOK.md` | 제작 절차(가장 자세한 규칙) |
+| `automation/RUNBOOK.md` | 제작 절차 — 맨 위 '★ 꼭 지킬 10개'가 먼저(2026-12-18 호~). 지난 형식·끝난 절차는 `RUNBOOK_ARCHIVE.md` |
+| `automation/metrics/scoreboard.csv` | 점수판 — 날마다 갈래 수·안장 놓친 중요·후보 20 안 수·발행 누락(`scoreboard.py status`) |
 | `automation/routines/` | Claude 루틴 지시 파일(제작·점검·개선·회고·주간)과 '매번 새 세션' 구조 |
 | `automation/RUNBOOK_REEL.md` | 07:45 AI 릴스·5가지 웹툰 절차 |
 | `automation/learnings.md` | 지금 원칙·가설·시스템 개선 요청·회고 기록 |

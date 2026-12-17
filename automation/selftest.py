@@ -449,8 +449,9 @@ def t_compare_anjang():
     expect(compare_anjang.lane_line("2026-11-08", {**sat, "rewind": True}) is None
            and compare_anjang.lane_line("2026-11-09", {**sat, "source_mode": "anjang"}) is None
            and compare_anjang.lane_line("2026-11-07", sat) is None, "예비 호·안장 호·규칙 전 날에도 안장 칸 안내 줄이 나온다")
-    rb = (ROOT / "automation" / "RUNBOOK.md").read_text(encoding="utf-8")
-    expect("'안장이 자주 고르는 소식' 체크리스트" in rb and "안장 칸 N/5" in rb, "RUNBOOK 1-4 에 '안장이 자주 고르는 소식' 체크리스트가 없다")
+    # 형식 2(메인 5가지) 규칙이라 2026-12-17 RUNBOOK 정리 때 RUNBOOK_ARCHIVE.md 로 옮겼다 — 두 문서 중 하나에 있으면 된다
+    rb = "".join((ROOT / "automation" / f).read_text(encoding="utf-8") for f in ("RUNBOOK.md", "RUNBOOK_ARCHIVE.md"))
+    expect("'안장이 자주 고르는 소식' 체크리스트" in rb and "안장 칸 N/5" in rb, "RUNBOOK(·기록)에 '안장이 자주 고르는 소식' 체크리스트가 없다")
     # 숫자·실적 말만 겹치면 다른 소식(2026-11-19~ — 회고가 눈으로 고친 잘못 맞춤 8건). 고유명사가 하나라도 겹치면 같은 소식.
     wrong = [("HD한국조선해양, 3분기 영업이익 1조4472억원…전년比 37%↑", "하이닉스 주당 2만원 배당 SK하이닉스 배당 3분기 영업이익 역대급"),
              ('헤이지니 "연봉 25% 인상" 해명에...전 직원 원천징수영수증 공개', "미국 기준금리 동결 25 인상 가능성"),
@@ -3458,6 +3459,55 @@ def t_pick_lane():
     return "생활 경제 H PICK 경고 · 마케팅·AI 통과 · 10가지 중 마케터 갈래 7개 이상"
 
 
+
+def t_rank_and_scoreboard():
+    """후보 순위표·점수판(2026-12-17 운영자 '세 가지 진행') — 같은 이야기 묶기, 마케터 소식이 위, 최근 호와 같은 이야기 빼기, 안장 놓친 곳 가르기, 멈춤 단계."""
+    import datetime as _dt
+    import rank_candidates as rc
+    import scoreboard as sb
+    now = _dt.datetime(2026, 12, 18, 7, 10, tzinfo=_dt.timezone(_dt.timedelta(hours=9)))
+    trends = {"feeds": [
+        {"source": "디지털투데이", "title": "카카오톡 친구목록 복원 1년, 광고 매출 성장", "url": "u1", "at": "2026-12-17T20:00:00+09:00"},
+        {"source": "블로터", "title": "카카오톡 친구목록 복원 1년…광고 매출은 늘었다", "url": "u2", "at": "2026-12-17T21:00:00+09:00"},
+        {"source": "전자신문", "title": "반도체 장비사 공장 증설 착수", "url": "u3", "at": "2026-12-17T21:00:00+09:00"},
+        {"source": "이코노믹리뷰", "title": "[인사] 아무개 상무 선임", "url": "u4", "at": "2026-12-17T21:00:00+09:00"},
+        {"source": "테크M", "title": "글로벌 협력 강화 라운드테이블 개최", "url": "u5", "at": "2026-12-17T21:00:00+09:00"},
+        {"source": "매드타임스", "title": "글로벌 협력 강화 위한 신규 캠페인 공개", "url": "u6", "at": "2026-12-17T21:00:00+09:00"}]}
+    groups = rc.cluster(rc.rows_from(trends, None))
+    expect(any(len(g) == 2 and {r["url"] for r in g} == {"u1", "u2"} for g in groups), f"같은 이야기(카톡 친구목록) 두 매체를 못 묶는다: {[[r['url'] for r in g] for g in groups]}")
+    expect(not any({"u5", "u6"} <= {r["url"] for r in g} for g in groups), "'글로벌·협력·강화' 같은 흔한 말만 겹친 다른 소식을 묶는다")
+    expect(not any(r["url"] == "u4" for g in groups for r in g), "[인사] 같은 잡음 제목이 후보에 남는다")
+    saved = rc.recent_titles
+    try:
+        rc.recent_titles = lambda day, days=7: []
+        top, allc, _ = rc.rank(trends, None, "2026-12-18", now)
+        expect(top[0]["title"].startswith("카카오톡 친구목록") and top[0]["outlets"] == 2, f"마케터 소식(두 매체)이 맨 위가 아니다: {[c['title'] for c in top[:3]]}")
+        expect([c["title"] for c in top].index("반도체 장비사 공장 증설 착수") > 0, "반도체·공장 소식이 마케터 소식보다 위다")
+        rc.recent_titles = lambda day, days=7: ["카카오톡 친구목록 복원 1년, 광고 매출 성장"]
+        top2, _, dropped = rc.rank(trends, None, "2026-12-18", now)
+        expect(dropped == 1 and not any("친구목록" in c["title"] for c in top2), "최근 7일 우리 호와 같은 이야기를 빼지 않는다")
+    finally:
+        rc.recent_titles = saved
+    where = dict(rc.where_anjang([{"headline": "소탐대실 막았다...카카오톡 친구목록 복원 1년 '광고 성장'"}, {"headline": "AI 앞세워 짝퉁과의 전쟁…54만건 단속"}],
+                                 top, rc.rows_from(trends, None)))
+    expect(list(where.values()) == ["상위", "없음"], f"안장 소식을 상위·없음으로 못 가른다: {where}")
+    # 점수판 — 7일 모두 초록 두 주면 '주 1회', 하나라도 빨강이면 '매일'
+    end = _dt.date(2026, 12, 31)
+    rows = {(end - _dt.timedelta(days=i)).isoformat(): {"date": (end - _dt.timedelta(days=i)).isoformat(), "issue": "정규", "lane": "8", "missed_lane": "0"} for i in range(14)}
+    expect(sb.stage(rows, end) == "주 1회", "2주 연속 초록인데 '주 1회'가 아니다")
+    rows[(end - _dt.timedelta(days=9)).isoformat()]["issue"] = "예비"
+    expect(sb.stage(rows, end) == "매일", "그 전 주에 예비 호가 있는데 '주 1회'다")
+    rows[(end - _dt.timedelta(days=9)).isoformat()]["issue"] = "정규"
+    for i in range(3):   # 주 평균 (8×4 + 2×3)/7 = 5.4
+        rows[(end - _dt.timedelta(days=i)).isoformat()]["lane"] = "2"
+    expect(sb.stage(rows, end) == "매일" and "✗ 마케터 갈래" in sb.status_lines(rows, end)[0], "갈래 평균 미달을 빨간 줄로 못 본다")
+    rb = (AUTOMATION / "RUNBOOK.md").read_text(encoding="utf-8")
+    ck = (AUTOMATION / "routines" / "check.md").read_text(encoding="utf-8")
+    expect("★ 꼭 지킬 10개" in rb and "rank_candidates.py --save" in rb and "규칙을 늘리지 않는 규칙" in rb, "RUNBOOK 맨 위 '꼭 지킬 10개'·순위표 단계가 없다")
+    expect("scoreboard.py update" in ck and "칸에 그 꼴을 한 줄 더한다" not in ck and "규칙으로 막을 수 있는 건 그 자리에서" not in ck,
+           "08:20 점검이 점수판을 안 돌리거나, 아직 RUNBOOK 에 규칙을 바로 더하라고 한다")
+    return "같은 이야기 묶기·마케터 소식 위·최근 호 빼기·안장 상위/없음 · 점수판 2주 초록=주 1회 · 점검은 규칙을 더하지 않음"
+
 def t_higgsfield_photo_rewind():
     """예비 호는 힉스필드 사진 검사에 막히지 않는다(12/16 사고), 정규 호는 그대로 막힌다."""
     import build_issue as b
@@ -5362,6 +5412,7 @@ def main():
     check("힉스필드 연동 계정 전체 한 달 1,500(11/22~, 11/27~ 계정 기준)", t_higgsfield_budget)
     check("예비 호는 힉스필드 사진 검사 예외(12/16 사고)", t_higgsfield_photo_rewind)
     check("H PICK·10가지 갈래 — 마케팅·광고·플랫폼·AI 먼저, 7/10 이상(12/18~)", t_pick_lane)
+    check("후보 순위표·점수판·규칙 늘리지 않기(12/17~)", t_rank_and_scoreboard)
     check("금요일 주간 특집 퀴즈형(11/27~)", t_weekly_quiz)
     check("오늘 호 바로 가기 latest.html(11/22~)", t_latest_page)
     check("캡션 오늘 호 전문은 프로필 링크(11/23~)", t_today_link)

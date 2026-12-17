@@ -34,6 +34,9 @@ python3 automation/selftest.py --quick      # 시작 전에 이미 깨진 게 �
 우선순위 순서:
 1. **어제·오늘 발행 흐름에서 실패한 것** — `automation/alerts/{어제,오늘}.json`, 지난 24시간 GitHub Actions 실패 실행
    (`gh api repos/vetnam555-del/edit-h-archive/actions/runs?status=failure&per_page=10`), `automation/sent/`·`ig_posted/` 빠짐.
+1-1. **점수판 빨간 줄(2026-12-17~, 운영자 '세 가지 진행')** — `python3 automation/scoreboard.py status` 에 ✗ 가 있으면 그 줄을 움직일 변경을 먼저
+   (놓친 중요 → `learnings.md` '안장 놓침' 줄의 고르기/순위/수집 중 많은 쪽, 마케터 갈래 → 후보 순위·갈래 검사, 발행 누락 → 발행 흐름).
+   **RUNBOOK 에 규칙 문장을 더하지 않는다** — 빌드가 막거나 도구가 대신 하는 변경만. RUNBOOK '★ 꼭 지킬 10개'와 문장은 일요일 주간 루틴만, 하나 더하면 하나 뺀다.
 2. **운영자 피드백 장부 `automation/owner_feedback.md`**(2026-11-23~, 운영자 '매일매일 개선해 줘') — 먼저 장부 아래 **'휴대폰 화면 점검'을 매일 한다**:
    어제·오늘 호 표지·H PICK 장·캡션 첫 줄·(릴스 날) 릴스 0.8초 썸네일을 가로 390px·검정 배경 위에서 보고 재미·가독성 10점을 표에 한 줄.
    그다음 장부 위에서부터 `열림` 줄의 '다음에 볼 것' 하나를 고친다(없으면 점검에서 가장 낮은 칸). 운영자가 되풀이한 불만이 발행 실패 다음으로 앞선다 —
