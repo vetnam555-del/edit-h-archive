@@ -3520,6 +3520,32 @@ def t_higgsfield_photo_rewind():
     expect(not b.higgsfield_photo_problem(art), "12/18 기사 사진은 통과")
     expect(b.higgsfield_photo_problem({**art, "date": "2026-12-19"}), "12/19부터는 다시 힉스필드만")
 
+def t_blank_band():
+    """카드 빈 띠 검사(12/17~, 12/12 회고 '저녁 카드 빈 곳'): 위 30% 빈 카드는 경고, 고르게 찬 카드·빈 띠 15% 는 통과."""
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        return
+    from edith.blank import blank_band_notes
+    with tempfile.TemporaryDirectory() as tmp:
+        def card(name, blank_top):
+            im = Image.new("RGB", (1080, 1350), (245, 240, 232))
+            dr = ImageDraw.Draw(im)
+            for y in range(int(1350 * blank_top), 1350, 40):   # 글줄 대신 짧은 검은 띠
+                dr.rectangle([80, y, 1000, y + 22], fill=(20, 20, 20))
+            p = Path(tmp) / name
+            im.save(p)
+            return p
+        bad, ok, edge = card("08_bad.jpg", 0.30), card("04_ok.jpg", 0.0), card("04_edge.jpg", 0.15)
+        notes = blank_band_notes([bad, ok, edge])
+        expect(len(notes) == 1 and notes[0].startswith("08_bad.jpg: 위쪽 3"), f"위 30% 빈 카드만 경고해야 한다: {notes}")
+    ev = ROOT / "instagram/2026-12-11-evening/ig/08_edit_h_2026-12-11-evening.jpg"
+    if ev.exists():
+        expect(blank_band_notes([ev]), "12/11 저녁 8장(위 31% 빈칸)을 경고해야 한다")
+    deep = ROOT / "instagram/2026-12-17/ig/04_edit_h_2026-12-17_deep.jpg"
+    if deep.exists():
+        expect(not blank_band_notes([deep]), "12/17 아침 심층 장(빈 띠 13%)은 통과해야 한다")
+
 def t_higgsfield_budget():
     """힉스필드 EDIT H 몫(2026-11-22 운영자 '친구랑 같이 써서 한 달 1500 만'): 한 달 경계(18일)·합계·넘으면 막음·장부 파일."""
     import importlib
@@ -5411,6 +5437,7 @@ def main():
     check("트렌드·업계지 소스(12/01~)", t_fetch_trends)
     check("힉스필드 연동 계정 전체 한 달 1,500(11/22~, 11/27~ 계정 기준)", t_higgsfield_budget)
     check("예비 호는 힉스필드 사진 검사 예외(12/16 사고)", t_higgsfield_photo_rewind)
+    check("카드 빈 띠 경고(12/17~) — 위 30% 빈 카드 경고 · 고른 카드 통과", t_blank_band)
     check("H PICK·10가지 갈래 — 마케팅·광고·플랫폼·AI 먼저, 7/10 이상(12/18~)", t_pick_lane)
     check("후보 순위표·점수판·규칙 늘리지 않기(12/17~)", t_rank_and_scoreboard)
     check("금요일 주간 특집 퀴즈형(11/27~)", t_weekly_quiz)

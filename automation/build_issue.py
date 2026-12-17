@@ -423,6 +423,10 @@ def main():
         print(f"  ↘ {c['file']}: 글자 {round((1 - c['k']) * 100)}% 자동 축소 — 가능하면 문장을 줄이세요")
     for n in small_text_notes(card_report, d["date"]):
         print(f"  ↘ {n}")
+    if files and not d.get("rewind"):   # 빈 띠 검사(12/17~ — 12/12 회고, edith/blank.py). 예비 호는 옛 양식이라 뺀다
+        from edith.blank import blank_band_notes
+        for n in blank_band_notes(sorted((INSTAGRAM_DIR / args.date / "ig").glob(f"*_edit_h_{args.date}_*.jpg"))):
+            print(f"  ↘ {n}")
     print_style(d)
     print_read_through(d)
     print_format3(d)

@@ -625,6 +625,9 @@ def main(argv=None):
         return 2
     over = [c for c in report.get("cards", []) if c.get("overflow")]
     print(f"✓ {out.relative_to(ROOT)} — 카드 {8 if d['kind'] == 'lead' else 3}장·캡션·첫 댓글·대체 텍스트" + (f" (넘침 경고 {len(over)}장 — 눈으로 확인)" if over else ""))
+    from edith.blank import blank_band_notes   # 빈 띠 검사(12/17~ — 12/12 회고 '저녁 카드 빈 곳 자동 검사')
+    for n in blank_band_notes(sorted((out / "ig").glob("*.jpg"))):
+        print(f"  ↘ {n}")
     return 0
 
 
