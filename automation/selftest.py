@@ -3519,6 +3519,14 @@ def t_higgsfield_photo_rewind():
     art = {**p18, "cards": {"cover": {"photo": "x.jpg", "credit": "사진 = 연합뉴스 기사 사진"}}}
     expect(not b.higgsfield_photo_problem(art), "12/18 기사 사진은 통과")
     expect(b.higgsfield_photo_problem({**art, "date": "2026-12-19"}), "12/19부터는 다시 힉스필드만")
+    ai = {**art, "date": "2026-12-19"}
+    ai["cards"] = {**ai["cards"], "cover": {**ai["cards"]["cover"], "credit": "이미지 = AI 생성(어사이드)"}}
+    ai["card_issues"] = [{**c, "credit": "이미지 = AI 생성(어사이드)"} for c in ai.get("card_issues") or []]
+    if "issues" in ai["cards"]:
+        ai["cards"]["issues"] = [{**c, "credit": "이미지 = AI 생성(어사이드)"} for c in ai["cards"]["issues"]]
+    expect(not b.higgsfield_photo_problem(ai), "12/19~ 어사이드 AI 생성 장면은 통과")
+    expect(not b.higgsfield_photo_problem({**art, "date": "2026-12-19", "photo_fallback": "AI 이미지 한도"}), "AI 도구가 막힌 날 이유를 적으면 기사 사진 통과")
+    expect(b.higgsfield_photo_problem({**p18, "date": "2026-12-19", "photo_fallback": "AI 이미지 한도"}), "대체 날에도 목록·실사 사진은 막힌다")
 
 def t_blank_band():
     """카드 빈 띠 검사(12/17~, 12/12 회고 '저녁 카드 빈 곳'): 위 30% 빈 카드는 경고, 고르게 찬 카드·빈 띠 15% 는 통과."""

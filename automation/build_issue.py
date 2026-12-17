@@ -275,6 +275,10 @@ HF_CREDIT = "Higgsfield"
 # (`read_article.py <주소> --photo`, 출처 '사진 = ○○ 기사 사진')만 쓴다 — 사진 목록 자동 고르기·기본 사진은 그대로 막는다. 12/19 호부터 다시 힉스필드.
 HF_PAUSE = ("2026-12-17", "2026-12-18")
 ARTICLE_CREDIT = "기사 사진"
+# 2026-12-18~ 운영 주체가 어사이드(자비스)로 바뀜(운영자 12/18 '클로드코드는 중지하고 너가 매일 8시에 발행'). 어사이드 환경엔 힉스필드 도구가 없어
+# AI 장면은 어사이드 이미지 생성으로도 만든다 — 출처 줄 '이미지 = AI 생성(○○)' 이면 힉스필드와 같이 통과. 실사·목록 자동 사진은 그대로 막는다.
+AI_CREDIT = "AI 생성"
+# AI 이미지 도구가 모두 막힌 날(한도·로그인)은 예비 호로 넘기지 않고, 운영자가 12/17 승인한 '기사 사진'으로 낸다 — 원고 `photo_fallback` 에 이유 한 줄이 있을 때만.
 
 
 def higgsfield_photo_problem(d):
@@ -282,7 +286,12 @@ def higgsfield_photo_problem(d):
     # 예비 호(rewind)는 지난 호 사진을 다시 쓰므로 검사하지 않는다 — 12/16 예비 호가 이 검사(exit 6)에 막혀 발행·발송이 모두 빠졌다.
     if d.get("rewind") or str(d.get("date")) < HF_PHOTOS_FROM or str(d.get("date")) == "2026-12-17":   # 12/17 호는 힉스필드로 이미 나갔다(다시 빌드해도 막지 않게)
         return []
-    need, what = (ARTICLE_CREDIT, "기사 사진") if str(d.get("date")) in HF_PAUSE else (HF_CREDIT, "힉스필드 사진")
+    if str(d.get("date")) in HF_PAUSE:
+        needs, what = (ARTICLE_CREDIT,), "기사 사진"
+    elif str(d.get("photo_fallback") or "").strip():
+        needs, what = (HF_CREDIT, AI_CREDIT, ARTICLE_CREDIT), "AI 장면·기사 사진"
+    else:
+        needs, what = (HF_CREDIT, AI_CREDIT), "AI 장면"
     cards = d.get("cards") or {}
     slots = [("표지", cards.get("cover") or {})]
     slots += [(f"소식 {c.get('no', i + 1):02d}" if isinstance(c.get("no", i + 1), int) else f"소식 {i + 1}", c)
@@ -293,7 +302,7 @@ def higgsfield_photo_problem(d):
             bad.append(f"{name}: 사진 없음")
         elif c.get("photo_auto"):
             bad.append(f"{name}: 사진 목록에서 자동으로 고름({c['photo']})")
-        elif need not in str(c.get("credit") or ""):
+        elif not any(n in str(c.get("credit") or "") for n in needs):
             bad.append(f"{name}: {what} 아님({c['photo']} · {c.get('credit') or '출처 없음'})")
     return bad
 
@@ -307,10 +316,10 @@ def stop_if_not_higgsfield(d):
                 print(f"    {b}")
             print("  → 카드마다 `python3 automation/read_article.py <그 소식 기사 주소> --photo assets/photos/{날짜}-0N.jpg` 로 받아 photo·credit 을 넣고 다시 빌드하세요. 힉스필드는 쓰지 않습니다.")
             sys.exit(6)
-        print("✗ 카드 사진은 모두 힉스필드 AI 장면이어야 합니다(2026-12-13~, 운영자 12/12). 기본·실사 사진으로 발행하지 않고 멈춥니다:")
+        print("✗ 카드 사진은 모두 AI 장면(출처 '이미지 = AI 생성(…)')이어야 합니다(2026-12-13~, 운영자 12/12). 기본·목록 사진으로 발행하지 않고 멈춥니다:")
         for b in bad:
             print(f"    {b}")
-        print("  → RUNBOOK '사진 5장'대로 힉스필드로 다시 만드세요. 힉스필드가 안 되면(잔액·오류) 발행하지 말고 운영자에게 알리세요.")
+        print("  → RUNBOOK '사진 5장'대로 AI 장면으로 다시 만드세요. AI 도구가 모두 막혔으면 기사 사진(read_article.py --photo)으로 바꾸고 원고에 photo_fallback 이유 한 줄을 넣으세요.")
         sys.exit(6)
 
 
