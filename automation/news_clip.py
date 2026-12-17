@@ -19,12 +19,14 @@ spec.json:
 자막 html 의 줄은 직접 <br> 로 나누고, 붙어야 할 말은 &nbsp; 로 묶는다(RUNBOOK_NEWS_CLIP).
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-FONT = "file:///root/.cache/edit-h-fonts/PretendardVariable.woff2"
+# GitHub Actions(news-clip.yml)에서는 EDITH_CLIP_FONT 로 받은 글꼴 경로를 준다(12/18~ 릴스 빌드를 Actions 로 옮김).
+FONT = "file://" + os.environ.get("EDITH_CLIP_FONT", "/root/.cache/edit-h-fonts/PretendardVariable.woff2")
 BG = "#0D0C0A"
 ACC = "#FF5233"
 # 배치(영상 기준 1080×1920): zoom → (제목 top, 출처 y, 영상 y, 자막 y)
