@@ -1,0 +1,151 @@
+# EDIT H 뉴스 클립 릴스 — 받아쓰기·만들기를 GitHub Actions 에서 (2026-12-18~, 운영자 '너 알아서 해줘' · '릴스도 잘 부탁할게').
+# 어사이드(운영자 Mac)에는 ffmpeg·Playwright 가 없어 영상 작업만 여기서 한다. 게시는 그대로 post-instagram.yml(only=news).
+#   mode=transcribe : src 의 ss~ss+du 구간을 받아 instagram/{key}/transcript.json(낱말 시각, 원본 기준 초) + frames.jpg(2초 간격) 커밋
+#   mode=build      : instagram/{key}/spec.json 으로 news_clip.py → news_reel.mp4 + phone_preview.png 커밋, check_reel 이 ✗ 면 실패로 끝남
+# 쓸 수 있는 영상은 RUNBOOK_NEWS_CLIP '쓸 수 있는 영상'(미국 정부·국회 영상회의록 등)뿐이다.
+name: EDIT H news clip
+
+on:
+  workflow_dispatch:
+    inputs:
+      key:
+        description: "릴스 키 YYYY-MM-DD-newsN"
+        required: true
+      mode:
+        type: choice
+        options: [transcribe, build]
+        default: transcribe
+      src:
+        description: "transcribe: 원본 mp4·m3u8 주소(국회는 m.webcast.go.kr/vod/... 스트림 기본 주소)"
+        required: false
+      ss:
+        description: "transcribe: 시작 초"
+        required: false
+        default: "0"
+      du:
+        description: "transcribe: 길이 초(최대 600)"
+        required: false
+        default: "180"
+      lang:
+        description: "transcribe: 말 언어(ko·en)"
+        required: false
+        default: "ko"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news-clip
+  cancel-in-progress: false
+
+jobs:
+  clip:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check key
+        env:
+          KEY: ${{ inputs.key }}
+        run: |
+          echo "$KEY" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}-news[0-9]+$' || { echo "키 꼴이 아닙니다: $KEY"; exit 1; }
+      - name: Install ffmpeg
+        run: command -v ffmpeg > /dev/null || { sudo apt-get update -q > /dev/null && sudo apt-get install -y -q ffmpeg > /dev/null; }
+      - uses: actions/setup-node@v4
+        if: inputs.mode == 'build'
+        with:
+          node-version: "20"
+      - name: Install Playwright·글꼴 (build)
+        if: inputs.mode == 'build'
+        run: |
+          npm install --no-save --no-package-lock playwright > /dev/null
+          npx playwright install --with-deps chromium > /dev/null
+          pip install -q numpy
+          mkdir -p "$RUNNER_TEMP/fonts"
+          curl -sSfL -o "$RUNNER_TEMP/fonts/PretendardVariable.woff2" \
+            https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/woff2/PretendardVariable.woff2
+      - name: Transcribe
+        if: inputs.mode == 'transcribe'
+        env:
+          KEY: ${{ inputs.key }}
+          SRC: ${{ inputs.src }}
+          SS: ${{ inputs.ss }}
+          DU: ${{ inputs.du }}
+          LANG_IN: ${{ inputs.lang }}
+        run: |
+          set -e
+          pip install -q faster-whisper
+          out="instagram/$KEY"; mkdir -p "$out"; w="$RUNNER_TEMP/w"; mkdir -p "$w"
+          python3 - <<'PY'
+          import os, sys
+          ss, du = float(os.environ["SS"]), float(os.environ["DU"])
+          if not os.environ["SRC"].startswith(("https://", "http://")) or du <= 0 or du > 600 or ss < 0:
+              sys.exit("src 는 http(s) 주소, du 는 0~600초")
+          PY
+          case "$SRC" in
+            *webcast.go.kr*) python3 automation/fetch_assembly_hls.py "${SRC%/playlist.m3u8}" "$SS" "$DU" "$w/win.mp4" ;;  # 국회: ffmpeg 직접은 빈 파일(RUNBOOK_NEWS_CLIP)
+            *) ffmpeg -loglevel error -y -ss "$SS" -i "$SRC" -t "$DU" -c copy "$w/win.mp4" || \
+                 ffmpeg -loglevel error -y -ss "$SS" -i "$SRC" -t "$DU" -c:v libx264 -preset veryfast -c:a aac "$w/win.mp4" ;;
+          esac
+          ffmpeg -loglevel error -y -i "$w/win.mp4" -vn -ac 1 -ar 16000 "$w/a.wav"
+          ffmpeg -loglevel error -y -i "$w/win.mp4" -vf "fps=1/2,scale=320:-1,drawtext=text='%{pts\:hms}':x=6:y=6:fontsize=18:fontcolor=yellow:box=1:boxcolor=black,tile=6x8" -frames:v 1 "$out/frames.jpg" || true
+          python3 - <<'PY'
+          import json, os
+          from faster_whisper import WhisperModel
+          ss = float(os.environ["SS"]); key = os.environ["KEY"]
+          m = WhisperModel("small", device="cpu", compute_type="int8")
+          segs, info = m.transcribe(os.environ["RUNNER_TEMP"] + "/w/a.wav", language=os.environ.get("LANG_IN") or None, word_timestamps=True, vad_filter=False)
+          rows = []
+          for s in segs:
+              rows.append({"a": round(ss + s.start, 2), "z": round(ss + s.end, 2), "text": s.text.strip(),
+                           "words": [[round(ss + x.start, 2), round(ss + x.end, 2), x.word] for x in (s.words or [])]})
+          meta = {"src": os.environ["SRC"], "ss": ss, "du": float(os.environ["DU"]), "lang": info.language,
+                  "note": "시각은 원본 영상 기준 초. 자막 원문은 이 받아쓰기를 다시 듣고 확인한 말만(RUNBOOK_NEWS_CLIP)."}
+          open(f"instagram/{key}/transcript.json", "w", encoding="utf-8").write(json.dumps({"meta": meta, "segments": rows}, ensure_ascii=False, indent=1))
+          print(len(rows), "segments")
+          PY
+      - name: Build
+        if: inputs.mode == 'build'
+        env:
+          KEY: ${{ inputs.key }}
+        run: |
+          set -e
+          test -f "instagram/$KEY/spec.json" || { echo "instagram/$KEY/spec.json 이 없습니다"; exit 1; }
+          export EDITH_CLIP_FONT="$RUNNER_TEMP/fonts/PretendardVariable.woff2" NODE_PATH="$GITHUB_WORKSPACE/node_modules"
+          # 국회 스트림(m.webcast.go.kr)은 ffmpeg 로 바로 못 읽어 쓸 구간만 미리 받고, 구간 시각을 받은 파일 기준으로 옮긴 사본 spec 으로 만든다
+          python3 - <<'PY'
+          import json, os, subprocess
+          key = os.environ["KEY"]; tmp = os.environ["RUNNER_TEMP"]
+          spec = json.load(open(f"instagram/{key}/spec.json", encoding="utf-8"))
+          src = spec["src"]
+          if "webcast.go.kr" in src:
+              lo = max(0.0, min(float(g["ss"]) for g in spec["segs"]) - 6)
+              hi = max(float(g["ss"]) + float(g["du"]) for g in spec["segs"]) + 11
+              subprocess.run(["python3", "automation/fetch_assembly_hls.py", src.removesuffix("/playlist.m3u8"), str(lo), str(hi - lo), f"{tmp}/src.mp4"], check=True)
+              spec["src"] = f"{tmp}/src.mp4"
+              for g in spec["segs"]:
+                  g["ss"] = round(float(g["ss"]) - lo, 3)
+          json.dump(spec, open(f"{tmp}/spec.json", "w", encoding="utf-8"), ensure_ascii=False)
+          PY
+          set +e
+          python3 automation/news_clip.py "$RUNNER_TEMP/spec.json" "instagram/$KEY" | tee "$RUNNER_TEMP/build.log"
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+      - name: Commit
+        env:
+          KEY: ${{ inputs.key }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "instagram/$KEY" || true
+          git diff --cached --quiet && { echo "바뀐 파일 없음"; exit 0; }
+          git commit -m "News clip $MODE ($KEY)"
+          for i in 1 2 3 4; do git push origin HEAD:main && break; git pull --rebase origin main; sleep $((i*4)); done
+      - name: Result
+        if: inputs.mode == 'build'
+        run: |
+          echo "news_clip/check_reel 종료 코드: ${code:-?}"
+          [ "${code:-1}" = "0" ] || { echo "✗ 검수 통과 못 함 — 올리지 않는다"; exit 1; }
