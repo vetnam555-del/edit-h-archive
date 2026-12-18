@@ -3527,6 +3527,14 @@ def t_higgsfield_photo_rewind():
     expect(not b.higgsfield_photo_problem(ai), "12/19~ 어사이드 AI 생성 장면은 통과")
     expect(not b.higgsfield_photo_problem({**art, "date": "2026-12-19", "photo_fallback": "AI 이미지 한도"}), "AI 도구가 막힌 날 이유를 적으면 기사 사진 통과")
     expect(b.higgsfield_photo_problem({**p18, "date": "2026-12-19", "photo_fallback": "AI 이미지 한도"}), "대체 날에도 목록·실사 사진은 막힌다")
+    # 12/18 운영자 '사진 해상도 낮고' — 대체 날 무료 사진(Unsplash) 통과, 1080×1440 을 1.1배 넘게 늘려야 하는 작은 사진은 12/19~ 막힘
+    st = {**art, "date": "2026-12-19", "photo_fallback": "AI 이미지 한도", "cards": {"cover": {"photo": "x.jpg", "credit": "사진 = Unsplash · 작가"}}}
+    expect(not b.higgsfield_photo_problem(st), "대체 날 Unsplash 무료 사진은 통과")
+    small = ROOT / "assets/photos/2026-12-18-02.jpg"   # 600×400 기사 썸네일
+    if small.exists():
+        sm = {**st, "cards": {"cover": {"photo": "assets/photos/2026-12-18-02.jpg", "credit": "사진 = 서울경제 기사 사진"}}}
+        expect(any("흐려짐" in x for x in b.higgsfield_photo_problem(sm)), "12/19~ 600×400 사진은 막힌다")
+        expect(not b.higgsfield_photo_problem({**sm, "date": "2026-12-18"}), "12/18 호(이미 나감)는 해상도로 막지 않는다")
 
 def t_blank_band():
     """카드 빈 띠 검사(12/17~, 12/12 회고 '저녁 카드 빈 곳'): 위 30% 빈 카드는 경고, 고르게 찬 카드·빈 띠 15% 는 통과."""

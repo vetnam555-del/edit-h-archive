@@ -278,7 +278,25 @@ ARTICLE_CREDIT = "기사 사진"
 # 2026-12-18~ 운영 주체가 어사이드(자비스)로 바뀜(운영자 12/18 '클로드코드는 중지하고 너가 매일 8시에 발행'). 어사이드 환경엔 힉스필드 도구가 없어
 # AI 장면은 어사이드 이미지 생성으로도 만든다 — 출처 줄 '이미지 = AI 생성(○○)' 이면 힉스필드와 같이 통과. 실사·목록 자동 사진은 그대로 막는다.
 AI_CREDIT = "AI 생성"
+# 12/18 운영자 '사진 퀄리티가 해상도 낮고' — AI 도구가 막힌 날 기사 썸네일(600×400 등)을 1080×1440 카드에 2배 넘게 늘려 흐려졌다.
+# 그런 날은 무료 사진(Unsplash·Pexels 라이선스, 고해상도)도 쓸 수 있게 하고, 1.1배 넘게 늘려야 하는 사진은 12/19 호~ 막는다.
+STOCK_CREDITS = ("Unsplash", "Pexels")
+PHOTO_RES_FROM = "2026-12-19"
 # AI 이미지 도구가 모두 막힌 날(한도·로그인)은 예비 호로 넘기지 않고, 운영자가 12/17 승인한 '기사 사진'으로 낸다 — 원고 `photo_fallback` 에 이유 한 줄이 있을 때만.
+
+
+def _photo_too_small(photo, date):
+    """카드(1080×1440 가득)에 1.1배 넘게 늘려야 하는 사진이면 이유 한 줄. PIL 이 없거나 파일을 못 읽으면 막지 않는다."""
+    if not photo or str(date) < PHOTO_RES_FROM:
+        return ""
+    try:
+        from PIL import Image
+        with Image.open(ROOT / photo) as im:
+            w, h = im.size
+    except Exception:
+        return ""
+    k = max(1080 / w, 1440 / h)
+    return f"사진이 작아 흐려짐({photo} {w}×{h} — {k:.1f}배로 늘려야 함, 1.1배까지)" if k > 1.1 else ""
 
 
 def higgsfield_photo_problem(d):
@@ -289,7 +307,7 @@ def higgsfield_photo_problem(d):
     if str(d.get("date")) in HF_PAUSE:
         needs, what = (ARTICLE_CREDIT,), "기사 사진"
     elif str(d.get("photo_fallback") or "").strip():
-        needs, what = (HF_CREDIT, AI_CREDIT, ARTICLE_CREDIT), "AI 장면·기사 사진"
+        needs, what = (HF_CREDIT, AI_CREDIT, ARTICLE_CREDIT, *STOCK_CREDITS), "AI 장면·무료 사진·기사 사진"
     else:
         needs, what = (HF_CREDIT, AI_CREDIT), "AI 장면"
     cards = d.get("cards") or {}
@@ -298,6 +316,9 @@ def higgsfield_photo_problem(d):
               for i, c in enumerate(d.get("card_issues") or cards.get("issues") or [])]
     bad = []
     for name, c in slots:
+        small = _photo_too_small(c.get("photo"), d.get("date"))
+        if small:
+            bad.append(f"{name}: {small}")
         if not c.get("photo"):
             bad.append(f"{name}: 사진 없음")
         elif c.get("photo_auto"):
@@ -316,10 +337,10 @@ def stop_if_not_higgsfield(d):
                 print(f"    {b}")
             print("  → 카드마다 `python3 automation/read_article.py <그 소식 기사 주소> --photo assets/photos/{날짜}-0N.jpg` 로 받아 photo·credit 을 넣고 다시 빌드하세요. 힉스필드는 쓰지 않습니다.")
             sys.exit(6)
-        print("✗ 카드 사진은 모두 AI 장면(출처 '이미지 = AI 생성(…)')이어야 합니다(2026-12-13~, 운영자 12/12). 기본·목록 사진으로 발행하지 않고 멈춥니다:")
+        print("✗ 카드 사진은 모두 AI 장면(출처 '이미지 = AI 생성(…)')이고 1080×1440 을 채울 만큼 커야 합니다(2026-12-13~ 운영자 12/12, 해상도 12/18). 멈춥니다:")
         for b in bad:
             print(f"    {b}")
-        print("  → RUNBOOK '사진 5장'대로 AI 장면으로 다시 만드세요. AI 도구가 모두 막혔으면 기사 사진(read_article.py --photo)으로 바꾸고 원고에 photo_fallback 이유 한 줄을 넣으세요.")
+        print("  → RUNBOOK '사진 5장'대로 AI 장면으로 다시 만드세요. AI 도구가 모두 막혔으면 원고에 photo_fallback 이유 한 줄을 넣고 큰 무료 사진(Unsplash·Pexels, 출처 '사진 = Unsplash · 작가명')이나 큰 기사 사진으로 바꾸세요.")
         sys.exit(6)
 
 
