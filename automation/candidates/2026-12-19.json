@@ -1,0 +1,384 @@
+{
+ "date": "2026-12-19",
+ "made_at": "2026-12-19T07:07+09:00",
+ "top": [
+  {
+   "score": 10.5,
+   "tier": "플랫폼",
+   "title": "마이크론 \"내년 HBM 완판…일부 2030년 이후까지 계약 연장\"[컨콜]",
+   "outlets": 4,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "블로터",
+    "아이뉴스24",
+    "전자신문",
+    "테크M"
+   ],
+   "urls": [
+    "https://www.inews24.com/view/2039180",
+    "https://www.etnews.com/20261218000066",
+    "https://www.inews24.com/view/2038817"
+   ],
+   "titles": [
+    "메모리 3사, 내년 HBM 벌써 '완판'⋯반도체 초호황 예고",
+    "마이크론, 분기 매출 636억달러 '역대 최대'…내년 HBM 완판",
+    "마이크론 \"내년 HBM 완판…일부 2030년 이후까지 계약 연장\"[컨콜]",
+    "마이크론, 뉴욕에 美 첫 HBM 패키징 공장 짓는다…33조원 투입"
+   ]
+  },
+  {
+   "score": 10.0,
+   "tier": "플랫폼",
+   "title": "네이버 D2SF, 크리스틴컴퍼니에 세 번째 투자…신발 제조 데이터로 피지컬 AI 팩토리 구축",
+   "outlets": 3,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "벤처스퀘어",
+    "블로터",
+    "아이뉴스24"
+   ],
+   "urls": [
+    "https://www.venturesquare.net/1138474/",
+    "https://www.inews24.com/view/2039119",
+    "https://www.bloter.net/news/articleView.html?idxno=681746"
+   ],
+   "titles": [
+    "네이버 D2SF, 크리스틴컴퍼니에 세 번째 투자…신발 제조 데이터로 피지컬 AI 팩토리 구축",
+    "네이버, 신발 제조 AI 인프라 스타트업 '크리스틴컴퍼니'에 후속 투자",
+    "[네이버 AI 팩토리] 18조 지급보증, 실제 부담은"
+   ]
+  },
+  {
+   "score": 10.0,
+   "tier": "플랫폼",
+   "title": "박채근 피클 대표 \"AI비서 안쓰면 생산성 10배 격차…'독파모' 도입 검토\"",
+   "outlets": 2,
+   "big": 14,
+   "save": true,
+   "sources": [
+    "아이뉴스24",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.inews24.com/view/2039173",
+    "https://n.news.naver.com/mnews/article/014/0005621454"
+   ],
+   "titles": [
+    "피클 대표 \"1년 내 AI 에이전트 활용 여부로 생산성 10배 격차\"",
+    "박채근 피클 대표 \"AI비서 안쓰면 생산성 10배 격차…'독파모' 도입 검토\""
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "AI",
+   "title": "모두의 AI, '통화 끊김, 파일 붙여넣기, 패스앱' 오류 개선… 누적 다운로드 120만",
+   "outlets": 3,
+   "big": 28,
+   "save": false,
+   "sources": [
+    "아이뉴스24",
+    "전자신문",
+    "한국일보"
+   ],
+   "urls": [
+    "https://www.etnews.com/20261218000455",
+    "https://www.inews24.com/view/2039130",
+    "https://n.news.naver.com/mnews/article/469/0000972323"
+   ],
+   "titles": [
+    "모두의 AI, 일평균 활성 이용자 63만명…120만 다운로드",
+    "'모두의 AI' 출시 사흘간 일평균 접속자 203만명...활성 이용자 63만",
+    "모두의 AI, '통화 끊김, 파일 붙여넣기, 패스앱' 오류 개선… 누적 다운로드 120만"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "플랫폼",
+   "title": "사이버네틱스 ‘타이트사주’, 인스타그램·당근 제쳤다…구글플레이 인기 무료 소셜 앱 1위",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "벤처스퀘어",
+    "아이뉴스24"
+   ],
+   "urls": [
+    "https://www.venturesquare.net/1138461/",
+    "https://www.inews24.com/view/2039007"
+   ],
+   "titles": [
+    "사이버네틱스 ‘타이트사주’, 인스타그램·당근 제쳤다…구글플레이 인기 무료 소셜 앱 1위",
+    "AI 사주앱 타이트사주, 구글플레이 무료 소셜 앱 1위"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "카톡으로 주고받은 선물, 하루 평균 약 53만건⋯'나에게 선물' 27.7% 증가",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "더피알",
+    "아이뉴스24"
+   ],
+   "urls": [
+    "https://www.the-pr.co.kr/news/articleView.html?idxno=63821",
+    "https://www.inews24.com/view/2038938"
+   ],
+   "titles": [
+    "'나에게 선물'이 키운 카톡 선물하기…뷰티 넘어 '경험'까지 산다",
+    "카톡으로 주고받은 선물, 하루 평균 약 53만건⋯'나에게 선물' 27.7% 증가"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "2027년 설 선물대전 막 올랐다...이마트·롯데마트, 42일간 사전예약 맞불",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "테크M"
+   ],
+   "urls": [
+    "https://www.techm.kr/news/articleView.html?idxno=158501"
+   ],
+   "titles": [
+    "2027년 설 선물대전 막 올랐다...이마트·롯데마트, 42일간 사전예약 맞불"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "[영수증 데이터, 마케팅 기회를 발견하다] 카카오값이 4배 뛰는 동안, 오히려 더 많은 사람이 초콜릿을 샀다",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "모비인사이드"
+   ],
+   "urls": [
+    "https://www.mobiinside.co.kr/2026/12/18/chocolate-gifting-season-purchase-insights/"
+   ],
+   "titles": [
+    "[영수증 데이터, 마케팅 기회를 발견하다] 카카오값이 4배 뛰는 동안, 오히려 더 많은 사람이 초콜릿을 샀다"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "크래프톤 ‘인조이’, DLC ‘스타를 향해’ 무료 제공…본편 20% 할인",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "아이뉴스24",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261218165152",
+    "https://www.inews24.com/view/2038899"
+   ],
+   "titles": [
+    "크래프톤 ‘인조이’, DLC ‘스타를 향해’ 무료 제공…본편 20% 할인",
+    "크래프톤 '인조이', 내년 1월 5일까지 스팀서 20% 할인"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "레브잇 ‘키링’, 소비자의 탐색 시간을 줄인다…출시 한 달 만에 가입자 10만명 돌파",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "벤처스퀘어"
+   ],
+   "urls": [
+    "https://www.venturesquare.net/1138422/"
+   ],
+   "titles": [
+    "레브잇 ‘키링’, 소비자의 탐색 시간을 줄인다…출시 한 달 만에 가입자 10만명 돌파"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "네이버 하이엔드, 연말 명품 할인 행사…최대 80%↓",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261217215908"
+   ],
+   "titles": [
+    "네이버 하이엔드, 연말 명품 할인 행사…최대 80%↓"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "올해 네이버 '지방선거·월드컵' 검색 급증⋯'남아공과 3차전' 다음 달군 10분",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "아이뉴스24"
+   ],
+   "urls": [
+    "https://www.inews24.com/view/2039055"
+   ],
+   "titles": [
+    "올해 네이버 '지방선거·월드컵' 검색 급증⋯'남아공과 3차전' 다음 달군 10분"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "출시하자마자 양대 앱마켓 상위권…네이버 '버드', AI 에이전트 시장서 존재감",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "테크M"
+   ],
+   "urls": [
+    "https://www.techm.kr/news/articleView.html?idxno=158493"
+   ],
+   "titles": [
+    "출시하자마자 양대 앱마켓 상위권…네이버 '버드', AI 에이전트 시장서 존재감"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "\"AI 쇼핑 시대, 유통기업 경쟁력은 덩치 아닌 실행 속도\" [인터뷰]",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "한국경제 라이프"
+   ],
+   "urls": [
+    "https://www.hankyung.com/article/202612189388i"
+   ],
+   "titles": [
+    "\"AI 쇼핑 시대, 유통기업 경쟁력은 덩치 아닌 실행 속도\" [인터뷰]"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "[AI기본법 Ver.2] 딥페이크 생성부터 유통까지 '식별마크' 단다",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "블로터"
+   ],
+   "urls": [
+    "https://www.bloter.net/news/articleView.html?idxno=681759"
+   ],
+   "titles": [
+    "[AI기본법 Ver.2] 딥페이크 생성부터 유통까지 '식별마크' 단다"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "[행동주의 표적 소비재]① 신세계에 '삼성생명 팔아 70% 돌려줘라'",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "블로터"
+   ],
+   "urls": [
+    "https://www.bloter.net/news/articleView.html?idxno=681810"
+   ],
+   "titles": [
+    "[행동주의 표적 소비재]① 신세계에 '삼성생명 팔아 70% 돌려줘라'"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "두끼, 햄뿡이 협업 2차 굿즈 ‘행운이 찰싹 붙는 햄뿡이 히퍼’ 출시",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "식품외식경제"
+   ],
+   "urls": [
+    "http://www.foodbank.co.kr/news/articleView.html?idxno=68955"
+   ],
+   "titles": [
+    "두끼, 햄뿡이 협업 2차 굿즈 ‘행운이 찰싹 붙는 햄뿡이 히퍼’ 출시"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "스마트폰 화면 안 보여도 뚫렸다?… AI, 손가락 움직임만으로 비밀번호 추측",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "전자신문"
+   ],
+   "urls": [
+    "https://www.etnews.com/20261218000413"
+   ],
+   "titles": [
+    "스마트폰 화면 안 보여도 뚫렸다?… AI, 손가락 움직임만으로 비밀번호 추측"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "씨엔티테크, 제이슨뮤직랩에 투자…AI 음악 생성 넘어 상업용 음원 유통 시장으로",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "벤처스퀘어"
+   ],
+   "urls": [
+    "https://www.venturesquare.net/1138500/"
+   ],
+   "titles": [
+    "씨엔티테크, 제이슨뮤직랩에 투자…AI 음악 생성 넘어 상업용 음원 유통 시장으로"
+   ]
+  },
+  {
+   "score": 6.5,
+   "tier": "AI",
+   "title": "딥엑스, CES 2027서 피지컬 AI의 상용화 해법 찾는다…AWS·에릭슨·가와사키·리퀴드 AI 한자리에",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "벤처스퀘어",
+    "아이뉴스24",
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.venturesquare.net/1138562/",
+    "https://www.inews24.com/view/2039149",
+    "https://www.econovill.com/news/articleView.html?idxno=761503"
+   ],
+   "titles": [
+    "딥엑스, CES 2027서 피지컬 AI의 상용화 해법 찾는다…AWS·에릭슨·가와사키·리퀴드 AI 한자리에",
+    "딥엑스, 2년 연속 CES 공식 무대…AWS·에릭슨과 피지컬 AI 토론회",
+    "딥엑스, ‘CES 2027’서 피지컬 AI 패널 토론 주도 나선다"
+   ]
+  }
+ ]
+}
