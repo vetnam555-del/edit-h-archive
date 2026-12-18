@@ -87,13 +87,6 @@
      "a": 5.95,
      "z": 7.0
     }
-   ],
-   "cards": [
-    {
-     "html": "<span class=a>5~6%</span><br>미국 증시 속 엔비디아<br>러트닉 장관 답변",
-     "a": 0.6,
-     "z": 3.4
-    }
    ]
   },
   {
@@ -121,6 +114,13 @@
      "a": 0,
      "z": 3.3,
      "credit": "영상: Pexels · ArtHouse Studio"
+    }
+   ],
+   "cards": [
+    {
+     "html": "<span class=a>5~6%</span><br>미국 증시 속 엔비디아<br>러트닉 장관 답변",
+     "a": 0.2,
+     "z": 3.2
     }
    ]
   }
