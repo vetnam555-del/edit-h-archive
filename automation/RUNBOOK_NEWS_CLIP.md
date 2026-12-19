@@ -65,7 +65,7 @@
 - **만들기**: `spec.json`(tag·title1·title2·source·music·cuts·subs·end) → `python3.13 automation/window_reel.py spec.json OUT`.
   cuts 와 subs 의 sec 합이 같아야 한다.
 - **검수**: 자막마다 가운데 프레임을 한 장씩 뽑아 넘침·잘림·오타를 본다(`reviews/{날짜}-news{n}-subs-sheet.png`). 휴대폰 미리보기도 본다.
-- **격자 표지**: `instagram/{key}/reel_cover.jpg` — 꽉 찬 장면 + 왼쪽 아래 노란 딱지 + 흰 굵은 두 줄(`hook_reel.overlay_html`).
+- **격자 표지**: `instagram/{key}/reel_cover.jpg` — 꽉 찬 장면 + 왼쪽 아래 노란 딱지 + 흰 굵은 두 줄(`hook_reel.overlay_html`). 12/20~ 표지 장면·글자 자리는 `automation/COVER.md` 2·5절(사람 주인공, 제목은 세로 270~1250px·오른쪽 10% 비움 — 위 14%·아래 35%·오른쪽 10% 는 인스타 UI 가 덮는다).
   있으면 `post_news` 가 cover_url 로 쓰고, 실패하면 1초 프레임으로 돌아간다.
 
 ## 트렌드·마케팅 릴스 — 그래픽 창 (12/09~)
