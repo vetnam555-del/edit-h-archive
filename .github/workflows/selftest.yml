@@ -52,3 +52,9 @@ jobs:
           path: preview/
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: 미리보기 로그로(임시)
+        if: always()
+        run: |
+          [ -f preview/deep_after.png ] || exit 0
+          echo PREVIEW_B64_BEGIN; base64 -w 2000 preview/deep_after.png; echo PREVIEW_B64_END
