@@ -89,8 +89,25 @@ def t_ig_plan():
     expect(ig_plan.plan("schedule", ig_plan.WEEKLY_CRON, before)["kind"] == "weekly", "금요일 주간 특집")
     if start:
         expect(ig_plan.plan("schedule", "0 23 * * *", after)["only"] == "carousel", "저녁 게시 날 아침엔 캐러셀만")
-        p = ig_plan.plan("schedule", ig_plan.EVENING_CRONS[0], after)
-        expect(p["only"] == "reel" and p["at"], "저녁 게시 날 저녁엔 릴스만")
+        p = ig_plan.plan("schedule", ig_plan.EVENING_CRONS[0], after, work=["릴스"])
+        expect(p["only"] == "reel" and p["at"] and p["skip"] == "false", "저녁 게시 날 저녁엔 릴스만")
+        # 2026-12-19~ 저녁 예약은 올릴 게 없으면 19:30 까지 기다리지 않는다(대기 줄을 붙잡아 18:30 저녁 게시 dispatch 가 취소됨 — 12/11)
+        expect(ig_plan.plan("schedule", ig_plan.EVENING_CRONS[0], after, work=[])["skip"] == "true", "올릴 게 없는 저녁 예약은 기다리지 않음")
+        expect(ig_plan.plan("workflow_dispatch", "", after, work=[])["skip"] == "false", "수동 실행(저녁 사슬)은 그대로")
+        import post_instagram as pi
+        tmp = Path(tempfile.mkdtemp())   # 게시 기록이 없을 때 · 호 폴더는 임시로(지난 호 이미지는 14일 뒤 정리된다)
+        saved = pi.LOG_DIR, pi.INSTAGRAM_DIR
+        pi.LOG_DIR, pi.INSTAGRAM_DIR = tmp / "log", tmp / "ig"
+        for d in ("2026-12-07", "2026-12-19", "2026-12-14"):
+            (tmp / "ig" / d / "ig").mkdir(parents=True)
+        try:
+            expect(ig_plan.evening_work("2026-12-07") == ["카드 스토리"], "월요일(영상 날) 영상 없음 → 저녁이 카드 스토리를 대신 올림")
+            expect(ig_plan.evening_work("2026-12-19") == [], "토요일 — 아침에 다 올림, 저녁 할 일 없음")
+            expect(ig_plan.evening_work("2026-12-14") == [], "예비 호 날 — 저녁 할 일 없음")
+            expect(ig_plan.evening_work("2099-01-01") == [], "호가 없는 날")
+        finally:
+            pi.LOG_DIR, pi.INSTAGRAM_DIR = saved
+            shutil.rmtree(tmp, ignore_errors=True)
         expect(ig_plan.plan("workflow_dispatch", "", after)["only"] == "", "수동 실행은 입력값을 따른다")
     return f"저녁 게시 시작 {start or '없음'}"
 
