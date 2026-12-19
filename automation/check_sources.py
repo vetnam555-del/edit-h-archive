@@ -37,7 +37,7 @@ def cached(url, cache=None):
         return None
 
 
-GOV_HOSTS = ("korea.kr", "fsc.go.kr", "moel.go.kr", "fss.or.kr", "mofe.go.kr")   # 보도자료는 fetch_releases 가 본문 칸을 안다
+GOV_HOSTS = ("korea.kr", "fsc.go.kr", "moel.go.kr", "fss.or.kr", "mofe.go.kr", "bok.or.kr")   # 보도자료는 fetch_releases 가 본문 칸을 안다
 MIN_NUMBERS = 3   # 본문에서 숫자를 이만큼도 못 찾으면 '못 읽음' — 11/02 정책브리핑은 본문이 문서 보기 창에만 있어 저작권 안내문만 읽혔다
 
 
