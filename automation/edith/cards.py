@@ -24,7 +24,7 @@ import base64
 import mimetypes
 import re
 
-from .common import ROOT, card_height, dive_on, esc as _esc, load_config, parse_date, send_time_ko, send_time_on
+from .common import PHOTO_TONE_FROM, ROOT, card_height, dive_on, esc as _esc, load_config, parse_date, photo_tone_filter, send_time_ko, send_time_on
 
 W, H = 1080, 1350
 TEXT, SUB, MUTED = "#282F38", "#555558", "#939393"
@@ -1549,6 +1549,13 @@ def _cover_target(d, cov):
             f'<span style="color:{ACC};">●</span> {esc(t)}</div>')
 
 
+def _v5_cover_shade(d):
+    """표지 그늘 — PHOTO_TONE_FROM 호부터 사진 가운데는 걷고 위(머리말)·아래(띠 제목) 글씨 뒤에만(시안 2026-12-04-photo-tone)."""
+    if str(d.get("date", ""))[:10] < PHOTO_TONE_FROM:
+        return "linear-gradient(180deg,rgba(13,12,10,.55) 0%,rgba(13,12,10,.15) 28%,rgba(13,12,10,.3) 52%,rgba(13,12,10,.88) 100%)"
+    return "linear-gradient(180deg,rgba(13,12,10,.5) 0%,rgba(13,12,10,0) 18%,rgba(13,12,10,0) 46%,rgba(13,12,10,.55) 66%,rgba(13,12,10,.9) 100%)"
+
+
 def v5_cover(d):
     """01 표지 D-1 — 사진 가득(제 색) + 위·아래 그늘 + 가운데 'EDIT H.'·날짜 + 가운데 두 줄 띠 제목 + 한 줄 설명."""
     cov = d["cards"]["cover"]
@@ -1569,8 +1576,8 @@ def v5_cover(d):
         bars.append(f'<span class="bar" style="background:{bg};color:{fg};font-size:{fs(size)};">{txt}</span>')
     head = f"{d['series']['label']} · 오늘의 10가지" if d.get("series") else f"{date.month}월 {date.day}일 {WEEKDAY_FULL.get(d['weekday'], d['weekday'])} · 오늘의 10가지"
     return f"""<section class="card v5" style="background:{INK};">
-{_v5_photo(cov["photo"], cov.get("focus"))}
-<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(13,12,10,.55) 0%,rgba(13,12,10,.15) 28%,rgba(13,12,10,.3) 52%,rgba(13,12,10,.88) 100%);"></div>
+{_v5_photo(cov["photo"], cov.get("focus"), photo_tone_filter(cov["photo"], d["date"]))}
+<div class="a" style="inset:0;background:{_v5_cover_shade(d)};"></div>
 <div class="a" style="left:0;right:0;top:56px;text-align:center;font-weight:900;font-size:40px;color:#FFFFFF;z-index:3;">EDIT H<span style="color:{ACC};">.</span></div>
 <div class="a" style="left:0;right:0;top:112px;text-align:center;font-weight:700;font-size:28px;color:rgba(255,255,255,.88);z-index:3;">{esc(head)}</div>
 <div class="body" style="justify-content:flex-end;align-items:center;text-align:center;padding:0 60px 170px;z-index:2;">
