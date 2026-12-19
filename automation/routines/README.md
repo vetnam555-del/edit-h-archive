@@ -62,6 +62,14 @@
 - **RUNBOOK 에 규칙을 직접 더하지 않는다**(2026-12-17~, 운영자 '세 가지 진행' — 날마다 한 줄씩 더한 규칙이 4만 8천 자가 돼 다 지키지 못했다).
   아쉬운 점·놓친 것은 `automation/learnings.md` '시스템 개선 요청'에 한 줄. RUNBOOK '★ 꼭 지킬 10개'는 일요일 주간 루틴만, 점수판(`scoreboard.py status`) 빨간 줄일 때, 하나 더하면 하나 빼서 고친다.
 
+## Claude API 크레딧으로 돌리기 (2026-12-19~, 운영자 'EDIT H 자동화에 써줘')
+
+- `.github/workflows/claude-api.yml` 이 같은 지시 파일을 GitHub Actions 에서 Claude API 키(Secret `ANTHROPIC_API_KEY`)로 돌린다.
+  지시 파일 앞에 `automation/api_prompts/preamble.md`(이 러너에서 다른 점)를 붙인다. 지금은 회고·점검만, 손으로 부를 때만 돈다.
+- 쓴 토큰·비용은 `automation/api_usage/{YYYY-MM}.jsonl` 에 남는다. `python3 automation/api_usage.py status` 로 합계·남은 크레딧을 본다.
+  남은 크레딧이 한 번 돌리기에 모자라면 워크플로가 실행을 건너뛴다(크레딧 액수는 `config.json` 의 `api_budget_usd`, 없으면 200).
+- 예약으로 바꿀 때는 같은 작업의 클로드 예약을 **같은 날 함께** 끈다(두 쪽이 다 돌면 회고·점검이 두 번 된다).
+
 ## 고칠 때
 
 - 루틴이 하는 일을 바꾸려면 **지시 파일을 고친다**(PR). 예약 지시문은 '어느 파일을 읽어라'만 담고 있어 건드릴 일이 거의 없다.
