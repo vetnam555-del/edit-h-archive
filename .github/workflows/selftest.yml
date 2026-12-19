@@ -32,7 +32,7 @@ jobs:
 
       - name: Install numpy·ffmpeg (릴스 검수 check_reel — 12/10~)
         run: |
-          pip install -q numpy
+          pip install -q numpy pillow   # pillow: 카드 사진 해상도 검사(build_issue._photo_too_small, 12/19~) 시험
           command -v ffmpeg > /dev/null || { sudo apt-get update -q > /dev/null && sudo apt-get install -y -q ffmpeg > /dev/null; }
 
       - name: Selftest
