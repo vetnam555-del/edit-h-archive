@@ -5301,6 +5301,71 @@ def t_format3_render():
     return " · ".join(out)
 
 
+PLAIN_SAMPLE_DAY = "2026-12-19"   # 운영자가 'AI스럽다'고 한 No.176 — 같은 원고를 12/20 날짜로 그려 새 하단과 비교
+
+
+def _plain_sample():
+    from edith import content
+    raw = json.loads((CONTENT_DIR / f"{PLAIN_SAMPLE_DAY}.json").read_text(encoding="utf-8"))
+    d = content.prepare(raw, PLAIN_SAMPLE_DAY)
+    d["send_time_kst"] = "08:00"
+    return d
+
+
+def t_deep_plain():
+    """12/20 호~ 심층 장 하단(운영자 12/19 'AI스러운 디자인'): '앞으로' 상자·세로줄 없음, 숫자 하나, 요점 줄표 없음, 같은 말 요점 경고. 지난 호는 그대로."""
+    from edith import cards, content
+    d = _plain_sample()
+    old = cards.v5_deep(d)
+    expect("border-left:6px" in old and "repeat(3,1fr)" in old and "상위권 —" in old, "12/19 호(지난 호) 심층 장이 바뀌었다")
+    d["date"] = cards.DEEP_PLAIN_FROM
+    new = cards.v5_deep(d)
+    expect("border-left" not in new and "background:rgba(255,255,255,.08)" not in new, "새 심층 장에 '앞으로' 상자·세로줄이 남았다")
+    expect("repeat(3,1fr)" not in new and "border-top:3px" not in new, "새 심층 장에 숫자 세 칸·위 가는 선이 남았다")
+    expect("—" not in new.split("앞으로")[0], "새 심층 장 요점에 긴 줄표가 남았다")
+    expect(">앞으로</span>" in new and "경험형 상품" in new, "새 심층 장에 '앞으로' 한 문장이 없다")
+    hero = cards._v5_hero(d["card_issues"][0])[0]
+    lead = cards.deep_lead_number(d)
+    expect(lead and cards._num_key(lead["value"]) != cards._num_key(hero) and esc_in(lead["value"], new),
+           f"숫자 하나가 H PICK 장 숫자({hero})를 되풀이하거나 없다: {lead}")
+    expect(sum(n["value"] in new for n in d["big_issue"]["numbers"]) == 1, "새 심층 장에 숫자가 하나가 아니다")
+    expect("교환권과 명품" in new and "남에겐 교환권" in new, "줄표 뒤 본문이 사라졌다")
+    note = content.deep_repeat_note(d)
+    expect(len(note) == 1 and "요점 1·2" in note[0], f"12/19 호 01·02 같은 말을 경고하지 않았다: {note}")
+    expect(content.deep_repeat_note(dict(d, date=PLAIN_SAMPLE_DAY)) == [], "지난 호에도 같은 말 경고를 낸다")
+    dd = dict(d, cards=dict(d["cards"], deep=dict(d["cards"]["deep"], points=["오른 이유 — 반도체 기대", "떨어진 이유 — 매출 정체 보도", "숙제 — 실적이 받쳐 줄지"])))
+    expect(content.deep_repeat_note(dd) == [], "다른 말 요점인데 같은 말이라고 경고했다")
+    d2 = dict(d, cards=dict(d["cards"], deep=dict(d["cards"]["deep"], chart={"title": "시험", "points": [{"label": "가", "value": 3}, {"label": "나", "value": 1}, {"label": "다", "value": 2}], "source": "시험"})))
+    expect("0부터 그린 막대" in cards.v5_deep(d2), "그래프가 있는 날 그래프가 빠졌다")
+    return f"앞으로 한 문장 · 숫자 하나({lead['value']}) · 줄표 없음 · 같은 말 경고 · 지난 호 그대로"
+
+
+def esc_in(value, html_):
+    import html as _h
+    return _h.escape(str(value)) in html_
+
+
+def t_deep_plain_render():
+    """12/20 호~ 새 심층 장을 실제로 렌더링 — 넘침 없음. EDITH_PREVIEW_DIR 이 있으면 그 PNG 를 남긴다(PR 미리보기)."""
+    from edith import cards
+    from edith.fonts import font_css
+    d = _plain_sample()
+    d["date"] = cards.DEEP_PLAIN_FROM
+    page, files = cards.build(d, font_css())
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "c.html").write_text(page, encoding="utf-8")
+        proc = subprocess.run(["node", str(AUTOMATION / "render_cards.cjs"), str(Path(tmp) / "c.html"), tmp, *files], capture_output=True, text=True)
+        expect(proc.returncode == 0, f"렌더링 실패: {proc.stderr[-300:]}")
+        rep = json.loads(proc.stdout.strip().splitlines()[-1])["cards"]
+        deep = next(c for c in rep if c["file"].endswith("_deep.png"))
+        expect(not deep["overflow"], "새 심층 장이 넘친다")
+        if os.environ.get("EDITH_PREVIEW_DIR"):
+            out = Path(os.environ["EDITH_PREVIEW_DIR"])
+            out.mkdir(parents=True, exist_ok=True)
+            shutil.copy(Path(tmp) / deep["file"], out / "deep_after.png")
+    return f"심층 장 배율 {deep['k']}"
+
+
 def t_wait_public_size():
     """게시 직전 공개 영상이 옛 버전이면 기다린다(12/11 — 다시 편집해 머지한 직후 게시해 인스타가 옛 편집본을 가져감)."""
     import post_instagram, urllib.request
@@ -5462,8 +5527,10 @@ def main():
     check("형식 3 원고 — 10가지·출처 2곳·결론 한 문장·할 일·질문 소제목(12/03~)", t_format3)
     check("형식 3 메일·캡션·카드 v5·스토리(12/03~)", t_format3_outputs)
     check("형식 3 날짜 예비 호 빌드(12/03~)", t_format3_rewind)
+    check("심층 장 하단 — 상자·숫자 세 칸·줄표 걷어냄(12/20~)", t_deep_plain)
     if not args.quick:
         check("형식 3 카드 v5 9장·스토리 렌더링(넘침 없음)", t_format3_render)
+        check("새 심층 장 렌더링(12/20~, 넘침 없음)", t_deep_plain_render)
         check("딥다이브 카드 글자 한도 렌더링(넘침 없음)", t_dive_render)
         check("웹툰 두 컷 장 글자 한도 렌더링(넘침 없음·넘침 잡음)", t_webtoon_render)
         rebuild(daily_issues(args.issues), args.strict)

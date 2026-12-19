@@ -834,6 +834,27 @@ def deep_dropped_note(data):
     return [f"심층 장 요점 {i + 1} '{plain(str(pts[i]))[:30]}' 이 바로 아래 '앞으로' 줄과 겹쳐 카드에서 빠져요 — {why}'앞으로'에 없는 말로 바꾸세요"]
 
 
+def _stems(text):
+    return {t[:2] for t in re.findall(r"[가-힣A-Za-z0-9]{2,}", plain(str(text)))}
+
+
+def deep_repeat_note(data):
+    """12/20 호~ 심층 장 요점 두 개가 같은 말을 되풀이하면 알린다(운영자 12/19 No.176 4/9 — 01 '남에겐 교환권, 나에겐 명품'과
+    02 '남에겐 실용, 나에겐 사치 — 교환권과 명품 뷰티'가 사실상 같은 말이라 한 줄이 빈다). 낱말 앞 두 글자가 3개 이상·절반 이상 겹치면 같은 말로 본다."""
+    from .cards import DEEP_PLAIN_FROM
+    if str(data.get("date", ""))[:10] < DEEP_PLAIN_FROM:
+        return []
+    pts = [p for p in (((data.get("cards") or {}).get("deep") or {}).get("points") or []) if str(p).strip()]
+    out = []
+    for i in range(len(pts)):
+        for j in range(i + 1, len(pts)):
+            a, b = _stems(pts[i]), _stems(pts[j])
+            hit = len(a & b)
+            if hit >= 3 and hit >= 0.5 * min(len(a), len(b) or 1):
+                out.append(f"심층 장 요점 {i + 1}·{j + 1} 이 같은 말을 되풀이해요('{plain(str(pts[j]))[:24]}') — 하나는 왜·누가·그래서 중 다른 말로 바꾸세요")
+    return out
+
+
 def format3_notes(data):
     """형식 3 빌드 경고(막지 않음) — 고르는 기준 표(SPEC 2-2)·할 일 개수·막연한 할 일. 6단계 보고에 한 줄씩."""
     if not data.get("format3"):
@@ -847,7 +868,8 @@ def format3_notes(data):
         elif len(tg) > COVER_TARGET_MAX:
             out.append(f"표지 타겟 한 줄 '{tg}' {len(tg)}자 — {COVER_TARGET_MAX}자 안으로")
     out += deep_dropped_note(data)
-    bt = plain(str((data.get("big_issue") or {}).get("title") or ""))
+    out += deep_repeat_note(data)
+    bt =plain(str((data.get("big_issue") or {}).get("title") or ""))
     if len(bt) > PICK_TITLE_MAX:   # 12/02 첫 호 49자 — 메일 H PICK 제목이 휴대폰에서 3줄로 늘어졌다
         out.append(f"H PICK 제목(big_issue.title)이 {len(bt)}자 — 메일 휴대폰 화면에서 3줄이 돼요. {PICK_TITLE_MAX}자 안(두 줄)으로 줄이세요: '{bt[:40]}…'")
     out += pick_lane_note(data)

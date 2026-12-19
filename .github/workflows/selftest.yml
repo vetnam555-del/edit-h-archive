@@ -32,14 +32,24 @@ jobs:
 
       - name: Install numpy·ffmpeg (릴스 검수 check_reel — 12/10~)
         run: |
-          pip install -q numpy
+          pip install -q numpy pillow   # pillow: 카드 사진 해상도 검사(build_issue._photo_too_small, 12/19~) 시험
           command -v ffmpeg > /dev/null || { sudo apt-get update -q > /dev/null && sudo apt-get install -y -q ffmpeg > /dev/null; }
 
       - name: Selftest
         run: |
           set +e
-          python3 automation/selftest.py > selftest.log 2>&1
+          EDITH_PREVIEW_DIR=preview python3 automation/selftest.py > selftest.log 2>&1
           code=$?
           cat selftest.log
           { echo '```'; cat selftest.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit $code
+
+      - name: 카드 미리보기 올리기(바뀐 템플릿 확인용)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: card-preview
+          path: preview/
+          if-no-files-found: ignore
+          retention-days: 7
+
