@@ -38,8 +38,17 @@ jobs:
       - name: Selftest
         run: |
           set +e
-          python3 automation/selftest.py > selftest.log 2>&1
+          EDITH_PREVIEW_DIR=preview python3 automation/selftest.py > selftest.log 2>&1
           code=$?
           cat selftest.log
           { echo '```'; cat selftest.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit $code
+
+      - name: 카드 미리보기 올리기(바뀐 템플릿 확인용)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: card-preview
+          path: preview/
+          if-no-files-found: ignore
+          retention-days: 7

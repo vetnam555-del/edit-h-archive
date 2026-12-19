@@ -1669,6 +1669,37 @@ def v5_chart(ch):
             f'<div style="margin-top:10px;font-weight:600;font-size:22px;color:rgba(255,255,255,.45);">0부터 그린 막대 · 자료 {(plain(ch.get("source") or ""))}</div>')
 
 
+DEEP_PLAIN_FROM = "2026-12-20"   # 운영자 12/19 No.176 4/9 '하단에 AI스러운 디자인' → 다음 호부터: '앞으로' 상자·세로줄 없이 한 문장,
+                                 # 숫자 3칸 대신 가장 센 숫자 하나만 크게, 요점의 긴 줄표(—) 없이 두 줄. 지난 호는 그대로(기록)
+_DASH = re.compile(r"\s*[—–]\s*")
+
+
+def _deep_plain(d):
+    return str(d.get("date", ""))[:10] >= DEEP_PLAIN_FROM
+
+
+def _deep_point_html(p):
+    """12/20 호~ 요점 'A — B' 를 줄표 없이 — A 는 위에 작은 회색 한 줄, B 는 아래 본문. 줄표가 없으면 그대로 한 줄."""
+    parts = [x.strip() for x in _DASH.split(plain(str(p)), maxsplit=1) if x.strip()]
+    if len(parts) < 2:
+        return f'<span style="font-weight:700;font-size:{fs(40)};line-height:1.42;color:#FFFFFF;">{plain(str(p))}</span>'
+    return (f'<span style="display:block;"><span style="display:block;font-weight:700;font-size:{fs(28)};line-height:1.3;color:rgba(255,255,255,.6);">{parts[0]}</span>'
+            f'<span style="display:block;margin-top:6px;font-weight:700;font-size:{fs(40)};line-height:1.42;color:#FFFFFF;">{parts[1]}</span></span>')
+
+
+def _num_key(v):
+    return re.sub(r"[\s,]", "", str(v or ""))
+
+
+def deep_lead_number(d):
+    """12/20 호~ 심층 장의 숫자 하나 — 바로 앞 H PICK 장(3장)에 크게 나온 숫자는 건너뛰고 첫 번째. 없으면 None."""
+    nums = [n for n in (d.get("big_issue") or {}).get("numbers") or [] if str(n.get("value") or "").strip()]
+    if not nums:
+        return None
+    shown = _num_key(_v5_hero(d["card_issues"][0])[0]) if d.get("card_issues") else ""
+    return next((n for n in nums if _num_key(n["value"]) != shown), nums[0])
+
+
 DEEP_NEXT_FROM = "2026-12-05"   # 12/04 14:10 화면 점검 — 12/03·04 심층 장 아래 약 30% 빈칸(장부 #5) → '앞으로' 한 줄
 
 
@@ -1687,6 +1718,9 @@ def _v5_next(d):
     nxt = _v5_next_text(d)
     if not nxt:
         return ""
+    if _deep_plain(d):   # 12/20 호~ 상자·세로줄 없이 한 문장(운영자 12/19 'AI스러운 디자인')
+        return (f'<div class="bal" style="margin-top:{fs(56)};font-weight:700;font-size:{fs(34)};line-height:1.5;color:rgba(255,255,255,.88);">'
+                f'<span style="font-weight:900;color:{ACC};">앞으로</span> {nxt}</div>')
     return (f'<div style="margin-top:{fs(56)};background:rgba(255,255,255,.08);border-left:6px solid {ACC};padding:{fs(22)} {fs(26)};">'
             f'<div style="font-weight:800;font-size:{fs(28)};color:{ACC};">앞으로</div>'
             f'<div class="bal" style="margin-top:8px;font-weight:700;font-size:{fs(32)};line-height:1.45;color:#FFFFFF;">{nxt}</div></div>')
@@ -1720,15 +1754,22 @@ def deep_points_without_next(d, points):
 def v5_deep(d):
     """04 심층 — 검정 바탕: 꼬리표 + 강조 제목 + 요점(번호) + 그래프(있으면) 또는 숫자 상자 + 출처."""
     deep, big = d["cards"]["deep"], d["big_issue"]
+    plain_ = _deep_plain(d)
     nxt_html = "" if deep.get("chart") else _v5_next(d)
     points = deep_points_without_next(d, list(deep["points"])) if nxt_html else deep["points"]
     pts = "".join(
         f'<div style="display:flex;gap:22px;align-items:baseline;padding:{fs(26)} 0;border-bottom:1px solid rgba(255,255,255,.14);">'
         f'<span style="flex:none;font-weight:900;font-size:{fs(40)};color:{ACC};font-variant-numeric:tabular-nums;">{i:02d}</span>'
-        f'<span style="font-weight:700;font-size:{fs(40)};line-height:1.42;color:#FFFFFF;">{(plain(p))}</span></div>'
+        + (_deep_point_html(p) if plain_ else f'<span style="font-weight:700;font-size:{fs(40)};line-height:1.42;color:#FFFFFF;">{(plain(p))}</span>')
+        + '</div>'
         for i, p in enumerate(points, 1))
+    lead = deep_lead_number(d) if plain_ and not deep.get("chart") else None
     if deep.get("chart"):
         lower = v5_chart(deep["chart"])
+    elif lead:   # 12/20 호~ 가장 센 숫자 하나만 크게(위 가는 선·세 칸 없이)
+        lower = (f'<div style="display:flex;align-items:flex-end;gap:28px;">'
+                 f'<div style="flex:none;font-weight:900;font-size:{fs(_fit(lead["value"], 150, 560, 80))};color:{ACC};letter-spacing:-0.05em;line-height:.9;white-space:nowrap;">{esc(lead["value"])}</div>'
+                 f'<div class="bal" style="font-weight:700;font-size:{fs(32)};line-height:1.35;color:rgba(255,255,255,.85);">{plain(lead["label"])}</div></div>')
     else:
         nums = big.get("numbers") or []
         # 세 칸 숫자를 같은 크기로(12/02 첫 호 — '1000P' 만 커서 들쭉날쭉) — 가장 긴 값에 맞춘다
