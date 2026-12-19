@@ -778,6 +778,8 @@ TAKEAWAY_DAY_MAX = 3                        # '할 일'(takeaway)은 하루 3개
 HEADS_RANGE, HEAD_MAX = (1, 2), 20             # 02~05 메일 질문 소제목(items[].heads) — 12/01 오후 운영자 '이름표 짜치지 않아?'
 CARD_POINTS, CARD_POINT_MAX = (2, 3), 40      # 카드 D-2 요점(cards.issues[].points, 선택 — 없으면 body 를 나눈다)
 COVER_TARGET_MAX = 18                       # 표지 타겟 한 줄(cards.cover.target, 12/04~) — 넘으면 경고
+COVER_LOOK_FROM = "2026-12-20"             # 표지 주인공 기록(cards.cover.look, automation/COVER.md 4절 — 운영자 12/19 '썸네일 후킹, 근거 있게')
+COVER_LOOK_SUBJECTS = ("사람", "손", "물건", "장소")
 PICK_TITLE_MAX = 34                         # 메일 H PICK 제목(big_issue.title) — 넘으면 경고(휴대폰 3줄, 12/02 첫 호 점검)
 TODAY_TITLE_MAX = 24                        # 카드 '오늘의 10가지' 목록 한 줄(short) — 넘으면 short 를 쓰게 막는다
 CARD_INSIGHT_MAX = 90                       # 카드 '왜 중요해?' 한 줄(없으면 그 소식 insight)
@@ -855,6 +857,21 @@ def deep_repeat_note(data):
     return out
 
 
+def cover_look_note(data):
+    """표지 주인공 기록(12/20 호~, COVER.md 4절) — 성과표가 표지 주인공별 도달을 비교한다. 막지 않는다."""
+    if str(data.get("date", ""))[:10] < COVER_LOOK_FROM or data.get("rewind"):
+        return []
+    look = ((data.get("cards") or {}).get("cover") or {}).get("look")
+    if not isinstance(look, dict):
+        return ["표지 기록(cards.cover.look)이 없어요 — {\"subject\": \"사람|손|물건|장소\", \"scene\": \"표지 장면 한 줄\"}(COVER.md 4절)"]
+    out = []
+    if look.get("subject") not in COVER_LOOK_SUBJECTS:
+        out.append(f"표지 기록 subject '{look.get('subject')}' — {'·'.join(COVER_LOOK_SUBJECTS)} 중 하나로(COVER.md 4절)")
+    if not plain(str(look.get("scene") or "")).strip():
+        out.append("표지 기록 scene 이 비었어요 — '누가 · 무엇을 하며 · 어떤 표정 · 무엇과 · 이상한 점' 한 줄(COVER.md 1절)")
+    return out
+
+
 def format3_notes(data):
     """형식 3 빌드 경고(막지 않음) — 고르는 기준 표(SPEC 2-2)·할 일 개수·막연한 할 일. 6단계 보고에 한 줄씩."""
     if not data.get("format3"):
@@ -867,6 +884,7 @@ def format3_notes(data):
             out.append("표지 타겟 한 줄(cards.cover.target)이 없어요 — '누가 겪는 일인지 + 고민·상황'(예 '주담대 있는 직장인이라면')을 제목 위에(RUNBOOK '표지 3대장')")
         elif len(tg) > COVER_TARGET_MAX:
             out.append(f"표지 타겟 한 줄 '{tg}' {len(tg)}자 — {COVER_TARGET_MAX}자 안으로")
+    out += cover_look_note(data)
     out += deep_dropped_note(data)
     out += deep_repeat_note(data)
     bt =plain(str((data.get("big_issue") or {}).get("title") or ""))
