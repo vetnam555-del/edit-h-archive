@@ -3578,8 +3578,8 @@ def t_higgsfield_budget():
             {"date": "2026-12-18", "credits": 50}]
     real_extra = hb.cap_extra
     # 2026-12-04 운영자 '50 크레딧만 더 써' → 12/07 '추가로 100 더'(잔액 1,022.58 에서 100 — 606.42) — 그 달만 더하는 한도(cap_extra). 기본 규칙은 더한 몫 없이 본다
-    expect(real_extra(D(2026, 11, 18)) == 688.27 and real_extra(D(2026, 12, 18)) == 0,
-           "이번 달(11/18~)만 +688.27(12/08 '25 더'·12/10 '6 더'·'5 더'), 다음 달(12/18~)은 다시 1500 이어야 한다(config.higgsfield.cap_extra)")
+    expect(real_extra(D(2026, 11, 18)) == 688.27 and real_extra(D(2026, 12, 18)) == -100 and real_extra(D(2027, 1, 18)) == 0,
+           "11/18~ 달만 +688.27, 12/18~ 달은 -100(한도 1,400, 운영자 12/19 '지난달 초과했으니 1400 개만'), 2027-01-18~ 은 다시 1500 이어야 한다(config.higgsfield.cap_extra)")
     hb.cap_extra = lambda start: 0.0
     try:
         ok, s = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
