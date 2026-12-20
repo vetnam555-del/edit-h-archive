@@ -3,6 +3,7 @@ date,weekday,type,planned,key,posted_at,likes,comments,saved,shares,reach,profil
 2026-12-14,월,reel,reel,2026-12-14-evening,,,,,,,,
 2026-12-15,화,list,list,2026-12-15-evening,,,,,,,,
 2026-12-16,수,comment,comment,2026-12-16-evening,,,,,,,,
-2026-12-17,목,list,reel,2026-12-17-evening,18:37,0,0,0,0,11,0,0
+2026-12-17,목,list,reel,2026-12-17-evening,18:37,0,0,0,0,12,0,0
 2026-12-18,금,weekly,weekly,2026-12-18-recap,,,,,,,,
-2026-12-19,토,list,list,2026-12-19-evening,18:34,0,0,0,0,9,1,0
+2026-12-19,토,list,list,2026-12-19-evening,18:34,1,0,0,1,13,1,0
+2026-12-20,일,comment,comment,2026-12-20-evening,,,,,,,,
