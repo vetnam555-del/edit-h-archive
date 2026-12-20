@@ -246,6 +246,14 @@ def main():
         notice(f"{date} 호가 아직 없습니다 — 발송하지 않습니다(휴일이거나 루틴이 늦어지는 중). 호가 올라오면 push 트리거가 발송합니다.")
         return 0
 
+    # 2026-12-20~ 예비 호(지난 호 다시 보기, "rewind": true)는 구독자에게 보내지 않는다(운영자 '그럴때는 그냥 보내지마' — config.reserve_issue).
+    # 정규 호가 없는 날의 안전장치 — 시험 발송(--test-to)은 그대로 된다
+    cpath = ROOT / "content" / f"{date}.json"
+    is_rewind = cpath.exists() and bool(json.loads(cpath.read_text(encoding="utf-8")).get("rewind"))
+    if is_rewind and not cfg.get("reserve_issue", True) and not args.test_to:
+        notice(f"{date} 호는 예비 호(지난 호 다시 보기)라 구독자에게 보내지 않습니다 — config.reserve_issue=false(2026-12-20~)")
+        return 0
+
     marker = SENT_DIR / f"{date}.json"
     if marker.exists() and not args.test_to:
         notice(f"{date} 호는 발송 기록(또는 발송 제외 기록)이 있어 건너뜁니다 — automation/sent/{marker.name}")
