@@ -3455,12 +3455,12 @@ def t_brand_v2():
 
 
 def t_cover_look():
-    """표지 기록(12/20~, COVER.md 4절): 없거나 갈래가 틀리면 경고, 12/19 이전·예비 호는 안 봄, 성과표는 주인공별로 묶는다."""
+    """표지 기록(12/22~, COVER.md 4절): 없거나 갈래가 틀리면 경고, 12/19 이전·예비 호는 안 봄, 성과표는 주인공별로 묶는다."""
     from edith import content as c
     import collect_metrics as cm
-    d = {"date": "2026-12-20", "cards": {"cover": {"photo": "x.jpg", "credit": "이미지 = AI 생성(Higgsfield)"}}}
+    d = {"date": "2026-12-22", "cards": {"cover": {"photo": "x.jpg", "credit": "이미지 = AI 생성(Higgsfield)"}}}
     expect(c.cover_look_note(d), "look 없으면 경고")
-    expect(not c.cover_look_note({**d, "date": "2026-12-19"}), "12/19 이전은 안 봄")
+    expect(not c.cover_look_note({**d, "date": "2026-12-21"}), "12/21 이전은 안 봄")
     expect(not c.cover_look_note({**d, "rewind": True}), "예비 호는 안 봄")
     ok = {**d, "cards": {"cover": {**d["cards"]["cover"], "look": {"subject": "사람", "scene": "문 앞 선물 상자 더미를 보고 웃음 참는 직장인"}}}}
     expect(not c.cover_look_note(ok), "사람·장면 있으면 통과")
@@ -3543,7 +3543,7 @@ def t_rank_and_scoreboard():
 def t_higgsfield_photo_rewind():
     """예비 호는 힉스필드 사진 검사에 막히지 않는다(12/16 사고), 정규 호는 그대로 막힌다."""
     import build_issue as b
-    d = {"date": "2026-12-20", "cards": {"cover": {"photo": "x.jpg", "credit": "Wikimedia"}}, "card_issues": []}
+    d = {"date": "2026-12-22", "cards": {"cover": {"photo": "x.jpg", "credit": "Wikimedia"}}, "card_issues": []}
     expect(b.higgsfield_photo_problem(d), "정규 호의 실사 표지는 막힌다")
     expect(not b.higgsfield_photo_problem({**d, "rewind": True}), "예비 호는 막지 않는다")
     p18 = {**d, "date": "2026-12-18"}
@@ -5552,7 +5552,7 @@ def main():
     check("예비 호는 힉스필드 사진 검사 예외(12/16 사고)", t_higgsfield_photo_rewind)
     check("카드 빈 띠 경고(12/17~) — 위 30% 빈 카드 경고 · 고른 카드 통과", t_blank_band)
     check("H PICK·10가지 갈래 — 마케팅·광고·플랫폼·AI 먼저, 7/10 이상(12/18~)", t_pick_lane)
-    check("표지 기록 cards.cover.look — 주인공 갈래·장면 한 줄(12/20~ COVER.md)", t_cover_look)
+    check("표지 기록 cards.cover.look — 주인공 갈래·장면 한 줄(12/22~ COVER.md)", t_cover_look)
     check("후보 순위표·점수판·규칙 늘리지 않기(12/17~)", t_rank_and_scoreboard)
     check("금요일 주간 특집 퀴즈형(11/27~)", t_weekly_quiz)
     check("오늘 호 바로 가기 latest.html(11/22~)", t_latest_page)
