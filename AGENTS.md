@@ -13,7 +13,7 @@
 |---|---|---|
 | 08:00 | 그날 호 메일 발송(2026-11-14~ — 그 전 10/16~11/13 은 08:30) | `send-newsletter.yml` |
 | 08:00 | 인스타 캐러셀 게시 | `post-instagram.yml` |
-| 08:05 | **그날 호가 main 에 없으면 예비 호(지난 이야기 다시 보기)를 대신 발행** | `rewind.yml` |
+| 08:05 | ~~그날 호가 없으면 예비 호(지난 이야기 다시 보기)를 대신 발행~~ — **2026-12-20~ 꺼짐**(`config.reserve_issue=false`, 운영자 '그럴때는 그냥 보내지마'). 그날은 아무것도 나가지 않는다 | `rewind.yml` |
 | 08:40 등 | 빠진 일 알림 메일 | `alerts.yml` |
 | 17:30~21:30 | 주간 특집(금)·저녁 게시(웹툰 — 이미지를 이어 붙인 릴스는 2026-11-13~ 올리지 않는다)·성과 수집 | `evening.yml` |
 | 토 10:47 | 'WEEKLY EDIT' — 이번 주 소식 5개를 한 장에(인스타 피드 2장·스토리). Claude 루틴(`automation/routines/weekly_recap.md`, 2026-12-06~)이 `weekly_recap.py` 로 만들어 `post-instagram.yml` 로 올린다 | (루틴) |
@@ -24,7 +24,7 @@
 | 일요일 12:00 | 경쟁 매체 인스타 지표(공식 API, 운영자 토큰을 넣은 뒤부터, 2026-11-01~) | `competitors-ig.yml` |
 | 일요일 12:10 | 경쟁 매체 웹 — 이번 주 다룬 주제 vs 우리(토큰 없이, robots 지킴, 2026-11-01~) | `competitors-web.yml` |
 
-그래서 **가장 중요한 일은 07:05 '제작'** 이다. 이게 빠지면 예비 호가 나가 새 소식이 없는 날이 된다.
+그래서 **가장 중요한 일은 07:05 '제작'** 이다. 이게 빠지면 그날은 메일·인스타가 나가지 않는다(2026-12-20~ 예비 호 없음).
 
 ### 0-1. 자동 대체 — ChatGPT Codex 가 GitHub Actions 에서 (`.github/workflows/codex-fallback.yml`, 2026-10-25~)
 
@@ -45,7 +45,7 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
 
 1. `git fetch origin main && git checkout main && git pull --ff-only origin main`
 2. 지금 시각(KST)과 아래 2절 표를 보고 **놓친 일 중 아직 의미 있는 것**부터 한다.
-   - 07:45 전이면 오늘 제작(2-1). 08:05 가 지나 예비 호가 나갔으면 그날 제작은 하지 않는다(이미 발행됨).
+   - 07:45 전이면 오늘 제작(2-1). 08:05 가 지났으면 그날 제작은 하지 않는다(2026-12-20~ 예비 호도 없다 — 그날은 쉰다. 운영자가 직접 내 달라고 하면 `automation/routines/late_issue.md`).
    - 그다음 08:20 점검(2-2) → 14:10 개선(2-3, 선택) → 22:00 회고(2-4) → 일요일 21:00 주간(2-5).
 3. 한 일은 `automation/CHANGELOG.md` 맨 위에 `(자비스)` 를 붙여 한 줄씩 남긴다 — Claude 가 돌아오면 여기서 이어받는다.
 
@@ -56,7 +56,7 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
 - 목표: **07:45 전에 main 에 직접 푸시**(`git push origin HEAD:main`, 거절되면 `git pull --rebase origin main` 후 다시). PR 은 만들지 않는다.
   푸시할 수 없는 환경(PR 만 되는 경우)이면 PR 을 만들고 운영자에게 "08:00 전에 머지해 주세요"라고 알린다.
 - 빌드(`automation/build_issue.py`)에는 Node + Playwright Chromium + 글꼴(npm 에서 받음)이 필요하다. **빌드가 안 되는 환경이면 반쯤 만든 호를 올리지 말고**
-  예비 호(08:05)에 맡긴 뒤 이유를 보고한다.
+  그날은 내지 않고(2026-12-20~ 예비 호 없음) 이유를 보고한다.
 - 소스(RUNBOOK 1-1~1-3): 안장출근길(`fetch_anjang.py`, 평일 — 07:30 까지만 기다린다. 없으면 먼저 대체 소스로) · 보도자료 원문(`fetch_releases.py`) · 큰 소식(`fetch_headlines.py --save`) · 트렌드·업계지(`fetch_trends.py --save`, 2026-12-01~ 메인 1개 이상 — 운영자 11/30 '맨날 같은 소스로 하지 말고') · 원 기사(`read_article.py`).
   숫자·날짜·고유명사는 **서로 다른 출처 2건** 이상, 통신사 2건으로 채우지 않는다. 확인 못 한 사실은 쓰지 않는다.
   빌드 전에 `python3 automation/check_sources.py`(숫자 2곳 대조, 2026-11-05 호~) — 원 기사 한 곳에만 있는 숫자는 빌드(`build_issue.py`)가 막는다(RUNBOOK 3단계).
@@ -65,8 +65,7 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
 - 마지막에 RUNBOOK 6단계 형식으로 보고.
 
 ### 2-2. 08:20 점검
-- 오늘 `{날짜}.html` 이 main 에 있나. 없고 08:05 가 지났으면 `rewind.yml` 이 돌았는지 보고, 안 돌았으면 workflow_dispatch(dry_run=false).
-- 오늘 content 에 `"rewind": true` 면 예비 호가 나간 날 — 제작이 왜 멈췄는지 운영자에게 알린다.
+- 오늘 `{날짜}.html` 이 main 에 있나. 없고 08:05 가 지났으면 제작이 왜 멈췄는지 운영자에게 알린다. 예비 호는 2026-12-20~ 꺼져 있다(`config.reserve_issue=false`) — `rewind.yml` 을 돌리지 않는다.
 - `automation/sent/{날짜}.json` 이 없으면 `send-newsletter.yml` 을 workflow_dispatch(date={날짜}).
 - `automation/ig_posted/{날짜}.json` 에 carousel permalink 가 없으면 `post-instagram.yml` 을 mode=post, key={날짜}, only=carousel.
   **어제** AI 영상 릴스(`instagram/{어제}/reel_ai.mp4`)가 있는데 reel permalink 가 없거나, 웹툰(`instagram/{어제}/comic/`)이 있는데 comic permalink 가 없으면

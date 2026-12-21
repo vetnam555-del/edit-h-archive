@@ -10,6 +10,8 @@
   "publish_days": ["월", "화", "수", "목", "금", "토", "일"],
   "skip_kr_public_holidays": false,
   "_publish_note": "2026-09-25 요청: 주말·공휴일 상관없이 매일 발행. 영업일만 내려면 publish_days 를 월~금, skip_kr_public_holidays 를 true 로.",
+  "reserve_issue": false,
+  "_reserve_issue_note": "2026-12-20 운영자 '예비호 발생하면서 다시볼만한 5가지로 나가는데 이거 없애줘 … 그럴때는 그냥 보내지마' — 08:05 까지 오늘 호가 없으면 예비 호(rewind.yml·build_rewind.py)를 만들지도, 메일·인스타로 내보내지도 않는다. 그날은 아무것도 나가지 않고, 08:40 발행 점검(alert.py watch)이 운영자에게만 알린다. 발행 점검도 예비 호를 대신 부르지 않는다(rewind_rescue). 다시 켜려면 true.",
   "items_per_issue": 10,
   "card_count": 10,
   "primary_source": {

@@ -5,7 +5,7 @@ GitHub 예약 실행은 아침 0~3시간·낮저녁 3~6시간 늦거나 빠지�
 
 1) `git fetch origin main` 후 오늘 `{날짜}.html` 이 main 에 있는지 본다. 없으면 07:05 제작(그날 새로 뜬 'EDIT H 제작' 세션)이 실패했거나 늦는 것이다 —
    `python3 automation/check_today.py` 의 사유(검증된 소식 부족으로 발행 안 함 등)가 정상적인 건너뜀이면 조용히 끝내고, 실패·중단(사용량 한도 등)이면
-   운영자에게 원인을 짧게 알린다. 08:05 이후에도 없으면 rewind.yml(예비 호)이 08:05 에 대신 발행한다 — 그것도 안 돌았으면 workflow_dispatch(dry_run=false)로 돌린다.
+   운영자에게 원인을 짧게 알린다. 08:05 이후에도 없으면 그날은 아무것도 나가지 않는다 — 예비 호는 2026-12-20~ 꺼져 있다(`config.reserve_issue=false`, 운영자 '그럴때는 그냥 보내지마'). rewind.yml 을 돌리지 않는다.
 1-1) 오늘 content 에 `"rewind": true` 가 있으면 예비 호가 나간 날이다 — 제작이 왜 멈췄는지(`run-claim/{날짜}-claude` 표시가 있었나, Actions 알림) 확인해 운영자에게 알린다
    (예비 호 날엔 릴스를 올리지 않는 게 정상). 평일 정규 호인데 `source_mode` 가 `fallback` 이면 안장출근길을 왜 못 썼는지(늦게 올라옴·접속 실패) 보고에 한 줄.
 2) 호가 있으면: main 의 `automation/sent/{날짜}.json` 이 없으면 send-newsletter.yml 을 workflow_dispatch(date={날짜})로 돌린다.
