@@ -3454,6 +3454,19 @@ def t_brand_v2():
 
 
 
+def t_evening_article_photo():
+    """저녁 게시 12/17·12/18 은 기사 사진만 — 힉스필드 표지·출처 없는 그림은 막고, 12/19 부터는 안 본다."""
+    import evening_cards as e
+    d = {"date": "2026-12-18", "cover": {"photo": "x.jpg", "credit": "이미지 = AI 생성(Higgsfield)", "designed": "y.jpg"},
+         "facts": {"photo": "z.jpg"}}
+    expect(len(e.article_photo_problems(d)) == 3, "힉스필드 표지·출처·그림 출처 셋 다 막힌다")
+    ok = {"date": "2026-12-18", "cover": {"photo": "x.jpg", "credit": "사진 = 연합뉴스 기사 사진"},
+          "facts": {"photo": "z.jpg", "credit": "사진 = KBS 기사 사진"}, "action": {}}
+    expect(not e.article_photo_problems(ok), "기사 사진은 통과")
+    expect(not e.article_photo_problems({**d, "date": "2026-12-19"}), "12/19 부터는 안 본다")
+    return "12/17·12/18 저녁 기사 사진만"
+
+
 def t_pick_lane():
     """H PICK 갈래(12/18~): 생활 경제 메인은 경고, 마케팅·AI 메인과 lane_why 붙은 메인은 통과, 12/17 이전은 안 봄."""
     from edith import content as c
