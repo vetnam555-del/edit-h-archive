@@ -3455,12 +3455,12 @@ def t_brand_v2():
 
 
 def t_cover_look():
-    """표지 기록(12/22~, COVER.md 4절): 없거나 갈래가 틀리면 경고, 12/19 이전·예비 호는 안 봄, 성과표는 주인공별로 묶는다."""
+    """표지 기록(12/24~, COVER.md 4절): 없거나 갈래가 틀리면 경고, 12/19 이전·예비 호는 안 봄, 성과표는 주인공별로 묶는다."""
     from edith import content as c
     import collect_metrics as cm
-    d = {"date": "2026-12-22", "cards": {"cover": {"photo": "x.jpg", "credit": "이미지 = AI 생성(Higgsfield)"}}}
+    d = {"date": "2026-12-24", "cards": {"cover": {"photo": "x.jpg", "credit": "이미지 = AI 생성(Higgsfield)"}}}
     expect(c.cover_look_note(d), "look 없으면 경고")
-    expect(not c.cover_look_note({**d, "date": "2026-12-21"}), "12/21 이전은 안 봄")
+    expect(not c.cover_look_note({**d, "date": "2026-12-23"}), "12/23 이전은 안 봄")
     expect(not c.cover_look_note({**d, "rewind": True}), "예비 호는 안 봄")
     ok = {**d, "cards": {"cover": {**d["cards"]["cover"], "look": {"subject": "사람", "scene": "문 앞 선물 상자 더미를 보고 웃음 참는 직장인"}}}}
     expect(not c.cover_look_note(ok), "사람·장면 있으면 통과")
@@ -3543,7 +3543,7 @@ def t_rank_and_scoreboard():
 def t_higgsfield_photo_rewind():
     """예비 호는 힉스필드 사진 검사에 막히지 않는다(12/16 사고), 정규 호는 그대로 막힌다."""
     import build_issue as b
-    d = {"date": "2026-12-22", "cards": {"cover": {"photo": "x.jpg", "credit": "Wikimedia"}}, "card_issues": []}
+    d = {"date": "2026-12-24", "cards": {"cover": {"photo": "x.jpg", "credit": "Wikimedia"}}, "card_issues": []}
     expect(b.higgsfield_photo_problem(d), "정규 호의 실사 표지는 막힌다")
     expect(not b.higgsfield_photo_problem({**d, "rewind": True}), "예비 호는 막지 않는다")
     p18 = {**d, "date": "2026-12-18"}
@@ -5217,7 +5217,8 @@ def plain_text(s):
 
 def t_format3_outputs():
     """형식 3 메일·캡션·카드 HTML·스토리 — '왜 중요해?'·06~10·캐릭터 없음·저장 권유 없음."""
-    from edith import cards, content, newsletter, site, story_frames
+    from edith import cards, content, newsletter, reel_frames, site, story_frames
+    from edith.common import save_ab_day
     from edith.fonts import font_css
     d = content.prepare(_f3_sample(), F3_DAY)
     d["send_time_kst"] = "08:00"
@@ -5241,7 +5242,38 @@ def t_format3_outputs():
     expect("10. " in cap and "9가지 더" in cap, f"캡션 목록이 10가지가 아니다:\n{cap[:400]}")
     page, files = cards.build(d, font_css())
     expect(files and len(files) == 9 and files[1].endswith("_today.png") and files[-1].endswith("_follow.png"), f"카드 v5 9장 순서가 아니다: {files}")
-    expect("assets/mascot" not in page and "mascot" not in page and "저장" not in page, "카드 v5 에 마스코트 이미지나 '저장' 문구가 있다")
+    expect("assets/mascot" not in page and "mascot" not in page and (("저장" in page) if save_ab_day(d["date"]) else ("저장" not in page)),
+           "카드 v5 에 마스코트 이미지나 '저장' 문구가 있다(E36 월·수·금 저장각 예외만 허용)")
+    # E36 월·수·금 저장 A/B(2026-12-23~2027-01-05) — 월·수·금 호만 09 저장각(오늘의 3줄 요약·이번 주 챙길 것·저장 한 줄) + 캡션 해시태그 앞 저장 1줄
+    for day, want in (("2026-12-22", False), ("2026-12-23", True), ("2026-12-24", False), ("2026-12-25", True),
+                      ("2026-12-26", False), ("2026-12-28", True), ("2027-01-01", True), ("2027-01-04", True),
+                      ("2027-01-05", False), ("2027-01-06", False)):
+        expect(save_ab_day(day) == want, f"E36 저장 A/B 치료군(월·수·금) 날짜 판정이 틀린다: {day}")
+    de = content.prepare(_f3_sample(), F3_DAY)
+    de["send_time_kst"] = "08:00"
+    for day, want in (("2026-12-23", True), ("2026-12-24", False)):
+        de["date"] = day
+        follow = cards.v5_follow(de)
+        cap_e = site.instagram_caption(de, "https://edit.h.kr")
+        reel_e = site.reel_caption(de)
+        if want:
+            expect(all(x in follow for x in ("오늘의 3줄 요약", "이번 주 챙길 것", "필요할 때 다시 보려면 저장해 두세요")),
+                   f"{day} E36 09 마무리에 저장각(3줄 요약·이번 주 챙길 것·저장 한 줄)이 없다")
+            rows = cap_e.rstrip().splitlines()
+            expect(rows[-1].startswith("#") and "저장" in rows[-3], f"{day} E36 캡션 해시태그 바로 앞에 저장 안내 1줄이 없다")
+            rrows = reel_e.rstrip().splitlines()
+            expect(rrows[-1].startswith("#") and "저장" in rrows[-2] and "보내" in rrows[-2],
+                   f"{day} E36 릴스 캡션 해시태그 바로 앞에 저장·보내기 1줄이 없다")
+        else:
+            expect("저장" not in follow and "오늘의 3줄 요약" not in follow, f"{day} 화·목 호 09 마무리에 저장각이 생겼다")
+            expect("저장" not in cap_e, f"{day} 화·목 호 캡션에 저장 안내가 생겼다")
+            expect("저장" not in reel_e, f"{day} 화·목 호 릴스 캡션에 저장 안내가 생겼다")
+        expect("아침에 올린 카드" not in reel_e and "오늘 아침 카드" in reel_e,
+               f"{day} 저녁 릴스 캡션이 '오늘 아침 카드'로 바뀌지 않았다")
+    # 릴스 answer 장 — 형식 3 은 takeaway 가 없어도 big_issue.insight 를 읽는다(12/23 빈 화면 버그)
+    ans = reel_frames.answer(content.prepare(_f3_sample(), F3_DAY))
+    expect(plain_text(d["big_issue"]["insight"])[:12] in plain_text(ans),
+           "릴스 answer 장이 big_issue.insight 로 채워지지 않는다(빈 화면)")
     expect(not [x for x in labels if x in page], f"카드 v5 에 고정 이름표가 있다: {[x for x in labels if x in page]}")
     # 12/05 호~ 심층 장 맨 아래 '앞으로' 한 줄(big_issue.next, 괄호 출처 뺌) — 12/04 화면 점검 빈칸(장부 #5). 지난 호는 그대로
     dn = content.prepare(_f3_sample(), F3_DAY)
@@ -5552,7 +5584,7 @@ def main():
     check("예비 호는 힉스필드 사진 검사 예외(12/16 사고)", t_higgsfield_photo_rewind)
     check("카드 빈 띠 경고(12/17~) — 위 30% 빈 카드 경고 · 고른 카드 통과", t_blank_band)
     check("H PICK·10가지 갈래 — 마케팅·광고·플랫폼·AI 먼저, 7/10 이상(12/18~)", t_pick_lane)
-    check("표지 기록 cards.cover.look — 주인공 갈래·장면 한 줄(12/22~ COVER.md)", t_cover_look)
+    check("표지 기록 cards.cover.look — 주인공 갈래·장면 한 줄(12/24~ COVER.md)", t_cover_look)
     check("후보 순위표·점수판·규칙 늘리지 않기(12/17~)", t_rank_and_scoreboard)
     check("금요일 주간 특집 퀴즈형(11/27~)", t_weekly_quiz)
     check("오늘 호 바로 가기 latest.html(11/22~)", t_latest_page)

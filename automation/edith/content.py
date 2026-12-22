@@ -778,7 +778,7 @@ TAKEAWAY_DAY_MAX = 3                        # '할 일'(takeaway)은 하루 3개
 HEADS_RANGE, HEAD_MAX = (1, 2), 20             # 02~05 메일 질문 소제목(items[].heads) — 12/01 오후 운영자 '이름표 짜치지 않아?'
 CARD_POINTS, CARD_POINT_MAX = (2, 3), 40      # 카드 D-2 요점(cards.issues[].points, 선택 — 없으면 body 를 나눈다)
 COVER_TARGET_MAX = 18                       # 표지 타겟 한 줄(cards.cover.target, 12/04~) — 넘으면 경고
-COVER_LOOK_FROM = "2026-12-22"             # 표지 주인공 기록(cards.cover.look, automation/COVER.md 4절 — 운영자 12/19 '썸네일 후킹, 근거 있게')
+COVER_LOOK_FROM = "2026-12-24"             # 표지 주인공 기록(cards.cover.look, automation/COVER.md 4절 — 운영자 12/19 '썸네일 후킹, 근거 있게')
 COVER_LOOK_SUBJECTS = ("사람", "손", "물건", "장소")
 PICK_TITLE_MAX = 34                         # 메일 H PICK 제목(big_issue.title) — 넘으면 경고(휴대폰 3줄, 12/02 첫 호 점검)
 TODAY_TITLE_MAX = 24                        # 카드 '오늘의 10가지' 목록 한 줄(short) — 넘으면 short 를 쓰게 막는다
@@ -858,7 +858,7 @@ def deep_repeat_note(data):
 
 
 def cover_look_note(data):
-    """표지 주인공 기록(12/22 호~, COVER.md 4절) — 성과표가 표지 주인공별 도달을 비교한다. 막지 않는다."""
+    """표지 주인공 기록(12/24 호~, COVER.md 4절) — 성과표가 표지 주인공별 도달을 비교한다. 막지 않는다."""
     if str(data.get("date", ""))[:10] < COVER_LOOK_FROM or data.get("rewind"):
         return []
     look = ((data.get("cards") or {}).get("cover") or {}).get("look")

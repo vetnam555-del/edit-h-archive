@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>매일 아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Mon, 21 Dec 2026 08:06:42 +0900</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.179 외국인 4000만 건 계산한 편의점, 얼마나 남았을까?</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-23.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-23.html</guid>
+    <pubDate>Wed, 23 Dec 2026 08:00:00 +0900</pubDate>
+    <description>CU 영업이익 1008억·외국인 66.8%↑ · KT·LG유플러스 피클 제휴 · 카카오 하츠 29일 시범 · 이마트 설 선물 오더픽 · 오픈AI·앤트로픽 신모델</description>
+  </item>
   <item>
     <title>VOL.178 놓쳤다면, 다시 볼 만한 5가지</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-21.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-21.html</guid>
     <pubDate>Sat, 21 Nov 2026 08:00:00 +0900</pubDate>
     <description>코스피 5% 급락·롯데리아×무신사 버거·컬리 개인정보 유출·독감 입원 1.5배·전자정부 세계 1위 — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.149 안 찾은 실손보험금 1조, 내 몫도 있을까?</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-11-20.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-20.html</guid>
-    <pubDate>Fri, 20 Nov 2026 08:00:00 +0900</pubDate>
-    <description>실손보험금 찾기·앤트로픽 상장 첫날·이마트 두 줄 김밥·워킹맘 고용률·수능 국어 푼 AI — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>
