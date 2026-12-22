@@ -2,7 +2,7 @@
 import json
 import re
 
-from .common import card_height, dive_on, load_config, INDEX, MANIFEST, ROOT, esc, plain, send_time_ko, send_time_on
+from .common import card_height, dive_on, load_config, INDEX, MANIFEST, ROOT, esc, plain, save_ab_day, send_time_ko, send_time_on
 from .gift import PROMO_FROM, active_gift
 
 
@@ -342,6 +342,13 @@ def _share(d):
     return [_pick(_SHARE, d).format(who=who)] if who else []
 
 
+_SAVE_AB = [   # E36 월·수·금 저장 A/B(2026-12-23~2027-01-05) — 캡션 끝 해시태그 바로 앞 1줄, 그 외 호는 안 붙임
+    "오늘의 3줄 요약과 이번 주 챙길 것은 09번 카드에 — 필요할 때 다시 보려면 저장해 두세요.",
+    "이번 주 챙길 것까지 09번 카드에 정리했어요. 필요할 때 다시 보려면 저장해 두세요.",
+    "필요할 때 다시 보려면 저장해 두세요 — 오늘의 3줄 요약은 09번 카드에 있어요.",
+]
+
+
 def _ask(d):
     """독자에게 건네는 질문 한 줄. 투표가 있으면 투표 안내(댓글 A/B 를 tally_poll.py 가 센다)."""
     if d.get("poll"):
@@ -394,7 +401,10 @@ def instagram_caption(d, site):
         tail = [letter, *([today_link(d["date"])] if today_link(d["date"]) else [])]
     if cta_up:   # 12/04~ 구독 안내는 훅 바로 아래 한 줄 — 끝에는 서명만(같은 안내 두 번 X)
         tail = []
-    lines += ["", *tail, "— 에디터 H", "", _tags(d, ig.get("hashtags"))]
+    lines += ["", *tail, "— 에디터 H"]
+    if save_ab_day(d["date"]):   # E36 월·수·금 저장 A/B — 해시태그 바로 앞 저장 안내 1줄(화·목·토·일 호는 없음)
+        lines += ["", _pick(_SAVE_AB, d)]
+    lines += ["", _tags(d, ig.get("hashtags"))]
     return "\n".join(lines)
 
 

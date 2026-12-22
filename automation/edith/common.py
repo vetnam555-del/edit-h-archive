@@ -108,6 +108,21 @@ def weekday_ko(d):
     return WEEKDAYS[d.weekday()]
 
 
+# E36 월·수·금 저장 A/B(2026-12-23~2027-01-05) — 운영자 12/23 승인('RUNBOOK 저장 권유 금지 규칙 풀고 월수금 A/B 테스트로 바꾸자!').
+# 월·수·금 발행 호만 09 마무리(저장각: 오늘의 3줄 요약 + 이번 주 챙길 것 + '다시 보려면 저장' 한 줄)와 캡션 저장 안내 1줄을 붙인다.
+# 화·목·토·일 호는 기존 그대로(댓글 질문 하나, 저장 권유 없음) — A/B 통제군(references.md E36).
+SAVE_AB_FROM, SAVE_AB_UNTIL = "2026-12-23", "2027-01-05"
+SAVE_AB_WEEKDAYS = (0, 2, 4)   # 월·수·금
+
+
+def save_ab_day(day):
+    """E36 저장 A/B 치료군(월·수·금, 2026-12-23~2027-01-05)인가 — 날짜로 가르니 지난 호를 다시 빌드해도 그대로다."""
+    s = str(day or "")[:10]
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+        return False
+    return SAVE_AB_FROM <= s <= SAVE_AB_UNTIL and parse_date(s).weekday() in SAVE_AB_WEEKDAYS
+
+
 def esc(s):
     return html.escape(str(s), quote=True)
 

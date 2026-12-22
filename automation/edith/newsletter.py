@@ -637,6 +637,7 @@ def _week(d):
 # 2026-11-22 운영자 '5번(H 말투) 진행' — 뉴닉 고슴이·순살·트렌드어워드 문문처럼 '누가 말하는지 보이게'. 디자인은 그대로,
 # 맨 끝 질문·맺음말을 마스코트 H 얼굴 + 말풍선으로(말투 규칙은 RUNBOOK '에디터 H 말투'). 이 날짜 호부터 — 지난 호는 그대로.
 H_VOICE_FROM = "2026-11-22"   # 운영자 11/22 새벽 '오늘부터 적용해 줘'(처음엔 11/23 로 잡았다)
+COWORKER_SHARE_FROM = "2026-12-23"   # 경쟁 분석 P2-④ — 하단 공유 버튼을 '동료에게'로(12/23~)
 
 
 def _bubble(d, site, label, inner):
@@ -1025,10 +1026,14 @@ def _cta(d, site, campaign, n_cards):
     # 11/23~ 맨 위 목차가 이미 '오늘의 10가지 · 깊게 5 · 짧게 5'를 말한다 — 끝에서 같은 말을 되풀이하지 않는다(소비자 눈 점검, 운영자 '중복 없지?')
     head_line = "" if str(d.get("date", "")) >= H_VOICE_FROM and d.get("format") == 2 else None
     if _tail_v2(d) and d.get("format") == 2:   # 숫자 카드(얼굴·VOL·개수 되풀이) 없이 링크 한 줄 + 추천 + 구독
+        coworker = str(d.get("date", ""))[:10] >= COWORKER_SHARE_FROM   # 12/23~ 하단 공유 버튼을 '동료에게'로(P2-④)
+        share_label = "동료에게 카톡·링크로 보내기" if coworker else "카톡·링크로 친구에게 추천하기"
+        share_hint = ("같이 보면 좋을 동료에게 보내 두세요. 누르면 카카오톡·문자로 바로 보내거나 링크를 복사할 수 있어요."
+                      if coworker else "누르면 카카오톡·문자로 바로 보내거나 링크를 복사할 수 있어요.")
         return (_divider(30) + f'<tr><td class="px" style="padding:0 36px;">'
                 + f'<div style="text-align:center;">{links}</div>'
-                + f"""<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;"><tr><td align="center" bgcolor="#FFFFFF" style="background:#FFFFFF;border:1.5px solid {CHIP_FG};border-radius:10px;"><a href="{share_url(d, site)}" style="display:block;padding:13px 10px;font-family:{F};font-size:15px;font-weight:700;color:{CHIP_FG};text-decoration:none;">카톡·링크로 친구에게 추천하기</a></td></tr></table>
-{_div(f"font-size:12px;font-weight:400;line-height:1.6;color:{MUTED};margin-top:6px;", "누르면 카카오톡·문자로 바로 보내거나 링크를 복사할 수 있어요.", True)}
+                + f"""<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;"><tr><td align="center" bgcolor="#FFFFFF" style="background:#FFFFFF;border:1.5px solid {CHIP_FG};border-radius:10px;"><a href="{share_url(d, site)}" style="display:block;padding:13px 10px;font-family:{F};font-size:15px;font-weight:700;color:{CHIP_FG};text-decoration:none;">{share_label}</a></td></tr></table>
+{_div(f"font-size:12px;font-weight:400;line-height:1.6;color:{MUTED};margin-top:6px;", share_hint, True)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;"><tr><td align="center" bgcolor="{CHIP_FG}" style="background:{CHIP_FG};border-radius:10px;"><a href="{_utm(site, "/subscribe.html", campaign, "cta_subscribe")}&amp;ref=letter" style="display:block;padding:14px 10px;font-family:{F};font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none;">EDIT H 구독하기</a></td></tr></table></td></tr>""")
     return (_divider(30) + f'<tr><td class="px" style="padding:0 36px;">'
             + (head_line if head_line is not None else _div(f"font-size:19px;font-weight:700;line-height:1.45;color:{INK};",

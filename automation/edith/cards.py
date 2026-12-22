@@ -24,7 +24,7 @@ import base64
 import mimetypes
 import re
 
-from .common import ROOT, card_height, dive_on, esc as _esc, load_config, parse_date, send_time_ko, send_time_on
+from .common import ROOT, card_height, dive_on, esc as _esc, load_config, parse_date, save_ab_day, send_time_ko, send_time_on
 
 W, H = 1080, 1350
 TEXT, SUB, MUTED = "#282F38", "#555558", "#939393"
@@ -1533,8 +1533,12 @@ def _v5_hero(it):
 
 
 def _credit(text, color="rgba(255,255,255,.75)", style=""):
+    # 운영자 12/23 '하단에 이미지생성ai 제외해줘' — AI 장면 출처 줄('이미지 = AI 생성(…)')은 카드에 찍지 않는다.
+    # 원고의 credit 은 사진 검사(build_issue.higgsfield_photo_problem)가 쓰므로 지우지 않고 여기서만 감춘다.
+    if not text or "AI 생성" in str(text):
+        return ""
     return (f'<div class="a credit" style="font-size:18px;line-height:1.2;color:{color};text-shadow:0 1px 3px rgba(0,0,0,.35);z-index:3;{style}">'
-            f'{(plain(text))}</div>') if text else ""
+            f'{(plain(text))}</div>')
 
 
 COVER_TARGET_FROM = "2026-12-04"   # 운영자 12/03 공유 자료(hannnalap '인스타 치트키 3대장' ① 훅 = 타겟 + 고민·상황) — 표지 제목 위 한 줄
@@ -1808,8 +1812,90 @@ def _tomorrow_line(d):
     return ""
 
 
+def _v5_e36_summary(d):
+    """E36 '오늘의 3줄 요약' — [('num', 오늘의 숫자, 설명), ('text', H PICK 제목, ''), ('text', 두 번째 소식, '')] 최대 3줄."""
+    it = d["card_issues"][0]
+    val, label, _ = _v5_hero(it)
+    val, label = str(val or "").strip(), str(label or "").strip()
+    if not val:
+        val = plain(str(d["big_issue"].get("short") or d["big_issue"].get("title") or "")).strip()
+    rows = [("num", val, label)]
+    seen = {val}
+    pick = " ".join(_lines(it.get("headline") or "")).strip()
+    if pick and pick not in seen:
+        rows.append(("text", pick, ""))
+        seen.add(pick)
+    for r in (d.get("today10") or [])[1:]:
+        t = str(r.get("title") or "").strip()
+        if t and t not in seen:
+            rows.append(("text", t, ""))
+            seen.add(t)
+        if len(rows) == 3:
+            break
+    return rows[:3]
+
+
+def _v5_e36_checklist(d):
+    """E36 '이번 주 챙길 것' — 오늘 챙길 것(todo) → 주간 일정(week_ahead) → 소식별 할 일(takeaway) 순, 겹치는 말은 뺀 3줄까지."""
+    cand = [str(t) for t in (d.get("todo") or [])]
+    for w in d.get("week_ahead") or []:
+        day, text = str(w.get("day") or "").strip(), str(w.get("text") or "").strip()
+        if text:
+            cand.append(f"{day} — {text}" if day else text)
+    cand += [str(it.get("takeaway")) for it in (d.get("all_items") or []) if str(it.get("takeaway") or "").strip()]
+    out = []
+    for t in cand:
+        t = " ".join(plain(t).split())
+        if not t or any(t == o or t in o or o in t for o in out):
+            continue
+        out.append(t)
+        if len(out) == 3:
+            break
+    return out
+
+
+def _v5_e36_follow(d):
+    """E36 월·수·금 09 마무리 '저장각' — 오늘의 3줄 요약 + 이번 주 챙길 것 + '다시 보려면 저장' 한 줄.
+    2026-12-23~2027-01-05 월·수·금 발행 호만(운영자 12/23 승인, references.md E36). 댓글 질문·팔로우 버튼·프로필 링크는 그대로."""
+    q = plain(str((d.get("question") or {}).get("text") or "").replace("\n", " "))
+    summary = _v5_e36_summary(d)
+    check = _v5_e36_checklist(d)
+    rows = ""
+    for i, (kind, text, label) in enumerate(summary, 1):
+        tail = f' <span style="color:rgba(255,255,255,.8);font-weight:700;">{esc(label)}</span>' if label else ""
+        head = f'<span style="color:{ACC};font-weight:900;">{esc(text)}</span>' if kind == "num" else esc(text)
+        rows += (f'<div style="display:flex;gap:18px;align-items:baseline;padding:{fs(15)} 0;border-top:1px solid rgba(255,255,255,.18);">'
+                 f'<span style="flex:none;font-weight:900;font-size:{fs(28)};line-height:1;color:{ACC};font-variant-numeric:tabular-nums;">{i:02d}</span>'
+                 f'<span class="bal" style="font-weight:800;font-size:{fs(34)};line-height:1.38;color:#FFFFFF;">{head}{tail}</span></div>')
+    checks = "".join(
+        f'<div style="display:flex;gap:14px;align-items:flex-start;margin-top:{fs(12)};">'
+        f'<span style="flex:none;width:{fs(28)};height:{fs(28)};border:3px solid {ACC};border-radius:6px;margin-top:{fs(4)};"></span>'
+        f'<span class="bal" style="font-weight:700;font-size:{fs(29)};line-height:1.42;color:rgba(255,255,255,.92);">{t}</span></div>'
+        for t in check)
+    check_block = f'<div style="margin-top:{fs(34)};">{_v5_kicker("이번 주 챙길 것")}{checks}</div>' if check else ""
+    return f"""<section class="card v5" style="background:{INK};">
+{_v5_masthead(d, 9)}
+<div class="body" style="justify-content:center;padding:150px {V5_M}px 120px;color:#FFFFFF;">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;">
+    {_v5_kicker("오늘의 저장각")}
+    <div style="flex:none;font-weight:700;font-size:{fs(24)};color:rgba(255,255,255,.55);">바쁜 아침을 편집합니다</div>
+  </div>
+  <div style="margin-top:{fs(12)};font-weight:900;font-size:{fs(60)};line-height:1.08;letter-spacing:-0.05em;">오늘의 3줄 요약</div>
+  <div style="margin-top:{fs(20)};border-top:2px solid rgba(255,255,255,.45);">{rows}</div>
+  {check_block}
+  <div style="margin-top:{fs(34)};background:{ACC};color:{INK};border-radius:18px;padding:{fs(20)} {fs(24)};text-align:center;font-weight:900;font-size:{fs(32)};line-height:1.2;">필요할 때 다시 보려면 저장해 두세요</div>
+  {f'<div style="margin-top:{fs(24)};border-top:1px solid rgba(255,255,255,.2);padding-top:{fs(20)};"><div style="font-weight:800;font-size:{fs(26)};letter-spacing:0.04em;color:{ACC};">오늘의 질문</div><div class="bal" style="margin-top:8px;font-weight:700;font-size:{fs(28)};line-height:1.42;">{q} <span style="font-weight:500;color:rgba(255,255,255,.65);">댓글로 들려주세요</span></div></div>' if q else ""}
+  <div style="flex:none;margin-top:{fs(24)};background:#FFFFFF;color:{INK};border-radius:999px;padding:{fs(22)} 0;text-align:center;font-weight:900;font-size:{fs(34)};line-height:1;">팔로우하고 내일 아침에 받기</div>
+  <div style="margin-top:{fs(14)};text-align:center;font-weight:600;font-size:{fs(25)};color:rgba(255,255,255,.7);">10가지 전문·원문 링크는 프로필 링크 → 뉴스레터</div>
+</div>
+</section>"""
+
+
 def v5_follow(d):
-    """09 마무리 — 캐릭터 없이 'EDIT H.' 워드마크 + 대표 한 줄 + 내일 예고 + 오늘의 질문 + 팔로우 버튼 + 프로필 링크."""
+    """09 마무리 — 캐릭터 없이 'EDIT H.' 워드마크 + 대표 한 줄 + 내일 예고 + 오늘의 질문 + 팔로우 버튼 + 프로필 링크.
+    E36 월·수·금(2026-12-23~2027-01-05)은 저장각(3줄 요약·이번 주 챙길 것·저장 한 줄)으로 바뀐다."""
+    if save_ab_day(d.get("date")):
+        return _v5_e36_follow(d)
     when = send_time_ko(d.get("send_time_kst") or send_time_on(str(d.get("date", ""))[:10])).replace("오전 ", "")
     nxt = _tomorrow_line(d)
     q = plain(str((d.get("question") or {}).get("text") or "").replace("\n", " "))
