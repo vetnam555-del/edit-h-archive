@@ -300,6 +300,16 @@ _REEL_LETTER = ["매일 {when} 경제 뉴스레터로도 보내드려요. 구독
 # 저녁 릴스(config.instagram.reel_evening_from~): 짧은 영상 → 아침 카드 → 뉴스레터로 이어지게(머니그라피의 숏폼 → 본편 고리)
 _REEL_TAIL_EVENING = ["나머지 {n}가지는 아침에 올린 카드에 있어요.", "같은 날 아침 카드 게시물에 {n}가지가 더 있어요.",
                       "아침에 올린 카드에서 나머지 {n}가지도 볼 수 있어요."]
+# 2026-12-23 운영자: 19:30 저녁 릴스 캡션의 '아침에 올린 카드' → '오늘 아침 카드'(그날 올라간 카드라는 말이 더 분명하다)
+REEL_EVENING_TODAY_FROM = "2026-12-23"
+_REEL_TAIL_EVENING_TODAY = ["나머지 {n}가지는 오늘 아침 카드에 있어요.", "오늘 아침 카드 게시물에 {n}가지가 더 있어요.",
+                            "오늘 아침 카드에서 나머지 {n}가지도 볼 수 있어요."]
+# E36 월·수·금 저장 A/B(2026-12-23~2027-01-05) — 저녁 릴스 캡션도 해시태그 바로 앞에 저장·보내기 1줄(화·목·토·일 호는 없음)
+_REEL_SAVE_AB = [
+    "필요할 때 다시 보려면 저장해 두고, 같이 보면 좋을 동료에게 보내 두세요.",
+    "다시 볼 때 찾기 쉽게 저장해 두고, 동료에게도 보내 두세요.",
+    "오늘의 3줄 요약은 오늘 아침 카드에 — 저장해 두고 같이 볼 동료에게 보내 두세요.",
+]
 _SERIES_LINE = ["매주 {wd}요일은 「{name}」 — 다음 편도 {wd}요일 아침에 올려요.", "「{name}」 매주 {wd}요일 연재 — 다음 편도 {wd}요일 아침에요.",
                 "{wd}요일마다 「{name}」 한 편씩 — 다음 편은 다음 주 {wd}요일이에요."]
 # 누구나 붙이는 넓은 태그는 스팸처럼 보여 뺀다. 주제 태그 위주로 4개 + 브랜드 태그.
@@ -446,13 +456,15 @@ def reel_caption(d):
     if len(parts) > 1:
         m = re.match(r"(.+?[.?!])(\s|$)", parts[1].replace("\n", " "))
         teaser = (m.group(1) if m else parts[1]).strip()
-    tail = (_pick(_REEL_TAIL_EVENING, d).format(n=len(d["card_issues"]) - 1) if _evening_reel(d)
-            else _pick(_REEL_TAIL, d))
+    tail = (_pick(_REEL_TAIL_EVENING_TODAY if str(d["date"])[:10] >= REEL_EVENING_TODAY_FROM else _REEL_TAIL_EVENING, d)
+            .format(n=len(d["card_issues"]) - 1) if _evening_reel(d) else _pick(_REEL_TAIL, d))
     letter = [reel_letter(d["date"])] if str(d["date"])[:10] >= REEL_LETTER_FROM else []
     if letter and str(d["date"])[:10] >= LETTER_TOP_FROM:   # 둘째 줄 — 릴스 탭·피드는 캡션 첫 1~2줄만 보인다
         lines = [hook, letter[0], ""] + ([teaser] if teaser else []) + [tail, *_share(d), _tags(d, ig.get("hashtags"), limit=3)]
     else:
         lines = [hook, ""] + ([teaser] if teaser else []) + [tail, *letter, *_share(d), _tags(d, ig.get("hashtags"), limit=3)]
+    if save_ab_day(d["date"]):   # E36 월·수·금 저장 A/B — 해시태그 바로 앞 저장·보내기 1줄
+        lines = lines[:-1] + ["", _pick(_REEL_SAVE_AB, d), lines[-1]]
     return "\n".join(lines)
 
 

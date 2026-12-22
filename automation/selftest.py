@@ -5240,14 +5240,21 @@ def t_format3_outputs():
         de["date"] = day
         follow = cards.v5_follow(de)
         cap_e = site.instagram_caption(de, "https://edit.h.kr")
+        reel_e = site.reel_caption(de)
         if want:
             expect(all(x in follow for x in ("오늘의 3줄 요약", "이번 주 챙길 것", "필요할 때 다시 보려면 저장해 두세요")),
                    f"{day} E36 09 마무리에 저장각(3줄 요약·이번 주 챙길 것·저장 한 줄)이 없다")
             rows = cap_e.rstrip().splitlines()
             expect(rows[-1].startswith("#") and "저장" in rows[-3], f"{day} E36 캡션 해시태그 바로 앞에 저장 안내 1줄이 없다")
+            rrows = reel_e.rstrip().splitlines()
+            expect(rrows[-1].startswith("#") and "저장" in rrows[-2] and "보내" in rrows[-2],
+                   f"{day} E36 릴스 캡션 해시태그 바로 앞에 저장·보내기 1줄이 없다")
         else:
             expect("저장" not in follow and "오늘의 3줄 요약" not in follow, f"{day} 화·목 호 09 마무리에 저장각이 생겼다")
             expect("저장" not in cap_e, f"{day} 화·목 호 캡션에 저장 안내가 생겼다")
+            expect("저장" not in reel_e, f"{day} 화·목 호 릴스 캡션에 저장 안내가 생겼다")
+        expect("아침에 올린 카드" not in reel_e and "오늘 아침 카드" in reel_e,
+               f"{day} 저녁 릴스 캡션이 '오늘 아침 카드'로 바뀌지 않았다")
     # 릴스 answer 장 — 형식 3 은 takeaway 가 없어도 big_issue.insight 를 읽는다(12/23 빈 화면 버그)
     ans = reel_frames.answer(content.prepare(_f3_sample(), F3_DAY))
     expect(plain_text(d["big_issue"]["insight"])[:12] in plain_text(ans),
