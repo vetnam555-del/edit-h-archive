@@ -10,7 +10,7 @@
   ③ 발행 누락 — 정규 호가 아닌 날(호 없음·예비 호). 주 0일
   (참고) 안장 10개 중 우리 후보 상위 20 안 수 — 놓친 원인이 수집·순위·고르기 중 어디인지(rank_candidates.py)
 
-  python3 automation/scoreboard.py update            # 어제·오늘 줄을 계산해 automation/metrics/scoreboard.csv 에 쓴다(08:20 점검)
+  python3 automation/scoreboard.py update            # 어제·오늘(+ 기록이 빠진 날) 줄을 계산해 automation/metrics/scoreboard.csv 에 쓴다(08:20 점검)
   python3 automation/scoreboard.py update --from 2026-12-03   # 지난 날 채우기
   python3 automation/scoreboard.py status            # 최근 두 주 세 줄 + 지금 단계(매일 / 주 1회)
 
@@ -21,6 +21,7 @@ import csv
 import json
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -92,13 +93,28 @@ def save(rows, path=CSV):
             w.writerow({k: rows[d].get(k, "") for k in FIELDS})
 
 
+def issue_state(day):
+    """기록이 없는 날 — 원고로 정규·예비·없음을 가른다(네트워크 없이)."""
+    f = CONTENT_DIR / f"{day}.json"
+    if not f.exists():
+        return "없음"
+    return "예비" if json.loads(f.read_text(encoding="utf-8")).get("rewind") else "정규"
+
+
+def _over(day):
+    """발행이 끝났다고 볼 날인가 — 오늘은 09시부터 센다(아침 제작 전에 '없음'으로 세지 않게)."""
+    now = now_kst()
+    return day < now.date().isoformat() or (day == now.date().isoformat() and now.hour >= 9)
+
+
 def week(rows, end):
-    """end 를 끝으로 7일 — (놓친 중요 평균, 갈래 평균, 누락 일수, 안장 있던 날 수, 정규 호 수, 날짜 수)."""
+    """end 를 끝으로 7일 — (놓친 중요 평균, 갈래 평균, 누락 일수, 안장 있던 날 수, 정규 호 수, 날짜 수).
+    누락은 기록(csv 줄)이 없는 날도 원고를 보고 센다 — 12/20~12/22 처럼 점검까지 멈춘 날에 줄이 없어 '누락 0일 ✓'로 나왔다(2026-12-23 고침)."""
     days = [(end - timedelta(days=i)).isoformat() for i in range(7)]
     rs = [rows[d] for d in days if d in rows]
     missed = [float(r["missed_lane"]) for r in rs if r.get("missed_lane") not in ("", None)]
     lanes = [float(r["lane"]) for r in rs if r.get("issue") == "정규" and r.get("lane") not in ("", None)]
-    gaps = sum(1 for r in rs if r.get("issue") != "정규")
+    gaps = sum(1 for d in days if (rows[d].get("issue") if d in rows else issue_state(d) if _over(d) else "정규") != "정규")
     return (sum(missed) / len(missed) if missed else None, sum(lanes) / len(lanes) if lanes else None, gaps, len(missed), len(lanes), len(rs))
 
 
@@ -118,7 +134,7 @@ def status_lines(rows, today):
     for i, label in ((0, "이번 7일"), (1, "그 전 7일")):
         m, l, g, nm, nl, n = week(rows, today - timedelta(days=7 * i))
         mark = lambda ok: "✓" if ok else "✗"   # noqa: E731
-        out.append(f"{label}({(today - timedelta(days=7 * i + 6)).strftime('%m/%d')}~{(today - timedelta(days=7 * i)).strftime('%m/%d')}, 기록 {n}일): "
+        out.append(f"{label}({(today - timedelta(days=7 * i + 6)).strftime('%m/%d')}~{(today - timedelta(days=7 * i)).strftime('%m/%d')}, 기록 {n}일{'' if n >= 7 else ' — 빠진 날은 update 가 채운다'}): "
                    f"{mark(m is None or m <= MISSED_MAX)} 놓친 중요 {'-' if m is None else f'{m:.1f}'}/일(≤{MISSED_MAX:g}) · "
                    f"{mark(l is not None and l >= LANE_MIN)} 마케터 갈래 {'-' if l is None else f'{l:.1f}'}/10(≥{LANE_MIN:g}) · "
                    f"{mark(g <= GAP_MAX)} 발행 누락 {g}일(={GAP_MAX})")
@@ -140,17 +156,19 @@ def main(argv=None):
     today = date.fromisoformat(a.date) if a.date else now_kst().date()
     rows = load()
     if a.cmd == "update":
-        start = date.fromisoformat(a.since) if a.since else today - timedelta(days=1)
-        d = start
-        while d <= today:
+        yesterday = today - timedelta(days=1)   # 점검이 멈췄던 날까지 채운다 — 마지막 기록 다음 날부터(많아야 두 주)
+        last = date.fromisoformat(max(rows)) if rows else yesterday
+        start = date.fromisoformat(a.since) if a.since else max(min(yesterday, last + timedelta(days=1)), today - timedelta(days=13))
+        span = [start + timedelta(days=i) for i in range((today - start).days + 1)]
+        with ThreadPoolExecutor(4) as ex:
+            got = list(ex.map(lambda x: day_row(x.isoformat()), span))
+        for d, new in zip(span, got):
             old = rows.get(d.isoformat(), {})
-            new = day_row(d.isoformat())
             if old.get("note") and old.get("note") != "안장 쉼":
                 new["note"] = old["note"]   # 사람이 고친 날은 이유를 남긴다
             rows[d.isoformat()] = new
             print(f"{d} {new['issue']} 갈래 {new['lane'] or '-'} · 안장 {new['anjang'] or '-'} · 놓친 중요 {new['missed_lane'] if new['missed_lane'] != '' else '-'}"
                   f" · 후보20 안 {new['anjang_top20'] if new['anjang_top20'] != '' else '-'} {new['note']}")
-            d += timedelta(days=1)
         save(rows)
     for line in status_lines(rows, today):
         print(line)

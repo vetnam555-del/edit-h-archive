@@ -151,6 +151,24 @@ def plain(text):
     return text.replace("\n", " ")
 
 
+# 2026-12-24 호~ 문장·숫자 검사(운영자 12/23 '네 가지 모두 진행' — 12/23 호 점검에서 나온 것들): 카드 심층 장 제목 숫자는 메일 H PICK 본문에 있어야,
+# H PICK 길이·숫자 수, 똑같은 끝맺음, 09 장 3줄 요약은 서로 다른 소식 셋, 출처 줄 날짜는 보이는 매체의 날짜, 읽는 시간은 글자 수로, 메일 제목은 휴대폰 두 줄.
+SENSE_FROM = "2026-12-24"
+
+
+def latest_source_date(sources, issue_date):
+    """'MM.DD' 출처 날짜 가운데 발행일에 가장 가까운 것 — 해를 넘긴 12.30 이 01.02 보다 뒤로 가지 않게 발행 달보다 큰 달은 지난해로 본다."""
+    month = int(str(issue_date)[5:7])
+    best = ""
+    for s in sources:
+        m = re.fullmatch(r"\s*(\d{1,2})\.(\d{1,2})\s*", str(s.get("date") or ""))
+        if m:
+            key = (0 if int(m.group(1)) > month else 1, int(m.group(1)), int(m.group(2)))
+            if not best or key > best[0]:
+                best = (key, s["date"].strip())
+    return best[1] if best else ""
+
+
 def source_label(sources):
     """'세계일보·올리브영 09.14' 형태. 날짜는 마지막 출처 기준."""
     names = "⁠·⁠".join(s["name"] for s in sources)

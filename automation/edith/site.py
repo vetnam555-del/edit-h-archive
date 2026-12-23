@@ -2,7 +2,7 @@
 import json
 import re
 
-from .common import card_height, dive_on, load_config, INDEX, MANIFEST, ROOT, esc, plain, save_ab_day, send_time_ko, send_time_on
+from .common import card_height, dive_on, load_config, INDEX, MANIFEST, ROOT, SENSE_FROM, esc, plain, save_ab_day, send_time_ko, send_time_on
 from .gift import PROMO_FROM, active_gift
 
 
@@ -457,7 +457,8 @@ def reel_caption(d):
         m = re.match(r"(.+?[.?!])(\s|$)", parts[1].replace("\n", " "))
         teaser = (m.group(1) if m else parts[1]).strip()
     tail = (_pick(_REEL_TAIL_EVENING_TODAY if str(d["date"])[:10] >= REEL_EVENING_TODAY_FROM else _REEL_TAIL_EVENING, d)
-            .format(n=len(d["card_issues"]) - 1) if _evening_reel(d) else _pick(_REEL_TAIL, d))
+            .format(n=(len(d["today10"]) if d.get("today10") and str(d["date"])[:10] >= SENSE_FROM else len(d["card_issues"])) - 1)
+            if _evening_reel(d) else _pick(_REEL_TAIL, d))
     letter = [reel_letter(d["date"])] if str(d["date"])[:10] >= REEL_LETTER_FROM else []
     if letter and str(d["date"])[:10] >= LETTER_TOP_FROM:   # 둘째 줄 — 릴스 탭·피드는 캡션 첫 1~2줄만 보인다
         lines = [hook, letter[0], ""] + ([teaser] if teaser else []) + [tail, *_share(d), _tags(d, ig.get("hashtags"), limit=3)]

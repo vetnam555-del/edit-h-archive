@@ -11,7 +11,7 @@ VOL.092 대비 보강: 출처를 원문 링크로, '카드뉴스 보기' 링크 
 import json
 import re
 
-from .common import esc, load_config, md, plain, send_time_ko, send_time_on
+from .common import SENSE_FROM, esc, load_config, md, plain, send_time_ko, send_time_on
 from .content import BRIEFS_FROM, TODO_FROM, TODO_MAX, WEEK_FROM
 
 F = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif"
@@ -1105,6 +1105,35 @@ def _b_title(hero):
     return "<br>".join(out)
 
 
+PHONE_TITLE_W = 350   # 휴대폰(390px)에서 큰 제목 칸 폭
+
+
+def phone_title(d, base):
+    """메일 큰 제목 — (줄 목록, 글자 크기). 12/24 호~ 휴대폰에서 정해 둔 줄이 살짝 넘쳐 낱말 하나만 다음 줄에 남는 것을 막는다
+    (12/23 '외국인 4000만 건 계산한 편의점,/얼마나 남았을까?' 가 '편의점,'만 남긴 세 줄이 됐다).
+    ① 줄마다 들어가면 그대로 ② 정한 줄바꿈을 빼고 흘리면 두 줄이면 그렇게 ③ 아니면 글자를 24px 까지 줄인다."""
+    rows = [re.sub(r"==(.+?)==", r"\1", r).strip() for r in str(d.get("hero_title") or d["title"]).split("\n") if r.strip()]
+    if str(d.get("date", ""))[:10] < SENSE_FROM:
+        return rows, base
+    from .cards import _units
+
+    def width(t, px=base):
+        return _units(t) * px * 1.02
+    if all(width(r) <= PHONE_TITLE_W for r in rows):
+        return rows, base
+    lines = [""]
+    for w in " ".join(rows).split():
+        t = f"{lines[-1]} {w}".strip()
+        if width(t) <= PHONE_TITLE_W or not lines[-1]:
+            lines[-1] = t
+        else:
+            lines.append(w)
+    if len(lines) <= 2:
+        return [" ".join(rows)], base
+    need = min(int(PHONE_TITLE_W / (width(r, 1))) for r in rows)
+    return rows, need if 24 <= need < base else base
+
+
 def _b_header(d):
     """검정 띠 — 머리줄(EDIT H. · No. · 날짜 · 읽는 시간) + 제목(둘째 줄 주황) + 한 단락(lead) + 시세 한 줄 + 오늘의 10가지."""
     day = d["date_obj"]
@@ -1385,7 +1414,8 @@ def _e_stat(st, keep=False):
 def _e_header(d):
     day = d["date_obj"]
     meta = f"No.{esc(d['vol'])} · {day.year}.{day.month:02d}.{day.day:02d} {_WD_EN.get(d['weekday'], '')}"
-    hero = "<br>".join(esc(plain(re.sub(r"==(.+?)==", r"\1", x))) for x in str(d.get("hero_title") or d["title"]).split("\n") if x.strip())
+    title_rows, title_px = phone_title(d, 30)
+    hero = "<br>".join(esc(plain(x)) for x in title_rows)
     parts = [f"읽는 시간 {d['read_minutes']}분"]
     m = d.get("market")
     if m and m.get("rows"):
@@ -1411,7 +1441,7 @@ def _e_header(d):
     return ("\n<!-- 머리(양식 E) -->" + _e_row(
         head
         + _div(f"font-size:12px;font-weight:800;line-height:1;color:{B_ACC};margin-top:34px;letter-spacing:1px;", "TODAY'S EDIT")
-        + _div(f"font-size:30px;font-weight:900;line-height:1.25;color:{B_DARK};margin-top:12px;letter-spacing:-0.8px;word-break:keep-all;", hero)
+        + _div(f"font-size:{title_px}px;font-weight:900;line-height:1.25;color:{B_DARK};margin-top:12px;letter-spacing:-0.8px;word-break:keep-all;", hero)
         + _div(f"font-size:15.5px;font-weight:400;line-height:1.75;color:{E_BODY};margin-top:16px;", md(d["lead"], BOLD, BOLD))
         + mkt
         + _div(f"font-size:13px;font-weight:900;line-height:1;color:{B_DARK};margin-top:36px;letter-spacing:0.5px;", "( 오늘의 10가지 )")

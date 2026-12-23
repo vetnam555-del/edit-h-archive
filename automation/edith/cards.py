@@ -24,7 +24,7 @@ import base64
 import mimetypes
 import re
 
-from .common import ROOT, card_height, dive_on, esc as _esc, load_config, parse_date, save_ab_day, send_time_ko, send_time_on
+from .common import ROOT, SENSE_FROM, card_height, dive_on, esc as _esc, latest_source_date, load_config, parse_date, save_ab_day, send_time_ko, send_time_on
 
 W, H = 1080, 1350
 TEXT, SUB, MUTED = "#282F38", "#555558", "#939393"
@@ -1501,7 +1501,7 @@ def _story(d, it):
 def _v5_sources(d, it):
     """'출처 · 고용노동부 · 연합뉴스 11.30' — 이름의 '보도자료'·괄호는 줄여 한 줄에 들게."""
     story = _story(d, it) or {}
-    names = []
+    names, used = [], []
     for s in story.get("sources") or []:
         n = str(s.get("name") or "").strip()
         m = re.search(r"\(([^)]+)\)", n)
@@ -1509,7 +1509,11 @@ def _v5_sources(d, it):
         n = re.sub(r"\s*(보도자료|공식 발표|뉴스룸)$", "", n).strip()
         if n and n not in names:
             names.append(n)
+        if n in names[:3]:
+            used.append(s)
     date = ((story.get("sources") or [{}])[-1] or {}).get("date", "")
+    if str(d["date"])[:10] >= SENSE_FROM:   # 보이는 매체의 날짜만 — 12/23 심층 장은 11.05 기사 셋 옆에 넷째 매체의 12.22 를 붙였다
+        date = latest_source_date(used, d["date"])
     return "출처 · " + " · ".join(names[:3]) + (f" {date}" if date else "")
 
 
@@ -1813,8 +1817,18 @@ def _tomorrow_line(d):
 
 
 def _v5_e36_summary(d):
-    """E36 '오늘의 3줄 요약' — [('num', 오늘의 숫자, 설명), ('text', H PICK 제목, ''), ('text', 두 번째 소식, '')] 최대 3줄."""
+    """E36 '오늘의 3줄 요약' — 12/24~ [('text', H PICK 제목), ('text', 두 번째 소식), ('text', 세 번째 소식)] 서로 다른 소식 셋.
+    12/23 호만 [('num', 오늘의 숫자, 설명), ('text', H PICK 제목, ''), ('text', 두 번째 소식, '')]."""
     it = d["card_issues"][0]
+    if str(d["date"])[:10] >= SENSE_FROM:   # 12/23 첫 장은 1줄(큰 숫자)·2줄(H PICK 제목)이 같은 소식이었다 — 12/24~ 서로 다른 소식 셋
+        rows = [("text", plain(str(d["big_issue"].get("title") or " ".join(_lines(it.get("headline") or "")))).strip(), "")]
+        for r in (d.get("today10") or [])[1:]:
+            t = str(r.get("title") or "").strip()
+            if t and t not in [x[1] for x in rows]:
+                rows.append(("text", t, ""))
+            if len(rows) == 3:
+                break
+        return rows
     val, label, _ = _v5_hero(it)
     val, label = str(val or "").strip(), str(label or "").strip()
     if not val:
