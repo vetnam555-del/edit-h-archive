@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-23T17:44+09:00",
+ "collected_at": "2026-12-23T21:30+09:00",
  "issues": {
   "2026-12-23": {
    "title": "외국인 4000만 건 계산한 편의점, 얼마나 남았을까?",
@@ -337,7 +337,7 @@
  },
  "instagram": {
   "followers": 174,
-  "media": 203,
+  "media": 202,
   "insights": true,
   "posts": {
    "2026-12-10": {
@@ -506,22 +506,22 @@
    "2026-12-23": {
     "likes": 0,
     "comments": 0,
-    "reach": 5,
+    "reach": 6,
     "saved": 0,
     "shares": 0,
-    "views": 13,
+    "views": 14,
     "profile_visits": 0,
     "follows": 0,
     "story": {
-     "reach": 15,
-     "views": 15,
+     "reach": 17,
+     "views": 17,
      "replies": 0,
      "frames": [
-      15,
+      17,
+      16,
+      14,
       13,
-      12,
-      11,
-      9
+      12
      ]
     }
    }
@@ -580,6 +580,15 @@
     "shares": 1,
     "views": 49,
     "at": "2026-12-19T18:34:20+09:00"
+   },
+   "2026-12-23-evening": {
+    "likes": 1,
+    "comments": 0,
+    "reach": 25,
+    "saved": 0,
+    "shares": 1,
+    "views": 45,
+    "at": "2026-12-23T18:36:44+09:00"
    }
   },
   "news_reels": {
@@ -635,11 +644,11 @@
    "2026-12-18-news9": {
     "likes": 1,
     "comments": 0,
-    "reach": 1789,
+    "reach": 1791,
     "saved": 1,
     "shares": 0,
-    "views": 815,
-    "avg_watch_s": 25.9,
+    "views": 820,
+    "avg_watch_s": 25.8,
     "seconds": 32.0,
     "at": "2026-12-18T08:31:49+09:00"
    },
@@ -649,30 +658,30 @@
     "reach": 2501,
     "saved": 4,
     "shares": 3,
-    "views": 2940,
+    "views": 2942,
     "avg_watch_s": 13.8,
     "seconds": 28.6,
     "at": "2026-12-19T08:59:33+09:00"
    },
    "2026-12-23-news1": {
-    "likes": 0,
+    "likes": 1,
     "comments": 0,
-    "reach": 257,
+    "reach": 1194,
     "saved": 0,
     "shares": 0,
-    "views": 956,
-    "avg_watch_s": 12.3,
+    "views": 1434,
+    "avg_watch_s": 13.5,
     "seconds": 37.5,
     "at": "2026-12-23T16:35:15+09:00"
    },
    "2026-12-23-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 0,
+    "reach": 142,
     "saved": 0,
     "shares": 0,
-    "views": 125,
-    "avg_watch_s": 0.0,
+    "views": 152,
+    "avg_watch_s": 6.9,
     "seconds": 39.3,
     "at": "2026-12-23T17:10:02+09:00"
    }
@@ -681,13 +690,13 @@
    "days": 7,
    "reach": {
     "FOLLOWER": 49,
-    "NON_FOLLOWER": 4283
+    "NON_FOLLOWER": 5449
    },
    "follows_and_unfollows": {
     "FOLLOWER": 3,
     "NON_FOLLOWER": 2
    },
-   "accounts_engaged": 27
+   "accounts_engaged": 31
   }
  },
  "mail": {

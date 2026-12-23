@@ -1,24 +1,30 @@
 {
- "collected_at": "2026-12-23T17:44+09:00",
+ "collected_at": "2026-12-23T21:31+09:00",
  "days": 28,
  "metrics": {
-  "profile_views": 113,
+  "profile_views": 117,
   "profile_links_taps": 0,
   "website_clicks": 3,
-  "views": 13131,
-  "reach": 9410,
-  "accounts_engaged": 83,
-  "total_interactions": 210
+  "views": 14506,
+  "reach": 10383,
+  "accounts_engaged": 86,
+  "total_interactions": 216
  },
  "errors": {},
  "name": "EDIT H | 마케터 실무·트렌드 뉴스레터",
- "biography": "현직 마케터가 매일 아침 소식 10가지를 골라요\n숫자는 출처 두 곳에서 확인해요\n화요일과 목요일엔 실무 카드도 올려요\n뉴스레터 무료 구독(매일 08:00) ↓",
+ "biography": "현직 퍼포먼스 마케터가 매일 아침 소식 10가지를 골라요\n숫자는 출처 두 곳에서 확인해요\n화요일과 목요일엔 실무 카드도 올려요\n뉴스레터 무료 구독(매일 08:00) ↓",
  "website": "https://litt.ly/edit.h",
  "profile_picture_url": true,
  "followers_count": 174,
  "follows_count": 354,
- "media_count": 203,
+ "media_count": 202,
  "recent": [
+  {
+   "at": "2026-12-23T09:36:40+0000",
+   "type": "FEED",
+   "permalink": "https://www.instagram.com/p/DhSUiN7lTsg/",
+   "caption": "올리브영 가방을 들고 무신사 앞에 줄을 섰대요 🛍️"
+  },
   {
    "at": "2026-12-23T08:36:56+0000",
    "type": "FEED",
@@ -156,12 +162,6 @@
    "type": "FEED",
    "permalink": "https://www.instagram.com/p/DgtIu0Nn_LF/",
    "caption": "트레이더스 장보기, 올해 매출이 처음 4조 원을 넘본대요 🛒"
-  },
-  {
-   "at": "2026-12-08T09:33:36+0000",
-   "type": "FEED",
-   "permalink": "https://www.instagram.com/p/DgrsQurIBDq/",
-   "caption": "간편결제 페이코에서 회원 606만 명의 개인정보가 빠져나갔어요 🔓"
   }
  ]
 }
