@@ -5781,12 +5781,17 @@ def t_news_clip():
             "segs": [{"ss": 0, "du": 5, "frame": "one", "fx": 0.7, "subs": [{"html": "하나", "a": 0, "z": 2}, {"html": "둘", "a": 2, "z": 5}]}]}
     expect(nc.check_spec(base) == ([], []), f"멀쩡한 원고를 막는다: {nc.check_spec(base)}")
     import copy
-    for word, edit in (("fx", lambda d: d["segs"][0].pop("fx")), ("one·two·wide", lambda d: d["segs"][0].update(frame="full")),
+    for word, edit in (("fx", lambda d: d["segs"][0].pop("fx")), ("one·two·stack·wide", lambda d: d["segs"][0].update(frame="full")),
                        ("겹쳐요", lambda d: d["segs"][0]["subs"][1].update(a=1.5)), ("0.3초", lambda d: d["segs"][0]["subs"].pop(0)),
                        ("13자", lambda d: d.update(title="한 줄이 너무 길어서 화면을 넘어가는 제목")), ("긴 줄표", lambda d: d["end"].update(small="올랐다 — 또")),
                        ("24자", lambda d: d.update(promo="가" * 25))):
         bad = copy.deepcopy(base); edit(bad)
         expect(any(word in x for x in nc.check_spec(bad)[0]), f"릴스 원고 점검이 '{word}' 를 못 잡는다: {nc.check_spec(bad)}")
+    st = {"frame": "stack", "boxes": [{"cx": .4, "cy": .3, "w": .4, "h": 540, "blur": [[.1, .1, .2, .1]]}, {"cx": .7, "cy": .5, "w": .3, "h": 360}]}
+    expect(nc.check_spec({**base, "segs": [{**base["segs"][0], **st}]})[0] == [] and nc.check_spec({**base, "segs": [{**base["segs"][0], "frame": "stack"}]})[0], "두 곳 쌓기(stack) 원고 점검이 어긋난다")
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30:d=0.1", "-filter_complex", nc._shot(st, "0:v"), "-map", "[shot]",
+                          "-frames:v", "1", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True)
+    expect(len(raw.stdout) == 1080 * 900, f"stack 화면 크기가 1080×900 이 아니다: {raw.stderr.decode()[-200:]}")
     expect(any("원본 전체" in x for x in nc.check_spec({**base, "segs": [{**base["segs"][0], "frame": None}]})[1]), "frame 을 안 쓴 구간을 알리지 않는다")
     expect("매일" not in nc.PROMO and len(nc.PROMO) <= 24 and all(nc.SUB_Y[f] + 270 <= 1700 for f in nc.BOX), "첫 3초 안내 문구나 자막 자리가 이상하다")
     # 원본 가로 70% 자리의 흰 막대가 'one' 화면 가운데로, 'two' 는 왼쪽 사람이 위·오른쪽 사람이 아래로 가는지 실제로 잘라 본다

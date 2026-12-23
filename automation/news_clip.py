@@ -23,6 +23,10 @@ spec.json:
 frame — 가로 영상을 세로 화면에 채우는 법. 말하는 사람이 잘리면 안 된다(운영자 12/07 '중앙에 다 잘려 가지고'):
   "one"   한 사람이 말하는 화면. fx = 원본에서 그 사람 얼굴의 가로 자리(왼쪽 끝 0 ~ 오른쪽 끝 1). frames.jpg 를 보고 적는다.
   "two"   좌우로 나뉜 화면(질의자 | 답변자). 두 사람을 위아래로 쌓는다. fy = 위에서 얼마나 내려서 자를지(기본 0.02).
+  "stack" 한 화면의 두 곳을 골라 위아래로 쌓는다(예: 위 = 들고 있는 판, 아래 = 읽는 사람). boxes 두 개 —
+          {"cx":0.36,"cy":0.23,"w":0.41,"h":540} : 원본에서 가운데(cx·cy)와 너비(w)는 0~1, h 는 화면에서 차지할 높이(px, 둘을 더해 900).
+          "ss" 를 쓰면 그 칸의 그림만 같은 영상의 다른 시각에서 가져온다(같은 판을 가까이 찍은 장면 — 말하는 입이 보이는 칸에는 쓰지 않는다).
+          "blur": [[x,y,w,h], …] 원본 기준 0~1 — 일반인의 이름·사진을 가린다.
   "wide"  자르면 안 되는 화면(여러 사람·자료). 원본 전체를 가운데 두고 둘레는 같은 영상을 흐리게 채운다. frame 을 안 쓰면 이것.
 
 구간 안에 끼우기(12/18~, 운영자 '영상 소스를 가져와서 풍부하게') — 말소리는 원본 그대로 이어지고 그림만 바뀐다
@@ -46,9 +50,9 @@ BG = "#0D0C0A"
 ACC = "#FF5233"
 # 배치(1080×1920) — 2026-12-24~ 꽉 찬 화면(운영자 12/23 '릴스도 고치기'). 그 전엔 가로 영상을 검정 바탕 가운데에 두어 화면의 38%만 썼다.
 TOP = 330                                   # 그림이 시작하는 y. 그 위는 같은 영상을 흐리게 깔고 제목을 얹는다(얼굴이 제목에 안 가리게)
-BOX = {"one": (1080, 1590), "two": (1080, 1080), "wide": (1080, 608)}   # 그림 크기
-BOX_Y = {"one": TOP, "two": TOP, "wide": 560}
-SUB_Y = {"one": 1310, "two": 1424, "wide": 1230}      # 자막 칸(높이 270) 위쪽 — 인스타 계정 줄(y≈1680) 위에서 끝난다
+BOX = {"one": (1080, 1590), "two": (1080, 1080), "stack": (1080, 900), "wide": (1080, 608)}   # 그림 크기
+BOX_Y = {"one": TOP, "two": TOP, "stack": 510, "wide": 560}   # stack 은 하얀 판이 올 때가 많아 제목 아래에서 시작한다
+SUB_Y = {"one": 1310, "two": 1424, "stack": 1424, "wide": 1230}      # 자막 칸(높이 270) 위쪽 — 인스타 계정 줄(y≈1680) 위에서 끝난다
 CHIP_Y, TITLE_Y, SRC_Y = 214, 284, 466
 PROMO = "이런 소식, 아침 8시에 메일로 보내드려요"      # 첫 3초 — 끝까지 보는 사람이 적어(평균 시청 중간값 12초) 구독 안내를 앞에도 둔다
 PROMO_SEC = 3.0
@@ -123,7 +127,11 @@ def check_spec(spec, caption=""):
         if f == "one" and not (isinstance(sg.get("fx"), (int, float)) and 0 <= sg["fx"] <= 1):
             bad.append(f"{i}번 구간: frame 'one' 에는 fx(얼굴의 가로 자리 0~1)를 적어요 — 없으면 말하는 사람이 잘려요")
         elif f and f not in BOX:
-            bad.append(f"{i}번 구간: frame 은 one·two·wide 중 하나예요(지금 {f})")
+            bad.append(f"{i}번 구간: frame 은 one·two·stack·wide 중 하나예요(지금 {f})")
+        elif f == "stack":
+            bx = sg.get("boxes") or []
+            if len(bx) != 2 or sum(int(b.get("h", 0)) for b in bx) != BOX["stack"][1] or not all(0 < b.get("w", 0) <= 1 and 0 <= b.get("cx", -1) <= 1 and 0 <= b.get("cy", -1) <= 1 for b in bx):
+                bad.append(f"{i}번 구간: stack 에는 boxes 두 개(cx·cy·w 는 0~1, h 는 더해서 {BOX['stack'][1]})가 필요해요")
         elif not f:
             tip.append(f"{i}번 구간에 frame 이 없어 원본 전체(wide)로 넣어요 — 한 사람이 말하면 one + fx, 좌우로 나뉜 화면이면 two")
         subs = sorted(sg.get("subs") or [], key=lambda x: x["a"])
@@ -155,14 +163,26 @@ def _gift(day):
         return ""
 
 
-def _shot(sg, src):
-    """원본 → 그림 칸(BOX) 크기로. 말하는 사람이 가운데 오게 자른다."""
+def _shot(sg, src, other=None):
+    """원본 → 그림 칸(BOX) 크기로. 말하는 사람이 가운데 오게 자른다. other = {boxes 번호: 다른 시각에서 연 입력 이름}."""
     f = frame_of(sg)
     w, h = BOX[f]
     sharp = "unsharp=5:5:0.5:5:5:0"          # 720p 원본을 키우면 흐려져 살짝만 또렷하게
     if f == "one":
         fx = float(sg["fx"])
         return (f"[{src}]crop='min(iw,ih*{w}/{h})':ih:'min(max(iw*{fx}-ow/2,0),iw-ow)':0,scale={w}:{h}:flags=lanczos,{sharp}[shot]")
+    if f == "stack":
+        other, parts, base = other or {}, [], [n for n in (0, 1) if n not in (other or {})]
+        head = f"[{src}]split={len(base)}" + "".join(f"[q{n}]" for n in base) if base else f"[{src}]nullsink"
+        for n, b in enumerate(sg["boxes"]):
+            hide = ""
+            for k, (x, y, bw, bh) in enumerate(b.get("blur") or []):   # 일반인 이름·사진 가리기 — 그 자리만 떼어 흐린 뒤 되붙인다
+                hide += (f"split[m{n}{k}][c{n}{k}];[c{n}{k}]crop=iw*{bw}:ih*{bh}:iw*{x}:ih*{y},gblur=sigma=12[d{n}{k}];"
+                         f"[m{n}{k}][d{n}{k}]overlay=W*{x}:H*{y},")
+            r = f"{b['h']}/{w}"
+            parts.append(f"[{other.get(n, f'q{n}')}]setsar=1,{hide}crop=iw*{b['w']}:'min(ih,iw*{b['w']}*{r})':'min(max(iw*{b['cx']}-ow/2,0),iw-ow)':"
+                         f"'min(max(ih*{b['cy']}-oh/2,0),ih-oh)',scale={w}:{b['h']}:flags=lanczos,{sharp},setsar=1[p{n}]")
+        return ";".join([head, *parts, "[p0][p1]vstack[shot]"])
     if f == "two":
         fy, hh = float(sg.get("fy", 0.02)), h // 2
         half = f"crop=iw/2:'iw/2*{hh}/{w}':{{x}}:'min(ih*{fy},ih-oh)',scale={w}:{hh}:flags=lanczos,{sharp}"
@@ -196,12 +216,13 @@ def build(spec, out):
     ]
     # 그림 위 어둠 — 위는 제목, 아래는 자막이 읽히게. 원본에 박힌 이름표도 아래쪽 어둠에 묻힌다(이름은 우리 자막이 다시 적는다)
     for f in {frame_of(sg) for sg in spec["segs"]}:
-        low = SUB_Y[f]
-        jobs.append((page(1920, f"<div style='position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,12,10,.62) 0,rgba(13,12,10,.56) {SRC_Y + 10}px,"
-                                f"rgba(13,12,10,0) {SRC_Y + 210}px,rgba(13,12,10,0) {low - 260}px,rgba(13,12,10,.78) {low + 30}px,rgba(13,12,10,.9) {low + 320}px,"
+        # 그늘이 끝나는 y · 그림 위쪽이 번지는 높이 · 위 그늘 진하기 · 아래 그늘이 시작하는 곳(자막 위로 몇 px)
+        low, (clear, soft, dark, rise) = SUB_Y[f], ((BOX_Y[f] + 24, 24, .8, 90) if f == "stack" else (SRC_Y + 210, 150, .56, 260))
+        jobs.append((page(1920, f"<div style='position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,12,10,{dark + .06}) 0,rgba(13,12,10,{dark}) {SRC_Y + 36}px,"
+                                f"rgba(13,12,10,0) {clear}px,rgba(13,12,10,0) {low - rise}px,rgba(13,12,10,.8) {low + 30}px,rgba(13,12,10,.93) {low + 230}px,"
                                 f"rgba(13,12,10,.95) 1920px)'></div>"), 1920, tmp / f"shade_{f}.png"))
         w, h = BOX[f]
-        jobs.append((page(h, "<div style='position:absolute;inset:0;background:linear-gradient(180deg,#000 0,#fff 150px,#fff calc(100% - 110px),#000 100%)'></div>"
+        jobs.append((page(h, "<div style='position:absolute;inset:0;background:linear-gradient(180deg,#000 0,#fff %dpx,#fff calc(100%% - 110px),#000 100%%)'></div>" % soft
                           if f != "one" else "<div style='position:absolute;inset:0;background:linear-gradient(180deg,#000 0,#fff 150px)'></div>", "#000"),
                      h, tmp / f"mask_{f}.png"))
     subs = []
@@ -246,6 +267,12 @@ def build(spec, out):
         ff("-ss", f"{pre:.3f}", "-i", spec["src"], "-t", f"{du + 10:.3f}", "-c", "copy", str(tmp / f"win{si}.mp4"))
         if frame_of(sg) == "wide":
             continue
+        for bi, b in enumerate(sg.get("boxes") or []):
+            if b.get("ss") is not None:
+                bp = max(0.0, float(b["ss"]) - 5)
+                ff("-ss", f"{bp:.3f}", "-i", spec["src"], "-t", f"{du + 10:.3f}", "-c", "copy", "-an", str(tmp / f"box{si}_{bi}.mp4"))
+                mixed += [f"{si + 1}번 구간 {bi + 1}번 칸: {t}초에 화면이 바뀌어요 — ss 를 옮겨요" for t in shot_changes(tmp / f"box{si}_{bi}.mp4", float(b["ss"]) - bp, du)
+                          if 0.04 < t < du - 0.04]
         for t in shot_changes(tmp / f"win{si}.mp4", ss - pre, du):
             if 0.04 < t < du - 0.04 and not any(float(c["a"]) <= t and float(c["z"]) >= du - 0.05 for c in sg.get("cuts", [])):
                 mixed.append(f"{si + 1}번 구간 {t}초에 화면이 바뀌어요 — 거기서 둘로 나눠요: 앞 du {t}, 뒤 ss {ss + t + float(spec.get('ss_offset', 0)):.3f} · du {du - t:.3f}"
@@ -270,8 +297,15 @@ def build(spec, out):
         st = ss - max(0.0, ss - 5)
         still = ["-loop", "1", "-framerate", "30", "-t", f"{du:.3f}", "-i"]
         ins = ["-i", str(win), *still, str(tmp / f"mask_{f}.png"), "-i", str(tmp / f"shade_{f}.png"), "-i", str(tmp / "top.png"), "-i", str(tmp / "src.png")]
-        filt = f"[0:v]trim=start={st:.3f}:duration={du:.3f},setpts=PTS-STARTPTS,fps=30,setsar=1[v];" + _shot(sg, "v")
-        last, i = "shot", 5
+        filt, i, other = f"[0:v]trim=start={st:.3f}:duration={du:.3f},setpts=PTS-STARTPTS,fps=30,setsar=1[v];", 5, {}
+        for bi, b in enumerate(sg.get("boxes") or []):
+            if b.get("ss") is not None:
+                bs = float(b["ss"]) - max(0.0, float(b["ss"]) - 5)
+                ins += ["-i", str(tmp / f"box{si}_{bi}.mp4")]
+                filt += f"[{i}:v]trim=start={bs:.3f}:duration={du:.3f},setpts=PTS-STARTPTS,fps=30[x{bi}];"
+                other[bi], i = f"x{bi}", i + 1
+        filt += _shot(sg, "v", other)
+        last = "shot"
         for ci, c in enumerate(sg.get("cuts", [])):   # 그림만 바꾸기 — 소리는 [0:a] 그대로
             a, z = float(c["a"]), float(c["z"])
             ins += ["-ss", f"{float(c.get('ss', 0)):.3f}", "-t", f"{z - a + 0.5:.3f}", "-i", str(c["src"])]
