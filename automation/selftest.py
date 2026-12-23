@@ -524,9 +524,13 @@ def t_send_time():
     # 홈·구독 페이지는 빌드가 다시 쓰지 않는 손으로 쓴 문구다(목록·최신 호 칸만 바뀐다) — 발송 시각을 바꿀 때 함께 고쳤는지 본다(PR #150 Codex 리뷰)
     ko = send_time_ko(now).replace("오전 ", "")            # '8시' · '8시 30분'
     colon, padded = f"{hh}:{mm:02d}", f"{hh:02d}:{mm:02d}"   # '8:00' · '08:00'
-    promise = re.compile(r"(?:매일|내일) 아침 (?:<span[^>]*>)?(\d{1,2}시(?: \d{1,2}분)?|\d{1,2}:\d\d)|매일 (\d\d:\d\d), 무료")
+    promise = re.compile(r"아침 (?:<span[^>]*>)?(\d{1,2}시(?: \d{1,2}분)?|\d{1,2}:\d\d)")
     for name in ("index.html", "subscribe.html"):
-        said = [a or b for a, b in promise.findall((ROOT / name).read_text(encoding="utf-8"))]
+        page = re.sub(r"<!-- ISSUES:START -->.*?<!-- ISSUES:END -->", "", (ROOT / name).read_text(encoding="utf-8"), flags=re.S)
+        said = promise.findall(page)
+        if not load_config().get("reserve_issue"):   # 2026-12-23~ 만들지 못한 날은 쉰다 — '매일 보낸다'고 약속하지 않는다
+            daily = re.findall(r"매일 (?:아침|발행|보내|\d)[^<]{0,12}", re.sub(r"<!--.*?-->", "", page, flags=re.S))
+            expect(not daily, f"{name} 이 '매일'을 약속한다(만들지 못한 날은 쉰다 — config.reserve_issue): {daily}")
         expect(len(said) >= 4 and all(x in (ko, colon, padded) for x in said), f"{name} 의 발송 시각 문구가 설정({now})과 다르다: {sorted(set(said))}")
     watch = (hh * 60 + mm + 40)
     expect(f"wait_until_send.py schedule --at {watch // 60:02d}:{watch % 60:02d}" in (ROOT / ".github" / "workflows" / "alerts.yml").read_text(encoding="utf-8"),
@@ -1017,6 +1021,73 @@ def t_agents_doc():
     missing = sorted(x for x in paths if not (ROOT / x).exists()) + sorted(f for f in flows if not (ROOT / ".github" / "workflows" / f).exists())
     expect(paths and flows and not missing, f"AGENTS.md 가 없는 파일·워크플로를 가리킨다: {missing}")
     return f"파일 {len(paths)}개·워크플로 {len(flows)}개"
+
+
+def t_api_fallback():
+    """Claude API 크레딧 대체 제작(claude-api-produce.yml, 2026-12-23 운영자 '네 가지 모두 진행') — 시작 판단·넘겨받기·묶음 풀기·비용 기록·사진 선반·워크플로 권한."""
+    import tarfile
+    import api_usage
+    import build_issue
+    import codex_fallback as cf
+    import photo_shelf
+    st = {**cf.API_DEFAULT}
+    d = "2026-12-28"
+    at = lambda h, m: now_kst().replace(year=2026, month=12, day=28, hour=h, minute=m)   # noqa: E731
+    go = lambda h, m, who=(), issue=False, ready=True, day=d, force=False: cf.api_decision(day, at(h, m), issue, set(who), ready, st, force)[0]   # noqa: E731
+    expect(go(7, 18) and not go(7, 17), "07:18 부터 — 표시도 호도 없으면 시작해야 한다")
+    expect(not go(7, 40, ["claude"]) and go(8, 5, ["claude"]), "Claude 표시가 있으면 08:05 까지 기다렸다 넘겨받아야 한다(11/13 만들다 멈춤)")
+    expect(not go(9, 30) and not go(7, 30, issue=True) and not go(7, 30, ["api"]) and not go(7, 30, ["codex"]) and not go(7, 30, ready=False)
+           and not go(7, 30, day="2026-12-24"), "늦은 시각·이미 나온 호·맡은 쪽·로그인 없음·시작 날짜 전인데 시작한다")
+    expect(go(11, 0, ["api"], force=True) and not go(11, 0, issue=True, force=True), "사람이 부른 실행(force)은 시각·표시와 상관없이, 오늘 호가 있으면 하지 않는다")
+    expect(not cf.produce_decision("2026-12-28", at(7, 26), False, {"api"}, True)[0], "API 가 맡았는데 Codex 도 만든다")
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        src = tmp / "src"
+        for name in (f"content/{d}.json", f"{d}.html", f"instagram/{d}/ig/01.jpg", "automation/build_issue.py", ".github/workflows/x.yml"):
+            (src / name).parent.mkdir(parents=True, exist_ok=True)
+            (src / name).write_text("{}", encoding="utf-8")
+        (src / "manifest.json").symlink_to("/etc/passwd")
+        with tarfile.open(tmp / "a.tar.gz", "w:gz") as t:
+            for f in sorted(src.rglob("*")):
+                if f.is_file() or f.is_symlink():
+                    t.add(f, arcname=str(f.relative_to(src)))
+            t.add(src / f"{d}.html", arcname=f"instagram/{d}/../../evil.html")
+        got, bad = cf.unpack(tmp / "a.tar.gz", d, root=tmp / "out")
+        expect(sorted(got) == [f"{d}.html", f"content/{d}.json", f"instagram/{d}/ig/01.jpg"] and len(bad) == 4 and not (tmp / "out" / "manifest.json").exists(),
+               f"묶음에서 산출물만 풀지 않는다: {got} / {bad}")
+        run = [{"type": "system"}, {"type": "result", "subtype": "error_max_budget_usd", "is_error": True, "total_cost_usd": 9.98, "num_turns": 88, "usage": {"output_tokens": 5}}]
+        (tmp / "run.json").write_text(json.dumps(run), encoding="utf-8")
+        saved, api_usage.LOG_DIR = api_usage.LOG_DIR, tmp / "log"
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                api_usage.main(["extract", "--task", "produce", "--date", d, "--file", str(tmp / "run.json"), "--out", str(tmp / "u.json"), "--report", str(tmp / "r.md")])
+                api_usage.main(["record", "--line", str(tmp / "u.json")])
+                low, enough = api_usage.main(["guard", "--need", "195"]), api_usage.main(["guard", "--need", "10"])
+            expect(api_usage.spent() == 9.98 and low == 3 and enough == 0 and "끝까지 못 감" in (tmp / "r.md").read_text(encoding="utf-8"), "비용 기록·남은 크레딧 확인이 틀렸다")
+        finally:
+            api_usage.LOG_DIR = saved
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    # 사진 선반 — 파일·크기·출처가 빌드 검사를 통과하고, 마케터 갈래마다 고를 것이 있다
+    shelf = photo_shelf.shelf()
+    for p, m in shelf.items():
+        expect((ROOT / p).exists() and not build_issue._photo_too_small(p, "2026-12-28") and ("Higgsfield" in m["credit"] or "AI 생성" in m["credit"]) and m["tags"] and m["scene"],
+               f"사진 선반 {p}: 파일·크기·출처·주제어 중 빠진 것이 있다")
+    for q in ("광고 캠페인", "플랫폼 앱 유튜브", "이커머스 배송", "AI 챗GPT", "소비 트렌드 매장", "마케터 채용"):
+        expect(photo_shelf.pick(q, "2027-01-20", 1)[0]["score"] >= 2, f"사진 선반에 '{q}'에 맞는 사진이 없다")
+    six = photo_shelf.pick("광고 플랫폼 커머스 AI 소비", "2026-12-28", 6)
+    expect(len({c["photo"] for c in six}) == 6, "선반에서 서로 다른 여섯 장을 못 고른다")
+    wf = (ROOT / ".github" / "workflows" / "claude-api-produce.yml").read_text(encoding="utf-8")
+    make = wf[wf.index("\n  make:"):wf.index("\n  publish:")]
+    expect("contents: read" in make and "contents: write" not in make and "persist-credentials: false" in make and "--max-budget-usd" in make and "SMTP" not in make,
+           "모델이 도는 작업에 올리기 권한·메일 비밀값이 있거나 금액 상한이 없다")
+    expect("unpack --date" in wf and "build_issue.py" in wf[wf.index("\n  publish:"):] and "API_READY" in (ROOT / ".github" / "workflows" / "alerts.yml").read_text(encoding="utf-8"),
+           "올리는 작업이 산출물만 풀어 다시 빌드하지 않거나, 발행 점검이 대체 제작을 부르지 못한다")
+    pr = (AUTOMATION / "api_prompts" / "produce.md").read_text(encoding="utf-8")
+    rb = (AUTOMATION / "RUNBOOK.md").read_text(encoding="utf-8")
+    expect("photo_shelf.py" in pr and "check_sources.py" in pr and all(x in rb for x in ("## ★ 꼭 지킬 10개", "### 1-3. ", "## 2. ", "### 에디터 H 노트", "### 카드뉴스", "### 사진 5장", "## 0. 준비", "채널 방향")),
+           "대체 제작 지시문이 가리키는 RUNBOOK 절 이름이 바뀌었다 — automation/api_prompts/produce.md 2단계를 같이 고치세요")
+    return f"07:18 시작·08:05 넘겨받기·09:30 끝 · 산출물만 풀기 · 비용 기록 · 사진 선반 {len(shelf)}장"
 
 
 def t_routine_switch():
@@ -1739,7 +1810,74 @@ def t_card_calc():
     expect(data.get("tool") == "card-calc" and js.read_text(encoding="utf-8") in page and 'id="c-out"' in page and "홈택스" in page,
            "선물 페이지에 계산기(스크립트·결과 칸·홈택스 안내)가 없다")
     expect("CardCalc" not in (ROOT / "gift" / "2026-q4.html").read_text(encoding="utf-8"), "지난 판(2026-q4) 페이지가 바뀌었다")
+    import build_gift
+    expect(page == build_gift.render(data, load_config()["site_url"].rstrip("/")), "gift/2026-yearend.html 이 데이터와 다르다 — build_gift.py 2026-yearend 를 다시 돌리세요")
     return f"손계산 {len(cases)}건 일치"
+
+
+def t_roas_calc():
+    """구독 선물 광고비 손익 계산기(2027-01-01~): node 로 gifts/roas_calc.js 를 손계산 사례와 맞춘다."""
+    js = AUTOMATION / "gifts" / "roas_calc.js"
+    base = {"price": 30000, "cost": 9000, "ship": 3000, "fee": 6}
+    cases = [   # 손계산 — 남는 돈 30000-9000-3000-1800=16200, ÷1.1=14727.27, 본전 30000/14727.27
+        [dict(base, adVat="ex"), 203.7037, 14727.27], [dict(base, adVat="in"), 185.1852, 16200],
+        [dict(base, adVat="ex", coupon=20), 250, 9600],     # 24000-12000-1440=10560 → 9600
+        [dict(base, adVat="ex", cost=28000), None, 0],      # 팔수록 손해
+    ]
+    script = ("const c=require(process.argv[1]);const a=JSON.parse(process.argv[2]);const b=a[0];"
+              "console.log(JSON.stringify({p:a.map(x=>c.plan(x)),m:c.month(b,1e6,300),z:c.month(b,1e6,c.plan(b).be).profit,"
+              "cp:c.coupons(b,[0,10]).map(x=>x.be)}));")
+    proc = subprocess.run(["node", "-e", script, str(js), json.dumps([c[0] for c in cases])], capture_output=True, text=True)
+    expect(proc.returncode == 0, f"roas_calc.js 실행 실패: {proc.stderr[-300:]}")
+    got = json.loads(proc.stdout)
+    for (s, be, ad), p in zip(cases, got["p"]):
+        expect((p["be"] is None) == (be is None) and (be is None or abs(p["be"] - be) < 0.01) and abs(p["maxAd"] - ad) < 0.01, f"계산기 {s} → {p} (손계산 {be}·{ad})")
+    # 광고비 100만원·300%: 100건, (162만 - 110만)/1.1 = 47만 2727원 · 본전 ROAS 면 0원
+    expect(round(got["m"]["orders"]) == 100 and round(got["m"]["profit"]) == 472727 and abs(got["z"]) < 0.01, f"이번 달 손익이 손계산과 다르다: {got['m']}·{got['z']}")
+    expect(abs(got["cp"][1] - 27000 / (13380 / 1.1) * 100) < 0.01, "쿠폰 비교 줄이 틀리다")
+    page = (ROOT / "gift" / "2027-marketer.html").read_text(encoding="utf-8")
+    expect(js.read_text(encoding="utf-8") in page and all(f'id="{i}"' in page for i in ("o-be", "o-cp", "o-month")), "선물 페이지에 계산기가 없다")
+    return f"손계산 {len(cases) + 3}건 일치"
+
+
+def t_visit_counter():
+    """구독 길 방문 수(2026-12-23~): 코드가 비면 아무 데도 보내지 않고, 켜면 정해진 이름만 보낸다. 두 페이지·설정의 코드가 같다."""
+    import collect_metrics
+    import visit_counter as vc
+    code = vc.site_code()
+    for name, _ in vc.PAGES.values():
+        text = (ROOT / name).read_text(encoding="utf-8")
+        expect(vc.META.findall(text) == [code], f"{name} 의 집계 코드가 config.visit_counter 와 다르다 — visit_counter.py on/off 로 바꾼다")
+        expect(text.index('src="assets/visit.js"') < text.rindex("<script>") and all(f"hit('{k}')" in text for k in ("visit", "start", "done"))
+               and 'id="visitNote" hidden' in text, f"{name} 이 방문·이메일 칸·신청을 세지 않거나 처리방침 한 줄이 없다")
+    js = ROOT / "assets" / "visit.js"
+    script = """
+const V=require(process.argv[1]);const sent=[];global.Image=class{set src(u){sent.push(u)}};
+const run=(code,host,bot)=>{sent.length=0;global.document={querySelector:()=>({content:code}),getElementById:()=>null};
+ global.location={hostname:host};Object.defineProperty(global,'navigator',{value:{webdriver:bot},configurable:true});
+ const hit=V.counter('sub','ig-littly');hit('visit');hit('visit');hit('start');hit('done');return sent.map(u=>u.replace(/&rnd=.*/,''))};
+console.log(JSON.stringify({off:run('','vetnam555-del.github.io',false),local:run('abc','127.0.0.1',false),bot:run('abc','vetnam555-del.github.io',true),
+ bad:run('a"b.evil','vetnam555-del.github.io',false),on:run('abc','vetnam555-del.github.io',false),
+ ch:['ig','ig-dm','ig-littly','letter_top','share','calc','quiz','search','threads','web','direct','weird<x>'].map(V.channel),
+ g:['https://l.instagram.com/','https://litt.ly/','https://search.naver.com/x','https://vetnam555-del.github.io/edit-h-archive/','https://notlitt.ly.example.com/',''].map(r=>V.guess(r,'direct'))}));"""
+    proc = subprocess.run(["node", "-e", script, str(js)], capture_output=True, text=True)
+    expect(proc.returncode == 0, f"visit.js 실행 실패: {proc.stderr[-300:]}")
+    got = json.loads(proc.stdout)
+    expect(got["off"] == got["local"] == got["bot"] == got["bad"] == [], f"집계를 끈 상태·시험 주소·자동 브라우저에서도 보낸다: {got}")
+    expect(got["on"] == [f"https://abc.goatcounter.com/count?p=%2Fsub%2F{p}" for p in ("visit%2Flittly", "start", "done")], f"보내는 주소: {got['on']}")
+    expect(got["ch"] == ["ig", "ig", "littly", "letter", "share", "gift", "gift", "search", "threads", "web", "direct", "etc"]
+           and set(got["ch"]) == set(vc.CHANNELS), f"들어온 길 이름이 수집기와 다르다: {got['ch']}")
+    expect(got["g"] == ["ig", "littly", "search", "web", "direct", "direct"], f"이전 페이지로 짐작한 길: {got['g']}")
+    cfg = {"visit_counter": {"goatcounter": "abc"}}
+    asked = []
+    fake = {"/sub/visit/ig": 30, "/sub/visit/littly": 9, "/home/visit/web": 4, "/sub/start": 5, "/home/start": 1, "/sub/done": 2}
+    v = vc.collect(cfg, dt.date(2026, 12, 30), get=lambda u: asked.append(u) or fake.get(u.split("/counter/")[1].split(".json")[0], 0))
+    expect(vc.collect({}) is None and all(u.endswith("?start=2026-12-24") for u in asked) and v["sub"] == {"visit": {"ig": 30, "littly": 9}, "start": 5, "done": 2}, f"수집: {v}")
+    expect("방문 **43**(구독 페이지 39 · 첫 화면 4) → 이메일 칸 누름 **6** → 신청 **2** · 들어온 길: 인스타 30 · 리틀리 9 · 지난 호 4" in vc.line(v), vc.line(v))
+    snap = {"collected_at": "t", "issues": {}, "visits": None}
+    expect("아직 재지 않음" in collect_metrics.summary_md(snap) and "방문 수" not in collect_metrics.summary_md({k: x for k, x in snap.items() if k != "visits"}),
+           "성과표에 방문 수 줄이 없거나, 재기 전 스냅숏에도 붙는다")
+    return f"집계 {'켜짐' if code else '꺼짐(코드 없음)'}"
 
 
 def t_gift():
@@ -1757,9 +1895,22 @@ def t_gift():
         for it in grp["items"]:
             expect((ROOT / f"{it['issue']}.html").exists(), f"선물 항목 '{it['do']}' 의 호 {it['issue']} 가 없다")
     sub = (ROOT / "subscribe.html").read_text(encoding="utf-8")
-    expect(f'data-from="{g["from"]}" data-until="{g["until"]}"' in sub, "subscribe.html 선물 상자 날짜가 config.gift 와 다르다")
     home = (ROOT / "index.html").read_text(encoding="utf-8")
-    expect(f'data-from="{g["from"]}" data-until="{g["until"]}"' in home, "index.html(첫 화면 구독) 선물 상자 날짜가 config.gift 와 다르다")
+    spans = {(x["from"], x["until"]) for x in [g, *(g.get("history") or [])]}
+    for name, text in (("subscribe.html", sub), ("index.html(첫 화면 구독)", home)):
+        boxes = re.findall(r'<div class="gift" data-from="([^"]+)" data-until="([^"]+)"( hidden)?>', text)
+        expect(any(b[:2] == (g["from"], g["until"]) for b in boxes) and {b[:2] for b in boxes} <= spans,
+               f"{name} 선물 상자 날짜가 config.gift 와 다르다: {boxes}")
+        expect(all(b[2] for b in boxes[1:]) and ".gift[hidden]" in text, f"{name}: 다음 선물 상자가 처음부터 보인다(스크립트가 날짜로 연다)")
+    if data.get("calendar"):   # 달력이 든 판(2027-01-01~) — 달력 파일도 데이터와 같고, 날짜·쉬는 날 수가 맞다
+        from edith import gift_v2
+        cal = ROOT / "gift" / f"{g['slug']}.ics"
+        expect(cal.exists() and cal.read_bytes().decode("utf-8") == gift_v2.ics(data), f"gift/{g['slug']}.ics 가 데이터와 다르다 — build_gift.py 를 다시 돌리세요")
+        expect(all(len(row.encode()) <= 75 for row in gift_v2.ics(data).split("\r\n")) and gift_v2.ics(data).count("BEGIN:VEVENT") == len(data["calendar"]),
+               "달력 파일이 규격(한 줄 75바이트·일정 수)에 안 맞는다")
+        dates = [c["date"] for c in data["calendar"]]
+        expect(dates == sorted(set(dates)) and all(c.get("end", c["date"]) >= c["date"] for c in data["calendar"]), "달력 날짜 순서가 뒤바뀌거나 겹친다")
+        expect(all((ROOT / f"{c['issue']}.html").exists() for c in data["calendar"] if c.get("issue")), "달력 줄의 호가 없다")
     gift = active_gift(g["from"])
     expect(gift and gift["url"].endswith(f"/gift/{g['slug']}.html"), "기간 첫날에 선물이 켜져야 한다")
     import sync_subscribers
@@ -1774,7 +1925,7 @@ def t_gift():
     for it in every:
         expect(not it.get("until") or (re.fullmatch(r"\d{4}-\d{2}-\d{2}", it["until"]) and it["until"] <= g["until"]),
                f"선물 항목 '{it['do']}' 의 until 이 날짜(YYYY-MM-DD, 선물 기간 안)가 아니다: {it.get('until')}")
-    for day in (max(g["from"], gift_mod.LIVE_FROM), "2026-12-01", "2026-12-11", g["until"]):
+    for day in (max(g["from"], gift_mod.LIVE_FROM), (dt.date.fromisoformat(g["from"]) + dt.timedelta(days=40)).isoformat(), g["until"]):
         live = gift_mod.live_items(data, day)
         expect((active_gift(day) or {}).get("count") == (len(live) or None), f"{day} 선물 가짓수가 남은 항목 수({len(live)})와 다르다")
         expect(all(not it.get("until") or it["until"] >= day for it in live), f"{day}: 지난 항목을 남은 것으로 센다")
@@ -1794,13 +1945,16 @@ def t_gift():
         expect(any(it.get("until") and it["until"] < gift_mod.LIVE_FROM for it in q4_every)
                and active_gift(gift_mod.LIVE_FROM)["count"] < len(q4_every), "10월에 끝난 항목이 LIVE_FROM 부터 빠지지 않는다")
     html_page = page.read_text(encoding="utf-8")
-    expect(html_page.count("data-until=") == sum(1 for it in every if it.get("until")) and "li[data-until]" in html_page
-           and '<span id="n">' in html_page, "선물 페이지가 지난 항목을 숨기지 못한다(data-until·숨김 스크립트·가짓수 칸)")
-    expect(f"if (today < '{gift_mod.LIVE_FROM}') return;" in html_page,
+    cal_rows = len(data.get("calendar") or [])
+    expect(html_page.count("data-until=") == sum(1 for it in every if it.get("until")) + cal_rows and "li[data-until]" in html_page
+           and (cal_rows or '<span id="n">' in html_page), "선물 페이지가 지난 항목을 숨기지 못한다(data-until·숨김 스크립트·가짓수 칸)")
+    expect(cal_rows or f"if (today < '{gift_mod.LIVE_FROM}') return;" in html_page,
            "선물 페이지가 가짓수 세기 시작일(LIVE_FROM) 전부터 숨긴다 — 그날 환영 메일·캡션의 'N가지'와 페이지가 어긋난다(Codex 리뷰)")
+    expect(not cal_rows or (gift["count_text"] == "" and "가지)" not in site_mod.reel_letter(g["from"]) and gift["title"] in site_mod.reel_letter(g["from"])),
+           "달력이 든 선물 이름 뒤에 '(N가지)'가 붙는다")
     for name, text in (("index.html", home), ("subscribe.html", sub)):
-        box = re.search(r'<div class="gift" id="gift"[^>]*>(.*?)</div>', text, re.DOTALL)
-        expect(box and not re.search(r"\d+\s*가지", re.sub(r"<[^>]+>", "", box.group(1))),
+        boxes = re.findall(r'<div class="gift" [^>]*>(.*?)</div>', text, re.DOTALL)
+        expect(boxes and not any(re.search(r"\d+\s*가지", re.sub(r"<[^>]+>", "", b)) for b in boxes),
                f"{name} 선물 상자에 가짓수를 박아 두었다 — 항목이 지나면 틀린 숫자가 된다(가짓수는 캡션·환영 메일이 그날 센다)")
     # 릴스·웹툰 끝 '구독하면 받는 것'(PROMO_FROM~): 카드 릴스 캡션·끝 장 문구, AI 릴스·웹툰 캡션의 그 줄은 qa 숫자 대조에서 뺀다
     start = gift_mod.PROMO_FROM
@@ -5595,6 +5749,7 @@ def main():
     check("큰 소식·놓침 비교·출처 품질(2026-10-23~)", t_headlines)
     check("AGENTS.md(GPT 인수인계)가 가리키는 파일", t_agents_doc)
     check("Codex 자동 대체(Claude 가 멈춘 날)", t_codex_fallback)
+    check("API 크레딧 대체 제작(12/25~)", t_api_fallback)
     check("매일 하는 일은 제작·점검만(12/23~)", t_routine_switch)
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
@@ -5613,6 +5768,8 @@ def main():
     check("스레드 본문(post_threads)", t_threads)
     check("구독 선물(gift)", t_gift)
     check("구독 선물 카드 공제 계산기", t_card_calc)
+    check("구독 선물 광고비 손익 계산기(2027-01-01~)", t_roas_calc)
+    check("구독 길 방문 수(12/23~)", t_visit_counter)
     check("사진 표지 H 혼잣말(11/23~)", t_cover_h)
     check("H PICK 흰 바탕(11/24~)", t_pick_light)
     check("카드 v4 — 2번째 5가지·3D 아이콘 장면(11/25~)", t_cards_v4)

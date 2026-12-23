@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from edith.common import AUTOMATION, ROOT, load_config, send_time_ko  # noqa: E402
+from edith import gift_v2  # noqa: E402
 from edith.gift import LIVE_FROM  # noqa: E402
 
 GIFTS = AUTOMATION / "gifts"
@@ -101,7 +102,7 @@ CALC_HTML = """<section class="calc" id="calc">
   </div></details>
   <div class="out" id="c-out" aria-live="polite"><p class="big">총급여를 넣으면 바로 계산해요.</p></div>
   <div class="share"><button type="button" id="c-share">친구에게 이 계산기 보내기</button>
-    <a href="__SITE__/subscribe.html?ref=calc">매일 아침, 이런 '내 돈 되는 숫자'를 골라 드려요 → 무료 구독</a></div>
+    <a href="__SITE__/subscribe.html?ref=calc">이런 '내 돈 되는 숫자'를 아침 메일로 받아 보기 → 무료 구독</a></div>
   <ul class="tips">
     <li>소득 없는 배우자·부모님·자녀(기본공제 대상)가 쓴 카드도 합칠 수 있어요.</li>
     <li>해외에서 쓴 돈, 자동차 구입(중고차 일부 빼고), 회사 경비는 빠져요.</li>
@@ -167,7 +168,14 @@ def calc_script(data):
     return "<script>\n" + CALC_JS.read_text(encoding="utf-8") + "</script>\n" + CALC_UI
 
 
+def when_ko():
+    """'아침 8시' — 설정의 발송 시각. '매일'은 쓰지 않는다(2026-12-20~ 만들지 못한 날은 쉰다)."""
+    return send_time_ko(load_config()["send_time_kst"]).replace("오전", "아침")
+
+
 def render(data, site):
+    if data.get("style") == "v2":
+        return gift_v2.render(data, site, when_ko())
     esc = html.escape
     groups = []
     for grp in data["groups"]:
@@ -217,7 +225,7 @@ def render(data, site):
   <p class="note">EDIT H 구독자 선물이에요. 모두 뉴스레터에서 원 기사로 확인해 다룬 내용이고, 항목마다 그 호로 가면 출처가 있어요.
   {esc(data["as_of"].replace("-", "."))} 기준이라 신청 전엔 공식 사이트에서 한 번 더 확인하세요. 날짜가 지난 항목은 이 화면에서 저절로 빠지고, 체크 표시는 이 화면에서만 보여요.</p>
   {calc_block(data, site)}{''.join(groups)}
-  <p class="foot">매일 {send_time_ko(load_config()["send_time_kst"]).replace("오전", "아침")}, 이런 '할 일이 있는 숫자'를 5가지씩 보내드려요 — <a href="{site}/subscribe.html?ref=gift">EDIT H 구독</a> · <a href="{site}/">지난 호 전체</a></p>
+  <p class="foot">{when_ko()}, 꼭 알아야 할 소식 10가지를 메일로 보내 드려요 — <a href="{site}/subscribe.html?ref=gift">EDIT H 구독</a> · <a href="{site}/">지난 호 전체</a></p>
 </div>
 {HIDE_PAST}
 {calc_script(data)}</body></html>
@@ -237,6 +245,8 @@ def main():
     OUT.mkdir(exist_ok=True)
     out = OUT / f"{slug}.html"
     out.write_text(render(data, cfg["site_url"].rstrip("/")), encoding="utf-8")
+    if data.get("calendar"):
+        (OUT / f"{slug}.ics").write_bytes(gift_v2.ics(data).encode("utf-8"))
     print(f"✓ {out.relative_to(ROOT)} ({sum(len(g['items']) for g in data['groups'])}가지)")
 
 

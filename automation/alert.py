@@ -414,6 +414,29 @@ def rewind_rescue(date, now=None, dry=False):
     return ok
 
 
+def api_rescue(date, now=None, dry=False):
+    """오늘 호가 없을 때 Claude API 크레딧 대체 제작(claude-api-produce.yml)을 부른다 → 알림에 붙일 말(2026-12-23~).
+    그 워크플로의 예약(03:38~08:07)이 밀리거나 빠진 날(12/16)에 발행 점검이 대신 부른다. 이미 맡았으면(run-claim/{날짜}-api) 부르지 않는다."""
+    import codex_fallback as cf
+    st, now = cf.api_settings(), now or now_kst()
+    if not st.get("enabled", True) or date < st["from"]:
+        return ""
+    if not os.environ.get("API_READY"):
+        return " 대신 만들 Claude API 로그인이 없어 오늘은 나가지 않아요(넣는 법: automation/OWNER_TODO.md 맨 위)."
+    who = cf.claims(date)
+    if "api" in who:
+        return " API 크레딧으로 대신 만드는 작업이 이미 돌았거나 도는 중이에요 — 끝나면 메일이 따로 갑니다."
+    go, why = cf.api_decision(date, now, False, who, True, st)
+    if not go:
+        return f" 대체 제작도 하지 않아요({why})."
+    if dry:
+        return " (dry-run) API 크레딧 대체 제작을 부를 차례"
+    ok = _api("POST", "actions/workflows/claude-api-produce.yml/dispatches",
+              {"ref": "main", "inputs": {"date": date, "dry_run": "false"}}) is not None
+    return (" API 크레딧으로 대신 만들기 시작했어요 — 30~40분 뒤 '대신 발행' 메일이 따로 갑니다." if ok
+            else " API 크레딧 대체 제작을 부르지 못했어요(권한·API).")
+
+
 def problems(date, cfg, check_web=True):
     """[(알림 종류, 한 줄 설명)] — 오늘 발행 흐름에서 빠진 것."""
     out = []
@@ -494,8 +517,9 @@ def watch(date, dry=False):
     prev = _json(ALERTS_DIR / f"{(parse_date(date) - dt.timedelta(days=1)).isoformat()}.json") or {}
     found += [(k, t) for k, t in rerun_failures() if k not in prev.get("sent", [])]   # 날짜를 넘겨도 한 번만
     if any(k == "issue" for k, _ in found) and not cfg.get("reserve_issue", True):
-        # 2026-12-20~ 예비 호 꺼짐(운영자 '그럴때는 그냥 보내지마') — 대신 부르지 않고, 오늘은 아무것도 나가지 않았다고만 알린다
-        found = [(k, t + (" 예비 호는 꺼 두어(12/20~) 오늘은 메일·인스타가 나가지 않았어요." if k == "issue" else "")) for k, t in found]
+        # 2026-12-20~ 예비 호 꺼짐(운영자 '그럴때는 그냥 보내지마') — 지난 이야기로 메우지 않는다. 12/23~ 대신 API 크레딧으로 새 호를 만든다(api_rescue)
+        tail = api_rescue(date, dry=dry) or " 예비 호는 꺼 두어(12/20~) 오늘은 메일·인스타가 나가지 않았어요."
+        found = [(k, t + (tail if k == "issue" else "")) for k, t in found]
     elif any(k == "issue" for k, _ in found) and rewind_rescue(date, dry=dry):
         found = [(k, t + (" 오늘 예비 호 실행이 하나도 돌지 않아(GitHub 예약 빠짐) 발행 점검이 예비 호를 대신 불렀어요"
                           " — 몇 분 뒤 '예비 호로 대신 발행' 메일이 따로 갑니다." if k == "issue" else "")) for k, t in found]
@@ -531,7 +555,7 @@ def watch(date, dry=False):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["failed", "watch", "test", "rewind", "codex"])
+    ap.add_argument("mode", choices=["failed", "watch", "test", "rewind", "codex", "api", "api-failed"])
     ap.add_argument("--date", default="", help="watch: 확인할 날짜(비우면 오늘 KST)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -554,6 +578,28 @@ def main():
                   f"뉴스레터: https://vetnam555-del.github.io/edit-h-archive/{date}.html\n"
                   f"실행 기록(Codex 보고서 포함): https://github.com/{os.environ.get('GITHUB_REPOSITORY', 'vetnam555-del/edit-h-archive')}/actions",
                   args.dry_run)
+        return 0
+    if args.mode in ("api", "api-failed"):   # claude-api-produce.yml — Claude 제작 루틴이 멈춘 아침, API 크레딧으로 대신 만든 날
+        date = args.date or now_kst().date().isoformat()
+        repo = os.environ.get("GITHUB_REPOSITORY", "vetnam555-del/edit-h-archive")
+        cost = ""
+        log = AUTOMATION / "api_usage" / f"{date[:7]}.jsonl"
+        rows = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines() if x.strip()] if log.exists() else []
+        mine = [r for r in rows if r.get("date") == date and r.get("task") == "produce"]
+        if mine:
+            cost = f"이번에 쓴 크레딧: 약 {mine[-1].get('cost_usd', 0):.2f}달러\n"
+        if args.mode == "api":
+            send_mail(f"{SUBJECT} · {date[5:].replace('-', '/')} API 크레딧으로 대신 발행",
+                      "Claude 제작 루틴이 멈춰(대개 사용량 한도), GitHub 에서 API 크레딧으로 오늘 호를 대신 만들어 올렸어요.\n"
+                      "메일 발송과 인스타 카드도 이어서 돌렸습니다. 지난 이야기가 아니라 오늘 새 소식이에요. 사진은 미리 만들어 둔 장면에서 골랐어요.\n\n"
+                      f"{cost}뉴스레터: https://vetnam555-del.github.io/edit-h-archive/{date}.html\n실행 기록: https://github.com/{repo}/actions",
+                      args.dry_run)
+        else:
+            send_mail(f"{SUBJECT} · {date[5:].replace('-', '/')} 대신 만들기도 실패",
+                      "Claude 제작 루틴이 멈춰 API 크레딧으로 대신 만들려 했지만 끝내지 못했어요. 오늘은 메일과 인스타 카드가 나가지 않아요.\n"
+                      "늦게라도 내려면 Actions → 'EDIT H API production' → Run workflow 에서 dry_run 을 끄고 force 를 켜세요(크레딧이 한 번 더 들어요).\n\n"
+                      f"{cost}실행 기록: https://github.com/{repo}/actions",
+                      args.dry_run)
         return 0
     if args.mode == "test":
         send_mail(f"{SUBJECT} · 시험 메일",

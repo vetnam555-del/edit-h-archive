@@ -131,7 +131,7 @@ def write_feeds(manifest, site):
         "  <title>EDIT H — 바쁜 아침을 편집합니다</title>\n"
         f"  <link>{site}/</link>\n"
         f'  <atom:link href="{site}/feed.xml" rel="self" type="application/rss+xml"/>\n'
-        f"  <description>매일 {send_time_ko(load_config()['send_time_kst']).replace('오전', '아침')}, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>\n"
+        f"  <description>{send_time_ko(load_config()['send_time_kst']).replace('오전', '아침')}, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>\n"
         "  <language>ko</language>\n"
         f"  <lastBuildDate>{now}</lastBuildDate>\n"
         + "\n".join(items) + "\n</channel>\n</rss>\n", encoding="utf-8")
@@ -402,7 +402,7 @@ def instagram_caption(d, site):
               else _pick(_LETTER, d).format(when=_when(d)))
     gift = active_gift(d["date"])
     if gift:   # 구독 선물(E5) 기간엔 뉴스레터 한 줄 대신 선물 안내 — 구독할 '지금 당장의 이유'
-        letter = _pick(_LETTER_GIFT, d).format(title=gift["title"], n=gift["count"], when=_when(d))
+        letter = _pick(_LETTER_GIFT, d).replace("({n}가지)", gift["count_text"]).format(title=gift["title"], when=_when(d))
     if d.get("series"):   # 고정 연재 날: 다음 편 예고(같은 요일·같은 이름 — 기다릴 이유)
         lines += ["", _pick(_SERIES_LINE, d).format(wd=d["weekday"], name=d["series"]["name"])]
     if caption_dedupe(d["date"]) and today_link(d["date"]) and "프로필 링크" in letter:   # '프로필 링크' 두 줄 → 한 줄
@@ -475,7 +475,7 @@ def reel_letter(day):
     day = str(day)[:10]
     gift = active_gift(day)
     if gift:
-        return _pick(_REEL_LETTER_GIFT, {"date": day}).format(title=gift["title"], n=gift["count"])
+        return _pick(_REEL_LETTER_GIFT, {"date": day}).replace("({n}가지)", gift["count_text"]).format(title=gift["title"])
     return _pick(_REEL_LETTER, {"date": day}).format(when=send_time_ko(send_time_on(day)).replace("오전", "아침"))
 
 

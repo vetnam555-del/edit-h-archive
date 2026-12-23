@@ -36,6 +36,15 @@
 - 08:20 점검·일요일 주간 루틴은 자동 대체하지 않는다(발송·게시는 GitHub Actions 가 한다. 주간 회고가 빠지면 월요일 08:40 점검이 메일로 알린다).
 - 수동으로 시험: Actions → 'EDIT H Codex fallback' → Run workflow(task, dry_run=true 면 만들고 검사까지만).
 
+### 0-1b. 자동 대체 — Claude API 크레딧이 GitHub Actions 에서 (`.github/workflows/claude-api-produce.yml`, 2026-12-25~)
+
+운영자 12/23 '네 가지 모두 진행'. `ANTHROPIC_API_KEY` 시크릿(또는 저장소 변수 `ANTHROPIC_FEDERATION_RULE_ID`·`ANTHROPIC_ORGANIZATION_ID`)이 있으면 켜진다(Codex 보다 먼저 본다):
+- **07:18 까지** `run-claim/{날짜}-claude` 표시도 오늘 호도 없으면 바로, **표시는 있는데 08:05 까지 호가 없으면**(만들다 멈춤) 그때 `run-claim/{날짜}-api` 를 남기고
+  `automation/api_prompts/produce.md` 대로 만든다. 09:30 뒤에는 시작하지 않는다. 한 번에 10달러까지·하루 한 번(`config.json` `api_fallback`). 08:00 뒤에 끝나면 끝나는 대로 보낸다.
+- 힉스필드가 없어 카드 사진은 **사진 선반**(`assets/photos/shelf.json`, `automation/photo_shelf.py`)에서 고른다. 모델은 원고만 쓰고, 새 서버에서 우리 코드로 다시 빌드해 올린다.
+- GitHub 예약이 밀리면 08:40 발행 점검(`alerts.yml`)이 대신 부른다. **제작하는 쪽은 누구든 시작하자마자 `python3 automation/codex_fallback.py claim claude` 를 남겨야 한다** — 없으면 07:18 에 겹쳐 만든다.
+- 시험: Actions → 'EDIT H API production' → `fixture`(모델 없이 0원) 또는 `dry_run`(만들고 올리지 않음). 늦게라도 내려면 dry_run 을 끄고 `force`.
+
 ### 0-2. Claude 루틴은 매번 새 세션에서 (2026-11-12~)
 
 Claude 가 하는 일은 **매일 07:05 제작 · 08:20 점검, 토 10:47 WEEKLY EDIT, 일 21:00 주간(회고·개선 포함)** 이고, 그날 새로 뜬 작업 세션이 한다
@@ -46,7 +55,7 @@ Claude 가 하는 일은 **매일 07:05 제작 · 08:20 점검, 토 10:47 WEEKLY
 
 1. `git fetch origin main && git checkout main && git pull --ff-only origin main`
 2. 지금 시각(KST)과 아래 2절 표를 보고 **놓친 일 중 아직 의미 있는 것**부터 한다.
-   - 07:45 전이면 오늘 제작(2-1). 08:05 가 지났으면 그날 제작은 하지 않는다(2026-12-20~ 예비 호도 없다 — 그날은 쉰다. 운영자가 직접 내 달라고 하면 `automation/routines/late_issue.md`).
+   - 07:45 전이면 오늘 제작(2-1). 08:05 가 지났으면 이 자리에서 그날 제작을 새로 시작하지 않는다(2026-12-20~ 예비 호도 없다 — API 크레딧 대체 제작(0-1b)이 09:30 까지 맡고, 그것도 없으면 그날은 쉰다. 운영자가 직접 내 달라고 하면 `automation/routines/late_issue.md`).
    - 그다음 08:20 점검(2-2) → 일요일 21:00 주간(2-5). 14:10 개선·18:30 저녁 카드·22:00 회고는 2026-12-23~ 하지 않는다.
 3. 한 일은 `automation/CHANGELOG.md` 맨 위에 `(자비스)` 를 붙여 한 줄씩 남긴다 — Claude 가 돌아오면 여기서 이어받는다.
 
