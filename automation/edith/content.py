@@ -949,18 +949,15 @@ def deep_repeat_note(data):
 
 
 def cover_look_note(data):
-    """표지 주인공 기록(12/24 호~, COVER.md 4절) — 성과표가 표지 주인공별 도달을 비교한다. 막지 않는다."""
+    """표지 주인공 기록(12/24 호~, COVER.md 4절) — 성과표가 표지 주인공별 도달을 비교한다. 막지 않는다.
+    장면 한 줄은 `cards.cover.scene`(12/24~ `voice.photo_match` 가 본다)을 그대로 쓴다."""
     if str(data.get("date", ""))[:10] < COVER_LOOK_FROM or data.get("rewind"):
         return []
     look = ((data.get("cards") or {}).get("cover") or {}).get("look")
-    if not isinstance(look, dict):
-        return ["표지 기록(cards.cover.look)이 없어요 — {\"subject\": \"사람|손|물건|장소\", \"scene\": \"표지 장면 한 줄\"}(COVER.md 4절)"]
-    out = []
-    if look.get("subject") not in COVER_LOOK_SUBJECTS:
-        out.append(f"표지 기록 subject '{look.get('subject')}' — {'·'.join(COVER_LOOK_SUBJECTS)} 중 하나로(COVER.md 4절)")
-    if not plain(str(look.get("scene") or "")).strip():
-        out.append("표지 기록 scene 이 비었어요 — '누가 · 무엇을 하며 · 어떤 표정 · 무엇과 · 이상한 점' 한 줄(COVER.md 1절)")
-    return out
+    subject = look.get("subject") if isinstance(look, dict) else None
+    if subject not in COVER_LOOK_SUBJECTS:
+        return [f"표지 기록 cards.cover.look.subject 가 {'없어요' if not subject else repr(subject)} — {'·'.join(COVER_LOOK_SUBJECTS)} 중 하나로(COVER.md 4절)"]
+    return []
 
 
 def format3_notes(data):

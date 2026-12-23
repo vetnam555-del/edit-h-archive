@@ -1868,6 +1868,11 @@ def t_plain_voice():
     found = " ".join(voice.problems(bad))
     expect(all(w in found for w in ("한마디(insight)가", "긴 줄표", "'A가 아니라 B'", "틀에 박힌 말")), f"AI 투를 막지 못한다: {found[:200]}")
     expect(voice.problems(dict(bad, date="2026-12-23")) == [] and voice.problems(dict(bad, rewind=True)) == [], "12/23 까지 호·예비 호에 새 문체 규칙이 걸린다")
+    off = json.loads(json.dumps(good, ensure_ascii=False))
+    off["cards"]["issues"][1]["scene"] = "책상 위 오래된 다이얼 기계"
+    off["cards"]["cover"].pop("scene")
+    expect([n for n, _ in voice.photo_match(off)] == ["표지", "카드 2"] and voice.photo_match(good) == [] and any("따로 논다" in n for n in voice.notes(off)),
+           "사진과 글이 어긋난 카드(운영자 12/23 '내용과 이미지 매칭')를 알리지 않는다")
     free = content_mod.prepare(json.loads(json.dumps(dict(raw, date="2026-12-24", vol=180), ensure_ascii=False)), "2026-12-24")
     expect(free["format3"] and not free["items"][0].get("heads"), "소제목·영향 줄 없는 원고가 막힌다(12/24~ 선택)")
     html_cards = "".join(plain_cards.build(free)[0])
@@ -3710,17 +3715,17 @@ def t_brand_v2():
 
 
 def t_cover_look():
-    """표지 기록(12/24~, COVER.md 4절): 없거나 갈래가 틀리면 경고, 12/19 이전·예비 호는 안 봄, 성과표는 주인공별로 묶는다."""
+    """표지 기록(12/24~, COVER.md 4절): 주인공 갈래가 없거나 틀리면 경고, 12/19 이전·예비 호는 안 봄, 성과표는 주인공별로 묶는다."""
     from edith import content as c
     import collect_metrics as cm
     d = {"date": "2026-12-24", "cards": {"cover": {"photo": "x.jpg", "credit": "이미지 = AI 생성(Higgsfield)"}}}
     expect(c.cover_look_note(d), "look 없으면 경고")
     expect(not c.cover_look_note({**d, "date": "2026-12-23"}), "12/23 이전은 안 봄")
     expect(not c.cover_look_note({**d, "rewind": True}), "예비 호는 안 봄")
-    ok = {**d, "cards": {"cover": {**d["cards"]["cover"], "look": {"subject": "사람", "scene": "문 앞 선물 상자 더미를 보고 웃음 참는 직장인"}}}}
-    expect(not c.cover_look_note(ok), "사람·장면 있으면 통과")
-    bad = {**d, "cards": {"cover": {**d["cards"]["cover"], "look": {"subject": "고양이", "scene": ""}}}}
-    expect(len(c.cover_look_note(bad)) == 2, "갈래 틀림·장면 빔 두 줄")
+    ok = {**d, "cards": {"cover": {**d["cards"]["cover"], "look": {"subject": "사람"}}}}
+    expect(not c.cover_look_note(ok), "주인공 갈래 있으면 통과")
+    bad = {**d, "cards": {"cover": {**d["cards"]["cover"], "look": {"subject": "고양이"}}}}
+    expect(len(c.cover_look_note(bad)) == 1, "갈래 틀리면 한 줄")
     expect(os.path.exists(os.path.join(os.path.dirname(cm.__file__), "COVER.md")), "COVER.md 있음")
 
 
@@ -5894,7 +5899,7 @@ def main():
     check("예비 호는 힉스필드 사진 검사 예외(12/16 사고)", t_higgsfield_photo_rewind)
     check("카드 빈 띠 경고(12/17~) — 위 30% 빈 카드 경고 · 고른 카드 통과", t_blank_band)
     check("H PICK·10가지 갈래 — 마케팅·광고·플랫폼·AI 먼저, 7/10 이상(12/18~)", t_pick_lane)
-    check("표지 기록 cards.cover.look — 주인공 갈래·장면 한 줄(12/24~ COVER.md)", t_cover_look)
+    check("표지 기록 cards.cover.look — 주인공 갈래(12/24~ COVER.md)", t_cover_look)
     check("후보 순위표·점수판·규칙 늘리지 않기(12/17~)", t_rank_and_scoreboard)
     check("금요일 주간 특집 퀴즈형(11/27~)", t_weekly_quiz)
     check("오늘 호 바로 가기 latest.html(11/22~)", t_latest_page)

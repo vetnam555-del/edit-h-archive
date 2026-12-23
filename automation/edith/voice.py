@@ -105,6 +105,26 @@ def problems(d):
     return out
 
 
+def photo_match(d):
+    """사진과 글이 같은 이야기를 하나(운영자 12/23 '내용과 이미지 매칭이 자연스러운가?') — 사진 칸마다 `scene`('글의 무엇을 그렸나' 한 줄)을 쓰고,
+    그 줄의 낱말 하나가 그 카드 글(제목·본문)에 나와야 한다. [(자리, 이유)]"""
+    cards = d.get("cards") or {}
+    slots = [("표지", cards.get("cover") or {})] + [(f"카드 {c.get('no')}", c) for c in cards.get("issues") or []]
+    out = []
+    for name, c in slots:
+        scene = _p(c.get("scene"))
+        if not c.get("photo"):
+            continue
+        if not scene:
+            out.append((name, "scene 이 없다"))
+            continue
+        text = re.sub(r"\s", "", " ".join(_p(c.get(k)) for k in ("headline", "title", "body", "target", "sub")))
+        words = [re.sub(r"(?:으로|에서|들이|들은|이|가|은|는|을|를|의|에|로|와|과|도|들)$", "", w) or w for w in re.findall(r"[가-힣A-Za-z0-9]{2,}", scene)]
+        if not any(len(w) >= 2 and w in text for w in words):
+            out.append((name, f"사진('{scene}')의 낱말이 카드 글에 하나도 없다"))
+    return out
+
+
 def notes(d):
     if not plain_on(d):
         return []
@@ -119,6 +139,9 @@ def notes(d):
     quoted = [t for t in titles if re.search(r"['‘’\"“”]", t)]
     if len(quoted) > QUOTED_TITLES_MAX:
         out.append(f"따옴표가 든 제목이 {len(quoted)}개 — {QUOTED_TITLES_MAX}개 안으로(이름은 따옴표 없이 써도 읽힌다)")
+    off = photo_match(d)
+    if off:
+        out.append("사진과 글이 따로 논다 — " + " / ".join(f"{n}: {w}" for n, w in off) + ". 제목의 사물이나 일어난 일을 그대로 찍은 사진으로 바꾸거나, 사진 속 사물을 글에 쓴다")
     cards = d.get("cards") or {}
     if not (cards.get("deep") or {}).get("text"):
         out.append("심층 카드(04)에 문단(cards.deep.text, 1~3개 90~300자)이 없다 — 요점(points)만 있으면 토막말로 나간다. 사람이 말하듯 두세 문장으로 쓴다")
