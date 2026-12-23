@@ -1,12 +1,12 @@
 {
- "collected_at": "2026-12-23T17:16+09:00",
+ "collected_at": "2026-12-23T17:40+09:00",
  "days": 28,
  "metrics": {
   "profile_views": 113,
   "profile_links_taps": 0,
   "website_clicks": 3,
-  "views": 12924,
-  "reach": 9195,
+  "views": 13131,
+  "reach": 9410,
   "accounts_engaged": 83,
   "total_interactions": 210
  },
@@ -17,8 +17,14 @@
  "profile_picture_url": true,
  "followers_count": 174,
  "follows_count": 354,
- "media_count": 202,
+ "media_count": 203,
  "recent": [
+  {
+   "at": "2026-12-23T08:36:56+0000",
+   "type": "FEED",
+   "permalink": "https://www.instagram.com/p/DhSNs1Mm98M/",
+   "caption": "뉴스 볼 시간 없는 마케터라면, 아침 8시 메일 한 통만 받아 보세요 ☕"
+  },
   {
    "at": "2026-12-23T08:09:57+0000",
    "type": "REELS",
@@ -156,12 +162,6 @@
    "type": "FEED",
    "permalink": "https://www.instagram.com/p/DgrsQurIBDq/",
    "caption": "간편결제 페이코에서 회원 606만 명의 개인정보가 빠져나갔어요 🔓"
-  },
-  {
-   "at": "2026-12-08T00:01:54+0000",
-   "type": "FEED",
-   "permalink": "https://www.instagram.com/p/Dgqq1P_n5HO/",
-   "caption": "공연 표 살 때, 시야제한석을 미리 알려 줘야 한대요 🎫"
   }
  ]
 }
