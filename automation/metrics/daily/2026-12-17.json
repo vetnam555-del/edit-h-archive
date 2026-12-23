@@ -1,6 +1,37 @@
 {
- "collected_at": "2026-12-17T06:16+09:00",
+ "collected_at": "2026-12-17T21:31+09:00",
  "issues": {
+  "2026-12-17": {
+   "title": "태권도 학원비도, 연말정산에 들어간다",
+   "format": 3,
+   "main": 10,
+   "pick_tag": "연말정산",
+   "title_style": "서술형",
+   "cover": "그림(AI)",
+   "weekday": "목",
+   "poll": false,
+   "source_mode": "anjang",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null,
+   "src": {
+    "main": 10,
+    "primary": 1,
+    "pick_primary": true,
+    "outlets": 17,
+    "wire": 25,
+    "solo": 0
+   },
+   "big": [
+    4,
+    26,
+    false
+   ]
+  },
   "2026-12-15": {
    "title": "KTX 예매, 카톡은 되고 전화는 아직",
    "format": 3,
@@ -363,7 +394,7 @@
  },
  "instagram": {
   "followers": 172,
-  "media": 194,
+  "media": 196,
   "insights": true,
   "posts": {
    "2026-12-04": {
@@ -534,6 +565,28 @@
       11
      ]
     }
+   },
+   "2026-12-17": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 3,
+    "saved": 0,
+    "shares": 0,
+    "views": 16,
+    "profile_visits": 0,
+    "follows": 0,
+    "story": {
+     "reach": 12,
+     "views": 15,
+     "replies": 0,
+     "frames": [
+      12,
+      11,
+      10,
+      10,
+      9
+     ]
+    }
    }
   },
   "weekly": {
@@ -634,6 +687,15 @@
     "shares": 0,
     "views": 32,
     "at": "2026-12-13T18:28:04+09:00"
+   },
+   "2026-12-17-evening": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 7,
+    "saved": 0,
+    "shares": 0,
+    "views": 16,
+    "at": "2026-12-17T18:37:57+09:00"
    }
   },
   "news_reels": {
@@ -706,10 +768,10 @@
    "2026-12-11-news1": {
     "likes": 14,
     "comments": 0,
-    "reach": 1464,
+    "reach": 1465,
     "saved": 1,
     "shares": 42,
-    "views": 1689,
+    "views": 1690,
     "avg_watch_s": 11.5,
     "seconds": 42.6,
     "at": "2026-12-11T08:23:15+09:00"
@@ -737,14 +799,14 @@
   "account": {
    "days": 7,
    "reach": {
-    "FOLLOWER": 43,
-    "NON_FOLLOWER": 2997
+    "NON_FOLLOWER": 149,
+    "FOLLOWER": 37
    },
    "follows_and_unfollows": {
-    "FOLLOWER": 3,
+    "FOLLOWER": 1,
     "NON_FOLLOWER": 1
    },
-   "accounts_engaged": 38
+   "accounts_engaged": 5
   }
  },
  "mail": {
@@ -760,7 +822,8 @@
    "2026-12-12": 0,
    "2026-12-13": 0,
    "2026-12-14": 0,
-   "2026-12-15": 0
+   "2026-12-15": 0,
+   "2026-12-17": 0
   },
   "signups_14d": 0,
   "unsubs_14d": 0,
@@ -883,37 +946,43 @@
    "date": "2026-12-10",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-16T18:31:32+09:00"
+   "updated_at": "2026-12-17T10:49:52+09:00"
   },
   "2026-12-11": {
    "date": "2026-12-11",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-16T18:31:32+09:00"
+   "updated_at": "2026-12-17T10:49:52+09:00"
   },
   "2026-12-12": {
    "date": "2026-12-12",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-16T18:31:32+09:00"
+   "updated_at": "2026-12-17T10:49:52+09:00"
   },
   "2026-12-13": {
    "date": "2026-12-13",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-16T18:31:32+09:00"
+   "updated_at": "2026-12-17T10:49:52+09:00"
   },
   "2026-12-14": {
    "date": "2026-12-14",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-16T18:31:32+09:00"
+   "updated_at": "2026-12-17T10:49:52+09:00"
   },
   "2026-12-15": {
    "date": "2026-12-15",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-16T18:31:32+09:00"
+   "updated_at": "2026-12-17T10:49:52+09:00"
+  },
+  "2026-12-17": {
+   "date": "2026-12-17",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-17T10:49:52+09:00"
   }
  }
 }

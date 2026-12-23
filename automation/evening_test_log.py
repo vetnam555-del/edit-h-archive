@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from edith.common import AUTOMATION, load_config  # noqa: E402
+from routine_on import paused as routine_paused  # noqa: E402
 
 START, END = dt.date(2026, 12, 13), dt.date(2027, 1, 10)
 ROTATION = ("comment", "reel", "list")   # 댓글 리드마그넷 → 릴스 → 저장형 리스트, 위클리 날은 건너뛰고 이어 간다
@@ -43,6 +44,8 @@ def plan():
 
 
 def type_of(day):
+    if routine_paused("evening", day.isoformat()):   # 2026-12-23 운영자 '네 가지 모두 진행' — 저녁 카드를 쉰다
+        return "-"
     return plan().get(day, "-")
 
 

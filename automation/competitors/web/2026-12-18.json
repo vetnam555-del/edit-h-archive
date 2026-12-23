@@ -1,0 +1,495 @@
+{
+ "collected_at": "2026-12-18 18:29 KST",
+ "window_days": 7,
+ "ours": [
+  "2026-12-12",
+  "2026-12-13",
+  "2026-12-14",
+  "2026-12-15",
+  "2026-12-17",
+  "2026-12-18"
+ ],
+ "gaps": [
+  {
+   "word": "릴스",
+   "sources": [
+    "고구마팜",
+    "트렌드어워드"
+   ]
+  },
+  {
+   "word": "서울",
+   "sources": [
+    "뉴닉",
+    "어피티"
+   ]
+  },
+  {
+   "word": "최대",
+   "sources": [
+    "뉴닉",
+    "어피티"
+   ]
+  },
+  {
+   "word": "최저",
+   "sources": [
+    "뉴닉",
+    "어피티"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "name": "어피티",
+   "group": "경제·뉴스 브리핑",
+   "url": "https://uppity.co.kr/feed/",
+   "kind": "rss",
+   "ok": true,
+   "items": [
+    {
+     "title": "넉 달 만에 최저였던 국제유가, 왜 다시 오르고 있을까요?",
+     "link": "https://uppity.co.kr/%eb%84%89-%eb%8b%ac-%eb%a7%8c%ec%97%90-%ec%b5%9c%ec%a0%80%ec%98%80%eb%8d%98-%ea%b5%ad%ec%a0%9c%ec%9c%a0%ea%b0%80-%ec%99%9c-%eb%8b%a4%ec%8b%9c-%ec%98%a4%eb%a5%b4%ea%b3%a0-%ec%9e%88%ec%9d%84%ea%b9%8c/",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "💰넉 달 최저 찍은 유가, 하루 만에 다시 뛴 이유",
+     "link": "https://uppity.co.kr/%f0%9f%92%b0%eb%84%89-%eb%8b%ac-%ec%b5%9c%ec%a0%80-%ec%b0%8d%ec%9d%80-%ec%9c%a0%ea%b0%80-%ed%95%98%eb%a3%a8-%eb%a7%8c%ec%97%90-%eb%8b%a4%ec%8b%9c-%eb%9b%b4-%ec%9d%b4%ec%9c%a0/",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": [
+      "만에",
+      "하루"
+     ]
+    },
+    {
+     "title": "👛 박물관을 동네 카페처럼 단골 삼는 법",
+     "link": "https://uppity.co.kr/%f0%9f%91%9b-%eb%b0%95%eb%ac%bc%ea%b4%80%ec%9d%84-%eb%8f%99%eb%84%a4-%ec%b9%b4%ed%8e%98%ec%b2%98%eb%9f%bc-%eb%8b%a8%ea%b3%a8-%ec%82%bc%eb%8a%94-%eb%b2%95/",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "박물관에도 단골이 있을까? 좋아하는 박물관 전시를 오래 감상하는 법",
+     "link": "https://uppity.co.kr/%eb%b0%95%eb%ac%bc%ea%b4%80%ec%97%90%eb%8f%84-%eb%8b%a8%ea%b3%a8%ec%9d%b4-%ec%9e%88%ec%9d%84%ea%b9%8c-%ec%a2%8b%ec%95%84%ed%95%98%eb%8a%94-%eb%b0%95%eb%ac%bc%ea%b4%80-%ec%a0%84%ec%8b%9c%eb%a5%bc/",
+     "date": "2026-12-17",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "크리스마스에 서울을 벗어나고 싶다면? 로컬이 아끼는 ‘충남 공주’ 아지트 5곳",
+     "link": "https://uppity.co.kr/%ed%81%ac%eb%a6%ac%ec%8a%a4%eb%a7%88%ec%8a%a4%ec%97%90-%ec%84%9c%ec%9a%b8%ec%9d%84-%eb%b2%97%ec%96%b4%eb%82%98%ea%b3%a0-%ec%8b%b6%eb%8b%a4%eb%a9%b4-%eb%a1%9c%ec%bb%ac%ec%9d%b4-%ec%95%84%eb%81%bc/",
+     "date": "2026-12-17",
+     "recent": true,
+     "overlap": [
+      "크리스마스"
+     ]
+    },
+    {
+     "title": "아직 남은 학자금 대출 1억 모을 수 있을까요?",
+     "link": "https://uppity.co.kr/%ec%95%84%ec%a7%81-%eb%82%a8%ec%9d%80-%ed%95%99%ec%9e%90%ea%b8%88-%eb%8c%80%ec%b6%9c-1%ec%96%b5-%eb%aa%a8%ec%9d%84-%ec%88%98-%ec%9e%88%ec%9d%84%ea%b9%8c%ec%9a%94/",
+     "date": "2026-12-17",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "올해가 가기 전에 꼭 챙겨야 할 세제 혜택",
+     "link": "https://uppity.co.kr/%ec%98%ac%ed%95%b4%ea%b0%80-%ea%b0%80%ea%b8%b0-%ec%a0%84%ec%97%90-%ea%bc%ad-%ec%b1%99%ea%b2%a8%ec%95%bc-%ed%95%a0-%ec%84%b8%ec%a0%9c-%ed%98%9c%ed%83%9d/",
+     "date": "2026-12-17",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "한스미디어 | 자본주의는 왜 늘 우리를 불안하게 만들까요?",
+     "link": "https://uppity.co.kr/%ec%9e%90%eb%b3%b8%ec%a3%bc%ec%9d%98%eb%8a%94-%ec%99%9c-%eb%8a%98-%ec%9a%b0%eb%a6%ac%eb%a5%bc-%eb%b6%88%ec%95%88%ed%95%98%ea%b2%8c-%eb%a7%8c%eb%93%a4%ea%b9%8c%ec%9a%94/",
+     "date": "2026-12-17",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "💰고향사랑 기부제에 20만 원 기부하면 최대 혜택은?",
+     "link": "https://uppity.co.kr/%f0%9f%92%b0%ea%b3%a0%ed%96%a5%ec%82%ac%eb%9e%91-%ea%b8%b0%eb%b6%80%ec%a0%9c%ec%97%90-20%eb%a7%8c-%ec%9b%90-%ea%b8%b0%eb%b6%80%ed%95%98%eb%a9%b4-%ec%b5%9c%eb%8c%80-%ed%98%9c%ed%83%9d%ec%9d%80/",
+     "date": "2026-12-17",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "내가 청약할 공모주는 어떻게 만들어질까?",
+     "link": "https://uppity.co.kr/%eb%82%b4%ea%b0%80-%ec%b2%ad%ec%95%bd%ed%95%a0-%ea%b3%b5%eb%aa%a8%ec%a3%bc%eb%8a%94-%ec%96%b4%eb%96%bb%ea%b2%8c-%eb%a7%8c%eb%93%a4%ec%96%b4%ec%a7%88%ea%b9%8c/",
+     "date": "2026-12-16",
+     "recent": true,
+     "overlap": []
+    }
+   ]
+  },
+  {
+   "name": "뉴닉",
+   "group": "경제·뉴스 브리핑",
+   "url": "https://newneek.co/sitemap/article-sitemap.xml",
+   "kind": "sitemap",
+   "ok": true,
+   "items": [
+    {
+     "title": "'어벤져스: 둠스데이' 개봉 이틀 만에 100만 돌파, 흥행과 평가가 극과 극인 이유 🎬",
+     "link": "https://newneek.co/@newneek/article/49726",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": [
+      "돌파",
+      "만에",
+      "어벤져스",
+      "이틀"
+     ]
+    },
+    {
+     "title": "4대 은행 모두 AI 해킹 피해…우리은행 직원 정보 1.4만 건 유출, 금융권 보안 비상 🔐",
+     "link": "https://newneek.co/@newneek/article/49725",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": [
+      "ai",
+      "보안",
+      "유출",
+      "해킹"
+     ]
+    },
+    {
+     "title": "조희대 대법원장 탄핵 간담회, 민주당 만난 대학생들이 쏟아낸 질문들 🏛️",
+     "link": "https://newneek.co/@newneek/article/49724",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "이재명 대통령, 마러라고서 트럼프와 네 번째 정상회담, 주요 의제는? 🤝",
+     "link": "https://newneek.co/@newneek/article/49722",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "고슴산타의 선물배달! 2027년 ‘해낼 일’ 적어 보내고 새해키트 받아가세요 🎅",
+     "link": "https://newneek.co/@newneek/article/49716",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "나랏빚 GDP 대비 53.3% 역대 최고, 공공부문 부채 1912조원 된 이유는? 💸",
+     "link": "https://newneek.co/@newneek/article/49721",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "서울 전역·경기 토허구역 6개월 연장, 갭투자 계속 막힌다 🏠",
+     "link": "https://newneek.co/@newneek/article/49720",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "독일 ‘극우 방화벽’ 붕괴: 유럽에서 극우 정당이 뜨는 이유는? 🇪🇺🧐",
+     "link": "https://newneek.co/@newneek/article/49717",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "'로또 분양' 디에이치 반포124, 세 번째 공고 연기로 연내 청약 무산 🏠",
+     "link": "https://newneek.co/@newneek/article/49719",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "한국은행 지방이전 반대 성명, 팀·부장급까지 확산된 이유는? 🏦",
+     "link": "https://newneek.co/@newneek/article/49718",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "내년 청년 일경험 사업 2533억 원 규모로 확대, 최대 6개월 장기 인턴 신설 🧑‍💼",
+     "link": "https://newneek.co/@newneek/article/49715",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": [
+      "청년",
+      "확대"
+     ]
+    },
+    {
+     "title": "이재명 대통령 지지율 31%로 취임 후 최저, 3주 새 10%p 하락한 이유는? 📊",
+     "link": "https://newneek.co/@newneek/article/49713",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": []
+    }
+   ]
+  },
+  {
+   "name": "캐릿",
+   "group": "트렌드 미디어",
+   "url": "https://www.careet.net/",
+   "kind": "links",
+   "ok": true,
+   "items": [
+    {
+     "title": "모객 잘하는 기획자들이 만든 신선한 오프라인 이벤트! 2030을 부르는 국내외 오프라인 모임 레퍼런스 52",
+     "link": "https://www.careet.net/2055",
+     "date": null,
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "모든 감탄사 ‘미쳤다’로 퉁치게 된다면? 대체 표현 알려드려요 ‘힙하다’ 없이 카피 못 쓰는 사람을 위한 어휘력 과외",
+     "link": "https://www.careet.net/2060",
+     "date": null,
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "업계 TOP은 어느 브랜드가? 얼마나 팔렸을까? 올해 잘 나간 아이템 매출 판매량 데이터 모음",
+     "link": "https://www.careet.net/2046",
+     "date": null,
+     "recent": false,
+     "overlap": []
+    },
+    {
+     "title": "외국인 친구들 사이에서 서울 여행보다 부산 여행이 인기예요 K뷰티 다음은 K등산? 전국 외국인 핫플 지도",
+     "link": "https://www.careet.net/2043",
+     "date": null,
+     "recent": false,
+     "overlap": []
+    },
+    {
+     "title": "2026.12.18 북마크 아마스빈 살리기 운동이 뭐야? 광고 없이 매출 100%올린 ‘수제 바이럴’의 정체",
+     "link": "https://www.careet.net/2061",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "유행예감 2026.11.12 북마크 주말엔 ‘야외 다도’, 퇴근 후엔 ‘다회’ 간다! 사우나 다음 웰니스 트렌드, 차(茶)",
+     "link": "https://www.careet.net/2029",
+     "date": "2026-11-12",
+     "recent": false,
+     "overlap": []
+    },
+    {
+     "title": "유행중 2026.09.08 북마크 요즘 30대는 퇴근하고 로블록스 한다? 초통령 게임 ‘로블록스’ 갑자기 뜬 이유",
+     "link": "https://www.careet.net/1988",
+     "date": "2026-09-08",
+     "recent": false,
+     "overlap": []
+    },
+    {
+     "title": "2026.09.01 북마크 전 세계 알고리즘을 흔들고 있다! 비수기 없는 대세 콘셉트 ‘괴담’을 분석하다",
+     "link": "https://www.careet.net/1978",
+     "date": "2026-09-01",
+     "recent": false,
+     "overlap": []
+    },
+    {
+     "title": "유행중 2026.08.04 북마크 텍스트힙 다음은 ‘진스터’? 헐리웃 톰홀랜드부터 한국 대학생까지 종이 잡지(zine)를 만들고 있다!",
+     "link": "https://www.careet.net/1960",
+     "date": "2026-08-04",
+     "recent": false,
+     "overlap": []
+    }
+   ]
+  },
+  {
+   "name": "고구마팜",
+   "group": "트렌드 미디어",
+   "url": "https://gogumafarm.kr/feed/",
+   "kind": "rss",
+   "ok": true,
+   "items": [
+    {
+     "title": "신제품, 굿즈, 팝업까지! 제과업계 3대장 오리온·롯데웰푸드·크라운해태 마케팅 분석",
+     "link": "https://gogumafarm.kr/%ec%8b%a0%ec%a0%9c%ed%92%88-%ea%b5%bf%ec%a6%88-%ed%8c%9d%ec%97%85%ea%b9%8c%ec%a7%80-%ec%a0%9c%ea%b3%bc%ec%97%85%ea%b3%84-3%eb%8c%80%ec%9e%a5-%ec%98%a4%eb%a6%ac%ec%98%a8%c2%b7%eb%a1%af%eb%8d%b0/",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": [
+      "마케팅"
+     ]
+    },
+    {
+     "title": "오늘의 뉴스클리핑과 유튜브 트렌드",
+     "link": "https://gogumafarm.kr/%ec%98%a4%eb%8a%98%ec%9d%98-%eb%89%b4%ec%8a%a4%ed%81%b4%eb%a6%ac%ed%95%91%ea%b3%bc-%ec%9c%a0%ed%8a%9c%eb%b8%8c-%ed%8a%b8%eb%a0%8c%eb%93%9c-182/",
+     "date": "2026-12-17",
+     "recent": true,
+     "overlap": [
+      "유튜브"
+     ]
+    },
+    {
+     "title": "영혼치유사부터 중드 여주인공 체험까지! 인기 릴스로 읽는 SNS 트렌드 [2026년 11월 인급동 데이터]",
+     "link": "https://gogumafarm.kr/%ec%98%81%ed%98%bc%ec%b9%98%ec%9c%a0%ec%82%ac%eb%b6%80%ed%84%b0-%ec%a4%91%eb%93%9c-%ec%97%ac%ec%a3%bc%ec%9d%b8%ea%b3%b5-%ec%b2%b4%ed%97%98%ea%b9%8c%ec%a7%80-%ec%9d%b8%ea%b8%b0-%eb%a6%b4%ec%8a%a4/",
+     "date": "2026-12-16",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "2026 연말 결산 콘텐츠 모음! 플랫폼 사례와 SNS 인기 포맷",
+     "link": "https://gogumafarm.kr/2026-%ec%97%b0%eb%a7%90-%ea%b2%b0%ec%82%b0-%ec%bd%98%ed%85%90%ec%b8%a0-%eb%aa%a8%ec%9d%8c-%ed%94%8c%eb%9e%ab%ed%8f%bc-%ec%82%ac%eb%a1%80%ec%99%80-sns-%ec%9d%b8%ea%b8%b0-%ed%8f%ac%eb%a7%b7/",
+     "date": "2026-12-15",
+     "recent": true,
+     "overlap": [
+      "연말",
+      "콘텐츠",
+      "플랫폼"
+     ]
+    },
+    {
+     "title": "요즘 피드를 점령한 로블록스 애니메이션! 인기 포맷부터 브랜드 활용까지 총정리",
+     "link": "https://gogumafarm.kr/%ec%9a%94%ec%a6%98-%ed%94%bc%eb%93%9c%eb%a5%bc-%ec%a0%90%eb%a0%b9%ed%95%9c-%eb%a1%9c%eb%b8%94%eb%a1%9d%ec%8a%a4-%ec%95%a0%eb%8b%88%eb%a9%94%ec%9d%b4%ec%85%98-%ec%9d%b8%ea%b8%b0-%ed%8f%ac%eb%a7%b7/",
+     "date": "2026-12-14",
+     "recent": true,
+     "overlap": [
+      "브랜드"
+     ]
+    },
+    {
+     "title": "오늘의 뉴스클리핑과 AI 트렌드",
+     "link": "https://gogumafarm.kr/%ec%98%a4%eb%8a%98%ec%9d%98-%eb%89%b4%ec%8a%a4%ed%81%b4%eb%a6%ac%ed%95%91%ea%b3%bc-ai-%ed%8a%b8%eb%a0%8c%eb%93%9c-66/",
+     "date": "2026-12-14",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "혼자 보기 아까운 유튜브 브이로그 채널, Z세대에게 바로 물어봤어요!",
+     "link": "https://gogumafarm.kr/%ed%98%bc%ec%9e%90-%eb%b3%b4%ea%b8%b0-%ec%95%84%ea%b9%8c%ec%9a%b4-%ec%9c%a0%ed%8a%9c%eb%b8%8c-%eb%b8%8c%ec%9d%b4%eb%a1%9c%ea%b7%b8-%ec%b1%84%eb%84%90-z%ec%84%b8%eb%8c%80%ec%97%90%ea%b2%8c-%eb%b0%94/",
+     "date": "2026-12-11",
+     "recent": true,
+     "overlap": [
+      "유튜브",
+      "채널",
+      "혼자"
+     ]
+    },
+    {
+     "title": "올겨울 떠오르는 트렌드는? 타임라인을 채운 겨울 소재 15선",
+     "link": "https://gogumafarm.kr/%ec%98%ac%ea%b2%a8%ec%9a%b8-%eb%96%a0%ec%98%a4%eb%a5%b4%eb%8a%94-%ed%8a%b8%eb%a0%8c%eb%93%9c%eb%8a%94-%ed%83%80%ec%9e%84%eb%9d%bc%ec%9d%b8%ec%9d%84-%ec%b1%84%ec%9a%b4-%ea%b2%a8%ec%9a%b8-%ec%86%8c/",
+     "date": "2026-12-09",
+     "recent": false,
+     "overlap": []
+    },
+    {
+     "title": "안 쓰는 이모티콘, 옷, 책 바꿔드려요! 요즘 주목받은 브랜드 교환 마케팅",
+     "link": "https://gogumafarm.kr/%ec%95%88-%ec%93%b0%eb%8a%94-%ec%9d%b4%eb%aa%a8%ed%8b%b0%ec%bd%98-%ec%98%b7-%ec%b1%85-%eb%b0%94%ea%bf%94%eb%93%9c%eb%a0%a4%ec%9a%94-%ec%9a%94%ec%a6%98-%ec%a3%bc%eb%aa%a9%eb%b0%9b%ec%9d%80-%eb%b8%8c/",
+     "date": "2026-12-08",
+     "recent": false,
+     "overlap": []
+    },
+    {
+     "title": "오늘의 뉴스클리핑과 유튜브 트렌드",
+     "link": "https://gogumafarm.kr/%ec%98%a4%eb%8a%98%ec%9d%98-%eb%89%b4%ec%8a%a4%ed%81%b4%eb%a6%ac%ed%95%91%ea%b3%bc-%ec%9c%a0%ed%8a%9c%eb%b8%8c-%ed%8a%b8%eb%a0%8c%eb%93%9c-181/",
+     "date": "2026-12-08",
+     "recent": false,
+     "overlap": []
+    },
+    {
+     "title": "길거리에서 만나는 브랜드 굿즈! 최신 게릴라 드롭 마케팅 레퍼런스",
+     "link": "https://gogumafarm.kr/%ea%b8%b8%ea%b1%b0%eb%a6%ac%ec%97%90%ec%84%9c-%eb%a7%8c%eb%82%98%eb%8a%94-%eb%b8%8c%eb%9e%9c%eb%93%9c-%ea%b5%bf%ec%a6%88-%ec%b5%9c%ec%8b%a0-%ea%b2%8c%eb%a6%b4%eb%9d%bc-%eb%93%9c%eb%a1%ad-%eb%a7%88/",
+     "date": "2026-12-07",
+     "recent": false,
+     "overlap": []
+    },
+    {
+     "title": "오늘의 뉴스클리핑과 AI 트렌드",
+     "link": "https://gogumafarm.kr/%ec%98%a4%eb%8a%98%ec%9d%98-%eb%89%b4%ec%8a%a4%ed%81%b4%eb%a6%ac%ed%95%91%ea%b3%bc-ai-%ed%8a%b8%eb%a0%8c%eb%93%9c-65/",
+     "date": "2026-12-07",
+     "recent": false,
+     "overlap": []
+    }
+   ]
+  },
+  {
+   "name": "트렌드어워드",
+   "group": "트렌드 미디어",
+   "url": "https://maily.so/trendaword/posts",
+   "kind": "links",
+   "ok": true,
+   "items": [
+    {
+     "title": "[Trend A Word #680] 브랜드들이 단체로 자필 편지를 올리는 중 26.12.18 (금) '자필 편지'. * 시작하기에 앞서, 트렌드어워드 김테드 편집장입니다. 수요일 레터가 발송되지 않은 것을 뒤늦게 확인하고 목요일에 두 편을 한 번에 …",
+     "link": "https://maily.so/trendaword/posts/10z378l6olw",
+     "date": "2026-12-18",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "[Trend A Word #679] 이 마을에서는 트둥이가 이장님임. 뷁부터 줴줴이야까지 트렌드를 모두 섭렵하고 있음. 26.12.16 (수) '이 마을에서는 ~이(가) 이장님임'. 용례 1. 이 마을에서는 장원영이 이장님임. 다 OO씨 2. 이 마…",
+     "link": "https://maily.so/trendaword/posts/8do7pmldogq",
+     "date": "2026-12-17",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "[Trend A Word #678] 산타를 기다렸는데 사탄이 왔다 26.12.15 (화) '이라경 Last Christmas'. 용례 1. “산타 ❌ 사탄 ⭕” 강 OO 씨 2. “산타도 도망갈 것 같은 Last Christmas” 이 OO 씨 20…",
+     "link": "https://maily.so/trendaword/posts/xyowyp12z28",
+     "date": "2026-12-15",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "[Trend A Word #677] 67세 달동수제갈비 이모가 어떻게 릴스 천재? 26.12.14 (월) '달동수제갈비'. 용례 1. 달동수제갈비 릴스는 주성치 영화를 보는 것 같은 신선함이 있다. 주00씨 2. 그러니까 갈비 소스를 14바퀴 섞는다…",
+     "link": "https://maily.so/trendaword/posts/x1zg6qk5rqg",
+     "date": "2026-12-14",
+     "recent": true,
+     "overlap": []
+    },
+    {
+     "title": "[Trend A Word #676] 트둥아, 요즘 핫한 디저트 머랭? 머랭롤이랭~ 26.12.11 (금) '머랭롤'. 용례 1. 머랭롤 사려고 3시간 기다림 박00 씨 2. 크리스마스 케이크로 머랭롤 먹고 싶다… 최00 씨 2026.12.11 · 조…",
+     "link": "https://maily.so/trendaword/posts/1do18ll5rx6",
+     "date": "2026-12-11",
+     "recent": true,
+     "overlap": [
+      "케이크",
+      "크리스마스"
+     ]
+    },
+    {
+     "title": "[Trend A Word #675] 다들 크리스마스 파티 갈 때 혼자 농구한다 26.12.10 (목) 'Huss Huss Huss'. 용례 1. “67 겨우 잊었는데 이제는 Huss Huss Huss” 고 OO 씨 2. “다들 크리스마스 데이트하는데…",
+     "link": "https://maily.so/trendaword/posts/1gz2w9g5z3q",
+     "date": "2026-12-10",
+     "recent": false,
+     "overlap": []
+    },
+    {
+     "title": "[Trend A Word #674] 아 크리스마스 하나도 기대 안 되네 (트리를 열심히 만들며) 26.12.09 (수) '인간 트리'. 용례 1. 아 크리스마스 하나도 기대 안 되네 (엉덩이를 흔드는 영상을 찍고 캡컷을 켜서 영상을 복제하고 트리를 …",
+     "link": "https://maily.so/trendaword/posts/10z37l9kolw",
+     "date": "2026-12-09",
+     "recent": false,
+     "overlap": []
+    },
+    {
+     "title": "[Trend A Word #673] 남 일하는 영상이 천만 뷰라고? 26.12.08 (화) '이삭토스트 이순채'. 용례 1. “남 일하는 영상 14분 동안 봄. 내 일은 14분도 집중 못 하는데.” 이 OO 씨 2. “이삭토스트죠? 저 주문하려고 하…",
+     "link": "https://maily.so/trendaword/posts/1gz2w9p4z3q",
+     "date": "2026-12-08",
+     "recent": false,
+     "overlap": []
+    },
+    {
+     "title": "[Trend A Word #672] 티라노사우루스의 ( ) ← 책 제목 맞출 트둥이 구함 26.12.07 (월) '책 제목 맞추기(맞히기)'. 용례 1. 허균의 (맛) 박00씨 2. 사춘기 엄마의 (오장육부) 최00씨 2026.12.07 · 조회 6…",
+     "link": "https://maily.so/trendaword/posts/10z37ymvolw",
+     "date": "2026-12-07",
+     "recent": false,
+     "overlap": []
+    },
+    {
+     "title": "[Trend A Word #671] 여자의 악마 되는 방법 26.12.04 (금) '니콜 키드먼 챌린지'. 용례 1. 내 최애 니콜키드먼 챌린지는 트와이스 지효 버전이야 한00씨 2. 니콜 키드먼 노래 가사 좀 이상하긴 한데 중독성은 인정,, 박00…",
+     "link": "https://maily.so/trendaword/posts/5xrxyj3lz2v",
+     "date": "2026-12-04",
+     "recent": false,
+     "overlap": []
+    }
+   ]
+  }
+ ]
+}

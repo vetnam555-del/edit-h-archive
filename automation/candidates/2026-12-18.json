@@ -1,0 +1,377 @@
+{
+ "date": "2026-12-18",
+ "made_at": "2026-12-18T06:32+09:00",
+ "top": [
+  {
+   "score": 11.0,
+   "tier": "플랫폼",
+   "title": "티머니모빌리티 결제 서비스에서 개인정보 유출‥결제 내역 8만 6천여 건",
+   "outlets": 4,
+   "big": 18,
+   "save": true,
+   "sources": [
+    "MBC",
+    "블로터",
+    "전자신문",
+    "테크M"
+   ],
+   "urls": [
+    "https://www.bloter.net/news/articleView.html?idxno=681739",
+    "https://www.techm.kr/news/articleView.html?idxno=158463",
+    "https://www.etnews.com/20261217000392"
+   ],
+   "titles": [
+    "티머니모빌리티, 개인정보 유출…모회사 제재 1년도 안 돼",
+    "티머니모빌리티, 결제내역 8만6000여건 유출...가맹점·직원 정보 포함",
+    "우리은행·SC제일은행도 개인정보 유출…4대 시중은행 모두 뚫렸다",
+    "우리은행, 개인정보 1만4175건 유출...외부 제휴서비스 시스템 해킹"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "플랫폼",
+   "title": "[데일리픽] 비트코인, 최악시 3만달러간다…구글, 보안 전용 AI '제미나이 티타늄' 공개",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "디지털투데이",
+    "벤처스퀘어",
+    "전자신문"
+   ],
+   "urls": [
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=723448",
+    "https://www.venturesquare.net/1138239/",
+    "https://www.etnews.com/20261217000014"
+   ],
+   "titles": [
+    "[데일리픽] 비트코인, 최악시 3만달러간다…구글, 보안 전용 AI '제미나이 티타늄' 공개",
+    "구글, AI 공격에 AI 방어로 대응한다…사이버 보안 특화 모델 ‘제미나이 티타늄’ 공개",
+    "구글, 보안 특화 AI '제미나이 티타늄' 공개…벤치마크 8개 부문 1위"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "광고·커머스·소비",
+   "title": "AI로 여행 상품 가격까지 최적화…야놀자, 글로벌 여행 유통시장 공략 '가속페달'",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "디지털투데이",
+    "테크M"
+   ],
+   "urls": [
+    "https://www.techm.kr/news/articleView.html?idxno=158450",
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=723333"
+   ],
+   "titles": [
+    "AI로 여행 상품 가격까지 최적화…야놀자, 글로벌 여행 유통시장 공략 '가속페달'",
+    "야놀자고글로벌, AI 기반 여행 상품 가격 최적화 추진"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "롯데이노베이트, 산업 특화 AI 통번역 플랫폼 출시…SaaS 사업 확대",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "아이뉴스24",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://www.inews24.com/view/2038667",
+    "https://zdnet.co.kr/view/?no=20261217110026"
+   ],
+   "titles": [
+    "롯데이노베이트, 통합 AI 플랫폼 기반 산업 특화 통번역 서비스 출시",
+    "롯데이노베이트, 산업 특화 AI 통번역 플랫폼 출시…SaaS 사업 확대"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "[2027 마케팅 트렌드 리포트 ②] 에이전틱 커머스: AI 에이전트는 판매자의 일을 어떻게 바꾸고 있나",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "모비인사이드"
+   ],
+   "urls": [
+    "https://www.mobiinside.co.kr/2026/12/17/2027-trend-report-agentic-commerce-ai-agent-seller/"
+   ],
+   "titles": [
+    "[2027 마케팅 트렌드 리포트 ②] 에이전틱 커머스: AI 에이전트는 판매자의 일을 어떻게 바꾸고 있나"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "네이버 하이엔드, 연말 명품 할인 행사…최대 80%↓",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261217215908"
+   ],
+   "titles": [
+    "네이버 하이엔드, 연말 명품 할인 행사…최대 80%↓"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "마드라스체크, 클라우드 협업 11년의 성과 인정…AI 업무 운영체제로 기업 혁신 이끈다",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "벤처스퀘어"
+   ],
+   "urls": [
+    "https://www.venturesquare.net/1138210/"
+   ],
+   "titles": [
+    "마드라스체크, 클라우드 협업 11년의 성과 인정…AI 업무 운영체제로 기업 혁신 이끈다"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "백화점의 신세계…강남점, 단일 점포 최초 4조 매출 ‘터치’",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=761307"
+   ],
+   "titles": [
+    "백화점의 신세계…강남점, 단일 점포 최초 4조 매출 ‘터치’"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "플랫폼",
+   "title": "올해 최애 캐릭터는?...카카오 '이모티콘 연말결산' 공개",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "디지털투데이"
+   ],
+   "urls": [
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=723371"
+   ],
+   "titles": [
+    "올해 최애 캐릭터는?...카카오 '이모티콘 연말결산' 공개"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "플랫폼",
+   "title": "올해만 공정위 조사 2차례 받은 올리브영…쿠팡부터 무신사까지 '입점 방해 논란' 재조명",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "테크M"
+   ],
+   "urls": [
+    "https://www.techm.kr/news/articleView.html?idxno=158439"
+   ],
+   "titles": [
+    "올해만 공정위 조사 2차례 받은 올리브영…쿠팡부터 무신사까지 '입점 방해 논란' 재조명"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "플러스제로, AI 리뷰 분석·광고 제작 '캠펭' 출시",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261217173836"
+   ],
+   "titles": [
+    "플러스제로, AI 리뷰 분석·광고 제작 '캠펭' 출시"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "카카오뱅크, 마스턴캐피탈 인수…“내년 캐피탈 자회사 출범 예정”",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "블로터",
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=761323",
+    "https://www.bloter.net/news/articleView.html?idxno=681677"
+   ],
+   "titles": [
+    "카카오뱅크, 마스턴캐피탈 인수…“내년 캐피탈 자회사 출범 예정”",
+    "카카오뱅크, 마스턴캐피탈 인수 확정…할부금융 0원서 출발"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "테크타카 아르고, 물류 관리도 AI 대화창에서…챗GPT·클로드로 주문부터 반품까지 처리",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "디지털투데이",
+    "벤처스퀘어"
+   ],
+   "urls": [
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=723559",
+    "https://www.venturesquare.net/1138201/"
+   ],
+   "titles": [
+    "테크타카, 챗GPT·클로드에 물류 플랫폼 '아르고' 연동",
+    "테크타카 아르고, 물류 관리도 AI 대화창에서…챗GPT·클로드로 주문부터 반품까지 처리"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "\"우리도 속도 빨라요\" 당일배송 거래액 30배 키운 지그재그의 '물류 승부수'",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "테크M"
+   ],
+   "urls": [
+    "https://www.techm.kr/news/articleView.html?idxno=158446"
+   ],
+   "titles": [
+    "\"우리도 속도 빨라요\" 당일배송 거래액 30배 키운 지그재그의 '물류 승부수'"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "'공짜폰' 광고 뒤 고가 요금제…정부, 삼성·애플과 단말기 유통 손본다",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "블로터"
+   ],
+   "urls": [
+    "https://www.bloter.net/news/articleView.html?idxno=681678"
+   ],
+   "titles": [
+    "'공짜폰' 광고 뒤 고가 요금제…정부, 삼성·애플과 단말기 유통 손본다"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "'관리천 악몽 막아라' 붕괴사고 평택 창고서 위험물 유출, 방제작업 총력",
+   "outlets": 1,
+   "big": 58,
+   "save": false,
+   "sources": [
+    "이데일리"
+   ],
+   "urls": [
+    "https://n.news.naver.com/mnews/article/018/0006427238"
+   ],
+   "titles": [
+    "'관리천 악몽 막아라' 붕괴사고 평택 창고서 위험물 유출, 방제작업 총력"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "SC제일은행 인터넷뱅킹 부가서비스 해킹…고객 236명 정보유출",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=761289"
+   ],
+   "titles": [
+    "SC제일은행 인터넷뱅킹 부가서비스 해킹…고객 236명 정보유출"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "[가봤다] 처음 오면 천국, 단골에겐 글쎄...기대감 컸던 '컬리푸드페스타'",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "테크M"
+   ],
+   "urls": [
+    "https://www.techm.kr/news/articleView.html?idxno=158458"
+   ],
+   "titles": [
+    "[가봤다] 처음 오면 천국, 단골에겐 글쎄...기대감 컸던 '컬리푸드페스타'"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "[네이버 AI 팩토리] 90억달러 인프라, 엔비디아·브룩필드 역할 분담",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "블로터"
+   ],
+   "urls": [
+    "https://www.bloter.net/news/articleView.html?idxno=681746",
+    "https://www.bloter.net/news/articleView.html?idxno=681735",
+    "https://www.bloter.net/news/articleView.html?idxno=681558"
+   ],
+   "titles": [
+    "[네이버 AI 팩토리] 18조 지급보증, 실제 부담은",
+    "[네이버 AI 팩토리] 지분 0% 그린인프라 지배하는 법",
+    "[네이버 AI 팩토리] GPU 위탁운영 업은 클라우드의 글로벌 전략",
+    "[네이버 AI 팩토리] 90억달러 인프라, 엔비디아·브룩필드 역할 분담"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "[네이버 물류전략] 스마트스토어 넘어 자사몰까지…N배송 영역 넓힌다",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "블로터"
+   ],
+   "urls": [
+    "https://www.bloter.net/news/articleView.html?idxno=681687"
+   ],
+   "titles": [
+    "[네이버 물류전략] 스마트스토어 넘어 자사몰까지…N배송 영역 넓힌다"
+   ]
+  }
+ ]
+}

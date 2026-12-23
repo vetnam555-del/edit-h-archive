@@ -1,0 +1,133 @@
+{
+ "src": "https://github.com/vetnam555-del/edit-h-archive/releases/download/clip-src/senate-banking-121726-lutnick-7150.mp4",
+ "zoom": 1.2,
+ "sub_size": 58,
+ "phone_ui": null,
+ "title": "중국 가면 꺼지는 칩,<br><span class=a>美 '한 달 안에 규칙'</span>",
+ "source": "美 상원 은행위원회 공식 영상 · 2026.12.17 수출통제 청문회 · 번역 EDIT H",
+ "segs": [
+  {
+   "ss": 311.45,
+   "du": 6.2,
+   "subs": [
+    {
+     "who": "러트닉 美 상무장관",
+     "html": "칩 소프트웨어에<br><span class=a>GPS 같은 장치</span>를 넣어",
+     "a": 0,
+     "z": 3.0
+    },
+    {
+     "who": "러트닉 美 상무장관",
+     "html": "중국으로 가면<br><span class=a>먹통이 되고 꺼지게</span>",
+     "a": 3.0,
+     "z": 6.2
+    }
+   ],
+   "cuts": [
+    {
+     "src": "https://github.com/vetnam555-del/edit-h-archive/releases/download/clip-src/pexels-6755158-chip.mp4",
+     "ss": 2.0,
+     "a": 3.0,
+     "z": 6.2,
+     "credit": "영상: Pexels · Tima Miroshnichenko"
+    }
+   ]
+  },
+  {
+   "ss": 318.0,
+   "du": 3.45,
+   "subs": [
+    {
+     "who": "러트닉 美 상무장관",
+     "html": "그 규칙을<br>만들고 있어요",
+     "a": 0,
+     "z": 1.6
+    },
+    {
+     "who": "러트닉 美 상무장관",
+     "html": "<span class=a>한 달 안에</span><br>보게 될 거예요",
+     "a": 1.6,
+     "z": 3.45
+    }
+   ]
+  },
+  {
+   "ss": 78.6,
+   "du": 5.2,
+   "subs": [
+    {
+     "q": true,
+     "who": "루미스 상원의원(공화)",
+     "html": "미국 민간 경제에서<br><span class=a>엔비디아 비중</span>은요",
+     "a": 0,
+     "z": 5.2
+    }
+   ]
+  },
+  {
+   "ss": 85.6,
+   "du": 7.0,
+   "subs": [
+    {
+     "who": "러트닉 美 상무장관",
+     "html": "미국 주식시장 전체의<br><span class=a>5~6%</span>",
+     "a": 0,
+     "z": 4.6
+    },
+    {
+     "q": true,
+     "who": "루미스 상원의원(공화)",
+     "html": "엄청나네요",
+     "a": 4.6,
+     "z": 5.95
+    },
+    {
+     "who": "러트닉 美 상무장관",
+     "html": "엄청나죠",
+     "a": 5.95,
+     "z": 7.0
+    }
+   ]
+  },
+  {
+   "ss": 103.45,
+   "du": 4.1,
+   "subs": [
+    {
+     "q": true,
+     "who": "루미스 상원의원(공화)",
+     "html": "결국 우리 모두<br><span class=a>엔비디아에 걸려 있네요</span>",
+     "a": 0,
+     "z": 3.4
+    },
+    {
+     "who": "러트닉 美 상무장관",
+     "html": "맞아요",
+     "a": 3.4,
+     "z": 4.1
+    }
+   ],
+   "cuts": [
+    {
+     "src": "https://github.com/vetnam555-del/edit-h-archive/releases/download/clip-src/pexels-8480244-stock-chart.mp4",
+     "ss": 2.0,
+     "a": 0,
+     "z": 3.3,
+     "credit": "영상: Pexels · ArtHouse Studio"
+    }
+   ],
+   "cards": [
+    {
+     "html": "<span class=a>5~6%</span><br>미국 증시 속 엔비디아<br>러트닉 장관 답변",
+     "a": 0.2,
+     "z": 3.2
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kicker": "그래서?",
+  "big": "위치 확인 규칙은<br>아직 발표 전",
+  "small": "상무부가 준비 중이고 '한 달 안'은 장관의 예상이에요. 5~6%도 장관 답변이에요."
+ }
+}

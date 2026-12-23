@@ -3,3 +3,4 @@ __pycache__/
 node_modules/
 automation/pilots/ai_reel/*/stills/
 automation/.state/
+.api-prompt.md
