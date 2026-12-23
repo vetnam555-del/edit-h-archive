@@ -531,6 +531,7 @@ def t_send_time():
         if not load_config().get("reserve_issue"):   # 2026-12-23~ 만들지 못한 날은 쉰다 — '매일 보낸다'고 약속하지 않는다
             daily = re.findall(r"매일 (?:아침|발행|보내|\d)[^<]{0,12}", re.sub(r"<!--.*?-->", "", page, flags=re.S))
             expect(not daily, f"{name} 이 '매일'을 약속한다(만들지 못한 날은 쉰다 — config.reserve_issue): {daily}")
+        expect(not re.search(r"쉬어 ?가|하루 쉬|준비하지 못한 날", page), f"{name} 에 '못 만든 날은 쉰다'는 말이 남았다(운영자 12/23 '이런 내용은 빼줘')")
         expect(len(said) >= 4 and all(x in (ko, colon, padded) for x in said), f"{name} 의 발송 시각 문구가 설정({now})과 다르다: {sorted(set(said))}")
     watch = (hh * 60 + mm + 40)
     expect(f"wait_until_send.py schedule --at {watch // 60:02d}:{watch % 60:02d}" in (ROOT / ".github" / "workflows" / "alerts.yml").read_text(encoding="utf-8"),
@@ -1085,7 +1086,7 @@ def t_api_fallback():
            "올리는 작업이 산출물만 풀어 다시 빌드하지 않거나, 발행 점검이 대체 제작을 부르지 못한다")
     pr = (AUTOMATION / "api_prompts" / "produce.md").read_text(encoding="utf-8")
     rb = (AUTOMATION / "RUNBOOK.md").read_text(encoding="utf-8")
-    expect("photo_shelf.py" in pr and "check_sources.py" in pr and all(x in rb for x in ("## ★ 꼭 지킬 10개", "### 1-3. ", "## 2. ", "### 에디터 H 노트", "### 카드뉴스", "### 사진 5장", "## 0. 준비", "채널 방향")),
+    expect("photo_shelf.py" in pr and "check_sources.py" in pr and all(x in rb for x in ("## ★ 꼭 지킬 10개", "### 1-3. ", "## 2. ", "### 에디터 H 노트", "### 카드뉴스", "### 사진 7장", "## 0. 준비", "채널 방향")),
            "대체 제작 지시문이 가리키는 RUNBOOK 절 이름이 바뀌었다 — automation/api_prompts/produce.md 2단계를 같이 고치세요")
     return f"07:18 시작·08:05 넘겨받기·09:30 끝 · 산출물만 풀기 · 비용 기록 · 사진 선반 {len(shelf)}장"
 
@@ -1246,7 +1247,7 @@ def t_weekly_recap():
         expect("—" not in cap and "이미지 = AI 생성" not in cap, "주간 캡션에 긴 줄표나 'AI 생성' 표시가 남았다")
     # 2026-12-23 운영자 '위클리와 메일 고치기' — 흰 바탕 '사진과 글', 영어 머리말·번호·AI 표시 없음
     pages = wr._list_page(d, 1440) + wr._list_page(d, 1920, story=True) + wr._cta_page(d)
-    for w in ("WEEKLY", "이미지 = AI 생성", "MARKET"):
+    for w in ("WEEKLY", "이미지 = AI 생성", "MARKET", "쉬어", "못한 날"):
         expect(w not in pages, f"주간 카드에 옛 디자인의 '{w}' 가 남았다")
     return "견본 통과 · 피드 2장+스토리 · 5개·그림·20자·호·말투 검사"
 
@@ -1876,6 +1877,12 @@ def t_plain_voice():
     off = json.loads(json.dumps(good, ensure_ascii=False))
     off["cards"]["issues"][1]["scene"] = "책상 위 오래된 다이얼 기계"
     off["cards"]["cover"].pop("scene")
+    dull = json.loads(json.dumps(good, ensure_ascii=False))
+    for c in [dull["cards"]["cover"], *dull["cards"]["issues"]]:
+        c["scene"] = "책상 위 빈 상자"
+    dull["cards"]["deep"].pop("photo")
+    found = " ".join(voice.notes(dull))
+    expect("사람이 나오는 사진이 0장(표지에 없음)" in found and "04 장에 사진" in found, f"사람 없는 삭막한 사진(운영자 12/23)을 알리지 않는다: {found[:200]}")
     expect([n for n, _ in voice.photo_match(off)] == ["표지", "카드 2"] and voice.photo_match(good) == [] and any("따로 논다" in n for n in voice.notes(off)),
            "사진과 글이 어긋난 카드(운영자 12/23 '내용과 이미지 매칭')를 알리지 않는다")
     free = content_mod.prepare(json.loads(json.dumps(dict(raw, date="2026-12-24", vol=180), ensure_ascii=False)), "2026-12-24")
@@ -1887,6 +1894,8 @@ def t_plain_voice():
         expect(old not in html_cards, f"새 카드에 옛 장식이 남았다: {old}")
     expect(html_cards.count(cards.ACC) == 9, f"주황은 장마다 'EDIT H.' 점 하나여야 한다(지금 {html_cards.count(cards.ACC)}곳)")
     mail = "".join(plain_mail.body(dict(free, date_obj=common.parse_date("2026-12-24"), read_minutes=6), "https://example.com"))
+    expect(mail.count("<img src=\"https://example.com/assets/photos/") == 6, f"메일에 카드 사진 6장(표지·01~05)이 들어가지 않았다: {mail.count('/assets/photos/')}")
+    expect(len(set(re.findall(r"url\('data:[^']{200}", html_cards))) >= 1 and "saturate" not in html_cards, "카드 사진 색을 다시 눌렀다(12/23 '삭막해 보여')")
     expect("에디터 H</b>" in mail and "—" not in re.sub(r"<!--.*?-->", "", mail), "새 메일에 에디터 한마디가 없거나 긴 줄표가 남았다")
     for old in ("TODAY'S EDIT", "( 01 )", "숫자로 보면", "누가 영향받나"):
         expect(old not in mail, f"새 메일에 옛 틀이 남았다: {old}")
@@ -2586,7 +2595,7 @@ def t_first_issue():
             w2 = ss.welcome_message("a@example.com", "new@example.com", load_config(), now=dt.datetime(2026, 12, 24, 7, 10, tzinfo=tz))
             for m in (w, w2):
                 texts = [m["Subject"], *(m.get_body(preferencelist=(k,)).get_content() for k in ("plain", "html"))]
-                for bad in ("—", "–", "H PICK", "#B91C1C", "#FAFAF7", "🎁"):
+                for bad in ("—", "–", "H PICK", "#B91C1C", "#FAFAF7", "🎁", "쉬어", "못한 날"):
                     expect(not any(bad in t for t in texts), f"환영 메일에 옛 양식의 '{bad}' 가 남았다")
                 expect("email=new%40example.com" in texts[1] and "email=new%40example.com" in texts[2] and m["List-Unsubscribe"], "환영 메일에 수신 거부 주소가 없다")
             expect("—" not in msg["Subject"], "첫 메일 제목에 긴 줄표가 남았다")

@@ -981,7 +981,7 @@ def format3_notes(data):
         auto.insert(0, "표지")
     if auto:
         out.append(f"이미지: {'·'.join(auto)} 사진을 대체 목록에서 자동으로 골랐어요 — 사람이 고르지 않은 사진이에요. 사진만 봐도 무슨 소식인지 짐작되게 "
-                   "fetch_photo.py \"영어 검색어\" --pick N --date {날짜} --slot NN 으로 장면·사물 사진을 찾아 넣으세요(RUNBOOK '사진 5장', SPEC 3-3b)")
+                   "fetch_photo.py \"영어 검색어\" --pick N --date {날짜} --slot NN 으로 장면·사물 사진을 찾아 넣으세요(RUNBOOK '사진 7장', SPEC 3-3b)")
     # 고르는 기준(10개 중) — tag·제목 낱말로 대략 센다(애매하면 보고 줄만)
     text = [f"{it.get('tag', '')} {plain(str(it.get('title', '')))}" for it in items]
     econ = sum(bool(re.search(r"금리|증시|코스피|코스닥|주가|부동산|아파트|집값|전세|세금|세액|물가|환율|대출|예금|적금|배당|채권|ETF", t)) for t in text)
@@ -1137,6 +1137,13 @@ def _format3_photos(data, date_str, where):
             if not ci.get("credit"):
                 raise ContentError(f"{where}: cards.issues no={ci['no']} 사진을 쓰면 credit(출처·라이선스)이 필요합니다")
             taken.add(ci["photo"])
+    deep = cards.get("deep") or {}
+    if deep.get("photo"):   # 04 장 사진(선택, 2026-12-24~ — 글만 있는 장은 삭막하다, 운영자 12/23)
+        if deep["photo"] in taken:
+            raise ContentError(f"{where}: cards.deep.photo {deep['photo']} — 다른 장과 같은 사진이에요. 장마다 다른 사진으로")
+        if not (ROOT / deep["photo"]).exists() or not deep.get("credit"):
+            raise ContentError(f"{where}: cards.deep.photo 는 파일과 credit(출처)이 함께 있어야 해요 ({deep['photo']})")
+        taken.add(deep["photo"])
     by_no = {int(it["no"]): it for it in data["all_items"]}
     for ci in data["card_issues"]:
         if ci.get("photo"):

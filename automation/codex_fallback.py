@@ -199,8 +199,8 @@ def fixture(date):
     raw = json.loads((ROOT / "automation" / "examples" / "format3_sample.json").read_text(encoding="utf-8"))
     raw = {k: v for k, v in raw.items() if not k.startswith("_")}   # 12/24~ 새 문체 규칙에 맞는 견본(옛 format3.json 은 한마디 10개라 막힌다)
     raw["date"] = date
-    shots = photo_shelf.pick("광고 플랫폼 커머스 AI 소비", date, 6)
-    slots = [raw["cards"]["cover"], *raw["cards"]["issues"]]
+    shots = photo_shelf.pick("광고 플랫폼 커머스 AI 소비", date, 7)
+    slots = [raw["cards"]["cover"], *raw["cards"]["issues"], raw["cards"]["deep"]]
     for slot, c in zip(slots, shots):
         slot.update(photo=c["photo"], credit=c["credit"])
         slot.pop("photo_auto", None)

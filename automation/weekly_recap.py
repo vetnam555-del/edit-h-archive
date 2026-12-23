@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from edith import voice  # noqa: E402
 from edith.fonts import font_css  # noqa: E402
-from edith.plain_cards import K_INK, K_LINE, K_SUB, K_TEXT, PHOTO_TONE  # noqa: E402
+from edith.plain_cards import K_INK, K_TEXT  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ACC = "#FF5233"
@@ -84,43 +84,52 @@ def when(d):
 # 2026-12-26~ '사진과 글' 양식(운영자 12/23 'ai스러운 … 디자인' → '위클리와 메일 고치기') — 매일 카드(edith/plain_cards.py)와 같은 흰 바탕·사진·글.
 # 뺀 것: 검정 바탕, 주황 번호표, ECONOMY 같은 영어 꼬리표, 23px 작은 글씨, '이미지 = AI 생성'(운영자 12/23 '하단에 이미지생성ai 제외해줘').
 def _css(h, story):
-    pad = "250px 72px 300px" if story else "84px 72px 60px"   # 스토리는 위아래로 인스타 화면 글자가 덮는다
+    pad = "0 72px 300px" if story else "0 72px 56px"   # 스토리는 위아래로 인스타 화면 글자가 덮는다
     return f"""{font_css()}
 *{{box-sizing:border-box;margin:0}}html,body{{width:{W}px;height:{h}px;background:#fff;font-family:Pretendard,sans-serif;color:{K_INK};letter-spacing:-0.02em;word-break:keep-all;-webkit-font-smoothing:antialiased}}
 .wrap{{padding:{pad};height:100%;display:flex;flex-direction:column}}
-.wk{{font-weight:500;font-size:34px;color:{K_SUB}}}
+.hero{{position:relative;flex:none;margin:0 -72px;height:{"840" if story else "660"}px;background-size:cover;color:#fff}}
+.hero i{{position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,15,13,{".35" if story else "0"}) 0,rgba(16,15,13,0) 34%,rgba(16,15,13,0) 44%,rgba(16,15,13,.82) 100%)}}
+.hero div{{position:absolute;left:72px;right:72px;bottom:40px}}
+.wk{{font-weight:600;font-size:34px;opacity:.92}}
 .big{{margin-top:8px;font-weight:800;font-size:76px;line-height:1.2;letter-spacing:-0.045em}}
-.list{{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin-top:{"52" if story else "44"}px}}
-.row{{display:flex;gap:34px;align-items:center}}
-.th{{width:264px;height:{"196" if story else "188"}px;background-size:cover;flex:none;{PHOTO_TONE}}}
-.t{{font-weight:800;font-size:46px;line-height:1.22;letter-spacing:-0.04em}}
-.s{{margin-top:10px;font-weight:500;font-size:30px;color:{K_TEXT};line-height:1.4}}
-.foot{{margin-top:44px;font-weight:800;font-size:32px;letter-spacing:-0.01em}}.foot b{{color:{ACC}}}"""
+.list{{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin-top:{"40" if story else "36"}px}}
+.row{{display:flex;gap:30px;align-items:center}}
+.th{{width:206px;height:{"142" if story else "142"}px;background-size:cover;flex:none}}
+.t{{font-weight:800;font-size:44px;line-height:1.22;letter-spacing:-0.04em}}
+.s{{margin-top:6px;font-weight:500;font-size:29px;color:{K_TEXT};line-height:1.4}}
+.foot{{margin-top:32px;font-weight:800;font-size:32px;letter-spacing:-0.01em}}.foot b{{color:{ACC}}}"""
+
+
+def _uri(rel):
+    return (ROOT / rel).resolve().as_uri()
 
 
 def _list_page(d, h, story=False):
+    """맨 위에 이번 주 1번 소식의 사진과 제목을 크게, 아래에 나머지 넷 — 12/23 낮 시안은 손톱만 한 사진 다섯 장이라 운영자가 '삭막해 보여'라고 했다."""
     d = voice.smart(d)
-    rows = ""
-    for r in d["rows"]:
-        photo = (ROOT / r["photo"]).resolve().as_uri()
-        rows += (f'<div class="row"><div class="th" style="background-image:url(\'{photo}\');background-position:{esc(r.get("pos") or "center 40%")}"></div>'
-                 f'<div><div class="t">{esc(r["title"])}</div><div class="s">{esc(r["sub"])}</div></div></div>')
+    one, rest = d["rows"][0], d["rows"][1:]
+    title = "<br>".join(esc(x) for x in str(one.get("hero") or one["title"]).split("\n"))
+    rows = "".join(f'<div class="row"><div class="th" style="background-image:url(\'{_uri(r["photo"])}\');background-position:{esc(r.get("pos") or "center 30%")}"></div>'
+                   f'<div><div class="t">{esc(r["title"])}</div><div class="s">{esc(r["sub"])}</div></div></div>' for r in rest)
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{_css(h, story)}</style></head><body><div class="wrap">
-<div class="wk">{esc(when(d))}</div>
-<div class="big">이번 주엔 이 다섯 가지</div>
+<div class="hero" style="background-image:url('{_uri(one["photo"])}');background-position:{esc(one.get("pos") or "center 25%")}"><i></i>
+<div><div class="wk" style="position:static">{esc(when(d))}, 이번 주 다섯 가지</div><div class="big" style="position:static">{title}</div></div></div>
 <div class="list">{rows}</div>
 <div class="foot">EDIT H<b>.</b></div>
 </div></body></html>"""
 
 
+CTA_PHOTO = "assets/photos/brand-morning-paper.jpg"   # 잠옷 바람으로 날아오는 신문을 받는 사람 — 구독 안내에 쓰는 고정 사진(위클리·환영 메일)
+
+
 def _cta_page(d):
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{_css(H_FEED, False)}
-.mid{{flex:1;display:flex;flex-direction:column;justify-content:center}}
-.p{{margin-top:44px;font-weight:500;font-size:44px;line-height:1.68;color:{K_TEXT}}}
-.btn{{margin-top:72px;background:{K_INK};color:#fff;border-radius:14px;text-align:center;font-weight:700;font-size:38px;line-height:1.1;padding:32px 0}}</style></head><body><div class="wrap">
-<div class="mid"><div class="big">이런 소식을<br>메일로 받아 보세요</div>
-<div class="p">읽을 만한 소식 열 가지를 골라<br>아침 8시에 보내 드려요. 무료예요.</div>
-<div class="p" style="margin-top:30px">숫자는 서로 다른 기사 두 곳에서 확인하고,<br>제대로 준비하지 못한 날은 하루 쉬어요.</div>
+.p{{margin-top:26px;font-weight:500;font-size:42px;line-height:1.6;color:{K_TEXT}}}
+.btn{{margin-top:44px;background:{K_INK};color:#fff;border-radius:14px;text-align:center;font-weight:700;font-size:38px;line-height:1.1;padding:32px 0}}</style></head><body><div class="wrap">
+<div class="hero" style="height:760px;background-image:url('{_uri(CTA_PHOTO)}');background-position:center 30%"></div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="big" style="margin-top:30px">이런 소식을<br>메일로 받아 보세요</div>
+<div class="p">소식 열 가지를 골라 아침 8시에 보내 드려요.</div>
 <div class="btn">프로필 링크에서 무료로 구독</div></div>
 <div class="foot">EDIT H<b>.</b></div>
 </div></body></html>"""

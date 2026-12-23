@@ -190,7 +190,7 @@ def first_issue_message(sender, to_addr, cfg, issue):
 
 # 환영 메일의 소개 — 2026-12-23: '매일'·'H PICK'은 지금 메일(12/24~ '편지' 양식, 못 만든 날은 쉼)에 없는 말이라 뺐다
 WHAT_WE_SEND = ("꼭 알아야 할 소식 열 가지를 골라 보내드려요. 하나는 조금 길게 쓰고, 나머지는 짧게 전해요. "
-                "소식마다 기사를 두 곳씩 붙여 두니 더 궁금하면 눌러 보세요. 주말에도 보내고, 제대로 준비하지 못한 날은 하루 쉬어 가요.")
+                "소식마다 기사를 두 곳씩 붙여 두니 더 궁금하면 눌러 보세요. 주말에도 보내요.")
 
 
 def _no_dash(text):
@@ -253,6 +253,7 @@ def welcome_message(sender, to_addr, cfg, now=None, first=None):
 <tr><td style="padding:28px 24px 12px;">
   <div style="font-size:20px; font-weight:900; line-height:1.2;">EDIT H<span style="color:{ACC};">.</span></div>
   <p style="font-size:24px; font-weight:800; line-height:1.4; letter-spacing:-0.4px; margin:30px 0 18px;">구독해 주셔서 고마워요</p>
+  <div style="font-size:0; line-height:0; margin:0 0 22px;"><img src="{site}/assets/photos/brand-morning-paper-m.jpg" width="100%" alt="아침에 신문을 받아 들고 웃는 사람" style="display:block; width:100%; height:auto; border:0;"></div>
   <p {p}>{first_txt}</p>
   <p {p}>{WHAT_WE_SEND}</p>
   {gift_html}
