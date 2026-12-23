@@ -12,6 +12,7 @@ import json
 import os
 import sys
 import time
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -26,13 +27,18 @@ def first_line(text):
     return next((x.strip() for x in (text or "").splitlines() if x.strip()), "")[:80]
 
 
-def collect(g, now=None, days=28):
+def collect(g, now=None, days=28, photo=None):
     now = int(now or time.time())
     out = {"collected_at": datetime.fromtimestamp(now, KST).isoformat(timespec="minutes"), "days": days, "metrics": {}, "errors": {}}
     for f in ("name", "biography", "website", "profile_picture_url", "followers_count", "follows_count", "media_count"):
         try:
             v = g.call("GET", "me", fields=f).get(f)
-            out[f] = bool(v) if f == "profile_picture_url" else v
+            if f == "profile_picture_url":   # 주소는 며칠 뒤 끊겨서 그림을 남긴다(누구나 보는 프로필 사진)
+                out[f] = bool(v)
+                if v and photo:
+                    photo.write_bytes(urllib.request.urlopen(v, timeout=30).read())
+            else:
+                out[f] = v
         except Exception as e:  # noqa: BLE001 — 한 칸이 막혀도 나머지는 읽는다
             out["errors"][f] = str(e)[:160]
     for m in METRICS:
@@ -59,7 +65,7 @@ def main(argv):
     sys.path.insert(0, str(AUTOMATION))
     from post_instagram import Graph
     cfg = json.loads((AUTOMATION / "config.json").read_text(encoding="utf-8")).get("instagram") or {}
-    out = json.dumps(collect(Graph(token, cfg)), ensure_ascii=False, indent=1).replace(token, "***")
+    out = json.dumps(collect(Graph(token, cfg), photo=None if "--print" in argv else OUT.with_name("profile_photo.jpg")), ensure_ascii=False, indent=1).replace(token, "***")
     print(out)
     if "--print" not in argv:
         OUT.write_text(out + "\n", encoding="utf-8")
