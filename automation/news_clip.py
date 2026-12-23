@@ -16,8 +16,9 @@ spec.json:
   "segs": [{"ss": 52.4, "du": 9.2,
             "frame": "one", "fx": 0.45,
             "subs": [{"who": "국가데이터처", "html": "가구 평균 자산<br><span class=a>5억 9,478만 원</span>", "a": 0, "z": 9.2}]}],
-  "end": {"big": "…", "small": "…"}
-}
+  "end": {"big": "…", "small": "…"},
+  "cover": {"seg": 1, "at": 2.5, "fx": 0.5}   # 프로필 격자에 남는 표지 — seg 번째 구간의 at 초 장면(표정·손짓이 가장 센 곳), fx 는 얼굴 자리
+}                                              # 안 쓰면 첫 'one' 구간의 가운데 장면
 자막 html 의 줄은 직접 <br> 로 나누고, 붙어야 할 말은 &nbsp; 로 묶는다(RUNBOOK_NEWS_CLIP).
 
 frame — 가로 영상을 세로 화면에 채우는 법. 말하는 사람이 잘리면 안 된다(운영자 12/07 '중앙에 다 잘려 가지고'):
@@ -140,6 +141,11 @@ def check_spec(spec, caption=""):
                 bad.append(f"{i}번 구간: 자막 '{plain(x['html'])}' 과 '{plain(y['html'])}' 이 겹쳐요")
     if segs and (not segs[0].get("subs") or min(x["a"] for x in segs[0]["subs"]) > 0.3):
         bad.append("첫 자막이 0.3초 안에 떠야 해요(가장 센 한마디로 시작)")
+    c = spec.get("cover") or {}
+    if segs and c.get("seg") and not (1 <= int(c["seg"]) <= len(segs) and 0 <= float(c.get("at", 0)) < float(segs[int(c["seg"]) - 1]["du"])):
+        bad.append("표지(cover): seg 는 1부터 구간 수까지, at 은 그 구간 길이 안이어야 해요")
+    elif segs and not c:
+        tip.append("표지(cover)를 안 적어 첫 구간 가운데 장면을 써요 — 표정·손짓이 가장 센 장면을 seg·at 으로 고르면 프로필 격자가 살아나요")
     end = spec.get("end") or {}
     words = [("제목", plain(spec.get("title"))), ("끝 화면", plain(end.get("big"))), ("끝 화면 설명", plain(end.get("small"))), ("첫 3초 안내", spec.get("promo") or ""), ("캡션", caption)]
     for name, rx in (("긴 줄표(—)", voice.DASH), ("'A가 아니라 B'", voice.CONTRAST), ("틀에 박힌 말", voice.STOCK)):
@@ -188,6 +194,36 @@ def _shot(sg, src, other=None):
         half = f"crop=iw/2:'iw/2*{hh}/{w}':{{x}}:'min(ih*{fy},ih-oh)',scale={w}:{hh}:flags=lanczos,{sharp}"
         return f"[{src}]split[l][r];[l]{half.format(x='0')}[lt];[r]{half.format(x='iw/2')}[rt];[lt][rt]vstack[shot]"
     return f"[{src}]scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}[shot]"
+
+
+def cover_at(spec):
+    """표지로 쓸 장면 (구간 번호 0부터, 구간 안 초, 얼굴 가로 자리)."""
+    c, segs = spec.get("cover") or {}, spec["segs"]
+    si = int(c["seg"]) - 1 if c.get("seg") else next((i for i, x in enumerate(segs) if frame_of(x) == "one"), 0)
+    sg = segs[si]
+    return si, float(c.get("at", float(sg["du"]) / 2)), float(c.get("fx", sg.get("fx", 0.5)))
+
+
+def cover_html(spec):
+    """격자는 가운데 3:4(y 240~1680)만 보인다 — 제목·이름을 그 안에. 12/24~ 카드 표지와 같은 모양(사진 + 왼쪽 아래 흰 제목)."""
+    title = re.sub(r"</?span[^>]*>", "", spec["title"])
+    return page(1920, "<div style='position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,12,10,.25) 0,rgba(13,12,10,0) 420px,rgba(13,12,10,0) 900px,"
+                      "rgba(13,12,10,.82) 1330px,rgba(13,12,10,.94) 1920px)'></div>"
+                      f"<div style='position:absolute;left:84px;right:60px;top:1262px;font-weight:900;font-size:106px;line-height:1.16;letter-spacing:-0.05em;"
+                      f"word-break:keep-all;text-shadow:0 2px 14px rgba(0,0,0,.5)'>{title}</div>"
+                      "<div style='position:absolute;left:0;right:0;top:1580px;text-align:center;font-weight:900;font-size:38px'>EDIT H<span class=a>.</span></div>")
+
+
+def make_cover(spec, tmp, out):
+    """프로필 격자·릴스 탭 표지(reel_cover.jpg). 없으면 post_instagram 이 영상 0.8초 장면을 써서 말이 끊긴 자막이 표지가 된다(12/23 프로필 점검)."""
+    si, at, fx = cover_at(spec)
+    ss = float(spec["segs"][si]["ss"])
+    render([(cover_html(spec), 1920, tmp / "cover.png")], tmp)
+    ff("-i", str(tmp / f"win{si}.mp4"), "-i", str(tmp / "cover.png"), "-filter_complex",
+       f"[0:v]trim=start={ss - max(0.0, ss - 5) + at:.3f},setpts=PTS-STARTPTS,crop='min(iw,ih*9/16)':ih:'min(max(iw*{fx}-ow/2,0),iw-ow)':0,"
+       "scale=1080:1920:flags=lanczos,unsharp=5:5:0.5:5:5:0,setsar=1[v];[v][1:v]overlay=0:0:format=rgb,format=rgb24[o]",
+       "-map", "[o]", "-frames:v", "1", "-pix_fmt", "yuvj420p", "-q:v", "2", str(out / "reel_cover.jpg"))
+    return out / "reel_cover.jpg"
 
 
 def shot_changes(path, start, du):
@@ -280,6 +316,7 @@ def build(spec, out):
     if mixed:
         raise SystemExit("✗ 자른 자리에 다른 화면이 들어와 말하는 사람이 잘려요 — 구간을 나눠서 다시(말소리는 이어져요):\n  " + "\n  ".join(mixed))
     render(jobs, tmp)
+    make_cover(spec, tmp, out)
 
     def joined(i, j):
         """원본에서 바로 이어지는 두 구간인가 — 그러면 소리를 줄였다 키우지 않는다."""
