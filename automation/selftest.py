@@ -5765,6 +5765,42 @@ def t_wait_public_size():
     return "옛 크기 2번 기다린 뒤 새 크기에서 통과 · 영상 게시 3곳 크기 확인"
 
 
+def t_news_clip():
+    """뉴스 클립 릴스 꽉 찬 화면(2026-12-24~, 운영자 12/23 '릴스도 고치기') — 얼굴이 가운데 오게 자르기·두 사람 쌓기·원고 점검."""
+    import news_clip as nc
+    base = {"title": "가격이 올랐다,<br>얼마나?", "source": "x", "end": {"big": "두 곳에서 확인", "small": "설명"},
+            "segs": [{"ss": 0, "du": 5, "frame": "one", "fx": 0.7, "subs": [{"html": "하나", "a": 0, "z": 2}, {"html": "둘", "a": 2, "z": 5}]}]}
+    expect(nc.check_spec(base) == ([], []), f"멀쩡한 원고를 막는다: {nc.check_spec(base)}")
+    import copy
+    for word, edit in (("fx", lambda d: d["segs"][0].pop("fx")), ("one·two·wide", lambda d: d["segs"][0].update(frame="full")),
+                       ("겹쳐요", lambda d: d["segs"][0]["subs"][1].update(a=1.5)), ("0.3초", lambda d: d["segs"][0]["subs"].pop(0)),
+                       ("13자", lambda d: d.update(title="한 줄이 너무 길어서 화면을 넘어가는 제목")), ("긴 줄표", lambda d: d["end"].update(small="올랐다 — 또")),
+                       ("24자", lambda d: d.update(promo="가" * 25))):
+        bad = copy.deepcopy(base); edit(bad)
+        expect(any(word in x for x in nc.check_spec(bad)[0]), f"릴스 원고 점검이 '{word}' 를 못 잡는다: {nc.check_spec(bad)}")
+    expect(any("원본 전체" in x for x in nc.check_spec({**base, "segs": [{**base["segs"][0], "frame": None}]})[1]), "frame 을 안 쓴 구간을 알리지 않는다")
+    expect("매일" not in nc.PROMO and len(nc.PROMO) <= 24 and all(nc.SUB_Y[f] + 270 <= 1700 for f in nc.BOX), "첫 3초 안내 문구나 자막 자리가 이상하다")
+    # 원본 가로 70% 자리의 흰 막대가 'one' 화면 가운데로, 'two' 는 왼쪽 사람이 위·오른쪽 사람이 아래로 가는지 실제로 잘라 본다
+    src = "color=c=black:s=1280x720:d=0.1:r=30,drawbox=x=876:y=0:w=40:h=720:color=white:t=fill"
+    half = "color=c=black:s=1280x720:d=0.1:r=30,drawbox=x=640:y=0:w=640:h=720:color=white:t=fill"
+    for f, lav, probes in (("one", src, {(540, 800): True, (200, 800): False}), ("two", half, {(540, 200): False, (540, 900): True}), ("wide", src, {(756, 300): True, (300, 300): False})):
+        w, h = nc.BOX[f]
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", lav, "-filter_complex", nc._shot({"frame": f, "fx": 0.7}, "0:v"), "-map", "[shot]",
+                              "-frames:v", "1", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True).stdout
+        expect(len(raw) == w * h, f"frame {f}: 크기가 {w}×{h} 가 아니다({len(raw)})")
+        for (x, y), white in probes.items():
+            expect((raw[y * w + x] > 128) == white, f"frame {f}: ({x},{y}) 자리가 어긋났다 — 말하는 사람이 가운데 오지 않는다")
+    # 구간 안에서 카메라가 바뀌면 그 시각을 알아내는지(12/23 시험 영상에서 5.3초에 두 사람 화면으로 바뀌며 둘 다 잘렸다)
+    with tempfile.TemporaryDirectory() as tmp:
+        f = Path(tmp) / "cut.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=1", "-f", "lavfi", "-i", "smptebars=s=320x180:r=30:d=1",
+                        "-filter_complex", "[0][1]concat=n=2:v=1", "-pix_fmt", "yuv420p", str(f)], check=True)
+        hit = nc.shot_changes(f, 0.5, 1.2)
+        expect(len(hit) == 1 and 0.46 <= hit[0] <= 0.5, f"구간 안에서 화면이 바뀐 시각을 못 찾는다: {hit}")
+        expect(nc.shot_changes(f, 0.1, 0.7) == [], "화면이 안 바뀐 구간을 바뀌었다고 한다")
+    return "원고 점검 7가지 · 한 사람 가운데·두 사람 위아래·전체 화면 · 화면 바뀜 찾기"
+
+
 def t_check_reel():
     """릴스 검수(check_reel) — 움직이는 영상은 통과, 정지 사진+천천히 확대·멈춤·소리 끊김은 막는다(운영자 12/10)."""
     import check_reel
@@ -5825,6 +5861,7 @@ def main():
     check("매일 하는 일은 제작·점검만(12/23~)", t_routine_switch)
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
+    check("뉴스 클립 릴스 — 꽉 찬 화면·첫 3초 안내(12/24~)", t_news_clip)
     check("게시 직전 공개 영상이 새 버전인지(12/11~)", t_wait_public_size)
     check("메일 양식 B(12/04~)", t_mail_b)
     check("메일 양식 E(12/07~)", t_mail_e)
