@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-23T17:42+09:00",
+ "collected_at": "2026-12-23T17:44+09:00",
  "issues": {
   "2026-12-23": {
    "title": "외국인 4000만 건 계산한 편의점, 얼마나 남았을까?",
@@ -660,7 +660,7 @@
     "reach": 257,
     "saved": 0,
     "shares": 0,
-    "views": 868,
+    "views": 956,
     "avg_watch_s": 12.3,
     "seconds": 37.5,
     "at": "2026-12-23T16:35:15+09:00"
@@ -671,7 +671,7 @@
     "reach": 0,
     "saved": 0,
     "shares": 0,
-    "views": 104,
+    "views": 125,
     "avg_watch_s": 0.0,
     "seconds": 39.3,
     "at": "2026-12-23T17:10:02+09:00"
@@ -680,8 +680,8 @@
   "account": {
    "days": 7,
    "reach": {
-    "NON_FOLLOWER": 4283,
-    "FOLLOWER": 49
+    "FOLLOWER": 49,
+    "NON_FOLLOWER": 4283
    },
    "follows_and_unfollows": {
     "FOLLOWER": 3,
