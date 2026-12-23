@@ -17,14 +17,23 @@ spec.json:
   "end": {"kicker": "그래서?", "big": "…", "small": "…"}
 }
 자막 html 의 줄은 직접 <br> 로 나누고, 붙어야 할 말은 &nbsp; 로 묶는다(RUNBOOK_NEWS_CLIP).
+
+구간 안에 끼우기(12/18~, 운영자 '영상 소스를 가져와서 풍부하게') — 말소리는 원본 그대로 이어지고 그림만 바뀐다
+(소리를 끊거나 정지 화면을 넣으면 check_reel 이 막는다):
+  "cuts":  [{"src": "https://…/broll.mp4", "ss": 3.0, "a": 4.0, "z": 7.5, "credit": "영상: Pexels · 작가명"}]
+           a~z 동안 영상 창을 다른 영상(B-roll·CC BY 유튜브 등)으로 바꾼다. src 는 mp4 주소나 파일, ss 는 그 영상의 시작 초.
+  "cards": [{"html": "<span class=a>5억 9,478만</span><br>가구 평균 자산", "a": 10.0, "z": 12.5}]
+           a~z 동안 영상 창 위에 숫자 그래픽을 반투명으로 얹는다(밑 영상이 비쳐 움직임이 남는다). 3초 안쪽 권장.
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-FONT = "file:///root/.cache/edit-h-fonts/PretendardVariable.woff2"
+# GitHub Actions(news-clip.yml)에서는 EDITH_CLIP_FONT 로 받은 글꼴 경로를 준다(12/18~ 릴스 빌드를 Actions 로 옮김).
+FONT = "file://" + os.environ.get("EDITH_CLIP_FONT", "/root/.cache/edit-h-fonts/PretendardVariable.woff2")
 BG = "#0D0C0A"
 ACC = "#FF5233"
 # 배치(영상 기준 1080×1920): zoom → (제목 top, 출처 y, 영상 y, 자막 y)
@@ -98,6 +107,15 @@ def build(spec, out):
                                    f"<div style='margin-top:6px;font-weight:800;font-size:{size}px;line-height:1.28;"
                                    f"letter-spacing:-0.03em;word-break:keep-all'>{sb['html']}</div></div>"), 300, p))
             subs.append((si, sb["a"], sb["z"], p))
+        for ci, c in enumerate(sg.get("cuts", [])):
+            if c.get("credit"):
+                jobs.append((page(40, f"<div style='position:absolute;right:24px;top:4px;font-weight:700;font-size:22px;"
+                                      f"color:#fff;opacity:.85;text-shadow:0 1px 3px #000'>{c['credit']}</div>"), 40, tmp / f"cr_{si}_{ci}.png"))
+        for ci, c in enumerate(sg.get("cards", [])):
+            ch = int(608 * k) // 2 * 2
+            jobs.append((page(ch, f"<div style='position:absolute;inset:0;background:rgba(13,12,10,.80);display:flex;align-items:center;"
+                                  f"justify-content:center;text-align:center;padding:0 90px'><div style='font-weight:900;font-size:84px;"
+                                  f"line-height:1.15;letter-spacing:-0.045em;word-break:keep-all'>{c['html']}</div></div>"), ch, tmp / f"cd_{si}_{ci}.png"))
     e = spec["end"]
     jobs.append((page(1920, f"<div style='position:absolute;left:96px;right:96px;top:505px;text-align:center'>"
                             f"<div style='font-weight:900;font-size:34px'>EDIT H<span class=a>.</span></div>"
@@ -122,6 +140,20 @@ def build(spec, out):
                 f"setsar=1,fps=30[v];color=c=0x0D0C0A:s=1080x1920:d={du:.3f}:r=30[bg];[bg][v]overlay=0:{vy}:shortest=1[b0];"
                 f"[b0][1:v]overlay=0:{ty - 15}[b1];[b1][2:v]overlay=0:{sy}[b2]")
         last, i = "b2", 3
+        for ci, c in enumerate(sg.get("cuts", [])):   # 그림만 바꾸기 — 소리는 [0:a] 그대로
+            a, z = float(c["a"]), float(c["z"])
+            ins += ["-ss", f"{float(c.get('ss', 0)):.3f}", "-t", f"{z - a + 0.5:.3f}", "-i", str(c["src"])]
+            filt += (f";[{i}:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop=1080:{h},setsar=1,fps=30,"
+                     f"setpts=PTS-STARTPTS+{a:.3f}/TB[c{i}];[{last}][c{i}]overlay=0:{vy}:enable='between(t,{a},{z})':eof_action=pass[k{i}]")
+            last, i = f"k{i}", i + 1
+            if c.get("credit"):
+                ins += ["-i", str(tmp / f"cr_{si}_{ci}.png")]
+                filt += f";[{last}][{i}:v]overlay=0:{vy + h - 46}:enable='between(t,{a},{z})'[k{i}]"
+                last, i = f"k{i}", i + 1
+        for ci, c in enumerate(sg.get("cards", [])):  # 숫자 그래픽 — 반투명이라 밑 영상 움직임이 남는다
+            ins += ["-i", str(tmp / f"cd_{si}_{ci}.png")]
+            filt += f";[{last}][{i}:v]overlay=0:{vy}:enable='between(t,{c['a']},{c['z']})'[k{i}]"
+            last, i = f"k{i}", i + 1
         for _, a, z, p in mine:
             ins += ["-i", str(p)]
             filt += f";[{last}][{i}:v]overlay=0:{suby}:enable='between(t,{a},{z})'[o{i}]"

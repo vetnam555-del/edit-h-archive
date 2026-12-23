@@ -1,0 +1,15 @@
+Turn this reference photo into a finished Korean Instagram news magazine cover (3:4), in the style of trendy Korean editorial Instagram accounts. Keep the photo itself: the curved glass building with pink interior light on the left, pale overcast sky upper right, muted desaturated film look with fine grain.
+
+Add these design elements, clean and tasteful, nothing else:
+1. In the empty sky at upper right, one large flat circle in vivid lime green (#9BD32C) with a thin dark red outline and subtle print grain. Inside the circle, white bold italic sans-serif text on two lines: "OLIVE" / "YOUNG".
+2. On the glass facade of the building at mid-left, white bold letter-spaced sans-serif text like store signage: "MUSINSA BEAUTY".
+3. Two small white comic speech bubbles with thin black outlines and short pointed tails:
+   - one near the green circle, tail pointing to the circle, Korean text exactly: "브랜드가 고른 거거든?"
+   - one near the MUSINSA BEAUTY signage, tail pointing to it, Korean text exactly: "입점 방해는 선 넘었지!"
+4. Bottom area darkened with a soft gradient. Large bold white Korean headline, left aligned, two lines, exactly:
+   "무신사가 올리브영에"
+   "편지를 보냈다 (내용증명)"
+5. Below the headline, centered, small bold white wordmark exactly: "EDIT H."
+6. Top left small white text exactly: "오늘의 리드". Top right small white text exactly: "1/8".
+
+All Korean text must be spelled exactly as given, crisp and legible. Do not add any other text, logos, brand marks, watermarks or icons. Modern Korean sans-serif typography (like Pretendard), generous margins, magazine quality.

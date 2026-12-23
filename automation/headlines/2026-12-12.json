@@ -1,0 +1,497 @@
+{
+ "fetched_at": "2026-12-12T11:14+09:00",
+ "failed": [],
+ "clusters": [
+  {
+   "section": "세계",
+   "count": 115,
+   "title": "중국, 이스라엘 새 정부에 축하 메시지…\"관계 발전 추진\"",
+   "press": "연합뉴스TV",
+   "lede": "중국 정부는 새롭게 출범한 가디 아이젠코트 이스라엘 행정부에 축하 메시지를 전했습니다. 마오닝 중국 외교부 대변인은 현지시간 11일 브리핑에서 \"중국은 이스라엘의 새 정부에 축하의 뜻을 표한다\"며 \"우리는 이스라엘과",
+   "url": "https://n.news.naver.com/mnews/article/422/0000935386",
+   "cluster": "https://news.naver.com/cluster/c_202612061500_00000018/section/104"
+  },
+  {
+   "section": "사회",
+   "count": 78,
+   "title": "천대엽 대법원장 권한대행 “曺 탄핵, 참담... 사법 독립은 민주주의 필수 전제”",
+   "press": "조선일보",
+   "lede": "“사법부 상황으로 심려 끼쳐 국민께 송구” 11일 오전 11시 대법관회의 소집 권한대행 직무 범위 등 논의 예정 천대엽 대법원장 권한대행이 11일 국회의 조희대 대법원장 탄핵소추안 의결에 대해 “참담한 심정을 금할",
+   "url": "https://n.news.naver.com/mnews/article/023/0004014823",
+   "cluster": "https://news.naver.com/cluster/c_202612091140_00000201/section/102"
+  },
+  {
+   "section": "경제",
+   "count": 74,
+   "title": "이재용 장남 이지호 중위, UAE 아크부대 파병 자원",
+   "press": "동아일보",
+   "lede": "이재용 삼성전자 회장의 장남 이지호 해군 중위가 아랍에미리트(UAE)에 주둔하는 아크부대 파병에 자원했다. 미국 시민권을 포기하고 입대한 데 이어 이란 전쟁으로 정세가 불안한 가운데 중동 근무를 택한 것이다. 11일",
+   "url": "https://n.news.naver.com/mnews/article/020/0003769150",
+   "cluster": "https://news.naver.com/cluster/c_202612110630_00000065/section/101"
+  },
+  {
+   "section": "경제",
+   "count": 70,
+   "title": "기름값 30주째 내림세…13차 석유최고가격 L당 60원 인하",
+   "press": "강원도민일보",
+   "lede": "전국 주유소의 석유제품 판매가격이 30주 연속 하락세를 이어갔다. 서울 지역의 휘발유 평균 가격은 4주째 1800원대를 나타냈다. 12일 한국석유공사 유가정보시스템 오피넷에 따르면 12월 둘째 주(6∼10일) 전국",
+   "url": "https://n.news.naver.com/mnews/article/654/0000216583",
+   "cluster": "https://news.naver.com/cluster/c_202612111240_00001743/section/101"
+  },
+  {
+   "section": "사회",
+   "count": 70,
+   "title": "수능 만점자 재학생 모두 일반고 출신…지방 의대 다니던 삼수생도",
+   "press": "뉴스1",
+   "lede": "2027학년도 대학수학능력시험(수능)에서 만점을 받은 재학생 2명 모두 일반고 소속인 것으로 파악됐다. 졸업생 중에서는 지방 의대에 다니다 다시 수능에 도전해 만점을 받은 삼수생도 있었다. 1",
+   "url": "https://n.news.naver.com/mnews/article/421/0009339776",
+   "cluster": "https://news.naver.com/cluster/c_202612111010_00000201/section/102"
+  },
+  {
+   "section": "사회",
+   "count": 65,
+   "title": "대학가에도 '대법원장 탄핵 규탄' 대자보 잇따라…찬성 글도 등장",
+   "press": "연합뉴스TV",
+   "lede": "헌정사상 초유의 대법원장 탄핵 심판 파문이 대학가로 번지며 개인 혹은 단체 명의의 대자보도 곳곳에서 등장했습니다. 소셜미디어(SNS)나 대학 생활 플랫폼 에브리타임 등에는 일부 대학 총학생회나 단과대·학과 학생회뿐",
+   "url": "https://n.news.naver.com/mnews/article/422/0000935295",
+   "cluster": "https://news.naver.com/cluster/c_202612110950_00000002/section/102"
+  },
+  {
+   "section": "경제",
+   "count": 62,
+   "title": "현대차그룹, 협력사 미래차 전환에 8조5천억원…48만명 키운다",
+   "press": "데일리안",
+   "lede": "현대자동차그룹이 2030년까지 약 8조5000억원을 투입해 협력사의 전동화·인공지능(AI) 전환을 지원한다. 교육부터 연구개발(R&D), 생산, 수출, 자금 조달까지 아우르는 상생 프로그램으로 국내 부품업계가 미래차",
+   "url": "https://n.news.naver.com/mnews/article/119/0003165343",
+   "cluster": "https://news.naver.com/cluster/c_202612102110_00000213/section/101"
+  },
+  {
+   "section": "사회",
+   "count": 62,
+   "title": "약수역 인근서 60대 운전자가 보행자 3명 덮쳐…2명 사망",
+   "press": "아시아경제",
+   "lede": "서울 중구 약수역 인근에서 60대 남성이 몰던 승용차가 보행자 3명을 들이받아 2명이 숨지고 1명이 다쳤다. 11일 서울 중부경찰서에 따르면 이날 오후 2시20분께 약수역 3번 출구 인근 골목길에서 60대 남성 A씨",
+   "url": "https://n.news.naver.com/mnews/article/277/0005855346",
+   "cluster": "https://news.naver.com/cluster/c_202612111610_00000104/section/102"
+  },
+  {
+   "section": "사회",
+   "count": 54,
+   "title": "대법원장 탄핵 대응 논의하나…법관대표 임시회의 요구",
+   "press": "이데일리",
+   "lede": "전국법관대표회의에서 임시회의 소집 요구가 나왔다. 대법원장 탄핵소추안이 국회를 통과하자 전국 법관 차원에서의 대응을 논의하기 위한 것으로 풀이된다. 법관대표 16명이 동의했지만 소집에 필요한 26명에는 못 미쳐 개최",
+   "url": "https://n.news.naver.com/mnews/article/018/0006423955",
+   "cluster": "https://news.naver.com/cluster/c_202612111120_00000009/section/102"
+  },
+  {
+   "section": "세계",
+   "count": 52,
+   "title": "위성락 \"한미 핵잠·핵연료 협의 신속 재개…전작권 생산적 논의\"",
+   "press": "머니투데이",
+   "lede": "위성락 국가안보실장이 10일(현지 시간) 방미 일정을 마무리하고 \"(핵연료) 농축·재처리, 핵추진잠수함 분야 협의를 다시 신속히 재개하기로 했다\"고 밝혔다. 위 실장은 이날 미국 워싱턴DC에서 기자들과 만나 \"미측에",
+   "url": "https://n.news.naver.com/mnews/article/008/0005454173",
+   "cluster": "https://news.naver.com/cluster/c_202612110350_00002181/section/104"
+  },
+  {
+   "section": "세계",
+   "count": 50,
+   "title": "젠슨 황 “앨리스 황과 불륜, 보안 판단력 부족했다”",
+   "press": "동아일보",
+   "lede": "엔비디아가 해외 데이터센터에 공급하는 인공지능(AI) 칩에 대해 소유권은 주지 않고 사용권만 부여하는 새로운 사업 모델을 내놨다. 젠슨 황 최고경영자(CEO)의 중국 간첩 연루 의혹으로 엔비디아의 허술했던 공급망 체",
+   "url": "https://n.news.naver.com/mnews/article/020/0003769119",
+   "cluster": "https://news.naver.com/cluster/c_202612110600_00000011/section/104"
+  },
+  {
+   "section": "세계",
+   "count": 48,
+   "title": "시진핑, 13∼16일 G20 참석차 방미[G20정상회의 D-3]",
+   "press": "뉴시스",
+   "lede": "박정규 특파원 = 시진핑 중국 국가주석이 오는 13일 방미길에 올라 도널드 트럼프 미국 대통령과 올해 네 번째 만남을 갖는다. 중국 외교부는 11일 발표문을 통해 \"시 주석은 트럼프 대통령의 초청에 응해 13일부터",
+   "url": "https://n.news.naver.com/mnews/article/003/0014378796",
+   "cluster": "https://news.naver.com/cluster/c_202612091450_00000882/section/104"
+  },
+  {
+   "section": "경제",
+   "count": 44,
+   "title": "조원태 “준비된 사람 따로 있다”…한진칼 지분 경쟁 자신감",
+   "press": "헤럴드경제",
+   "lede": "“꿈꾸는 사람이 있지만 준비된 사람은 따로 있습니다.” 조원태 한진그룹 회장이 호반그룹과의 한진칼 지분 경쟁에 관해 견조한 회사 실적을 앞세우며 통합 대한항공의 성공적인 운영과 지속 가능한 성장을 자신했다. 그러면서",
+   "url": "https://n.news.naver.com/mnews/article/016/0002735780",
+   "cluster": "https://news.naver.com/cluster/c_202612091850_00000002/section/101"
+  },
+  {
+   "section": "세계",
+   "count": 42,
+   "title": "'올해의 인물'에 앤트로픽 CEO…\"가능성과 위험성에 목소리 내\"",
+   "press": "SBS",
+   "lede": "미국 시사주간지 타임은 현지 시간 10일 '올해의 인물'로 인공지능 기업 앤트로픽의 다리오 아모데이 최고경영자를 선정했습니다. 타임은 \"새로운 형태의 지능을 개척하고, 새로운 시대가 가져올 가능성과 위험성에 목소리를",
+   "url": "https://n.news.naver.com/mnews/article/055/0001409817",
+   "cluster": "https://news.naver.com/cluster/c_202612110020_00000066/section/104"
+  },
+  {
+   "section": "경제",
+   "count": 41,
+   "title": "'심야 소집' DL 직원들…이해욱 갑질 작심 폭로[앵커리포트]",
+   "press": "연합뉴스TV",
+   "lede": "지난달 마지막 주말을 앞둔 금요일 밤, DL그룹의 DL이앤씨 직원 400명은 '불금'을 회사에 빼앗겼습니다. 금요일 밤, 느닷없이 날아온 소집령에 회사로 달려갔고, 결국 토요일 새벽 2시가 되어서야 집에 갈 수 있었",
+   "url": "https://n.news.naver.com/mnews/article/422/0000935430",
+   "cluster": "https://news.naver.com/cluster/c_202612111400_00000001/section/101"
+  },
+  {
+   "section": "경제",
+   "count": 41,
+   "title": "두산家 5세 박상수·박상우 나란히 상무 승진…\"성장동력 발굴 박차\"",
+   "press": "이데일리",
+   "lede": "박상수 ㈜두산 상무 (사진=두산) 두산그룹 오너가 5세인 박상수 씨와 박상 우씨가 나란히 상무로 승진하며 경영 전면에 나선다. 두산은 10일 신규 임원 인사를 통해 박상수·박상우 씨를 두산 상무로 선임했다고 밝혔다.",
+   "url": "https://n.news.naver.com/mnews/article/018/0006424139",
+   "cluster": "https://news.naver.com/cluster/c_202612111630_00001794/section/101"
+  },
+  {
+   "section": "사회",
+   "count": 34,
+   "title": "인플루엔자 유행 7주 연속 증가세…입원환자 2000명 육박",
+   "press": "뉴시스",
+   "lede": "인플루엔자(계절 독감) 유행이 7주 연속 증가하며 병원급 입원환자 수가 2000명에 육박했다. 11일 질병관리청에 따르면 의원급 의료기관의 표본감시 결과 49주차(11월29~12월5일) 인플루엔자 의심(의사)환자 분",
+   "url": "https://n.news.naver.com/mnews/article/003/0014377134",
+   "cluster": "https://news.naver.com/cluster/c_202612111130_00000001/section/102"
+  },
+  {
+   "section": "경제",
+   "count": 32,
+   "title": "외국인 10개월째 '셀코리아'…증권시장서 152.5억달러 유출",
+   "press": "연합뉴스TV",
+   "lede": "지난달 국내 증권시장에서 외국인 자금이 10개월째 순유출을 기록했습니다. 한국은행이 오늘(11일) 발표한 국제금융·외환시장 동향 통계에 따르면, 지난달 외국인의 국내 증권투자자금은 152억5천만달러 순유출됐습니다.",
+   "url": "https://n.news.naver.com/mnews/article/422/0000935277",
+   "cluster": "https://news.naver.com/cluster/c_202612111210_00000001/section/101"
+  },
+  {
+   "section": "세계",
+   "count": 32,
+   "title": "빌 게이츠·샘 올트먼 여권까지 노출...셰계 6개국 국경 시스템 털렸다",
+   "press": "경기일보",
+   "lede": "샘 올트먼 오픈AI 최고경영자(CEO)와 빌 게이츠 마이크로소프트(MS) 창업자 등 유명 인사의 여권 정보가 해외 6개국 출입국 및 비자 관리 시스템의 보안 취약점으로 외부에 노출됐다. 특히 에티오피아 시스템에서는",
+   "url": "https://n.news.naver.com/mnews/article/666/0000136210",
+   "cluster": "https://news.naver.com/cluster/c_202612111010_00000324/section/104"
+  },
+  {
+   "section": "IT",
+   "count": 29,
+   "title": "금융권 시급한데 '단독'으론 대응 못한다고?[양자 보안 위협]",
+   "press": "비즈워치",
+   "lede": "금융권이 양자컴퓨터에 대비해 암호 전환 준비에 나섰지만 갈 길이 멀다. 금융의 특성을 반영한 가이드라인이 아직 없는 데다 한 곳만 바꿔서는 소용이 없기 때문이다. 암호는 주고받는 양쪽이 같이 바꿔야 통신이 된다. 은",
+   "url": "https://n.news.naver.com/mnews/article/648/0000053453",
+   "cluster": "https://news.naver.com/cluster/c_202612070900_00000112/section/105"
+  },
+  {
+   "section": "경제",
+   "count": 28,
+   "title": "\"여기서 더 폭락할 수도\"...비트코인 투자자들 '충격'",
+   "press": "한경비즈니스",
+   "lede": "비트코인 가격이 3만달러 초반까지 하락할 수 있다는 진단이 나왔다. 12일 블룸버그 통신에 따르면 미국 대체투자 자산운용사 스카이브리지캐피털의 창업자로 오랜 기간 가상자산에 투자해 온 앤서니 스카라무치가 전날 한 인",
+   "url": "https://n.news.naver.com/mnews/article/050/0000114448",
+   "cluster": "https://news.naver.com/cluster/c_202611030910_00000063/section/101"
+  },
+  {
+   "section": "세계",
+   "count": 28,
+   "title": "트럼프, 셧다운 시 해외 미군 철수 가능성에 “미국 더 안전해질 수도”",
+   "press": "KBS",
+   "lede": "트럼프 미국 대통령은 연방정부 셧다운(일시적 업무정지) 발생 시 해외 주둔 미군을 철수할 가능성과 관련해 \"여러 면에서 오히려 우리를 더 안전하게 만들 수도 있다\"고 밝혔습니다. 트럼프 대통령은 현지시각 10일 백악",
+   "url": "https://n.news.naver.com/mnews/article/056/0012311202",
+   "cluster": "https://news.naver.com/cluster/c_202612080440_00000001/section/104"
+  },
+  {
+   "section": "경제",
+   "count": 24,
+   "title": "박주봉-함영주 회장 맞손, 인천 경제계와 상생 선언",
+   "press": "중앙일보",
+   "lede": "인천 청라로 본사를 옮긴 하나금융그룹이 지역 밀착형 금융지원에 나선다. 지역 중소기업과 소상공인뿐 아니라 로봇 등 미래 성장산업에 대한 자금 공급도 확대한다. 하나금융은 지난 10일 청라 헤드쿼터에서 인천경제단체협의",
+   "url": "https://n.news.naver.com/mnews/article/025/0003571897",
+   "cluster": "https://news.naver.com/cluster/c_202612110910_00000001/section/101"
+  },
+  {
+   "section": "IT",
+   "count": 23,
+   "title": "'전 국민 무료 AI' 출시 D-3…인공지능 일상이 된다",
+   "press": "더팩트",
+   "lede": "배경훈 부총리 \"내년부터 국민 삶 속에 본격 확산\" 아이부터 어르신까지…전 세대 AI 활용 기회 확대 정부의 대국민 무료 인공지능(AI) 서비스 '모두의 AI' 출시가 사흘 앞으로 다가왔다. 정부는 오는 14일 서비",
+   "url": "https://n.news.naver.com/mnews/article/629/0000561049",
+   "cluster": "https://news.naver.com/cluster/c_202612111110_00000006/section/105"
+  },
+  {
+   "section": "사회",
+   "count": 19,
+   "title": "적십자사, 신임 회장에 이재정 전 통일장관 선출…인요한은 철회",
+   "press": "디지털타임스",
+   "lede": "이재명 대통령의 인준이 불발된 인요한 전 국회의원을 대신해 이재정(82) 성공회대 이사가 대한적십자사 신임 회장에 선출됐다. 적십자사는 11일 열린 중앙위원회에서 인요한 전 의원을 회장으로 선출한 지난 6월의 의결을",
+   "url": "https://n.news.naver.com/mnews/article/029/0003064072",
+   "cluster": "https://news.naver.com/cluster/c_202612111720_00000751/section/102"
+  },
+  {
+   "section": "IT",
+   "count": 18,
+   "title": "[단독]네이버 AI에이전트 이름은 '버드'…\"피클·뮤즈 한번 붙자\"",
+   "press": "뉴스1",
+   "lede": "네이버(035420)가 연내 출시할 개인형 인공지능(AI) 에이전트의 이름을 '버드'로 정했다. 검색부터 쇼핑·예약·결제까지 아우르는 자체 서비스 생태계를 기반으로 이용자의 일상 속 업무를 대신 수행하는 AI 에이전",
+   "url": "https://n.news.naver.com/mnews/article/421/0009340670",
+   "cluster": "https://news.naver.com/cluster/c_202612111540_00000406/section/105"
+  },
+  {
+   "section": "세계",
+   "count": 18,
+   "title": "러, 우크라 남부 시내버스 타격...25명 사망",
+   "press": "YTN",
+   "lede": "러시아가 블라디미르 푸틴 대통령의 연례 기자회견 직후 우크라이나 전역에 대규모 공습을 가해 20명 넘게 사망했습니다. 러시아군은 현지 시간 10일 저녁 우크라이나 수도 키이우를 탄도미사일로 공격해 드니프로강을 가로지",
+   "url": "https://n.news.naver.com/mnews/article/052/0002445646",
+   "cluster": "https://news.naver.com/cluster/c_202612111620_00000265/section/104"
+  },
+  {
+   "section": "세계",
+   "count": 16,
+   "title": "“데이터센터 업체 엔스케일, 자금 조달 난항…부지 매각 검토”",
+   "press": "KBS",
+   "lede": "자금 조달에 어려움을 겪고 있는 영국 데이터센터 운영업체 엔스케일 이사회가 핵심 데이터센터 부지를 매각하는 방안을 검토하고 있다고 파이낸셜타임스(FT)가 현지 시각 10일 보도했습니다. 셰릴 샌드버그 전 메타플랫폼",
+   "url": "https://n.news.naver.com/mnews/article/056/0012311314",
+   "cluster": "https://news.naver.com/cluster/c_202612101450_00000028/section/104"
+  },
+  {
+   "section": "생활",
+   "count": 15,
+   "title": "출판인회의, 글항아리 AI 번역 사태에 \"출판 신뢰 훼손\"",
+   "press": "MBC",
+   "lede": "한국출판인회의는 인공지능으로 책을 번역한 뒤 가상의 번역자를 내세운 출판사 글항아리 사태와 관련해 \"책임질 주체가 없는 책을 허위로 독자들에게 내놓은 일은 출판의 의무와 신뢰를 심각하게 훼손한 무거운 사안\"이라고 유",
+   "url": "https://n.news.naver.com/mnews/article/214/0001541585",
+   "cluster": "https://news.naver.com/cluster/c_202612091000_00000540/section/103"
+  },
+  {
+   "section": "사회",
+   "count": 15,
+   "title": "혈중알코올농도 0.244%로 고속도로 장거리 운전 40대 집유",
+   "press": "뉴시스",
+   "lede": "만취 상태로 운전대를 잡고 고속도로를 주행한 40대가 징역형의 집행유예를 선고받았다. 12일 법조계에 따르면 청주지법 충주지원 형사2단독 김주현 부장판사는 최근 도로교통법 위반(음주운전) 혐의로 불구속기소 된 A(4",
+   "url": "https://n.news.naver.com/mnews/article/003/0014379267",
+   "cluster": "https://news.naver.com/cluster/c_202612120720_00000009/section/102"
+  },
+  {
+   "section": "IT",
+   "count": 14,
+   "title": "오늘부터 ‘홍대입구(라이너AI)역’… AI 스타트업 중 최초 역명병기",
+   "press": "서울경제",
+   "lede": "라이너는 11일부터 서울 지하철 2호선 홍대입구역명에 ‘라이너 AI’를 병기한다고 이날 밝혔다. 서울 지하철역 이름에 인공지능(AI) 스타트업의 이름이 들어가는 첫 사례다. 역명 병기는 서울교통공사가 지하철역 인근",
+   "url": "https://n.news.naver.com/mnews/article/011/0004691806",
+   "cluster": "https://news.naver.com/cluster/c_202612110920_00000003/section/105"
+  },
+  {
+   "section": "IT",
+   "count": 14,
+   "title": "카카오게임즈, '패스 오브 엑자일 2' 12일 정식 출시",
+   "press": "연합뉴스",
+   "lede": "카카오게임즈는 뉴질랜드 게임사 그라인딩 기어 게임즈(GGG)가 개발한 '패스 오브 엑자일(POE) 2'를 이달 12일 정식 출시한다고 11일 밝혔다. POE 2는 2024년 12월 얼리 액세스(앞서 해보기)로 출시됐",
+   "url": "https://n.news.naver.com/mnews/article/001/0016494063",
+   "cluster": "https://news.naver.com/cluster/c_202612111220_00000039/section/105"
+  },
+  {
+   "section": "경제",
+   "count": 13,
+   "title": "빗썸도 비트코인 콜드월렛 ‘새 주소’로…1월 말까지 이전",
+   "press": "이데일리",
+   "lede": "국내 디지털자산거래소 빗썸이 보관 중인 비트코인을 공개키가 노출되지 않은 콜드월렛 주소로 옮긴다. 내부 이전은 내년 1월 말까지 마칠 계획이다. 양자컴퓨터 발전에 대비해 공개키 노출에 따른 위험을 줄이려는 보안 조치",
+   "url": "https://n.news.naver.com/mnews/article/018/0006424189",
+   "cluster": "https://news.naver.com/cluster/c_202612101700_00000703/section/101"
+  },
+  {
+   "section": "생활",
+   "count": 13,
+   "title": "주말 영하권 반짝 추위…다음 주 다시 비·눈[토요와이드]",
+   "press": "연합뉴스TV",
+   "lede": "길게 이어진 겨울비는 그쳤지만, 날씨가 부쩍 추워졌습니다. 주말인 오늘 찬 바람이 불면서 종일 쌀쌀하겠는데요. 내일부터는 다시 눈비 소식이 들어있습니다. 자세한 날씨 전망, 이소연 기상캐스터와 알아보겠습니다. <질문",
+   "url": "https://n.news.naver.com/mnews/article/422/0000935544",
+   "cluster": "https://news.naver.com/cluster/c_202612102010_00000001/section/103"
+  },
+  {
+   "section": "IT",
+   "count": 12,
+   "title": "값싼 중국AI반격 끝나나…美AI,성능에 가격도 앞서기 시작",
+   "press": "한국경제",
+   "lede": "미국 인공지능(AI)모델의 답을 대량으로 추출하는 ‘증류’가 어려워지고, 엔비디아의 최첨단 칩을 우회적으로 사용할 수 없게 된 영향이 나타나는 것일까? 미국 AI모델이 성능면에서 중국산 AI모델과 격차를 벌리고 있으",
+   "url": "https://n.news.naver.com/mnews/article/015/0005364524",
+   "cluster": "https://news.naver.com/cluster/c_202612120640_00000046/section/105"
+  },
+  {
+   "section": "생활",
+   "count": 10,
+   "title": "아침까지 비·눈…짙은 안개·도로 살얼음 유의[날씨]",
+   "press": "SBS",
+   "lede": "어제(10일) 서울 기준 엿새째 비가 이어지면서 관측 이래 12월 역대 가장 긴 강수 기록을 새로 세웠습니다. 비는 새벽에는 대부분 그치겠고요. 강원권도 아침에는 대부분 잦아들겠습니다. 비의 강도도 약해져서 대부분",
+   "url": "https://n.news.naver.com/mnews/article/055/0001409681",
+   "cluster": "https://news.naver.com/cluster/c_202612101740_00000046/section/103"
+  },
+  {
+   "section": "생활",
+   "count": 9,
+   "title": "2026년 12월 11일[김동완의 오늘의 운세]",
+   "press": "서울신문",
+   "lede": "쥐 36년생 : 남과의 동업은 신중히 결정하라. 48년생 : 즐거운 일이 생기는 하루이다. 60년생 : 주변 사람과 다툼이 생기니 참아라. 72년생 : 분수를 지키고 경거망동하지 마라. 84년생 : 목표를 분명히 정",
+   "url": "https://n.news.naver.com/mnews/article/081/0003707920",
+   "cluster": "https://news.naver.com/cluster/c_202612110610_00000151/section/103"
+  },
+  {
+   "section": "사회",
+   "count": 9,
+   "title": "한국, 1200억 들여 주한미군 학교 건설…트럼프는 “해외 미군 빼면 美 더 안전할 수도”",
+   "press": "서울신문",
+   "lede": "도널드 트럼프 미국 대통령이 연방정부 셧다운(일시적 업무정지) 시 해외 주둔 미군을 철수하면 오히려 미국이 더 안전해질 수도 있다고 주장했다. 이런 가운데 한국이 1200억원을 들여 주한미군 자녀들을 위한 초등학교를",
+   "url": "https://n.news.naver.com/mnews/article/081/0003708170",
+   "cluster": "https://news.naver.com/cluster/c_202612111030_00002022/section/102"
+  },
+  {
+   "section": "IT",
+   "count": 7,
+   "title": "식당 예약부터 고객센터 전화까지…AI 믿고 맡겼더니 [홍민성의 테토남]",
+   "press": "한국경제",
+   "lede": "인공지능(AI)에게 궁금한 것을 물어보는 데서 한발 더 나아가 이제는 일상 속 번거로운 일까지 맡길 수 있게 됐습니다. 식당에 대신 전화를 걸어 예약을 하거나 여러 쇼핑몰을 돌아다니며 필요한 상품을 찾아주는 식인데요",
+   "url": "https://n.news.naver.com/mnews/article/015/0005364960",
+   "cluster": "https://news.naver.com/cluster/c_202612100500_00001076/section/105"
+  },
+  {
+   "section": "IT",
+   "count": 7,
+   "title": "넥슨, '메이플스토리월드' AI 창작 기능 '휙' 시범 서비스 공개",
+   "press": "뉴스1",
+   "lede": "넥슨은 샌드박스형 창작 플랫폼 '메이플스토리 월드'에서 생성형 인공지능(AI) 기반 창작 기능 '휙'(HWICK)의 국내 시범 서비스를 시작했다고 11일 밝혔다. 휙은 코딩 등 개발 지식이 없어도 생성형 AI와 메이",
+   "url": "https://n.news.naver.com/mnews/article/421/0009341012",
+   "cluster": "https://news.naver.com/cluster/c_202612091630_00002083/section/105"
+  },
+  {
+   "section": "생활",
+   "count": 7,
+   "title": "대중에 ‘소속감’ 주는 포퓰리즘, 민주주의 위해 필요한 측면도",
+   "press": "조선일보",
+   "lede": "포퓰리즘이라는 오해 프랭크 푸레디 지음 | 김재경 옮김 | 사회평론 | 376쪽 | 1만8000원 ‘우리는 포퓰리즘이란 단어를 너무 쉽게 부정적으로 여긴다. 포퓰리즘은 민주주의의 위협이 아니라 실천하는 민주주의 그",
+   "url": "https://n.news.naver.com/mnews/article/023/0004014915",
+   "cluster": "https://news.naver.com/cluster/c_202612110910_00000511/section/103"
+  },
+  {
+   "section": "사회",
+   "count": 7,
+   "title": "1세대 토종 OTT 왓챠 ‘키노라이츠’에 인수…회생계획안 통과",
+   "press": "헤럴드경제",
+   "lede": "기업회생절차를 밟고 있는 온라인동영상서비스(OTT) 플랫폼 왓챠가 OTT 통합 검색 및 콘텐츠 플랫폼 기업 키노라이츠에 인수된다. 지난해 8월 회생 절차를 신청한지 약 1년 5개월 만에 회생계획안이 통과되면서 경영",
+   "url": "https://n.news.naver.com/mnews/article/016/0002736057",
+   "cluster": "https://news.naver.com/cluster/c_202612112250_00000041/section/102"
+  },
+  {
+   "section": "생활",
+   "count": 5,
+   "title": "어미 잃어도 원숭이는 산다… 새끼도 스스로 관계 맺고 성장하는 주체",
+   "press": "조선일보",
+   "lede": "아이는 어른이 없는 곳에서 자란다 이보윤 지음｜바다출판사｜288쪽｜1만8000원 어미 잃은 어린 원숭이 티파니는 할머니조차 두려워하는 서열 높은 암컷들에게 다가가 털을 골라주며 친분을 쌓았다. 어미의 서열을 물려받는",
+   "url": "https://n.news.naver.com/mnews/article/023/0004014906",
+   "cluster": "https://news.naver.com/cluster/c_202612110930_00000280/section/103"
+  },
+  {
+   "section": "생활",
+   "count": 5,
+   "title": "AI 번역 논란 이어…김금희 작가, 출판사와 'AI 삽화' 갈등",
+   "press": "연합뉴스",
+   "lede": "김금희 작가 \"출판사와의 신뢰 깨져 계약 해지…자비 출판\" 가톨릭출판사 \"권리관계 명확히 할 필요…원만히 해결 노력\" 출판사 글항아리의 인공지능(AI) 번역이 논란에 휩싸인 가운데, 김금희 작가의 에세이 출간 과정에",
+   "url": "https://n.news.naver.com/mnews/article/001/0016494932",
+   "cluster": "https://news.naver.com/cluster/c_202612111740_00000001/section/103"
+  }
+ ],
+ "popular": [
+  {
+   "title": "[단독] 이재용 회장 장녀 이원주씨 실리콘밸리 구글 본사 입사",
+   "url": "https://n.news.naver.com/article/009/0005776883",
+   "presses": [
+    "매일경제 1위",
+    "이데일리 3위",
+    "서울경제 5위"
+   ]
+  },
+  {
+   "title": "\"수능 만점 받고도 대학 떨어져\"…서울대 정시 개편에 분노한 강성태",
+   "url": "https://n.news.naver.com/article/018/0006424185",
+   "presses": [
+    "이데일리 2위",
+    "아시아경제 3위",
+    "파이낸셜뉴스 3위"
+   ]
+  },
+  {
+   "title": "한준호 논란 얼마나 심각하길래…'용혜인 사태'의 98% [신현보의 딥데이터]",
+   "url": "https://n.news.naver.com/article/015/0005364949",
+   "presses": [
+    "한국경제 1위",
+    "이데일리 5위"
+   ]
+  },
+  {
+   "title": "조원태, 다시 한진칼 최대주주 탈환…호반보다 0.36%p 앞서",
+   "url": "https://n.news.naver.com/article/374/0000548977",
+   "presses": [
+    "SBS Biz 1위",
+    "블로터 5위"
+   ]
+  },
+  {
+   "title": "“월급 350만원인데 주식으로 2000만원 잃었다면”…정신과 의사의 경고",
+   "url": "https://n.news.naver.com/article/016/0002736076",
+   "presses": [
+    "헤럴드경제 2위",
+    "머니투데이 3위"
+   ]
+  },
+  {
+   "title": "반도체 고점론에 개미들 불안한데…최태원이 꺼낸 숫자",
+   "url": "https://n.news.naver.com/article/215/0001275937",
+   "presses": [
+    "한국경제TV 3위",
+    "비즈워치 3위"
+   ]
+  },
+  {
+   "title": "\"1만피 간다더니→4천피\"…절망 개미, 덥석 팔면 후회한다?",
+   "url": "https://n.news.naver.com/article/215/0001275945",
+   "presses": [
+    "한국경제TV 5위",
+    "매일경제 5위"
+   ]
+  },
+  {
+   "title": "가출 여중생 꾀어 수차례 성관계한 30대…\"교제하는 사이였다\"",
+   "url": "https://n.news.naver.com/article/215/0001275946",
+   "presses": [
+    "한국경제TV 1위"
+   ]
+  },
+  {
+   "title": "\"우리가 韓보다 짧아서 큰일, 근데 점심시간은 어쩌지?\"…일본이 부랴부랴 서두르는 '이것'",
+   "url": "https://n.news.naver.com/article/277/0005855177",
+   "presses": [
+    "아시아경제 1위"
+   ]
+  },
+  {
+   "title": "\"50대인데 1억도 못 벌어?\" 9852만원이 평균소득, 기죽을 필요 없는 이유 [주말의 통계]",
+   "url": "https://n.news.naver.com/article/014/0005618068",
+   "presses": [
+    "파이낸셜뉴스 1위"
+   ]
+  },
+  {
+   "title": "금값 '5000달러' 내년에 다시 올까…두 전문가의 다른 시선",
+   "url": "https://n.news.naver.com/article/648/0000053476",
+   "presses": [
+    "비즈워치 1위"
+   ]
+  },
+  {
+   "title": "'일본 사진 갑론을박' 김유정의 48만원 점퍼…알고보니[누구템]",
+   "url": "https://n.news.naver.com/article/018/0006424288",
+   "presses": [
+    "이데일리 1위"
+   ]
+  }
+ ]
+}

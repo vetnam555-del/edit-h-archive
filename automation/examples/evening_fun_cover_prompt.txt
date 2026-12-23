@@ -1,0 +1,21 @@
+# 저녁 '오늘의 리드' 표지 — 힉스필드 Nano Banana 3 프롬프트 틀 (12/11~, 운영자 12/10 '저녁 발행본을 이렇게')
+# 1) 바탕 사진: z_image 3:4 — 소식을 비유한 실제 장소·사물 사진, 위쪽 1/3 에 빈 하늘·벽(원과 스티커 자리),
+#    "muted desaturated film look, subtle grain, no text, no logos, no signage letters, no brand names, no identifiable faces"
+# 2) 아래 틀의 {…} 를 채워 nano_banana_3(2k, 3:4)에 바탕 사진 job_id 를 image_references 로. 한글은 '정확히 이대로'.
+# 3) 받은 그림의 글자를 한 자씩 확대해 확인 — 틀리면 한 번만 다시(0.75). 두 번째도 틀리면 코드 표지(cover.designed 빼기).
+# 견본: automation/reviews/2026-12-10-vs-cover-hf-fun.jpg (무신사 vs 올리브영)
+
+Turn this reference photo into a finished Korean Instagram news magazine cover (3:4) that feels young and funny, like a playful Korean Gen-Z meme magazine, but still clean and stylish. Keep the photo itself with its muted film look and grain.
+
+Add, nothing else:
+1. In the empty sky/wall area, one large flat circle in vivid {원 색, 예: lime green (#9BD32C)} with a thin dark red outline and subtle print grain. Inside, white bold italic sans-serif text: "{원 글자 — 주인공 이름, 영어 대문자 2줄 이내 또는 한글 4자 안}". Give the circle a cute {놀란/화난/당황한} cartoon face in thin black marker: two small eyes above the text, a blue sweat drop, small "!?" marks.
+2. {둘째 쪽이 있으면} On {건물·사물 위치}, white bold letter-spaced text like signage, following the surface angle: "{둘째 이름}".
+3. Small white comic speech bubbles with thin black outlines, casual handwritten-looking bold Korean, exactly:
+   - near the circle: "{말풍선 1 — 기사에 나온 그쪽 입장을 줄인 말, ??·;; 같은 말투 가능, 14자 안}"
+   - {있으면} near {둘째}: "{말풍선 2}"
+4. One playful sticker that tells the story: {예: a white envelope with a red wax seal flying toward the circle with speed lines, stamped "내용증명" / a falling chart arrow sticker / a price tag sticker "{숫자}"}.
+5. A tilted yellow masking-tape sticker near the top right with black handwritten Korean exactly: "{테이프 한 줄 — 주제 이름 6자 안, 예: 뷰티 신경전}".
+6. Bottom darkened with a soft gradient. Large bold white Korean headline, left aligned, exactly two lines: "{제목 1줄}" / "{제목 2줄 (괄호 반전 가능)}".
+7. Below the headline, centered, small bold white wordmark exactly: "EDIT H.". Top left small white text exactly: "오늘의 리드". Top right small white text exactly: "1/8".
+
+All Korean text must be spelled exactly as given, crisp and legible. Stickers small and placed in empty areas, never covering the headline. No other text, no logos, no emojis, no watermarks. Modern Korean sans-serif typography like Pretendard for the headline.

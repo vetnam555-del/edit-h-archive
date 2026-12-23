@@ -472,7 +472,10 @@ def watch(date, dry=False):
     found = problems(date, cfg)
     prev = _json(ALERTS_DIR / f"{(parse_date(date) - dt.timedelta(days=1)).isoformat()}.json") or {}
     found += [(k, t) for k, t in rerun_failures() if k not in prev.get("sent", [])]   # 날짜를 넘겨도 한 번만
-    if any(k == "issue" for k, _ in found) and rewind_rescue(date, dry=dry):
+    if any(k == "issue" for k, _ in found) and not cfg.get("reserve_issue", True):
+        # 2026-12-20~ 예비 호 꺼짐(운영자 '그럴때는 그냥 보내지마') — 대신 부르지 않고, 오늘은 아무것도 나가지 않았다고만 알린다
+        found = [(k, t + (" 예비 호는 꺼 두어(12/20~) 오늘은 메일·인스타가 나가지 않았어요." if k == "issue" else "")) for k, t in found]
+    elif any(k == "issue" for k, _ in found) and rewind_rescue(date, dry=dry):
         found = [(k, t + (" 오늘 예비 호 실행이 하나도 돌지 않아(GitHub 예약 빠짐) 발행 점검이 예비 호를 대신 불렀어요"
                           " — 몇 분 뒤 '예비 호로 대신 발행' 메일이 따로 갑니다." if k == "issue" else "")) for k, t in found]
     running = busy()

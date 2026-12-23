@@ -1,0 +1,23 @@
+{
+ "src": "raw/ (branch raw/2026-12-10-impeachment) 01_explain_cheon-junho.mp4",
+ "zoom": 1.2,
+ "sub_size": 54,
+ "phone_ui": null,
+ "title": "대법원장 탄핵소추안<br><span class=a>국회 통과</span>",
+ "source": "국회 영상회의록 · 2026.12.10 본회의 · 편집 EDIT H",
+ "segs": [
+  {"src": "raw/ (branch raw/2026-12-10-impeachment) 02_opposition_protest_no-speech.mp4", "ss": 2, "du": 9,
+   "subs": [{"who": "본회의장", "html": "제안 설명이 시작되자<br>국민의힘 의원들 <span class=a>단상 앞 항의</span>", "a": 0, "z": 9}]},
+  {"src": "raw/ (branch raw/2026-12-10-impeachment) 01_explain_cheon-junho.mp4", "ss": 10, "du": 12,
+   "subs": [{"who": "천준호 의원(더불어민주당)", "html": "탄핵소추안 <span class=a>제안 설명</span>", "a": 0, "z": 5},
+            {"who": "소추안에 담긴 사유", "html": "계엄 때 부작위·선거법 사건 절차<br>대법관 제청 거부 등 <span class=a>6가지</span>", "a": 5, "z": 12}]},
+  {"src": "raw/ (branch raw/2026-12-10-impeachment) 03_result_speaker-cho-jeongsik.mp4", "ss": 117, "du": 22,
+   "subs": [{"who": "조정식 국회의장", "html": "표결 결과 선포", "a": 0, "z": 4},
+            {"who": "표결 결과", "html": "재석 180명 중<br><span class=a>찬성 169</span> · 반대 4", "a": 4, "z": 11},
+            {"who": "표결 결과", "html": "기권 3 · 무효 4<br><span class=a>가결</span>", "a": 11, "z": 17},
+            {"who": "표결 결과", "html": "국민의힘은<br>표결에 참여하지 않았다", "a": 17, "z": 22}]},
+  {"src": "raw/ (branch raw/2026-12-10-impeachment) 01_explain_cheon-junho.mp4", "ss": 204, "du": 6.5,
+   "subs": [{"who": "조희대 대법원장 입장문", "html": "\"유감\"<br>재판 절차 사유는 <span class=a>\"사실과 다르다\"</span>", "a": 0, "z": 6.5}]}
+ ],
+ "end": {"kicker": "다음은?", "big": "헌재가 <span class=a>180일</span> 안에 결정", "small": "재판관 6명 이상 찬성하면 파면<br>그때까지 직무 정지, 천대엽 대법관이 대행"}
+}

@@ -13,17 +13,18 @@
 |---|---|---|
 | 08:00 | 그날 호 메일 발송(2026-11-14~ — 그 전 10/16~11/13 은 08:30) | `send-newsletter.yml` |
 | 08:00 | 인스타 캐러셀 게시 | `post-instagram.yml` |
-| 08:05 | **그날 호가 main 에 없으면 예비 호(지난 이야기 다시 보기)를 대신 발행** | `rewind.yml` |
+| 08:05 | ~~그날 호가 없으면 예비 호(지난 이야기 다시 보기)를 대신 발행~~ — **2026-12-20~ 꺼짐**(`config.reserve_issue=false`, 운영자 '그럴때는 그냥 보내지마'). 그날은 아무것도 나가지 않는다 | `rewind.yml` |
 | 08:40 등 | 빠진 일 알림 메일 | `alerts.yml` |
 | 17:30~21:30 | 주간 특집(금)·저녁 게시(웹툰 — 이미지를 이어 붙인 릴스는 2026-11-13~ 올리지 않는다)·성과 수집 | `evening.yml` |
 | 토 10:47 | 'WEEKLY EDIT' — 이번 주 소식 5개를 한 장에(인스타 피드 2장·스토리). Claude 루틴(`automation/routines/weekly_recap.md`, 2026-12-06~)이 `weekly_recap.py` 로 만들어 `post-instagram.yml` 로 올린다 | (루틴) |
 | 18:30 | 저녁 게시 — 2026-12-11~12-24 는 '◆ 오늘의 리드'(아침 H PICK 하나를 깊게 + 관련 3개, 카드 8장, 시험 E35 — 운영자 12/10), 그 전 12/03~12/10 '↗ 지금 뜨는 것'·'● 놓치면 안 될 것'(E33). Claude 루틴(`automation/routines/evening_pick.md`)이 만들어 `post-instagram.yml` 로 올린다 | (루틴) |
+| 13:17·21:17 | 업계지 RSS 를 '수집 창고'(`automation/trends/pool.json`, 48시간)에 모아 둠 — 아침 제작의 `fetch_trends.py` 가 합친다(2026-12-17~) | `trends-pool.yml` |
 | 새 호 푸시 직후 | 네이버·빙에 새 호 페이지 알림(IndexNow, 2026-10-31~) | `indexnow.yml` |
 | 07~00시 20분마다 | 댓글 '에디트'·'구독' → 구독 링크 DM(공식 API 비공개 답장, 권한 없으면 공개 답글로 안내, 2026-11-02~) | `comment-dm.yml` |
 | 일요일 12:00 | 경쟁 매체 인스타 지표(공식 API, 운영자 토큰을 넣은 뒤부터, 2026-11-01~) | `competitors-ig.yml` |
 | 일요일 12:10 | 경쟁 매체 웹 — 이번 주 다룬 주제 vs 우리(토큰 없이, robots 지킴, 2026-11-01~) | `competitors-web.yml` |
 
-그래서 **가장 중요한 일은 07:05 '제작'** 이다. 이게 빠지면 예비 호가 나가 새 소식이 없는 날이 된다.
+그래서 **가장 중요한 일은 07:05 '제작'** 이다. 이게 빠지면 그날은 메일·인스타가 나가지 않는다(2026-12-20~ 예비 호 없음).
 
 ### 0-1. 자동 대체 — ChatGPT Codex 가 GitHub Actions 에서 (`.github/workflows/codex-fallback.yml`, 2026-10-25~)
 
@@ -44,7 +45,7 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
 
 1. `git fetch origin main && git checkout main && git pull --ff-only origin main`
 2. 지금 시각(KST)과 아래 2절 표를 보고 **놓친 일 중 아직 의미 있는 것**부터 한다.
-   - 07:45 전이면 오늘 제작(2-1). 08:05 가 지나 예비 호가 나갔으면 그날 제작은 하지 않는다(이미 발행됨).
+   - 07:45 전이면 오늘 제작(2-1). 08:05 가 지났으면 그날 제작은 하지 않는다(2026-12-20~ 예비 호도 없다 — 그날은 쉰다. 운영자가 직접 내 달라고 하면 `automation/routines/late_issue.md`).
    - 그다음 08:20 점검(2-2) → 14:10 개선(2-3, 선택) → 22:00 회고(2-4) → 일요일 21:00 주간(2-5).
 3. 한 일은 `automation/CHANGELOG.md` 맨 위에 `(자비스)` 를 붙여 한 줄씩 남긴다 — Claude 가 돌아오면 여기서 이어받는다.
 
@@ -55,7 +56,7 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
 - 목표: **07:45 전에 main 에 직접 푸시**(`git push origin HEAD:main`, 거절되면 `git pull --rebase origin main` 후 다시). PR 은 만들지 않는다.
   푸시할 수 없는 환경(PR 만 되는 경우)이면 PR 을 만들고 운영자에게 "08:00 전에 머지해 주세요"라고 알린다.
 - 빌드(`automation/build_issue.py`)에는 Node + Playwright Chromium + 글꼴(npm 에서 받음)이 필요하다. **빌드가 안 되는 환경이면 반쯤 만든 호를 올리지 말고**
-  예비 호(08:05)에 맡긴 뒤 이유를 보고한다.
+  그날은 내지 않고(2026-12-20~ 예비 호 없음) 이유를 보고한다.
 - 소스(RUNBOOK 1-1~1-3): 안장출근길(`fetch_anjang.py`, 평일 — 07:30 까지만 기다린다. 없으면 먼저 대체 소스로) · 보도자료 원문(`fetch_releases.py`) · 큰 소식(`fetch_headlines.py --save`) · 트렌드·업계지(`fetch_trends.py --save`, 2026-12-01~ 메인 1개 이상 — 운영자 11/30 '맨날 같은 소스로 하지 말고') · 원 기사(`read_article.py`).
   숫자·날짜·고유명사는 **서로 다른 출처 2건** 이상, 통신사 2건으로 채우지 않는다. 확인 못 한 사실은 쓰지 않는다.
   빌드 전에 `python3 automation/check_sources.py`(숫자 2곳 대조, 2026-11-05 호~) — 원 기사 한 곳에만 있는 숫자는 빌드(`build_issue.py`)가 막는다(RUNBOOK 3단계).
@@ -64,8 +65,7 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
 - 마지막에 RUNBOOK 6단계 형식으로 보고.
 
 ### 2-2. 08:20 점검
-- 오늘 `{날짜}.html` 이 main 에 있나. 없고 08:05 가 지났으면 `rewind.yml` 이 돌았는지 보고, 안 돌았으면 workflow_dispatch(dry_run=false).
-- 오늘 content 에 `"rewind": true` 면 예비 호가 나간 날 — 제작이 왜 멈췄는지 운영자에게 알린다.
+- 오늘 `{날짜}.html` 이 main 에 있나. 없고 08:05 가 지났으면 제작이 왜 멈췄는지 운영자에게 알린다. 예비 호는 2026-12-20~ 꺼져 있다(`config.reserve_issue=false`) — `rewind.yml` 을 돌리지 않는다.
 - `automation/sent/{날짜}.json` 이 없으면 `send-newsletter.yml` 을 workflow_dispatch(date={날짜}).
 - `automation/ig_posted/{날짜}.json` 에 carousel permalink 가 없으면 `post-instagram.yml` 을 mode=post, key={날짜}, only=carousel.
   **어제** AI 영상 릴스(`instagram/{어제}/reel_ai.mp4`)가 있는데 reel permalink 가 없거나, 웹툰(`instagram/{어제}/comic/`)이 있는데 comic permalink 가 없으면
@@ -73,6 +73,8 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
   (2026-11-18~ AI 영상은 주 1회 월요일 — 22:25 알림 메일도 온다). 이미 돌고 있는 실행이 있으면 기다린다(중복 실행 금지).
 - `instagram/{날짜}/reel_frames/` 에 r1~r4 JPEG 가 있나, 어제 `evening.yml` 이 성공했나, 어제 성과 스냅숏(`automation/metrics/daily/`)이 21:00 뒤에 모였나.
 - 평일이면 `python3 automation/compare_anjang.py` 의 '겹침 N/10' 과 '큰 소식 다룸 N/M' 을 붙여 **모두 정상이면 한 줄**로 보고.
+- **점수판**(2026-12-17~): `python3 automation/scoreboard.py update` — 세 줄(놓친 중요 ≤1/일 · 마케터 갈래 ≥7/10 · 발행 누락 0)과 단계(2주 연속 초록이면 안장 비교 월요일만)를 보고 첫머리에.
+  RUNBOOK 에 규칙을 직접 더하지 않는다 — `learnings.md` '시스템 개선 요청'에 한 줄(주간 루틴이 빨간 줄일 때만, 하나 더하면 하나 빼서 고친다).
 
 ### 2-3. 14:10 개선 (선택 — 사용량이 넉넉할 때만)
 - `automation/RUNBOOK_IMPROVE.md` 0~5단계 그대로. **하루 PR 하나**, 고치는 건 1~2건, `python3 automation/selftest.py` 가 '✓ 자동 점검 통과' 여야 PR.
@@ -88,6 +90,7 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
 4. `git add automation/learnings.md && git commit -m "Editor retrospective {날짜}" && git push origin HEAD:main`.
 
 ### 2-6. 07:45 AI 릴스 '오늘 아침 5가지' + 5가지 웹툰
+- **⛔ 2026-12-11~ 릴스 중단(운영자 '릴스 이제 올리지 말자 — 토큰 부족')** — 뉴스 클립·AI 영상 릴스 모두 하지 않는다. 아래는 다시 할 때를 위한 기록.
 - `automation/RUNBOOK_REEL.md` 를 처음부터 읽고 그대로. **2026-11-28~ AI 영상 릴스는 주 1회 월요일만**(운영자 11/27 '월·금만' → 같은 날 힉스필드 몫을 보고 '매주 한 개만', `config.instagram.ai_video_days_2`), 그 전 **2026-11-23~11-27 은 월·수·금만, 웹툰은 만들지 않는다**(운영자 11/22 — `config.instagram.ai_video_days`·`comic_until`, 웹툰 13편 도달 2~9·저장 0). 그 전 11/21~11/22 은 매일 AI 영상 릴스 + 웹툰(아침 게시) — 운영자 11/21 '조회수 1만 되도록 노력해 줘'(`config.instagram.ai_video_daily_from`). 그 전 11/18~11/20 은 월요일만, 화~일 웹툰만(19:30 저녁 사슬)
   — 2026-11-17 운영자 '릴스는 일주일에 한 번, 월요일 아침으로 4주 — 대신 퀄리티(내용·소스 전체)가 높아져야 한다'(RUNBOOK_REEL (Q)).
   그 전: 11/13~11/17 평일 매일, 11/05~11/12 짝수 날만.
@@ -117,7 +120,8 @@ Claude 가 하는 일(07:05 제작 · 07:45 릴스/웹툰 · 08:20 점검 · 14:
 
 | 파일 | 내용 |
 |---|---|
-| `automation/RUNBOOK.md` | 제작 절차(가장 자세한 규칙) |
+| `automation/RUNBOOK.md` | 제작 절차 — 맨 위 '★ 꼭 지킬 10개'가 먼저(2026-12-18 호~). 지난 형식·끝난 절차는 `RUNBOOK_ARCHIVE.md` |
+| `automation/metrics/scoreboard.csv` | 점수판 — 날마다 갈래 수·안장 놓친 중요·후보 20 안 수·발행 누락(`scoreboard.py status`) |
 | `automation/routines/` | Claude 루틴 지시 파일(제작·점검·개선·회고·주간)과 '매번 새 세션' 구조 |
 | `automation/RUNBOOK_REEL.md` | 07:45 AI 릴스·5가지 웹툰 절차 |
 | `automation/learnings.md` | 지금 원칙·가설·시스템 개선 요청·회고 기록 |

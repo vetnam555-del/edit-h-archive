@@ -63,7 +63,7 @@ def dive_on(d):
 # 시안 automation/reviews/2026-12-04-photo-tone/mock2.jpg. 이 날짜 호(저녁 게시는 이 날짜 저녁)부터:
 #  ① 표지의 검은 막을 글씨 뒤(아래쪽)에만 남기고 사진 가운데는 걷는다 ② 어둡거나 색이 빠진 사진만 살짝 밝게·진하게 보정한다
 #  (이미 밝고 색이 진한 사진은 그대로 — 다 똑같이 세게 걸면 금빛이 주황으로 뜨고 사람·음식 색이 부자연스럽다).
-PHOTO_TONE_FROM = "2026-12-11"   # 처음 12/05 로 냈으나 PR 이 12/10 까지 머지되지 않아 이미 나간 호는 그대로 두려고 12/11 로
+PHOTO_TONE_FROM = "2026-12-24"   # 처음 12/05 → 12/11 로 냈으나 PR 이 머지되지 않아, 이미 나간 호는 그대로 두려고 12/24 로
 PHOTO_DARK = 35        # 밝기(HSV V 평균, %) 이보다 낮으면 밝게
 PHOTO_DULL = 40        # 채도(HSV S 평균, %) 이보다 낮으면 진하게
 PHOTO_TOO_DARK = 30    # 고를 때 경고 — 보정으로도 피드에서 묻힌다(12/04 저녁 밤 장면 19%)
@@ -150,6 +150,21 @@ def parse_date(s):
 
 def weekday_ko(d):
     return WEEKDAYS[d.weekday()]
+
+
+# E36 월·수·금 저장 A/B(2026-12-23~2027-01-05) — 운영자 12/23 승인('RUNBOOK 저장 권유 금지 규칙 풀고 월수금 A/B 테스트로 바꾸자!').
+# 월·수·금 발행 호만 09 마무리(저장각: 오늘의 3줄 요약 + 이번 주 챙길 것 + '다시 보려면 저장' 한 줄)와 캡션 저장 안내 1줄을 붙인다.
+# 화·목·토·일 호는 기존 그대로(댓글 질문 하나, 저장 권유 없음) — A/B 통제군(references.md E36).
+SAVE_AB_FROM, SAVE_AB_UNTIL = "2026-12-23", "2027-01-05"
+SAVE_AB_WEEKDAYS = (0, 2, 4)   # 월·수·금
+
+
+def save_ab_day(day):
+    """E36 저장 A/B 치료군(월·수·금, 2026-12-23~2027-01-05)인가 — 날짜로 가르니 지난 호를 다시 빌드해도 그대로다."""
+    s = str(day or "")[:10]
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+        return False
+    return SAVE_AB_FROM <= s <= SAVE_AB_UNTIL and parse_date(s).weekday() in SAVE_AB_WEEKDAYS
 
 
 def esc(s):

@@ -89,8 +89,25 @@ def t_ig_plan():
     expect(ig_plan.plan("schedule", ig_plan.WEEKLY_CRON, before)["kind"] == "weekly", "금요일 주간 특집")
     if start:
         expect(ig_plan.plan("schedule", "0 23 * * *", after)["only"] == "carousel", "저녁 게시 날 아침엔 캐러셀만")
-        p = ig_plan.plan("schedule", ig_plan.EVENING_CRONS[0], after)
-        expect(p["only"] == "reel" and p["at"], "저녁 게시 날 저녁엔 릴스만")
+        p = ig_plan.plan("schedule", ig_plan.EVENING_CRONS[0], after, work=["릴스"])
+        expect(p["only"] == "reel" and p["at"] and p["skip"] == "false", "저녁 게시 날 저녁엔 릴스만")
+        # 2026-12-19~ 저녁 예약은 올릴 게 없으면 19:30 까지 기다리지 않는다(대기 줄을 붙잡아 18:30 저녁 게시 dispatch 가 취소됨 — 12/11)
+        expect(ig_plan.plan("schedule", ig_plan.EVENING_CRONS[0], after, work=[])["skip"] == "true", "올릴 게 없는 저녁 예약은 기다리지 않음")
+        expect(ig_plan.plan("workflow_dispatch", "", after, work=[])["skip"] == "false", "수동 실행(저녁 사슬)은 그대로")
+        import post_instagram as pi
+        tmp = Path(tempfile.mkdtemp())   # 게시 기록이 없을 때 · 호 폴더는 임시로(지난 호 이미지는 14일 뒤 정리된다)
+        saved = pi.LOG_DIR, pi.INSTAGRAM_DIR
+        pi.LOG_DIR, pi.INSTAGRAM_DIR = tmp / "log", tmp / "ig"
+        for d in ("2026-12-07", "2026-12-19", "2026-12-14"):
+            (tmp / "ig" / d / "ig").mkdir(parents=True)
+        try:
+            expect(ig_plan.evening_work("2026-12-07") == ["카드 스토리"], "월요일(영상 날) 영상 없음 → 저녁이 카드 스토리를 대신 올림")
+            expect(ig_plan.evening_work("2026-12-19") == [], "토요일 — 아침에 다 올림, 저녁 할 일 없음")
+            expect(ig_plan.evening_work("2026-12-14") == [], "예비 호 날 — 저녁 할 일 없음")
+            expect(ig_plan.evening_work("2099-01-01") == [], "호가 없는 날")
+        finally:
+            pi.LOG_DIR, pi.INSTAGRAM_DIR = saved
+            shutil.rmtree(tmp, ignore_errors=True)
         expect(ig_plan.plan("workflow_dispatch", "", after)["only"] == "", "수동 실행은 입력값을 따른다")
     return f"저녁 게시 시작 {start or '없음'}"
 
@@ -449,8 +466,9 @@ def t_compare_anjang():
     expect(compare_anjang.lane_line("2026-11-08", {**sat, "rewind": True}) is None
            and compare_anjang.lane_line("2026-11-09", {**sat, "source_mode": "anjang"}) is None
            and compare_anjang.lane_line("2026-11-07", sat) is None, "예비 호·안장 호·규칙 전 날에도 안장 칸 안내 줄이 나온다")
-    rb = (ROOT / "automation" / "RUNBOOK.md").read_text(encoding="utf-8")
-    expect("'안장이 자주 고르는 소식' 체크리스트" in rb and "안장 칸 N/5" in rb, "RUNBOOK 1-4 에 '안장이 자주 고르는 소식' 체크리스트가 없다")
+    # 형식 2(메인 5가지) 규칙이라 2026-12-17 RUNBOOK 정리 때 RUNBOOK_ARCHIVE.md 로 옮겼다 — 두 문서 중 하나에 있으면 된다
+    rb = "".join((ROOT / "automation" / f).read_text(encoding="utf-8") for f in ("RUNBOOK.md", "RUNBOOK_ARCHIVE.md"))
+    expect("'안장이 자주 고르는 소식' 체크리스트" in rb and "안장 칸 N/5" in rb, "RUNBOOK(·기록)에 '안장이 자주 고르는 소식' 체크리스트가 없다")
     # 숫자·실적 말만 겹치면 다른 소식(2026-11-19~ — 회고가 눈으로 고친 잘못 맞춤 8건). 고유명사가 하나라도 겹치면 같은 소식.
     wrong = [("HD한국조선해양, 3분기 영업이익 1조4472억원…전년比 37%↑", "하이닉스 주당 2만원 배당 SK하이닉스 배당 3분기 영업이익 역대급"),
              ('헤이지니 "연봉 25% 인상" 해명에...전 직원 원천징수영수증 공개', "미국 기준금리 동결 25 인상 가능성"),
@@ -1321,7 +1339,7 @@ def t_fetch_trends():
          '<pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><ht:news_item><ht:news_item_title>김장 비용 올랐다</ht:news_item_title>'
          '<ht:news_item_url>https://example.com/k</ht:news_item_url><ht:news_item_source>예시일보</ht:news_item_source></ht:news_item></item></channel></rss>').encode()
     now = dt.datetime(2026, 12, 1, 3, 0, tzinfo=ft.KST)
-    got = ft.collect(36, get=lambda url: g if "trends.google" in url else rss, now=now)
+    got = ft.collect(36, get=lambda url: g if "trends.google" in url else rss, now=now, pool=[])
     expect([r["title"] for r in got["feeds"]] == ["유튜브 쇼핑, G마켓과 연동"] and not got["failed"],
            f"업계지 RSS 를 못 읽거나 36시간 밖 글·같은 제목을 남긴다: {got['feeds'][:3]}")
     expect(got["google"] and got["google"][0]["keyword"] == "김장" and got["google"][0]["news"][0]["source"] == "예시일보",
@@ -1330,6 +1348,27 @@ def t_fetch_trends():
          "items": [{"sources": [{"name": "모비인사이드", "url": "https://www.mobiinside.co.kr/a"}, {"name": "서울경제", "url": "x"}]},
                    {"sources": [{"name": "서울경제", "url": "y"}]}, {"sources": [{"name": "서울경제", "url": "z"}]}]}
     expect(ft.source_mix(d) == (1, 4, "서울경제", 4), f"업계지 소재 수·쏠린 매체를 잘못 센다: {ft.source_mix(d)}")
+    # 수집 창고(12/17 운영자 '수집 구멍') — RSS 가 덮지 못한 전날 낮 글을 창고에서 합치고, 48시간 지난 것·같은 주소는 버린다
+    pool_rows = [{"source": "디지털투데이", "kind": "IT·유통", "title": "카톡 친구목록 복원 1년, 광고 성장", "url": "https://www.digitaltoday.co.kr/p1",
+                  "at": "2026-11-30T10:00:00+09:00"},
+                 {"source": "모비인사이드", "kind": "광고·마케팅", "title": "같은 글", "url": "https://www.mobiinside.co.kr/a", "at": "2026-11-30T17:47:50+09:00"},
+                 {"source": "디지털투데이", "kind": "IT·유통", "title": "아주 오래된 글", "url": "https://www.digitaltoday.co.kr/old", "at": "2026-11-20T10:00:00+09:00"}]
+    got = ft.collect(36, get=lambda url: g if "trends.google" in url else rss, now=now, pool=pool_rows)
+    titles = [r["title"] for r in got["feeds"]]
+    expect(titles == ["유튜브 쇼핑, G마켓과 연동", "카톡 친구목록 복원 1년, 광고 성장"] and got["from_pool"] == 1,
+           f"수집 창고를 못 합치거나 같은 주소·36시간 밖 글을 남긴다: {titles} · from_pool={got.get('from_pool')}")
+    with tempfile.TemporaryDirectory() as tmp:
+        pp = Path(tmp) / "pool.json"
+        n1 = ft.update_pool(pool_rows, now, pp)
+        n2 = ft.update_pool(pool_rows[:1], now, pp)
+        expect(n1 == 2 and n2 == 2 and len(ft.load_pool(pp)) == 2, f"창고가 48시간 지난 글을 남기거나 같은 주소를 두 번 넣는다: {n1}, {n2}")
+    tiers = dict(ft.lane_rows([{"source": "a", "title": "카톡 친구목록 복원 1년, 광고 성장", "url": "u1", "at": "x"},
+                               {"source": "a", "title": "[인사] 아무개 상무", "url": "u2", "at": "x"},
+                               {"source": "b", "title": "오픈AI, 새 모델 공개", "url": "u3", "at": "x"}]))
+    expect([r["url"] for r in tiers["광고·커머스·소비"]] == ["u1"] and [r["url"] for r in tiers["플랫폼"]] == ["u3"] and not tiers["AI"],
+           f"마케터 갈래 후보 묶음이 틀리다: {tiers}")
+    wf = (ROOT / ".github" / "workflows" / "trends-pool.yml").read_text(encoding="utf-8")
+    expect("fetch_trends.py --pool" in wf and "automation/trends/pool.json" in wf, "trends-pool.yml 이 창고를 채우지 않는다")
     rb = (AUTOMATION / "RUNBOOK.md").read_text(encoding="utf-8")
     expect("fetch_trends.py --save" in rb and "1-1d" in rb, "RUNBOOK 에 트렌드·업계지 단계(1-1d)가 없다")
     return f"{len(ft.FEEDS)}개 업계지 RSS + 구글 급상승 · {ft.TREND_FROM}~ 빌드가 업계지 0/5·한 매체 쏠림 경고"
@@ -2184,6 +2223,67 @@ def t_views_diag():
     head = collect_metrics.summary_md({"collected_at": "x", "issues": {}, "instagram": got})
     expect("권한 없음" not in head, "살펴본 게시물이 없을 뿐인데 '인사이트 권한 없음'이라고 쓴다")
     return "보내기 한 줄·피드 공유 날짜·계정 지표"
+
+
+def t_ig_partial():
+    """인스타 성과 수집(2026-12-11~): 게시물 하나가 막혀도 계정 전체를 버리지 않고, 뉴스 영상 릴스도 재고, 실패 이유는 토큰 없이 남긴다."""
+    import collect_metrics
+    import post_instagram
+    day = "2026-12-10"
+    car = json.loads((AUTOMATION / "ig_posted" / f"{day}.json").read_text(encoding="utf-8"))["carousel"]["id"]
+    news = json.loads((AUTOMATION / "ig_posted" / f"{day}-news1.json").read_text(encoding="utf-8"))["news_reel"]["id"]
+
+    class FakeGraph:
+        def __init__(self, *a):
+            pass
+
+        def call(self, method, path, **params):
+            if path == "me":
+                return {"followers_count": 170, "media_count": 200}
+            if path.startswith(car):
+                raise post_instagram.IGError("400 OAuthException (code 100): Object does not exist access_token=SECRET")
+            m = params.get("metric", "")
+            if m.startswith("ig_reels_avg_watch_time"):
+                return {"data": [{"name": "ig_reels_avg_watch_time", "total_value": {"value": 9000}}]}
+            if m:
+                return {"data": [{"name": x, "total_value": {"value": 5}} for x in m.split(",")]}
+            return {"like_count": 2, "comments_count": 0}
+
+    saved_env, saved_graph = os.environ.get("IG_ACCESS_TOKEN"), post_instagram.Graph
+    os.environ["IG_ACCESS_TOKEN"] = "SECRET"
+    post_instagram.Graph = FakeGraph
+    try:
+        got = collect_metrics.instagram([day])
+    finally:
+        post_instagram.Graph = saved_graph
+        if saved_env is None:
+            os.environ.pop("IG_ACCESS_TOKEN", None)
+        else:
+            os.environ["IG_ACCESS_TOKEN"] = saved_env
+    err = (got["posts"].get(day) or {}).get("error", "")
+    expect(got.get("followers") == 170 and "Object does not exist" in err, f"캐러셀 하나가 막히자 계정 수집을 버리거나 이유를 안 남긴다: {got.get('posts')}")
+    expect("SECRET" not in json.dumps(got, ensure_ascii=False), "수집 결과에 토큰이 남는다")
+    nr = (got.get("news_reels") or {}).get(f"{day}-news1") or {}
+    expect(nr.get("views") == 5 and nr.get("avg_watch_s") == 9.0 and nr.get("seconds"), f"뉴스 영상 릴스를 안 잰다: {nr}")
+    expect(news and (got.get("evening") or {}).get(f"{day}-evening", {}).get("reach") == 5, "저녁 게시를 안 잰다")
+    md = collect_metrics.summary_md({"collected_at": "x", "issues": {}, "instagram": got,
+                                     "failed_why": {"mail": collect_metrics._clean_error(post_instagram.IGError("x access_token=SECRET"))}})
+    expect("## 릴스 (조회 10,000 목표" in md and f"{day}-news1" in md and "SECRET" not in md and "⚠ mail 수집 실패" in md,
+           "성과표에 릴스 조회 표·실패 이유가 없다(또는 토큰이 보인다)")
+    expect(collect_metrics.score({"error": "x", "follows": 1}) is None, "수집이 막힌 캐러셀을 반응 0으로 점수 매긴다")
+    saved_metrics = collect_metrics.METRICS
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "daily").mkdir()
+        for name, at, row in (("a", "2026-12-11T21:30:00+09:00", {"error": "x"}),
+                              ("b", "2026-12-12T21:30:00+09:00", {"reach": 40, "likes": 1})):
+            (Path(tmp) / "daily" / f"{name}.json").write_text(json.dumps({"collected_at": at, "instagram": {"posts": {day: row}}}), encoding="utf-8")
+        collect_metrics.METRICS = Path(tmp)
+        try:
+            later = collect_metrics._at_age(day, {})
+        finally:
+            collect_metrics.METRICS = saved_metrics
+    expect(later.get("reach") == 40, f"24시간 뒤 첫 스냅숏이 막혔으면 다음 스냅숏을 써야 한다: {later}")
+    return "캐러셀 하나 막힘·뉴스 릴스·저녁 게시·실패 이유·막힌 칸은 비교에서 뺌"
 
 
 def t_first_issue():
@@ -3353,6 +3453,132 @@ def t_brand_v2():
     return f"{newsletter.BRAND_V2_FROM} 호부터 · '{newsletter.BRAND_LINE}' · 마크 그림 {newsletter.MARK_IMG_FROM}~"
 
 
+
+def t_pick_lane():
+    """H PICK 갈래(12/18~): 생활 경제 메인은 경고, 마케팅·AI 메인과 lane_why 붙은 메인은 통과, 12/17 이전은 안 봄."""
+    from edith import content as c
+    d = {"date": "2026-12-18", "big_issue": {"tag": "연말정산", "title": "올해 연말정산, 자녀 학원비·주말부부 월세 공제 확대"}}
+    expect(c.pick_lane_note(d), "생활 경제 H PICK 은 경고")
+    expect(not c.pick_lane_note({**d, "date": "2026-12-17"}), "12/17 이전은 안 봄")
+    expect(not c.pick_lane_note({**d, "big_issue": {"tag": "AI 커머스", "title": "광고 오던 카톡 채널에서, AI 점원이 주문까지 받는다"}}), "카톡 AI 점원은 통과")
+    expect(not c.pick_lane_note({**d, "big_issue": {**d["big_issue"], "lane_why": "연말 소비 패턴이 바뀌어 학원 광고 시즌이 당겨진다"}}), "lane_why 있으면 통과")
+    # 10가지 갈래 비율(12/18~) — 마케터 갈래 7개 이상
+    pick = {"tag": "AI 커머스", "title": "광고 오던 카톡 채널에서, AI 점원이 주문까지 받는다"}
+    lane = [{"tag": "광고", "title": f"광고 소식 {i}"} for i in range(6)]
+    econ = [{"tag": "고용", "title": "청년 취업자 14만 6천 명 줄어"}, {"tag": "증시", "title": "코스닥 반등"}, {"tag": "날씨", "title": "눈 온다"}]
+    d2 = {"date": "2026-12-18", "big_issue": pick, "items": lane + econ}
+    expect(not c.items_lane_note(d2), "7/10 은 통과")
+    d3 = {**d2, "items": lane[:5] + econ + [{"tag": "항공", "title": "통합 대한항공 출범"}]}
+    expect(c.items_lane_note(d3) and "6/10" in c.items_lane_note(d3)[0], "6/10 은 경고")
+    expect(not c.items_lane_note({**d3, "items": d3["items"][:-1] + [{"tag": "항공", "title": "통합 대한항공 출범", "lane_why": "마일리지 통합이 카드 제휴 마케팅을 바꾼다"}]}),
+           "lane_why 붙은 꼭지는 갈래로 센다")
+    expect(not c.items_lane_note({**d3, "date": "2026-12-17"}), "12/17 이전은 안 봄")
+    return "생활 경제 H PICK 경고 · 마케팅·AI 통과 · 10가지 중 마케터 갈래 7개 이상"
+
+
+
+def t_rank_and_scoreboard():
+    """후보 순위표·점수판(2026-12-17 운영자 '세 가지 진행') — 같은 이야기 묶기, 마케터 소식이 위, 최근 호와 같은 이야기 빼기, 안장 놓친 곳 가르기, 멈춤 단계."""
+    import datetime as _dt
+    import rank_candidates as rc
+    import scoreboard as sb
+    now = _dt.datetime(2026, 12, 18, 7, 10, tzinfo=_dt.timezone(_dt.timedelta(hours=9)))
+    trends = {"feeds": [
+        {"source": "디지털투데이", "title": "카카오톡 친구목록 복원 1년, 광고 매출 성장", "url": "u1", "at": "2026-12-17T20:00:00+09:00"},
+        {"source": "블로터", "title": "카카오톡 친구목록 복원 1년…광고 매출은 늘었다", "url": "u2", "at": "2026-12-17T21:00:00+09:00"},
+        {"source": "전자신문", "title": "반도체 장비사 공장 증설 착수", "url": "u3", "at": "2026-12-17T21:00:00+09:00"},
+        {"source": "이코노믹리뷰", "title": "[인사] 아무개 상무 선임", "url": "u4", "at": "2026-12-17T21:00:00+09:00"},
+        {"source": "테크M", "title": "글로벌 협력 강화 라운드테이블 개최", "url": "u5", "at": "2026-12-17T21:00:00+09:00"},
+        {"source": "매드타임스", "title": "글로벌 협력 강화 위한 신규 캠페인 공개", "url": "u6", "at": "2026-12-17T21:00:00+09:00"}]}
+    groups = rc.cluster(rc.rows_from(trends, None))
+    expect(any(len(g) == 2 and {r["url"] for r in g} == {"u1", "u2"} for g in groups), f"같은 이야기(카톡 친구목록) 두 매체를 못 묶는다: {[[r['url'] for r in g] for g in groups]}")
+    expect(not any({"u5", "u6"} <= {r["url"] for r in g} for g in groups), "'글로벌·협력·강화' 같은 흔한 말만 겹친 다른 소식을 묶는다")
+    expect(not any(r["url"] == "u4" for g in groups for r in g), "[인사] 같은 잡음 제목이 후보에 남는다")
+    saved = rc.recent_titles
+    try:
+        rc.recent_titles = lambda day, days=7: []
+        top, allc, _ = rc.rank(trends, None, "2026-12-18", now)
+        expect(top[0]["title"].startswith("카카오톡 친구목록") and top[0]["outlets"] == 2, f"마케터 소식(두 매체)이 맨 위가 아니다: {[c['title'] for c in top[:3]]}")
+        expect([c["title"] for c in top].index("반도체 장비사 공장 증설 착수") > 0, "반도체·공장 소식이 마케터 소식보다 위다")
+        rc.recent_titles = lambda day, days=7: ["카카오톡 친구목록 복원 1년, 광고 매출 성장"]
+        top2, _, dropped = rc.rank(trends, None, "2026-12-18", now)
+        expect(dropped == 1 and not any("친구목록" in c["title"] for c in top2), "최근 7일 우리 호와 같은 이야기를 빼지 않는다")
+    finally:
+        rc.recent_titles = saved
+    where = dict(rc.where_anjang([{"headline": "소탐대실 막았다...카카오톡 친구목록 복원 1년 '광고 성장'"}, {"headline": "AI 앞세워 짝퉁과의 전쟁…54만건 단속"}],
+                                 top, rc.rows_from(trends, None)))
+    expect(list(where.values()) == ["상위", "없음"], f"안장 소식을 상위·없음으로 못 가른다: {where}")
+    # 점수판 — 7일 모두 초록 두 주면 '주 1회', 하나라도 빨강이면 '매일'
+    end = _dt.date(2026, 12, 31)
+    rows = {(end - _dt.timedelta(days=i)).isoformat(): {"date": (end - _dt.timedelta(days=i)).isoformat(), "issue": "정규", "lane": "8", "missed_lane": "0"} for i in range(14)}
+    expect(sb.stage(rows, end) == "주 1회", "2주 연속 초록인데 '주 1회'가 아니다")
+    rows[(end - _dt.timedelta(days=9)).isoformat()]["issue"] = "예비"
+    expect(sb.stage(rows, end) == "매일", "그 전 주에 예비 호가 있는데 '주 1회'다")
+    rows[(end - _dt.timedelta(days=9)).isoformat()]["issue"] = "정규"
+    for i in range(3):   # 주 평균 (8×4 + 2×3)/7 = 5.4
+        rows[(end - _dt.timedelta(days=i)).isoformat()]["lane"] = "2"
+    expect(sb.stage(rows, end) == "매일" and "✗ 마케터 갈래" in sb.status_lines(rows, end)[0], "갈래 평균 미달을 빨간 줄로 못 본다")
+    rb = (AUTOMATION / "RUNBOOK.md").read_text(encoding="utf-8")
+    ck = (AUTOMATION / "routines" / "check.md").read_text(encoding="utf-8")
+    expect("★ 꼭 지킬 10개" in rb and "rank_candidates.py --save" in rb and "규칙을 늘리지 않는 규칙" in rb, "RUNBOOK 맨 위 '꼭 지킬 10개'·순위표 단계가 없다")
+    expect("scoreboard.py update" in ck and "칸에 그 꼴을 한 줄 더한다" not in ck and "규칙으로 막을 수 있는 건 그 자리에서" not in ck,
+           "08:20 점검이 점수판을 안 돌리거나, 아직 RUNBOOK 에 규칙을 바로 더하라고 한다")
+    return "같은 이야기 묶기·마케터 소식 위·최근 호 빼기·안장 상위/없음 · 점수판 2주 초록=주 1회 · 점검은 규칙을 더하지 않음"
+
+def t_higgsfield_photo_rewind():
+    """예비 호는 힉스필드 사진 검사에 막히지 않는다(12/16 사고), 정규 호는 그대로 막힌다."""
+    import build_issue as b
+    d = {"date": "2026-12-20", "cards": {"cover": {"photo": "x.jpg", "credit": "Wikimedia"}}, "card_issues": []}
+    expect(b.higgsfield_photo_problem(d), "정규 호의 실사 표지는 막힌다")
+    expect(not b.higgsfield_photo_problem({**d, "rewind": True}), "예비 호는 막지 않는다")
+    p18 = {**d, "date": "2026-12-18"}
+    expect(b.higgsfield_photo_problem(p18), "12/18(기사 사진 기간)에도 실사 목록 사진은 막힌다")
+    art = {**p18, "cards": {"cover": {"photo": "x.jpg", "credit": "사진 = 연합뉴스 기사 사진"}}}
+    expect(not b.higgsfield_photo_problem(art), "12/18 기사 사진은 통과")
+    expect(b.higgsfield_photo_problem({**art, "date": "2026-12-19"}), "12/19부터는 다시 힉스필드만")
+    ai = {**art, "date": "2026-12-19"}
+    ai["cards"] = {**ai["cards"], "cover": {**ai["cards"]["cover"], "credit": "이미지 = AI 생성(어사이드)"}}
+    ai["card_issues"] = [{**c, "credit": "이미지 = AI 생성(어사이드)"} for c in ai.get("card_issues") or []]
+    if "issues" in ai["cards"]:
+        ai["cards"]["issues"] = [{**c, "credit": "이미지 = AI 생성(어사이드)"} for c in ai["cards"]["issues"]]
+    expect(not b.higgsfield_photo_problem(ai), "12/19~ 어사이드 AI 생성 장면은 통과")
+    expect(not b.higgsfield_photo_problem({**art, "date": "2026-12-19", "photo_fallback": "AI 이미지 한도"}), "AI 도구가 막힌 날 이유를 적으면 기사 사진 통과")
+    expect(b.higgsfield_photo_problem({**p18, "date": "2026-12-19", "photo_fallback": "AI 이미지 한도"}), "대체 날에도 목록·실사 사진은 막힌다")
+    # 12/18 운영자 '사진 해상도 낮고' — 대체 날 무료 사진(Unsplash) 통과, 1080×1440 을 1.1배 넘게 늘려야 하는 작은 사진은 12/19~ 막힘
+    st = {**art, "date": "2026-12-19", "photo_fallback": "AI 이미지 한도", "cards": {"cover": {"photo": "x.jpg", "credit": "사진 = Unsplash · 작가"}}}
+    expect(not b.higgsfield_photo_problem(st), "대체 날 Unsplash 무료 사진은 통과")
+    small = ROOT / "assets/photos/2026-12-18-02.jpg"   # 600×400 기사 썸네일
+    if small.exists():
+        sm = {**st, "cards": {"cover": {"photo": "assets/photos/2026-12-18-02.jpg", "credit": "사진 = 서울경제 기사 사진"}}}
+        expect(any("흐려짐" in x for x in b.higgsfield_photo_problem(sm)), "12/19~ 600×400 사진은 막힌다")
+        expect(not b.higgsfield_photo_problem({**sm, "date": "2026-12-18"}), "12/18 호(이미 나감)는 해상도로 막지 않는다")
+
+def t_blank_band():
+    """카드 빈 띠 검사(12/17~, 12/12 회고 '저녁 카드 빈 곳'): 위 30% 빈 카드는 경고, 고르게 찬 카드·빈 띠 15% 는 통과."""
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        return
+    from edith.blank import blank_band_notes
+    with tempfile.TemporaryDirectory() as tmp:
+        def card(name, blank_top):
+            im = Image.new("RGB", (1080, 1350), (245, 240, 232))
+            dr = ImageDraw.Draw(im)
+            for y in range(int(1350 * blank_top), 1350, 40):   # 글줄 대신 짧은 검은 띠
+                dr.rectangle([80, y, 1000, y + 22], fill=(20, 20, 20))
+            p = Path(tmp) / name
+            im.save(p)
+            return p
+        bad, ok, edge = card("08_bad.jpg", 0.30), card("04_ok.jpg", 0.0), card("04_edge.jpg", 0.15)
+        notes = blank_band_notes([bad, ok, edge])
+        expect(len(notes) == 1 and notes[0].startswith("08_bad.jpg: 위쪽 3"), f"위 30% 빈 카드만 경고해야 한다: {notes}")
+    ev = ROOT / "instagram/2026-12-11-evening/ig/08_edit_h_2026-12-11-evening.jpg"
+    if ev.exists():
+        expect(blank_band_notes([ev]), "12/11 저녁 8장(위 31% 빈칸)을 경고해야 한다")
+    deep = ROOT / "instagram/2026-12-17/ig/04_edit_h_2026-12-17_deep.jpg"
+    if deep.exists():
+        expect(not blank_band_notes([deep]), "12/17 아침 심층 장(빈 띠 13%)은 통과해야 한다")
+
 def t_higgsfield_budget():
     """힉스필드 EDIT H 몫(2026-11-22 운영자 '친구랑 같이 써서 한 달 1500 만'): 한 달 경계(18일)·합계·넘으면 막음·장부 파일."""
     import importlib
@@ -3369,15 +3595,15 @@ def t_higgsfield_budget():
             {"date": "2026-12-18", "credits": 50}]
     real_extra = hb.cap_extra
     # 2026-12-04 운영자 '50 크레딧만 더 써' → 12/07 '추가로 100 더'(잔액 1,022.58 에서 100 — 606.42) — 그 달만 더하는 한도(cap_extra). 기본 규칙은 더한 몫 없이 본다
-    expect(real_extra(D(2026, 11, 18)) == 677.27 and real_extra(D(2026, 12, 18)) == 0,
-           "이번 달(11/18~)만 +677.27(12/08 운영자 '이번 달 25 더'), 다음 달(12/18~)은 다시 1500 이어야 한다(config.higgsfield.cap_extra)")
+    expect(real_extra(D(2026, 11, 18)) == 688.27 and real_extra(D(2026, 12, 18)) == -100 and real_extra(D(2027, 1, 18)) == 0,
+           "11/18~ 달만 +688.27, 12/18~ 달은 -100(한도 1,400, 운영자 12/19 '지난달 초과했으니 1400 개만'), 2027-01-18~ 은 다시 1500 이어야 한다(config.higgsfield.cap_extra)")
     hb.cap_extra = lambda start: 0.0
     try:
         ok, s = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
     finally:
         hb.cap_extra = real_extra
     ok_x, s_x = hb.can_spend(53, 1580.03, D(2026, 11, 30), rows)
-    expect(ok_x and s_x["cap"] == 1500 + 677.27, f"이번 달 더한 몫(cap_extra)이 한도에 안 더해진다: {s_x}")
+    expect(ok_x and s_x["cap"] == 1500 + 688.27, f"이번 달 더한 몫(cap_extra)이 한도에 안 더해진다: {s_x}")
     hb.cap_extra = lambda start: 0.0
     try:
         ok50 = hb.can_spend(50, 1580.03, D(2026, 11, 30), rows)[0]
@@ -4327,7 +4553,20 @@ def t_card_repeat():
     expect(content_mod.card_number_in_title({"number": "4조3000억", "headline": "대용량 카트 하나가\n==4조 매출로=="}) == "4조", "'4조' + '4조3000억'을 놓쳤다")
     expect(content_mod.card_number_in_title({"number": "4조3000억", "headline": "카트 하나가 ==5조 매출로=="}) is None, "다른 앞자리(5조)가 잡혔다")
     expect(content_mod.card_repeat_problems(content_mod.load("2026-12-09"), "2026-12-09") == [], "12/09 호(지난 호)가 막혔다")
-    return "표지=H PICK 제목·겹친 아이콘·큰 숫자=제목 숫자(12/11~) 막기, 지난 호·예비 호 그대로"
+    # 12/12~ 표지와 H PICK 장 제목에 같은 줄(12/11 호 '네이버도 한다' 두 번) — 12/11 호 그대로, 12/12 로 보면 막힘
+    d11 = content_mod.load("2026-12-11")
+    expect(content_mod.card_repeat_problems(d11, "2026-12-11") == [], "12/11 호(지난 호)가 막혔다")
+    got11 = content_mod.card_repeat_problems(d11, "2026-12-12")
+    expect(len(got11) == 1 and "같은 줄 '네이버도 한다'" in got11[0], f"12/11 호를 12/12 로 보면 같은 줄이 막혀야: {got11}")
+    d12 = copy.deepcopy(d11)
+    d12["card_issues"][0]["headline"] = "새벽배송 하면 쿠팡?\n==자정 주문, 서울 전역=="
+    expect(content_mod.card_repeat_problems(d12, "2026-12-12") == [], "다른 줄로 바꾸면 통과")
+    expect(content_mod.shared_title_line("내 AI 비서,\n쿠팡엔 못 들어간다?", "AI한테 맡긴 장보기,\n==쿠팡은 막는다==?") is None, "비슷한 줄이 잡혔다")
+    expect(content_mod.shared_title_line("젠슨 황 사임에\n코스피 5300 아래로?", "젠슨 황 사임에\n코스피 ==5300== 아래로") == "젠슨 황 사임에", "11/14 같은 줄을 놓쳤다")
+    for day in ("2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10"):
+        hit = [x for x in content_mod.card_repeat_problems(content_mod.load(day), "2026-12-12") if "같은 줄" in x]
+        expect(not hit, f"{day} 호(표지와 같은 줄 없음)가 같은 줄로 잡혔다: {hit}")
+    return "표지=H PICK 제목(12/12~ 한 줄이라도)·겹친 아이콘·큰 숫자=제목 숫자(12/11~) 막기, 지난 호·예비 호 그대로"
 
 
 def t_cards_dedupe():
@@ -4937,6 +5176,15 @@ def t_format3():
     expect(any("'~해 봐요'" in n for n in notes), f"막연한 할 일을 알리지 않는다: {notes}")
     expect(any(n.startswith("이미지:") for n in notes), f"자동으로 고른 사진을 경고하지 않는다(SPEC 3-3b): {notes}")
     expect(not content.vague_takeaway("12월에 오사카 가는 사람이라면 — 글리코 간판은 내년 봄까지 가림막이에요"), "날짜 있는 할 일을 막연하다고 본다")
+    # AI 소식 칸(12/13 호~) — 10가지 중 2~3개, 모자라면 경고(막지 않음)
+    ai_dd = copy.deepcopy(dd)
+    ai_dd["date"] = content.AI_FROM
+    for it in ai_dd["all_items"]:
+        it["tag"], it["title"] = "소비", "편의점 도시락 값이 또 올랐다"
+    expect(any("AI 소식 0/10" in n for n in content.format3_notes(ai_dd)), "AI 소식이 하나도 없는 10가지를 알리지 않는다")
+    ai_dd["all_items"][1]["title"] = "네이버 AI 비서 이름은 '버드'"
+    ai_dd["all_items"][2]["title"] = "오픈AI 새 모델, 광고 문구 자동으로"
+    expect(not any("AI 소식" in n for n in content.format3_notes(ai_dd)), "AI 소식 2개인 10가지를 경고한다")
     # 지난 호·예비 호는 형식 2 그대로
     for day in ("2026-12-01", "2026-11-28"):
         old = content.load(day)
@@ -4954,7 +5202,8 @@ def plain_text(s):
 
 def t_format3_outputs():
     """형식 3 메일·캡션·카드 HTML·스토리 — '왜 중요해?'·06~10·캐릭터 없음·저장 권유 없음."""
-    from edith import cards, content, newsletter, site, story_frames
+    from edith import cards, content, newsletter, reel_frames, site, story_frames
+    from edith.common import save_ab_day
     from edith.fonts import font_css
     d = content.prepare(_f3_sample(), F3_DAY)
     d["send_time_kst"] = "08:00"
@@ -4978,7 +5227,38 @@ def t_format3_outputs():
     expect("10. " in cap and "9가지 더" in cap, f"캡션 목록이 10가지가 아니다:\n{cap[:400]}")
     page, files = cards.build(d, font_css())
     expect(files and len(files) == 9 and files[1].endswith("_today.png") and files[-1].endswith("_follow.png"), f"카드 v5 9장 순서가 아니다: {files}")
-    expect("assets/mascot" not in page and "mascot" not in page and "저장" not in page, "카드 v5 에 마스코트 이미지나 '저장' 문구가 있다")
+    expect("assets/mascot" not in page and "mascot" not in page and (("저장" in page) if save_ab_day(d["date"]) else ("저장" not in page)),
+           "카드 v5 에 마스코트 이미지나 '저장' 문구가 있다(E36 월·수·금 저장각 예외만 허용)")
+    # E36 월·수·금 저장 A/B(2026-12-23~2027-01-05) — 월·수·금 호만 09 저장각(오늘의 3줄 요약·이번 주 챙길 것·저장 한 줄) + 캡션 해시태그 앞 저장 1줄
+    for day, want in (("2026-12-22", False), ("2026-12-23", True), ("2026-12-24", False), ("2026-12-25", True),
+                      ("2026-12-26", False), ("2026-12-28", True), ("2027-01-01", True), ("2027-01-04", True),
+                      ("2027-01-05", False), ("2027-01-06", False)):
+        expect(save_ab_day(day) == want, f"E36 저장 A/B 치료군(월·수·금) 날짜 판정이 틀린다: {day}")
+    de = content.prepare(_f3_sample(), F3_DAY)
+    de["send_time_kst"] = "08:00"
+    for day, want in (("2026-12-23", True), ("2026-12-24", False)):
+        de["date"] = day
+        follow = cards.v5_follow(de)
+        cap_e = site.instagram_caption(de, "https://edit.h.kr")
+        reel_e = site.reel_caption(de)
+        if want:
+            expect(all(x in follow for x in ("오늘의 3줄 요약", "이번 주 챙길 것", "필요할 때 다시 보려면 저장해 두세요")),
+                   f"{day} E36 09 마무리에 저장각(3줄 요약·이번 주 챙길 것·저장 한 줄)이 없다")
+            rows = cap_e.rstrip().splitlines()
+            expect(rows[-1].startswith("#") and "저장" in rows[-3], f"{day} E36 캡션 해시태그 바로 앞에 저장 안내 1줄이 없다")
+            rrows = reel_e.rstrip().splitlines()
+            expect(rrows[-1].startswith("#") and "저장" in rrows[-2] and "보내" in rrows[-2],
+                   f"{day} E36 릴스 캡션 해시태그 바로 앞에 저장·보내기 1줄이 없다")
+        else:
+            expect("저장" not in follow and "오늘의 3줄 요약" not in follow, f"{day} 화·목 호 09 마무리에 저장각이 생겼다")
+            expect("저장" not in cap_e, f"{day} 화·목 호 캡션에 저장 안내가 생겼다")
+            expect("저장" not in reel_e, f"{day} 화·목 호 릴스 캡션에 저장 안내가 생겼다")
+        expect("아침에 올린 카드" not in reel_e and "오늘 아침 카드" in reel_e,
+               f"{day} 저녁 릴스 캡션이 '오늘 아침 카드'로 바뀌지 않았다")
+    # 릴스 answer 장 — 형식 3 은 takeaway 가 없어도 big_issue.insight 를 읽는다(12/23 빈 화면 버그)
+    ans = reel_frames.answer(content.prepare(_f3_sample(), F3_DAY))
+    expect(plain_text(d["big_issue"]["insight"])[:12] in plain_text(ans),
+           "릴스 answer 장이 big_issue.insight 로 채워지지 않는다(빈 화면)")
     expect(not [x for x in labels if x in page], f"카드 v5 에 고정 이름표가 있다: {[x for x in labels if x in page]}")
     # 12/05 호~ 심층 장 맨 아래 '앞으로' 한 줄(big_issue.next, 괄호 출처 뺌) — 12/04 화면 점검 빈칸(장부 #5). 지난 호는 그대로
     dn = content.prepare(_f3_sample(), F3_DAY)
@@ -5002,6 +5282,15 @@ def t_format3_outputs():
     d2n = dict(dn, date="2026-12-06", big_issue=dict(dn["big_issue"], next="주총에서 추모 자리를 마련해요. 에이블 CEO가 현금을 어디에 쓸지가 첫 시험대예요."))
     expect(len(cards.deep_points_without_next(d2n, ["검소 — 맥도날드", "신뢰 — 신문 1면", "숙제 — 에이블 CEO가 현금을 어디에 쓸지"])) == 3,
            "'앞으로' 줄에 안 보이는 둘째 문장과 겹친다고 요점을 뺐다(PR #248 리뷰)")
+    # 12/13 호 — 겹쳐서 빠질 요점을 빌드 경고로 미리 알린다(첫 요점이 조용히 빠졌다)
+    dd = dict(dn, date="2026-12-06")
+    dd["cards"] = dict(dn["cards"], deep=dict(dn["cards"]["deep"], points=["다음 주 — 美 물가·금리 회의(FOMC)", "오른 이유 — 반도체 기대", "떨어진 이유 — 매출 정체 보도"]))
+    note = content.deep_dropped_note(dd)
+    expect(len(note) == 1 and "요점 1" in note[0] and "첫 요점" in note[0], f"겹쳐 빠질 첫 요점을 경고하지 않았다: {note}")
+    dd["cards"]["deep"]["points"] = ["오른 이유 — 반도체 기대", "떨어진 이유 — 매출 정체 보도", "숙제 — 실적이 받쳐 줄지"]
+    expect(content.deep_dropped_note(dd) == [], "겹치는 요점이 없는데 경고했다")
+    dd["cards"]["deep"]["points"] = ["다음 주 — 美 물가·금리 회의(FOMC)", "다음 주 — 美 물가·금리 회의(FOMC)", "오른 이유 — 반도체 기대"]
+    expect(len(content.deep_dropped_note(dd)) == 1, "같은 요점이 두 번일 때 빠질 요점을 못 찾았다(PR #262 리뷰)")
     sp, sf = story_frames.build_briefing(d, True, font_css())
     expect(sf and "mascot" not in sp and not [x for x in labels if x in sp], f"형식 3 아침 스토리에 캐릭터·이름표가 있거나 못 만든다: {sf}")
     return "메일 질문 소제목·06–10·이름표 없음 · 캡션 10가지 · 카드 9장(캐릭터·저장·이름표 없음·심층 장 앞으로 줄·겹친 요점 빼기) · 스토리 " + str(len(sf)) + "장"
@@ -5041,7 +5330,7 @@ def t_format3_rewind():
 
 
 def t_photo_tone():
-    """표지(썸네일) 사진 톤(12/11 호~) — 어두운·칙칙한 사진만 보정, 밝고 진한 사진·지난 호는 그대로(운영자 12/04 '썸네일이 가장 중요')."""
+    """표지(썸네일) 사진 톤(12/24 호~) — 어두운·칙칙한 사진만 보정, 밝고 진한 사진·지난 호는 그대로(운영자 12/04 '썸네일이 가장 중요')."""
     from edith import cards
     from edith.common import PHOTO_TONE_FROM, photo_tone, photo_tone_filter, photo_tone_warning
     dark, bright = "assets/photos/2026-12-04-evening.jpg", "assets/photos/2026-12-03-evening.jpg"
@@ -5052,7 +5341,7 @@ def t_photo_tone():
     expect(photo_tone_filter(dark, "2026-12-04") == "", "지난 호(12/04)에도 보정이 걸린다 — 발행본과 달라진다")
     expect(photo_tone_warning(dark) and not photo_tone_warning(bright), "너무 어두운 사진 경고가 맞지 않는다")
     old, new = cards._v5_cover_shade({"date": "2026-12-04"}), cards._v5_cover_shade({"date": PHOTO_TONE_FROM})
-    expect(old != new and "0) 46%" in new, "12/11 호~ 표지 그늘이 사진 가운데를 걷지 않는다")
+    expect(old != new and "0) 46%" in new, "12/24 호~ 표지 그늘이 사진 가운데를 걷지 않는다")
     return "어두운 사진만 밝게 · 밝은 사진·지난 호 그대로 · 어두운 사진 경고 · 표지 그늘 가운데 걷힘"
 
 
@@ -5075,6 +5364,99 @@ def t_format3_render():
         expect(not small, f"형식 3 {name}에 20px 아래 글자: {small}")
         out.append(f"{name} {len(rep)}장 최소 배율 {min(c['k'] for c in rep)}")
     return " · ".join(out)
+
+
+PLAIN_SAMPLE_DAY = "2026-12-19"   # 운영자가 'AI스럽다'고 한 No.176 — 같은 원고를 12/20 날짜로 그려 새 하단과 비교
+
+
+def _plain_sample():
+    from edith import content
+    raw = json.loads((CONTENT_DIR / f"{PLAIN_SAMPLE_DAY}.json").read_text(encoding="utf-8"))
+    d = content.prepare(raw, PLAIN_SAMPLE_DAY)
+    d["send_time_kst"] = "08:00"
+    return d
+
+
+def t_deep_plain():
+    """12/20 호~ 심층 장 하단(운영자 12/19 'AI스러운 디자인'): '앞으로' 상자·세로줄 없음, 숫자 하나, 요점 줄표 없음, 같은 말 요점 경고. 지난 호는 그대로."""
+    from edith import cards, content
+    d = _plain_sample()
+    old = cards.v5_deep(d)
+    expect("border-left:6px" in old and "repeat(3,1fr)" in old and "상위권 —" in old, "12/19 호(지난 호) 심층 장이 바뀌었다")
+    d["date"] = cards.DEEP_PLAIN_FROM
+    new = cards.v5_deep(d)
+    expect("border-left" not in new and "background:rgba(255,255,255,.08)" not in new, "새 심층 장에 '앞으로' 상자·세로줄이 남았다")
+    expect("repeat(3,1fr)" not in new and "border-top:3px" not in new, "새 심층 장에 숫자 세 칸·위 가는 선이 남았다")
+    expect("—" not in new.split("앞으로")[0], "새 심층 장 요점에 긴 줄표가 남았다")
+    expect(">앞으로</span>" in new and "경험형 상품" in new, "새 심층 장에 '앞으로' 한 문장이 없다")
+    hero = cards._v5_hero(d["card_issues"][0])[0]
+    lead = cards.deep_lead_number(d)
+    expect(lead and cards._num_key(lead["value"]) != cards._num_key(hero) and esc_in(lead["value"], new),
+           f"숫자 하나가 H PICK 장 숫자({hero})를 되풀이하거나 없다: {lead}")
+    expect(sum(n["value"] in new for n in d["big_issue"]["numbers"]) == 1, "새 심층 장에 숫자가 하나가 아니다")
+    expect("교환권과 명품" in new and "남에겐 교환권" in new, "줄표 뒤 본문이 사라졌다")
+    note = content.deep_repeat_note(d)
+    expect(len(note) == 1 and "요점 1·2" in note[0], f"12/19 호 01·02 같은 말을 경고하지 않았다: {note}")
+    expect(content.deep_repeat_note(dict(d, date=PLAIN_SAMPLE_DAY)) == [], "지난 호에도 같은 말 경고를 낸다")
+    dd = dict(d, cards=dict(d["cards"], deep=dict(d["cards"]["deep"], points=["오른 이유 — 반도체 기대", "떨어진 이유 — 매출 정체 보도", "숙제 — 실적이 받쳐 줄지"])))
+    expect(content.deep_repeat_note(dd) == [], "다른 말 요점인데 같은 말이라고 경고했다")
+    d2 = dict(d, cards=dict(d["cards"], deep=dict(d["cards"]["deep"], chart={"title": "시험", "points": [{"label": "가", "value": 3}, {"label": "나", "value": 1}, {"label": "다", "value": 2}], "source": "시험"})))
+    expect("0부터 그린 막대" in cards.v5_deep(d2), "그래프가 있는 날 그래프가 빠졌다")
+    return f"앞으로 한 문장 · 숫자 하나({lead['value']}) · 줄표 없음 · 같은 말 경고 · 지난 호 그대로"
+
+
+def esc_in(value, html_):
+    import html as _h
+    return _h.escape(str(value)) in html_
+
+
+def t_deep_plain_render():
+    """12/20 호~ 새 심층 장을 실제로 렌더링 — 넘침 없음. EDITH_PREVIEW_DIR 이 있으면 그 PNG 를 남긴다(PR 미리보기)."""
+    from edith import cards
+    from edith.fonts import font_css
+    d = _plain_sample()
+    d["date"] = cards.DEEP_PLAIN_FROM
+    page, files = cards.build(d, font_css())
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "c.html").write_text(page, encoding="utf-8")
+        proc = subprocess.run(["node", str(AUTOMATION / "render_cards.cjs"), str(Path(tmp) / "c.html"), tmp, *files], capture_output=True, text=True)
+        expect(proc.returncode == 0, f"렌더링 실패: {proc.stderr[-300:]}")
+        rep = json.loads(proc.stdout.strip().splitlines()[-1])["cards"]
+        deep = next(c for c in rep if c["file"].endswith("_deep.png"))
+        expect(not deep["overflow"], "새 심층 장이 넘친다")
+        if os.environ.get("EDITH_PREVIEW_DIR"):
+            out = Path(os.environ["EDITH_PREVIEW_DIR"])
+            out.mkdir(parents=True, exist_ok=True)
+            shutil.copy(Path(tmp) / deep["file"], out / "deep_after.png")
+    return f"심층 장 배율 {deep['k']}"
+
+
+def t_wait_public_size():
+    """게시 직전 공개 영상이 옛 버전이면 기다린다(12/11 — 다시 편집해 머지한 직후 게시해 인스타가 옛 편집본을 가져감)."""
+    import post_instagram, urllib.request
+    seq = iter(["100", "100", "250"])
+    calls = []
+
+    class R:
+        status = 200
+        def __init__(self):
+            self.headers = {"Content-Type": "video/mp4", "Content-Length": next(seq)}
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    saved_open, saved_sleep = urllib.request.urlopen, post_instagram.time.sleep
+    urllib.request.urlopen = lambda req, timeout=20: (calls.append(1), R())[1]
+    post_instagram.time.sleep = lambda s: None
+    try:
+        post_instagram.wait_public(["https://x/v.mp4"], timeout=60, kind="video", sizes={"https://x/v.mp4": 250})
+    finally:
+        urllib.request.urlopen, post_instagram.time.sleep = saved_open, saved_sleep
+    expect(len(calls) == 3, f"옛 크기에서 멈추지 않았다(확인 {len(calls)}번)")
+    src = (ROOT / "automation" / "post_instagram.py").read_text(encoding="utf-8")
+    expect(src.count('kind="video", sizes={url:') == 3, "영상 게시 세 곳이 모두 크기 확인을 하지 않는다")
+    return "옛 크기 2번 기다린 뒤 새 크기에서 통과 · 영상 게시 3곳 크기 확인"
 
 
 def t_check_reel():
@@ -5135,6 +5517,7 @@ def main():
     check("Codex 자동 대체(Claude 가 멈춘 날)", t_codex_fallback)
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
+    check("게시 직전 공개 영상이 새 버전인지(12/11~)", t_wait_public_size)
     check("메일 양식 B(12/04~)", t_mail_b)
     check("메일 양식 E(12/07~)", t_mail_e)
     check("메일 글꼴 Pretendard(12/08~)", t_mail_font)
@@ -5161,6 +5544,7 @@ def main():
     check("저녁 일정 사슬(evening)", t_evening)
     check("인스타 검색 노출(해시태그·키워드·대체 텍스트)", t_ig_seo)
     check("조회수 진단(보내기 한 줄·릴스 피드·계정 지표)", t_views_diag)
+    check("인스타 성과 수집 — 게시물 하나 막힘·뉴스 릴스(12/11~)", t_ig_partial)
     check("구독 즉시 첫 메일(sync_subscribers)", t_first_issue)
     check("릴스 첫 장 훅(E8)", t_reel_hook)
     check("아침 스토리(E9)", t_story)
@@ -5184,7 +5568,7 @@ def main():
     check("공시 원문(DART, 키 없이)", t_fetch_disclosure)
     check("메일 끝 중복 줄이기(11/27~)", t_tail_v2)
     check("메일 중복 줄이기 2(11/27~)", t_nl_dedupe)
-    check("카드 묶음 되풀이 막기(12/02~ · 큰 숫자=제목 숫자 12/11~)", t_card_repeat)
+    check("카드 묶음 되풀이 막기(12/02~ · 큰 숫자=제목 숫자 12/11~ · 표지와 같은 줄 12/12~)", t_card_repeat)
     check("카드 중복 줄이기(11/27~)", t_cards_dedupe)
     check("H PICK 숫자 설명·표지 H 자세 돌리기(12/02~)", t_pick_label_pose)
     check("심층 장 요점(12/02~)", t_deep_points)
@@ -5198,15 +5582,21 @@ def main():
     check("금요일 이번 주 퀴즈(11/27~)", t_friday_quiz)
     check("트렌드·업계지 소스(12/01~)", t_fetch_trends)
     check("힉스필드 연동 계정 전체 한 달 1,500(11/22~, 11/27~ 계정 기준)", t_higgsfield_budget)
+    check("예비 호는 힉스필드 사진 검사 예외(12/16 사고)", t_higgsfield_photo_rewind)
+    check("카드 빈 띠 경고(12/17~) — 위 30% 빈 카드 경고 · 고른 카드 통과", t_blank_band)
+    check("H PICK·10가지 갈래 — 마케팅·광고·플랫폼·AI 먼저, 7/10 이상(12/18~)", t_pick_lane)
+    check("후보 순위표·점수판·규칙 늘리지 않기(12/17~)", t_rank_and_scoreboard)
     check("금요일 주간 특집 퀴즈형(11/27~)", t_weekly_quiz)
     check("오늘 호 바로 가기 latest.html(11/22~)", t_latest_page)
     check("캡션 오늘 호 전문은 프로필 링크(11/23~)", t_today_link)
     check("형식 3 원고 — 10가지·출처 2곳·결론 한 문장·할 일·질문 소제목(12/03~)", t_format3)
-    check("표지(썸네일) 사진 톤 — 어두운 사진만 보정(12/11~)", t_photo_tone)
+    check("표지(썸네일) 사진 톤 — 어두운 사진만 보정(12/24~)", t_photo_tone)
     check("형식 3 메일·캡션·카드 v5·스토리(12/03~)", t_format3_outputs)
     check("형식 3 날짜 예비 호 빌드(12/03~)", t_format3_rewind)
+    check("심층 장 하단 — 상자·숫자 세 칸·줄표 걷어냄(12/20~)", t_deep_plain)
     if not args.quick:
         check("형식 3 카드 v5 9장·스토리 렌더링(넘침 없음)", t_format3_render)
+        check("새 심층 장 렌더링(12/20~, 넘침 없음)", t_deep_plain_render)
         check("딥다이브 카드 글자 한도 렌더링(넘침 없음)", t_dive_render)
         check("웹툰 두 컷 장 글자 한도 렌더링(넘침 없음·넘침 잡음)", t_webtoon_render)
         rebuild(daily_issues(args.issues), args.strict)

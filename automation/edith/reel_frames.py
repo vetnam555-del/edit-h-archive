@@ -11,6 +11,8 @@
 안전 영역: 인스타 릴스는 위쪽(약 220px)에 상단 표시, 아래쪽(약 420px)에 캡션·버튼, 오른쪽 아래에 좋아요·댓글 단추가 덮는다.
 글자는 세로 260~1480px, 가로 가운데 860px 안에 둔다. make_reel.py 가 이 JPEG 들로 약 10초 영상을 만든다.
 """
+import html
+
 from .common import send_time_ko
 from .gift import screen_line
 from .cards import (ACC, ACC_FILL, CSS, INK, PAPER, TEXT, _MARK, _photo_uri, avatar, esc, fs, hero_value, mk, plain)
@@ -140,10 +142,16 @@ def number(d):
 
 
 def answer(d):
-    """'그래서 뭐가 달라져?' — H PICK 카드의 결론 한 줄을 크게."""
+    """'그래서 뭐가 달라져?' — H PICK 카드의 결론 한 줄을 크게.
+    2026-12-23 수정: 형식 3(12/02~)은 결론이 big_issue.insight(90자 이내)이고 takeaway 가 없어도 된다 —
+    takeaway 만 읽던 탓에 12/03~12/23 19호 중 12호의 3번째 장이 빈 화면으로 나갔다."""
     it = d["card_issues"][0]
-    text = it.get("takeaway") or plain(d["big_issue"].get("takeaway"))
-    size = 86 if len(text) <= 30 else 76 if len(text) <= 44 else 66
+    text = (it.get("insight") or _plain_text(d["big_issue"].get("insight"))
+            or it.get("takeaway") or _plain_text(d["big_issue"].get("takeaway")) or "")
+    text = plain_marks(text).strip()
+    if len(_plain_text(text)) < 4:
+        print("  ⚠ 릴스 answer 장이 비었다 — big_issue.insight 를 확인하세요")
+    size = 82 if len(_plain_text(text)) <= 30 else 72 if len(_plain_text(text)) <= 44 else 62
     return _frame(f"""{_wordmark("#FFFFFF")}
 <div class="body" style="justify-content:center;align-items:center;text-align:center;">
   <div style="display:inline-block;background:{ACC};color:{INK};font-weight:800;font-size:40px;line-height:1;padding:18px 30px;border-radius:999px;">그래서 뭐가 달라져?</div>
@@ -153,6 +161,11 @@ def answer(d):
 
 def plain_marks(text):
     return _MARK.sub(r"\1", str(text or ""))
+
+
+def _plain_text(s):
+    """마크업을 뗀 글 — cards.plain 은 HTML 이스케이프까지 해서 esc() 와 겹친다(' → &#x27; 가 두 번 이스케이프)."""
+    return html.unescape(plain(s)).strip()
 
 
 def cta(d):

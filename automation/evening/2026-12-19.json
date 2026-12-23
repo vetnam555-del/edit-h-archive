@@ -1,0 +1,94 @@
+{
+ "date": "2026-12-19",
+ "kind": "lead",
+ "story": true,
+ "test_type": "list",
+ "topic": "AI 비서가 손님이 된 한 달 — 문 연 곳·닫은 곳·숫자(마케터 저장용 정리)",
+ "cover": {
+  "title": ["AI 비서가 손님,", "문 연 곳·닫은 곳"],
+  "sub": "마케터가 저장해 둘 한 달 정리 — 막은 곳, 연 곳, 숫자, 할 일",
+  "photo": "assets/photos/2026-12-19-evening-lead.jpg",
+  "credit": "그림 = EDIT H",
+  "mark": "150만"
+ },
+ "facts": {
+  "label": "① 문 잠근 곳",
+  "headline": "쿠팡·네이버는\n문을 잠갔다",
+  "body": "쿠팡은 **12월 4일**부터 사전 승인 없는 AI 비서·봇의 접근을 막았어요. 네이버도 AI 비서 **'피클'**로 네이버 계정에 로그인하는 연동을 제한했어요. AI가 '대신 사는 손님'이 되자 1·2위가 먼저 문을 걸었어요.",
+  "next": "그럼 문을 연 곳은?",
+  "photo": "assets/photos/2026-12-19-evening-lead-a.jpg",
+  "photo_h": 560
+ },
+ "background": {
+  "label": "② 문 연 곳",
+  "headline": "G마켓·올리브영은\n문을 열었다",
+  "body": "오픈AI는 AI 비서 **'닷츠'**를 G마켓·올리브영·무신사·컬리 등 국내 **8개 플랫폼**과 연계한다고 밝혔어요. 카카오는 광고가 오던 **카톡 채널**에서 AI 상담매니저가 주문서까지 띄우게 했어요. 결제는 이용자가 직접 승인해요.",
+  "next": "얼마나 쓰고 있을까?",
+  "photo": "assets/photos/2026-12-19-evening-lead-c.jpg",
+  "photo_h": 560
+ },
+ "numbers": {
+  "label": "③ 숫자로 보면",
+  "headline": "150만, 57만, 100곳 중 48곳",
+  "items": [
+   {"value": "150만", "label": "AI 비서 '피클' 하루 이용자(15일)"},
+   {"value": "57만", "label": "메타 '뮤즈' 하루 이용자(15일)"},
+   {"value": "48곳", "label": "AI 답변에 링크 0번, 쇼핑몰 100곳 중"}
+  ],
+  "next": "그럼 나는 뭘 하면 돼?",
+  "big": true
+ },
+ "sides": {
+  "label": "어떻게 받아들일까?",
+  "headline": "막을까, 열까",
+  "a": {"who": "쿠팡·네이버", "tag": "서울경제·한국경제", "say": "승인 없는 AI 비서의 접근을 막았다"},
+  "b": {"who": "G마켓·올리브영 등", "tag": "파이낸셜뉴스", "say": "오픈AI 닷츠와 연계해 AI 비서를 새 손님 창구로"},
+  "next": "그럼 나는 뭘 하면 돼?",
+  "style": "quote",
+  "drop": true
+ },
+ "action": {
+  "label": "④ 마케터 할 일",
+  "headline": "저장해 둘 세 가지",
+  "items": [
+   "챗GPT·구글 AI에 **우리 상품**을 직접 물어보기",
+   "입점처의 **AI 비서 정책** 확인 — 막힌 곳·열린 곳",
+   "카톡 채널을 쓰면 **AI 점원** 도입 살펴보기"
+  ],
+  "next": "에디터 H 생각은?",
+  "photo": "assets/photos/2026-12-19-evening-lead-b.jpg",
+  "photo_h": 620,
+  "item_px": 42
+ },
+ "judgment": {
+  "label": "에디터 H 생각은",
+  "headline": "다음 손님은\nAI 비서다",
+  "why": "쇼핑몰 100곳 중 **48곳**은 AI 답변에 한 번도 안 나왔고, 인용의 **57.4%**는 상위 10곳에 몰렸어요. 검색 1페이지 경쟁이 **AI 답변에 이름 올리기**로 옮겨 가요. AI가 못 찾는 가게는 손님도 못 찾아요.",
+  "next": "이런 이야기, 매일 아침에",
+  "photo": "assets/photos/2026-12-19-evening-lead.jpg",
+  "photo_h": 560,
+  "focus": "center 30%"
+ },
+ "cta": {
+  "headline": "이런 이야기\n매일 아침 10가지",
+  "sub": "EDIT H. 뉴스레터 — 바쁜 아침을 편집합니다",
+  "photo": "assets/photos/2026-12-19-evening-lead-a.jpg",
+  "photo_h": 560
+ },
+ "sources": [
+  {"name": "서울경제", "url": "https://n.news.naver.com/mnews/article/011/0004689148"},
+  {"name": "한국경제", "url": "https://n.news.naver.com/mnews/article/015/0005361479"},
+  {"name": "파이낸셜뉴스", "url": "https://n.news.naver.com/mnews/article/014/0005614089"},
+  {"name": "뉴시스", "url": "https://n.news.naver.com/article/003/0014387264"},
+  {"name": "뉴스1", "url": "https://n.news.naver.com/article/421/0009348412"},
+  {"name": "블로터", "url": "https://www.bloter.net/news/articleView.html?idxno=680209"},
+  {"name": "한국경제(조사)", "url": "https://n.news.naver.com/mnews/article/015/0005360340"}
+ ],
+ "caption": {
+  "action": "저장",
+  "hook": "AI 비서가 손님이 된 한 달, 문 연 곳·닫은 곳 정리했어요 🙂",
+  "body": "에디터 H 판단: 다음 쇼핑 손님은 사람이 아니라 AI 비서일 수 있어요. 쿠팡·네이버는 승인 없는 AI 비서를 막았고, G마켓·올리브영 등 8곳은 오픈AI '닷츠'와 손잡았어요. 피클은 하루 150만 명, 메타 뮤즈는 57만 명이 써요. 그런데 쇼핑몰 100곳 중 48곳은 AI 답변에 한 번도 안 나왔어요. 막은 곳·연 곳·숫자·할 일까지 7장으로 정리했어요.",
+  "question": "AI 비서한테 장보기, 맡겨 봤어요?",
+  "tags": ["AI비서", "AI쇼핑", "마케팅"]
+ }
+}

@@ -484,6 +484,11 @@ def wait(date):
         time.sleep(min(POLL, left))
 
 
+def reserve_on():
+    """예비 호를 내는가(config.reserve_issue, 기본 true) — 2026-12-20~ false: 오늘 호가 없는 날은 아무것도 보내지 않는다."""
+    return bool(load_config().get("reserve_issue", True))
+
+
 def need(date, now=None, respect_deadline=True):
     """(필요한가, 이유)."""
     cfg = load_config()
@@ -508,6 +513,13 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     date = args.date or now_kst().date().isoformat()
+    if (args.wait or args.need) and not reserve_on():
+        # 2026-12-20 운영자 '예비호 … 없애줘 … 그럴때는 그냥 보내지마' — 오늘 호가 없는 날은 아무것도 내보내지 않는다
+        print(f"{date}: 예비 호 꺼짐(config.reserve_issue=false) — 만들지도 보내지도 않음. 발행 점검이 운영자에게만 알림")
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                f.write("go=false\n" if args.wait else f"need=false\ndate={date}\n")
+        return 0
     if args.wait:
         print(f"{date}: {DEADLINE[0]:02d}:{DEADLINE[1]:02d} KST 까지 기다리며 오늘 호를 지켜봄")
         ok, why = wait(date)
