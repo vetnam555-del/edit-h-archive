@@ -1,5 +1,11 @@
 # EDIT H 예약 루틴 — 매번 새 세션에서 (2026-11-12~)
 
+> **★ 2026-12-23~ 매일 하는 일은 제작·점검만(운영자 12/23 '네 가지 모두 진행' — 아래 모든 안내보다 우선).** 12/14~12/23 열흘에 새 호가 나간 날이 5일뿐이었다(토큰 바닥).
+> - **매일**: 07:05 제작 · 08:20 점검. **주 1회**: 토 10:47 WEEKLY EDIT · 일 21:03 주간(한 주 회고 + 고치기).
+> - **쉰다**: 14:10 개선 · 18:27 저녁 카드 · 22:03 회고 · 월 07:45 AI 릴스. 스위치는 `config.json` 의 `routines.daily_until`, 확인은 `python3 automation/routine_on.py <retro|improve|evening>`(코드 3 = 바로 끝).
+> - **12/24 08:05 에 claude.ai 예약을 다시 켤 때는 위 네 개(제작·점검·토 WEEKLY·일 주간)만 켠다.** 나머지 네 개는 꺼 둔 채로 둔다.
+> - 어사이드(운영자 Mac) 예약의 14:05 개선 · 18:05 저녁 · 22:05 회고도 이 날부터 쉰다(지시 파일 첫 줄이 같은 스위치를 본다).
+
 > **지금 운영 주체 (2026-12-19 23:4x 기준, 아래 12/18 안내 두 줄보다 우선)**
 > - 2026-12-19 운영자 지시 "클로드에서 뉴스레터 자동발행하는데 여기서 api 토큰으로 소진되게끔해줘"에 따라 claude.ai EDIT H 예약 8개(07:05 제작·08:20 점검·14:10 개선·18:27 저녁·22:03 회고·토 WEEKLY·일 주간·월 릴스)를 12/19 23:4x 에 모두 일시중지했다.
 > - 2026-12-20 ~ 2026-12-24(목) 08:00 호까지는 운영자 Mac 의 어사이드 예약 하나(API 크레딧 모델, 07:05 제작·08:05 확인·14:05 개선·18:05 저녁·22:05 회고/일 주간)가 이 저장소의 `produce.md`·`check.md`·`improve.md`·`evening_pick.md`·`retro.md`·`weekly.md` 를 그대로 따른다.
@@ -31,11 +37,11 @@
 | 07:05 | 제작 | `automation/routines/produce.md` | EDIT H 제작 MM/DD |
 | 07:45 | AI 릴스·5가지 웹툰 | `automation/RUNBOOK_REEL.md` | EDIT H 릴스·웹툰 MM/DD |
 | 08:20 | 발송·게시 확인 | `automation/routines/check.md` | EDIT H 점검 MM/DD |
-| 14:10 | 개선 | `automation/routines/improve.md` | EDIT H 개선 MM/DD |
-| 18:30 | 저녁 게시(지금 뜨는 것·놓치면 안 될 것, 12/03~ 2주 시험) | `automation/routines/evening_pick.md` | EDIT H 저녁 게시 MM/DD |
-| 22:03 | 편집 회고 | `automation/routines/retro.md` | EDIT H 회고 MM/DD |
+| ~~14:10~~ | 개선 — **12/23~ 쉼**(주간에 합침) | `automation/routines/improve.md` | EDIT H 개선 MM/DD |
+| ~~18:30~~ | 저녁 게시 — **12/23~ 쉼** | `automation/routines/evening_pick.md` | EDIT H 저녁 게시 MM/DD |
+| ~~22:03~~ | 편집 회고 — **12/23~ 쉼**(주간에 합침) | `automation/routines/retro.md` | EDIT H 회고 MM/DD |
 | 토 10:47 | WEEKLY EDIT | `automation/routines/weekly_recap.md` | EDIT H 위클리 MM/DD |
-| 일 21:03 | 주간 | `automation/routines/weekly.md` | EDIT H 주간 MM/DD |
+| 일 21:03 | 주간(한 주 회고 + 고치기 + 리포트) | `automation/routines/weekly.md` | EDIT H 주간 MM/DD |
 | (필요할 때) | 전환·환경 점검 | `automation/routines/selfcheck.md` | EDIT H 전환 점검 MM/DD |
 
 작업 세션의 모델은 그동안 루틴이 돌던 설정(claude-opus-5-5)으로 지정한다. 배차 세션은 가벼운 모델로 '세션 만들기'만 하고, 대화가 몇 달 쌓여 길어지면 새로 만든다.
