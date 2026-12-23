@@ -5774,6 +5774,23 @@ def t_wait_public_size():
     return "옛 크기 2번 기다린 뒤 새 크기에서 통과 · 영상 게시 3곳 크기 확인"
 
 
+def t_story_plain():
+    """세로 스토리 검수(2026-12-23 운영자 '스토리 이미지 사이즈 안맞는다 검수좀하고 올려') — 3:4 카드가 스토리로 나가 제목이 잘렸다."""
+    import story_plain as sp
+    ok = ["제목", 72, 1200, 700, 1450]
+    expect(sp.outside([ok]) == [] and [w for _, w in sp.outside([["뉴스", -40, 1200, 700, 1450], ["끝", 72, 1200, 1100, 1450], ["위", 72, 40, 700, 90], ["아래", 72, 1500, 700, 1800]])] == ["왼쪽", "오른쪽", "위", "아래"],
+           "스토리 글자가 화면 밖·버튼 밑으로 나간 것을 못 잡는다")
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp)
+        expect(sp.check(d), "스토리 그림이 없는데 통과시킨다")
+        for size, good in (("1080x1920", True), ("1080x1440", False)):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=white:s={size}", "-frames:v", "1", str(d / "s1_cover.jpg")], check=True)
+            expect((sp.check(d) == []) == good, f"스토리 크기 {size} 판단이 틀렸다")
+    for key in ("2026-12-23-evening", "2026-12-23-intro"):
+        expect(sp.check(ROOT / "instagram" / key / "story") == [], f"{key} 스토리 크기가 1080×1920 이 아니다")
+    return "크기 1080×1920 · 글자 자리(계정 줄·답장 칸)"
+
+
 def t_news_clip():
     """뉴스 클립 릴스 꽉 찬 화면(2026-12-24~, 운영자 12/23 '릴스도 고치기') — 얼굴이 가운데 오게 자르기·두 사람 쌓기·원고 점검."""
     import news_clip as nc
@@ -5879,6 +5896,7 @@ def main():
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
     check("뉴스 클립 릴스 — 꽉 찬 화면·첫 3초 안내(12/24~)", t_news_clip)
+    check("세로 스토리 검수 — 크기·글자 자리(12/23~)", t_story_plain)
     check("게시 직전 공개 영상이 새 버전인지(12/11~)", t_wait_public_size)
     check("메일 양식 B(12/04~)", t_mail_b)
     check("메일 양식 E(12/07~)", t_mail_e)

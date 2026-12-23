@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from edith import voice  # noqa: E402
 from evening_cards import duplicate_problems  # noqa: E402
 from intro_post import FOOT, _page  # noqa: E402
+import story_plain  # noqa: E402
 from weekly_recap import _RENDER_JS, H_FEED, ROOT, W, _uri  # noqa: E402
 
 TITLE_LINE, TEXT_MAX = 13, 150
@@ -100,6 +101,7 @@ def build(d, out_root=None):
     (out / "first_comment.txt").write_text("카드에 쓴 기사예요\n" + " · ".join(s["name"] for s in d["sources"]) + "\n", encoding="utf-8")
     alt = {n: f"{x['alt']}. {x['title'].replace(chr(10), ' ')}. " + re.sub(r"\*\*", "", " ".join(x.get("text") or [])) for n, x in zip(names, d["pages"])}
     (out / "alt_text.json").write_text(json.dumps(alt, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    story_plain.build([d["pages"][0]] + [x for x in d["pages"][1:] if x.get("story")], out)   # 세로 스토리 — story: true 인 장만(표지 + 두 장쯤)
     return out
 
 

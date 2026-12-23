@@ -98,6 +98,9 @@ def build(out):
             raise SystemExit(f"✗ 넘침이나 글꼴 문제: {x}")
     (out / "caption.txt").write_text(CAPTION, encoding="utf-8")
     (out / "alt_text.json").write_text(json.dumps({f"0{i}_edit_h_{KEY}.jpg": a for i, a in enumerate(ALT, 1)}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    import story_plain
+    story_plain.build([{"photo": P + "intro-buried-in-news.jpg", "kicker": "처음 오셨나요?", "title": "뉴스 볼 시간 없는\n마케터라면"},
+                       {"photo": P + "intro-big-gift.jpg", "title": "소식 열 가지를\n메일로 보내드려요", "text": ["아침 8시에 한 통이에요. 구독하면 선물도 같이 가요.", "프로필 링크에서 무료로 구독할 수 있어요."]}], out)
     return out
 
 
