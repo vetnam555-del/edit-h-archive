@@ -1471,6 +1471,17 @@ def t_fetch_trends():
            f"마케터 갈래 후보 묶음이 틀리다: {tiers}")
     wf = (ROOT / ".github" / "workflows" / "trends-pool.yml").read_text(encoding="utf-8")
     expect("fetch_trends.py --pool" in wf and "automation/trends/pool.json" in wf, "trends-pool.yml 이 창고를 채우지 않는다")
+    # 종합지 유통·소비면(12/24~, 안장 12/23 호 10개 중 7개가 수집 목록에 없었다) — 유통·소비 제목만 남기고, '스마트'를 '마트'로 세지 않는다
+    keep = ["혜택 줄이고 적립 반토막… 유통업계 ‘멤버십 스킴플레이션’", "올리브영·무신사 앱 같이 쓰는 361만명… ‘뷰티 환승’ 쟁탈전", "크리스마스에도 택배 온다…택배업계 '주 7일 배송' 경쟁"]
+    drop = ["삼성전자 서울 R&D 캠퍼스, 스마트빌딩 인증 ‘플래티넘’", "코스피 2% 급락, 유통주도 약세", "공공기관 14곳 부산 이전", "포스코인터, 가스전 3곳 인수"]
+    expect(all(ft.wide_keep(t) for t in keep) and not any(ft.wide_keep(t) for t in drop), "종합지 제목 거르기가 유통·소비 기사를 버리거나 증시·중공업 기사를 남긴다")
+    expect(ft.WIDE_FEEDS and all("naver.com" not in u and "news.google" not in u for _, u, _ in ft.FEEDS + ft.WIDE_FEEDS), "자동 수집을 막은 곳(네이버 분야별 목록·구글 뉴스 검색)을 읽는다")
+    crons = re.findall(r'cron: "(\d+) (\d+) \* \* \*"', wf)
+    expect(len(crons) >= 5 and not any(6 <= (int(h) + 9) % 24 < 8 for _, h in crons), f"수집 창고가 제작 시간(06~08시)에 돌거나 너무 드물다: {crons}")
+    import rank_candidates as rc
+    expect(rc._tier("삼성전자, 스마트빌딩 기술력 입증")[0] != "광고·커머스·소비"
+           and rc._tier("올리브영·무신사 앱 같이 쓰는 361만명… 뷰티 환승 쟁탈전")[1] > rc._tier("롯데쇼핑, 주주 우대 확대…롯데마트 할인")[1],
+           "순위표가 '스마트'를 마트로 세거나, 보도자료를 이야기 있는 기사보다 위에 둔다")
     rb = (AUTOMATION / "RUNBOOK.md").read_text(encoding="utf-8")
     expect("fetch_trends.py --save" in rb and "1-1d" in rb, "RUNBOOK 에 트렌드·업계지 단계(1-1d)가 없다")
     return f"{len(ft.FEEDS)}개 업계지 RSS + 구글 급상승 · {ft.TREND_FROM}~ 빌드가 업계지 0/5·한 매체 쏠림 경고"
@@ -1813,6 +1824,33 @@ def t_card_calc():
     import build_gift
     expect(page == build_gift.render(data, load_config()["site_url"].rstrip("/")), "gift/2026-yearend.html 이 데이터와 다르다 — build_gift.py 2026-yearend 를 다시 돌리세요")
     return f"손계산 {len(cases)}건 일치"
+
+
+def t_unsource():
+    """메일 본문의 매체 이름 괄호 떼기(12/24 호~, 12/23 '비교하고 고치기') · 새 글 견본 · 한 소식 숫자 상한 · 매체 이름 속 숫자."""
+    from edith import content as content_mod
+    from edith import newsletter as nl
+    from edith import twosource
+    names = ["뉴시스", "아이뉴스24", "조선비즈"]
+    for text, want in [("늘었어요(뉴시스·조선비즈).", "늘었어요."), ("커요(연합뉴스 등). 또 (다회용 가방)을", "커요. 또 (다회용 가방)을"),
+                       ("21일(현지시간) 냈어요 (아이뉴스24)", "21일(현지시간) 냈어요"), ("0.2%(최고 등급)에서", "0.2%(최고 등급)에서"),
+                       ("보도했어요(과기정통부·뉴시스)", "보도했어요(과기정통부·뉴시스)")]:
+        expect(nl.unsource(text, names) == want, f"매체 괄호 떼기: {text!r} → {nl.unsource(text, names)!r}")
+    raw = json.loads((AUTOMATION / "examples" / "format3_sample.json").read_text(encoding="utf-8"))
+    raw = {k: v for k, v in raw.items() if not k.startswith("_")}
+    late, early = dict(raw, date="2026-12-24", format3=True), dict(raw, date="2026-12-23", format3=True)
+    shown = json.dumps(nl._unsourced(late)["items"] + [nl._unsourced(late)["big_issue"]], ensure_ascii=False)
+    expect("(뉴스1·조선비즈)" not in shown and "(46.6%)" in shown and nl._unsourced(late)["big_issue"]["sources"][-1]["date"] == "12.22",
+           "12/24 호 메일에 매체 괄호가 남거나, 풀이 괄호까지 떼거나, 출처 날짜가 가장 최근 기사가 아니다")
+    expect(nl._unsourced(early) is early, "12/23 까지 호의 메일이 바뀐다(다시 빌드해도 게시된 그대로여야 한다)")
+    expect(all(len(content_mod._UNIT_NUMBER.findall(it["body"])) <= content_mod.ITEM_NUMBERS_MAX for it in raw["items"]), "견본 소식에 숫자가 너무 많다")
+    crowded = {"format3": True, "date": "2026-12-24", "big_issue": {}, "items": [{"no": 2, "title": "숫자 많은 소식", "body": "1% 2% 3% 4% 5% 6% 7% 8% 9%"}]}
+    expect(any("숫자가 9개" in p for p in content_mod.sense_problems(crowded)), "한 소식에 숫자가 9개인데 막지 않는다")
+    got = twosource.issue_texts({"all_items": [{"tag": "t", "sources": [{"name": "아이뉴스24"}], "body": "15만원어치예요(아이뉴스24)."}]})
+    expect([n[0] for _, _, tx in got for _, t in tx for n in twosource.numbers(t)] == ["15만원"], "매체 이름 '아이뉴스24'의 24 를 소식의 숫자로 센다")
+    for doc in ("automation/RUNBOOK.md", "automation/api_prompts/produce.md", "automation/codex_prompts/produce.md"):
+        expect("format3_sample.json" in (ROOT / doc).read_text(encoding="utf-8"), f"{doc} 가 새 글 견본을 가리키지 않는다")
+    return "매체 괄호만 떼고 풀이는 둠 · 견본 · 한 소식 숫자 8개까지"
 
 
 def t_roas_calc():
@@ -5754,6 +5792,7 @@ def main():
     check("구독 선물 카드 공제 계산기", t_card_calc)
     check("구독 선물 광고비 손익 계산기(2027-01-01~)", t_roas_calc)
     check("구독 길 방문 수(12/23~)", t_visit_counter)
+    check("메일 매체 괄호 떼기·새 글 견본(12/24~)", t_unsource)
     check("사진 표지 H 혼잣말(11/23~)", t_cover_h)
     check("H PICK 흰 바탕(11/24~)", t_pick_light)
     check("카드 v4 — 2번째 5가지·3D 아이콘 장면(11/25~)", t_cards_v4)

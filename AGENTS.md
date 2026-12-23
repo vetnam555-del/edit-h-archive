@@ -18,7 +18,7 @@
 | 17:30~21:30 | 주간 특집(금)·저녁 게시(웹툰 — 이미지를 이어 붙인 릴스는 2026-11-13~ 올리지 않는다)·성과 수집 | `evening.yml` |
 | 토 10:47 | 'WEEKLY EDIT' — 이번 주 소식 5개를 한 장에(인스타 피드 2장·스토리). Claude 루틴(`automation/routines/weekly_recap.md`, 2026-12-06~)이 `weekly_recap.py` 로 만들어 `post-instagram.yml` 로 올린다 | (루틴) |
 | 18:30 | ~~저녁 카드 게시~~ — **2026-12-23~ 쉼**(운영자 12/23 '네 가지 모두 진행' — 토큰이 떨어져 발행이 빠지지 않게. 저녁 카드 11개 도달 중간값 11명·저장 0). 스위치 `config.json` `routines.daily_until.evening`, 다시 할 때 `automation/routines/evening_pick.md` | (쉼) |
-| 13:17·21:17 | 업계지 RSS 를 '수집 창고'(`automation/trends/pool.json`, 48시간)에 모아 둠 — 아침 제작의 `fetch_trends.py` 가 합친다(2026-12-17~) | `trends-pool.yml` |
+| 09:17부터 하루 여섯 번(06~08시 빼고) | 업계지·종합지 유통면 RSS 를 '수집 창고'(`automation/trends/pool.json`, 48시간)에 모아 둠 — 아침 제작의 `fetch_trends.py` 가 합친다(2026-12-17~) | `trends-pool.yml` |
 | 새 호 푸시 직후 | 네이버·빙에 새 호 페이지 알림(IndexNow, 2026-10-31~) | `indexnow.yml` |
 | 07~00시 20분마다 | 댓글 '에디트'·'구독' → 구독 링크 DM(공식 API 비공개 답장, 권한 없으면 공개 답글로 안내, 2026-11-02~) | `comment-dm.yml` |
 | 일요일 12:00 | 경쟁 매체 인스타 지표(공식 API, 운영자 토큰을 넣은 뒤부터, 2026-11-01~) | `competitors-ig.yml` |
@@ -71,7 +71,7 @@ Claude 가 하는 일은 **매일 07:05 제작 · 08:20 점검, 토 10:47 WEEKLY
   숫자·날짜·고유명사는 **서로 다른 출처 2건** 이상, 통신사 2건으로 채우지 않는다. 확인 못 한 사실은 쓰지 않는다.
   빌드 전에 `python3 automation/check_sources.py`(숫자 2곳 대조, 2026-11-05 호~) — 원 기사 한 곳에만 있는 숫자는 빌드(`build_issue.py`)가 막는다(RUNBOOK 3단계).
 - **2026-12-02 호~ 형식 3**(운영자 12/01): 메인 10가지(H PICK + items 9, 한 줄 뉴스 없음) · 10개 모두 출처 2곳 · 결론 한 문장(insight) 모두 · 할 일(takeaway)은 진짜 있을 때만 ·
-  카드 v5 9장(D 풀사진, 캐릭터·고정 이름표 없음) · 메일 02~05 질문 소제목(heads). 견본 `automation/examples/format3.json`, 설계 `automation/reviews/2026-12-01-redesign/SPEC.md`.
+  카드 v5 9장(D 풀사진, 캐릭터·고정 이름표 없음) · 메일 02~05 질문 소제목(heads). 견본 `automation/examples/format3_sample.json`, 설계 `automation/reviews/2026-12-01-redesign/SPEC.md`.
 - 마지막에 RUNBOOK 6단계 형식으로 보고.
 
 ### 2-2. 08:20 점검

@@ -25,7 +25,7 @@ sed -n '/^### 1-3\. /,/^## 2\. /p' automation/RUNBOOK.md        # 사실 확인�
 sed -n '/^## 2\. /,/^### 에디터 H 노트/p' automation/RUNBOOK.md   # 제목 훅·원고 칸
 sed -n '/^### 카드뉴스/,/^### 사진 5장/p' automation/RUNBOOK.md
 sed -n '/^## 지금 원칙/,/^## 가설/p' automation/learnings.md
-cat automation/examples/format3.json                            # 원고 꼴(그대로 따라 쓴다 — 내용은 옮기지 않는다)
+cat automation/examples/format3_sample.json                            # 원고 꼴(그대로 따라 쓴다 — 내용은 옮기지 않는다)
 ```
 
 **3. 고르기(6분)**
