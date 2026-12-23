@@ -1,6 +1,37 @@
 {
- "collected_at": "2026-12-23T04:29+09:00",
+ "collected_at": "2026-12-23T17:16+09:00",
  "issues": {
+  "2026-12-23": {
+   "title": "외국인 4000만 건 계산한 편의점, 얼마나 남았을까?",
+   "format": 3,
+   "main": 10,
+   "pick_tag": "H의 장부",
+   "title_style": "질문형",
+   "cover": "그림(AI)",
+   "weekday": "수",
+   "poll": false,
+   "source_mode": "anjang",
+   "audience": "전체",
+   "series": "H의 장부",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null,
+   "src": {
+    "main": 10,
+    "primary": 3,
+    "pick_primary": true,
+    "outlets": 21,
+    "wire": 17,
+    "solo": 0
+   },
+   "big": [
+    2,
+    25,
+    false
+   ]
+  },
   "2026-12-21": {
    "title": "놓쳤다면, 다시 볼 만한 5가지",
    "format": 2,
@@ -305,8 +336,8 @@
   }
  },
  "instagram": {
-  "followers": 173,
-  "media": 201,
+  "followers": 174,
+  "media": 202,
   "insights": true,
   "posts": {
    "2026-12-10": {
@@ -443,14 +474,8 @@
     }
    },
    "2026-12-20": {
-    "likes": 0,
-    "comments": 0,
-    "reach": 8,
-    "saved": 0,
-    "shares": 0,
-    "views": 23,
-    "profile_visits": 0,
-    "follows": 0,
+    "error": "400 IGApiException (code 100): Unsupported get request. Object with ID '18105768494423898' does not exist, cannot be loaded due to missing permissions, or does ",
+    "extra_error": "400 IGApiException (code 100): Unsupported get request. Object with ID '18105768494423898' does not exist, cannot be loaded due to missing permissions, or does ",
     "story": {
      "reach": 10,
      "views": 12,
@@ -464,14 +489,8 @@
     }
    },
    "2026-12-21": {
-    "likes": 0,
-    "comments": 0,
-    "reach": 6,
-    "saved": 0,
-    "shares": 0,
-    "views": 10,
-    "profile_visits": 0,
-    "follows": 0,
+    "error": "400 IGApiException (code 100): Unsupported get request. Object with ID '18042358961853852' does not exist, cannot be loaded due to missing permissions, or does ",
+    "extra_error": "400 IGApiException (code 100): Unsupported get request. Object with ID '18042358961853852' does not exist, cannot be loaded due to missing permissions, or does ",
     "story": {
      "reach": 13,
      "views": 17,
@@ -481,6 +500,28 @@
       13,
       12,
       11
+     ]
+    }
+   },
+   "2026-12-23": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 5,
+    "saved": 0,
+    "shares": 0,
+    "views": 13,
+    "profile_visits": 0,
+    "follows": 0,
+    "story": {
+     "reach": 15,
+     "views": 15,
+     "replies": 0,
+     "frames": [
+      15,
+      13,
+      12,
+      11,
+      9
      ]
     }
    }
@@ -594,34 +635,56 @@
    "2026-12-18-news9": {
     "likes": 1,
     "comments": 0,
-    "reach": 1772,
+    "reach": 1787,
     "saved": 1,
     "shares": 0,
-    "views": 801,
-    "avg_watch_s": 26.2,
+    "views": 814,
+    "avg_watch_s": 25.8,
     "seconds": 32.0,
     "at": "2026-12-18T08:31:49+09:00"
    },
    "2026-12-19-news1": {
     "likes": 14,
     "comments": 0,
-    "reach": 2491,
+    "reach": 2501,
     "saved": 4,
     "shares": 3,
-    "views": 2916,
+    "views": 2940,
     "avg_watch_s": 13.8,
     "seconds": 28.6,
     "at": "2026-12-19T08:59:33+09:00"
+   },
+   "2026-12-23-news1": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 39,
+    "saved": 0,
+    "shares": 0,
+    "views": 149,
+    "avg_watch_s": 9.8,
+    "seconds": 37.5,
+    "at": "2026-12-23T16:35:15+09:00"
+   },
+   "2026-12-23-news2": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 0,
+    "saved": 0,
+    "shares": 0,
+    "views": 0,
+    "avg_watch_s": 0.0,
+    "seconds": 39.3,
+    "at": "2026-12-23T17:10:02+09:00"
    }
   },
   "account": {
    "days": 7,
    "reach": {
-    "FOLLOWER": 47,
-    "NON_FOLLOWER": 4003
+    "FOLLOWER": 49,
+    "NON_FOLLOWER": 4046
    },
    "follows_and_unfollows": {
-    "FOLLOWER": 4,
+    "FOLLOWER": 3,
     "NON_FOLLOWER": 2
    },
    "accounts_engaged": 27
@@ -639,7 +702,8 @@
    "2026-12-18": 0,
    "2026-12-19": 0,
    "2026-12-20": 0,
-   "2026-12-21": 0
+   "2026-12-21": 0,
+   "2026-12-23": 0
   },
   "signups_14d": 0,
   "unsubs_14d": 0,
@@ -650,6 +714,7 @@
   "sending": 13,
   "excluded": 1
  },
+ "visits": null,
  "polls": {
   "2026-09-28": 0,
   "2026-10-05": 0,
@@ -798,31 +863,37 @@
    "date": "2026-12-17",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-22T11:44:56+09:00"
+   "updated_at": "2026-12-23T10:28:54+09:00"
   },
   "2026-12-18": {
    "date": "2026-12-18",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-22T11:44:56+09:00"
+   "updated_at": "2026-12-23T10:28:54+09:00"
   },
   "2026-12-19": {
    "date": "2026-12-19",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-22T11:44:56+09:00"
+   "updated_at": "2026-12-23T10:28:54+09:00"
   },
   "2026-12-20": {
    "date": "2026-12-20",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-22T11:44:56+09:00"
+   "updated_at": "2026-12-23T10:28:54+09:00"
   },
   "2026-12-21": {
    "date": "2026-12-21",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-22T11:44:56+09:00"
+   "updated_at": "2026-12-23T10:28:54+09:00"
+  },
+  "2026-12-23": {
+   "date": "2026-12-23",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-23T10:28:54+09:00"
   }
  }
 }
