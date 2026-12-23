@@ -1232,9 +1232,9 @@ def t_weekly_recap():
     d = json.loads((AUTOMATION / "examples" / "recap.json").read_text(encoding="utf-8"))
     expect(not wr.check(d), f"견본이 검사에 걸린다: {wr.check(d)}")
     bad = copy.deepcopy(d); bad["rows"] = bad["rows"][:4]; bad["rows"][0]["photo"] = "assets/photos/없음.jpg"
-    bad["rows"][1]["title"] = "가" * 30; bad["rows"][2]["issue"] = "2099-01-01"; bad["rows"][3]["cat"] = "STUFF"
+    bad["rows"][1]["title"] = "가" * 30; bad["rows"][2]["issue"] = "2099-01-01"; bad["rows"][3]["sub"] = "값이 — 또 올랐다"
     probs = " / ".join(wr.check(bad))
-    for w in ("5개", "그림이 없어요", "17자", "호(content)가 없어요", "STUFF"):
+    for w in ("5개", "그림이 없어요", "20자", "호(content)가 없어요", "줄표"):
         expect(w in probs, f"WEEKLY EDIT 검사가 '{w}' 를 못 잡는다: {probs}")
     with tempfile.TemporaryDirectory() as tmp:
         out, _ = wr.build(d, Path(tmp))
@@ -1242,8 +1242,13 @@ def t_weekly_recap():
         for f in (f"ig/01_edit_h_{key}.jpg", f"ig/02_edit_h_{key}.jpg", "story/s1_cover.jpg", "caption.txt", "first_comment.txt", "alt_text.json"):
             expect((out / f).is_file(), f"WEEKLY EDIT 결과에 {f} 가 없다")
         cap = (out / "caption.txt").read_text(encoding="utf-8")
-        expect("01 " in cap and "05 " in cap and "프로필 링크" in cap and "weekly" not in key, "WEEKLY EDIT 캡션·키가 이상하다")
-    return "견본 통과 · 피드 2장+스토리 · 5개·그림·17자·호·분류 검사"
+        expect("1. " in cap and "5. " in cap and "프로필 링크" in cap and "weekly" not in key, "WEEKLY EDIT 캡션·키가 이상하다")
+        expect("—" not in cap and "이미지 = AI 생성" not in cap, "주간 캡션에 긴 줄표나 'AI 생성' 표시가 남았다")
+    # 2026-12-23 운영자 '위클리와 메일 고치기' — 흰 바탕 '사진과 글', 영어 머리말·번호·AI 표시 없음
+    pages = wr._list_page(d, 1440) + wr._list_page(d, 1920, story=True) + wr._cta_page(d)
+    for w in ("WEEKLY", "이미지 = AI 생성", "MARKET"):
+        expect(w not in pages, f"주간 카드에 옛 디자인의 '{w}' 가 남았다")
+    return "견본 통과 · 피드 2장+스토리 · 5개·그림·20자·호·말투 검사"
 
 
 def t_mail_font():
@@ -2577,6 +2582,14 @@ def t_first_issue():
                    and "email=new%40example.com" in body, "첫 메일 제목·받는 사람·맨 위 안내·수신 거부 주소가 이상하다")
             w = ss.welcome_message("a@example.com", "new@example.com", load_config(), now=dt.datetime(2026, 10, 9, 9, 0, tzinfo=tz), first=first)
             expect("바로 보내드려요" in w.get_body(preferencelist=("plain",)).get_content(), "환영 메일이 최근 호를 바로 보낸다고 알리지 않는다")
+            # 2026-12-23 '편지' 양식 — 새 구독자가 처음 보는 메일이라 옛 색·긴 줄표·H PICK 이 돌아오지 않게
+            w2 = ss.welcome_message("a@example.com", "new@example.com", load_config(), now=dt.datetime(2026, 12, 24, 7, 10, tzinfo=tz))
+            for m in (w, w2):
+                texts = [m["Subject"], *(m.get_body(preferencelist=(k,)).get_content() for k in ("plain", "html"))]
+                for bad in ("—", "–", "H PICK", "#B91C1C", "#FAFAF7", "🎁"):
+                    expect(not any(bad in t for t in texts), f"환영 메일에 옛 양식의 '{bad}' 가 남았다")
+                expect("email=new%40example.com" in texts[1] and "email=new%40example.com" in texts[2] and m["List-Unsubscribe"], "환영 메일에 수신 거부 주소가 없다")
+            expect("—" not in msg["Subject"], "첫 메일 제목에 긴 줄표가 남았다")
         finally:
             ss.MANIFEST, ss.SENT_DIR, ss.ROOT = saved
     sub = (ROOT / "subscribe.html").read_text(encoding="utf-8")
