@@ -25,7 +25,7 @@ import mimetypes
 import re
 
 from .common import (PHOTO_TONE_FROM, ROOT, SENSE_FROM, card_height, dive_on, esc as _esc, latest_source_date, load_config, parse_date,
-                     photo_tone_filter, save_ab_day, send_time_ko, send_time_on)
+                     photo_tone_filter, plain_on, save_ab_day, send_time_ko, send_time_on)
 
 W, H = 1080, 1350
 TEXT, SUB, MUTED = "#282F38", "#555558", "#939393"
@@ -1355,7 +1355,11 @@ def build(d, font_css):
     """(html 문자열, 파일명 목록)을 돌려준다. 카드 순서 = 파일명 순서."""
     issues = d["card_issues"]
     extra_css = ""
-    if cards_v5(d):
+    if plain_on(d):
+        from . import plain_cards   # 12/24~ '사진과 글' 양식(운영자 12/23 'AI스러운 디자인')
+        cards, names = plain_cards.build(d)
+        extra_css = V5_CSS + plain_cards.PLAIN_CSS
+    elif cards_v5(d):
         # 12/02~ 형식 3: 캐릭터 없는 카드 v5 9장(CARDS_V5_FROM 설명)
         cards, names = build_v5(d)
         extra_css = V5_CSS

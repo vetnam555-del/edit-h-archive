@@ -193,10 +193,11 @@ def wait_api(date, ready, force=False, sleep=time.sleep):
 
 
 def fixture(date):
-    """모델 없이 이 길을 끝까지 시험할 때 쓰는 가짜 원고 — 견본(examples/format3.json)에 날짜와 선반 사진만 넣는다(dry_run 에서만)."""
+    """모델 없이 이 길을 끝까지 시험할 때 쓰는 가짜 원고 — 견본(examples/format3_sample.json)에 날짜와 선반 사진만 넣는다(dry_run 에서만)."""
     import json
     import photo_shelf
-    raw = json.loads((ROOT / "automation" / "examples" / "format3.json").read_text(encoding="utf-8"))
+    raw = json.loads((ROOT / "automation" / "examples" / "format3_sample.json").read_text(encoding="utf-8"))
+    raw = {k: v for k, v in raw.items() if not k.startswith("_")}   # 12/24~ 새 문체 규칙에 맞는 견본(옛 format3.json 은 한마디 10개라 막힌다)
     raw["date"] = date
     shots = photo_shelf.pick("광고 플랫폼 커머스 AI 소비", date, 6)
     slots = [raw["cards"]["cover"], *raw["cards"]["issues"]]

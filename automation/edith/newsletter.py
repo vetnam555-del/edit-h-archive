@@ -11,7 +11,7 @@ VOL.092 대비 보강: 출처를 원문 링크로, '카드뉴스 보기' 링크 
 import json
 import re
 
-from .common import latest_source_date, SENSE_FROM, esc, load_config, md, plain, send_time_ko, send_time_on
+from .common import latest_source_date, SENSE_FROM, esc, load_config, md, plain, plain_on, send_time_ko, send_time_on
 from .content import BRIEFS_FROM, TODO_FROM, TODO_MAX, WEEK_FROM
 
 F = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif"
@@ -1591,7 +1591,11 @@ def render(d, site, n_cards):
     d = _unsourced(d)
     campaign = "daily_" + d["date"].replace("-", "")
     title = plain(d["title"])
-    if _e_on(d):
+    page_bg = "#FFFFFF" if plain_on(d) else E_BG   # 12/24 호~ '편지' 양식은 흰 바탕
+    if plain_on(d):
+        from . import plain_mail
+        body = plain_mail.body(d, site)
+    elif _e_on(d):
         body = _e_body(d, site)
     elif _b_on(d):
         body = _b_body(d, site)
@@ -1665,12 +1669,12 @@ def render(d, site, n_cards):
 @media (max-width:480px){{.px{{padding-left:20px!important;padding-right:20px!important;}}.h-cover{{font-size:26px!important;}}}}
 </style>
 </head>
-<body style="margin:0;padding:0;background:{E_BG if _e2(d) else BOX};{'-webkit-text-size-adjust:100%;text-size-adjust:100%;-ms-text-size-adjust:100%;' if _e2(d) else ''}" bgcolor="{E_BG if _e2(d) else BOX}">
+<body style="margin:0;padding:0;background:{page_bg if _e2(d) else BOX};{'-webkit-text-size-adjust:100%;text-size-adjust:100%;-ms-text-size-adjust:100%;' if _e2(d) else ''}" bgcolor="{page_bg if _e2(d) else BOX}">
 <!-- 프리헤더 -->
 <div style="display:none;max-height:0;overflow:hidden;">{esc(plain(d['subtitle']))}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e2(d) else BOX}" style="background:{E_BG if _e2(d) else BOX};{'-webkit-text-size-adjust:100%;text-size-adjust:100%;' if _e2(d) else ''}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{page_bg if _e2(d) else BOX}" style="background:{page_bg if _e2(d) else BOX};{'-webkit-text-size-adjust:100%;text-size-adjust:100%;' if _e2(d) else ''}">
 <tr><td align="center" style="padding:0;">
-{'<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->' if _e_fluid(d) else ''}<table role="presentation" width="{'100%' if _e_fluid(d) else '600'}" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'}" style="max-width:600px;width:100%;background:{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'};table-layout:fixed;">
+{'<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->' if _e_fluid(d) else ''}<table role="presentation" width="{'100%' if _e_fluid(d) else '600'}" cellpadding="0" cellspacing="0" bgcolor="{page_bg if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'}" style="max-width:600px;width:100%;background:{page_bg if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'};table-layout:fixed;">
 {''.join(body)}
 </table>{'<!--[if mso]></td></tr></table><![endif]-->' if _e_fluid(d) else ''}
 </td></tr>

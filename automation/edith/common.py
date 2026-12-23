@@ -198,6 +198,13 @@ def plain(text):
 # 2026-12-24 호~ 문장·숫자 검사(운영자 12/23 '네 가지 모두 진행' — 12/23 호 점검에서 나온 것들): 카드 심층 장 제목 숫자는 메일 H PICK 본문에 있어야,
 # H PICK 길이·숫자 수, 똑같은 끝맺음, 09 장 3줄 요약은 서로 다른 소식 셋, 출처 줄 날짜는 보이는 매체의 날짜, 읽는 시간은 글자 수로, 메일 제목은 휴대폰 두 줄.
 SENSE_FROM = "2026-12-24"
+# 2026-12-24 호~ '사진과 글' 양식(운영자 12/23 'ai스러운 문체, 디자인이 보이는데 개선해줘') — 카드·스토리 `plain_cards`, 메일 `plain_mail`, 문체 `voice`
+PLAIN_FROM = "2026-12-24"
+
+
+def plain_on(d):
+    """새 양식 날인가 — 형식 3 정규 호만(예비 호·지난 호는 나간 그대로 다시 만들어진다)."""
+    return bool(d.get("format3")) and not d.get("rewind") and str(d.get("date", ""))[:10] >= PLAIN_FROM
 
 
 def latest_source_date(sources, issue_date):
