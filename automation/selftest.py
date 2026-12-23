@@ -5231,6 +5231,55 @@ def plain_text(s):
     return re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", " ", str(s)))).replace("\u2060", "")
 
 
+def t_sense_checks():
+    """12/24 호~ 문장·숫자 검사(운영자 12/23 '네 가지 모두 진행') — 심층 장 숫자·H PICK 밀도·똑같은 끝맺음·3줄 요약·출처 날짜·메일 제목·읽는 시간·점수판 누락."""
+    from edith import cards, content, newsletter, site
+    from edith.common import SENSE_FROM, latest_source_date
+    d = content.prepare(_f3_sample(), F3_DAY)
+    expect(not content.sense_problems(d) and not content.sense_notes(d) and d["read_minutes"] == 8, "12/23 까지의 호에 새 검사가 걸린다")
+    d["date"] = "2026-12-25"   # 금요일 — 저장각(3줄 요약) 날
+    expect(not content.sense_problems(d), f"견본이 새 검사에 걸린다: {content.sense_problems(d)}")
+    bad = json.loads(json.dumps(d, default=str))
+    bad["cards"]["deep"].update(ask="외국인 덕에 얼마 남았나?", headline="1년 전보다 ==98.7%== 더 남았다")
+    got = content.sense_problems(bad)
+    expect(len(got) == 1 and "98.7%" in got[0] and "본문에 없" in got[0], f"메일에 없는 심층 장 숫자를 못 막는다: {got}")
+    expect(any("원인·단정" in x and "외국인 덕에" in x for x in content.sense_notes(bad)), "원인을 말하는 문장을 확인 목록에 안 보여 준다")
+    expect(any("↔" in x and "큰 숫자" in x for x in content.sense_notes(bad)), "제목 ↔ 큰 숫자 짝을 안 보여 준다")
+    bad = json.loads(json.dumps(d, default=str))
+    bad["big_issue"]["paragraphs"] = ["외국인 매출이 12.3% 늘고 34억 원이 됐어요. " * 40]
+    expect({"본문(paragraphs" in x or "단위 붙은 숫자" in x for x in content.sense_problems(bad)} == {True} and len(content.sense_problems(bad)) == 2, "빽빽한 H PICK 을 못 막는다")
+    bad = json.loads(json.dumps(d, default=str))
+    for it in bad["all_items"][:3]:
+        it["insight"] = "이번 주엔 앱을 열어 확인해 보세요."
+    expect(any("끝난다" in x for x in content.sense_problems(bad)), "'~해 보세요'로 끝나는 결론 세 개를 못 막는다")
+    rows = [t for _, t, _ in cards._v5_e36_summary(d)]
+    titles = [r["title"] for r in d["today10"]]
+    expect(len(rows) == 3 and rows[1:] == titles[1:3] and rows[0] not in titles[1:3], f"3줄 요약이 서로 다른 소식 셋이 아니다: {rows}")
+    expect(latest_source_date([{"date": "12.30"}, {"date": "01.02"}], "2027-01-03") == "01.02" and latest_source_date([{"date": "11.05"}, {"date": ""}], "2026-12-23") == "11.05",
+           "출처 날짜 가운데 가장 새 것을 못 고른다(해 넘김·빈 날짜)")
+    d["all_items"][0]["sources"] = [{"name": n, "date": t, "url": "https://e.com"} for n, t in (("가", "11.05"), ("나", "11.05"), ("다", "11.05"), ("라", "12.22"))]
+    expect(cards._v5_sources(d, {"no": "01"}).endswith("가 · 나 · 다 11.05"), f"보이지 않는 매체의 날짜를 붙인다: {cards._v5_sources(d, {'no': '01'})}")
+    expect(any("9가지" in x for x in site.reel_caption(d).split("\n")) or not site._evening_reel(d), "릴스 캡션이 카드에 있는 나머지 수를 9가지로 말하지 않는다")
+    t = lambda hero, day=SENSE_FROM: newsletter.phone_title({"date": day, "hero_title": hero, "title": hero}, 30)   # noqa: E731
+    expect(t("외국인 4000만 건 계산한 편의점,\n==얼마나 남았을까?==") == (["외국인 4000만 건 계산한 편의점, 얼마나 남았을까?"], 30), "넘치는 줄을 두 줄로 흘리지 않는다")
+    expect(t("선물하기 큰손,\n==받는 사람이 나였다==") == (["선물하기 큰손,", "받는 사람이 나였다"], 30) and len(t("외국인 4000만 건 계산한 편의점,\n얼마나 남았을까?", "2026-12-23")[0]) == 2,
+           "들어가는 제목이나 지난 호의 줄바꿈이 바뀐다")
+    # 점수판 — 기록 줄이 없는 날도 원고를 보고 누락으로 센다(12/20~12/22 에 '누락 0일 ✓')
+    import datetime as _dt
+    import scoreboard as sb
+    saved, tmp = sb.CONTENT_DIR, Path(tempfile.mkdtemp())
+    try:
+        sb.CONTENT_DIR = tmp
+        for i in range(1, 8):
+            if i != 3:
+                (tmp / f"2026-12-{i:02d}.json").write_text(json.dumps({"rewind": True} if i == 5 else {}), encoding="utf-8")
+        expect(sb.week({}, _dt.date(2026, 12, 7))[2] == 2, "기록이 없는 날(예비 호·없음)을 발행 누락으로 안 센다")
+    finally:
+        sb.CONTENT_DIR = saved
+        shutil.rmtree(tmp, ignore_errors=True)
+    return "메일에 없는 숫자·빽빽함·끝맺음 막음 · 3줄 서로 다른 소식 · 보이는 매체 날짜 · 제목 두 줄 · 기록 없는 날도 누락"
+
+
 def t_format3_outputs():
     """형식 3 메일·캡션·카드 HTML·스토리 — '왜 중요해?'·06~10·캐릭터 없음·저장 권유 없음."""
     from edith import cards, content, newsletter, reel_frames, site, story_frames
@@ -5624,6 +5673,7 @@ def main():
     check("형식 3 원고 — 10가지·출처 2곳·결론 한 문장·할 일·질문 소제목(12/03~)", t_format3)
     check("표지(썸네일) 사진 톤 — 어두운 사진만 보정(12/24~)", t_photo_tone)
     check("형식 3 메일·캡션·카드 v5·스토리(12/03~)", t_format3_outputs)
+    check("문장·숫자 검사(12/24~) — 카드에만 있는 숫자·빽빽한 H PICK·3줄 요약·점수판 누락", t_sense_checks)
     check("형식 3 날짜 예비 호 빌드(12/03~)", t_format3_rewind)
     check("심층 장 하단 — 상자·숫자 세 칸·줄표 걷어냄(12/20~)", t_deep_plain)
     if not args.quick:
