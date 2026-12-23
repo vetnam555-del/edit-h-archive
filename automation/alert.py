@@ -26,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from edith.common import AUTOMATION, MANIFEST, ROOT, load_config, now_kst, parse_date, weekday_ko  # noqa: E402
+from routine_on import paused as routine_paused  # noqa: E402
 
 ALERTS_DIR = AUTOMATION / "alerts"
 SUBJECT = "EDIT H 운영 알림"  # '[EDIT H]' 로 시작하지 않게 — 답장·투표 집계(IMAP 제목 검색)와 섞이지 않도록
@@ -61,7 +62,7 @@ WHAT = {
 HEADLINE = {"issue": "오늘 호 미발행", "send": "메일 미발송", "send_partial": "메일 일부 실패", "carousel": "인스타 카드뉴스 미게시",
             "reel": "릴스 미게시", "reel_manual": "릴스 직접 올려 주세요", "web": "웹 페이지 안 열림",
             "metrics": "성과 수집 멈춤", "token": "인스타 토큰 연장 안 됨", "threads": "스레드 미게시",
-            "rerun": "자동 다시 실행도 실패", "retro": "어제 편집 회고 빠짐"}
+            "rerun": "자동 다시 실행도 실패", "retro": "어제 편집 회고 빠짐", "weekly": "주간 회고 빠짐"}
 
 
 def send_mail(subject, body, dry=False):
@@ -359,12 +360,28 @@ def retro_missing(date, now=None):
     if now.date() != d or now.hour >= 12:
         return False
     y = (d - dt.timedelta(days=1)).isoformat()
+    if routine_paused("retro", y):   # 2026-12-23~ 매일 회고는 쉰다 — 주 1회(weekly_missing 이 월요일에 본다)
+        return False
     if not any(i["date"] == y for i in (_json(MANIFEST) or {"issues": []})["issues"]):
         return False
     commits = _api("GET", f"commits?sha=main&since={y}T11:00:00Z&per_page=100")   # 어제 20:00 KST 이후
     if not isinstance(commits, list):
         return False
     return not any(((c.get("commit") or {}).get("message") or "").startswith(f"Editor retrospective {y}") for c in commits)
+
+
+def weekly_missing(date, now=None):
+    """어제(일요일) 주간 회고 커밋('Weekly review {어제}')이 main 에 없나 — 월요일 아침 점검만(2026-12-23~ 매일 회고·개선을 주 1회로 합친 뒤,
+    그 한 번이 조용히 빠지면 한 주 동안 아무도 고치지 않는다). API 를 못 쓰면 알리지 않는다."""
+    now = now or now_kst()
+    d = parse_date(date)
+    y = (d - dt.timedelta(days=1)).isoformat()
+    if now.date() != d or now.hour >= 12 or d.weekday() != 0 or not routine_paused("retro", y):
+        return False
+    commits = _api("GET", f"commits?sha=main&since={y}T11:00:00Z&per_page=100")   # 일요일 20:00 KST 이후
+    if not isinstance(commits, list):
+        return False
+    return not any(((c.get("commit") or {}).get("message") or "").startswith(f"Weekly review {y}") for c in commits)
 
 
 RESCUE_UNTIL = 13   # 이 시각(KST) 전까지만 발행 점검이 예비 호를 대신 부른다 — 그 뒤엔 아침 메일로서 뜻이 적다
@@ -448,6 +465,10 @@ def problems(date, cfg, check_web=True):
         y = (d - dt.timedelta(days=1)).isoformat()
         out.append(("retro", f"어제({y}) 편집 회고가 main 에 없습니다 — 22:00 회고 루틴이 돌지 않았거나 늦었어요. "
                              "오늘 제작은 어제 반성 없이 진행됩니다. 회고 세션 상태를 확인해 주세요."))
+    if weekly_missing(date):
+        y = (d - dt.timedelta(days=1)).isoformat()
+        out.append(("weekly", f"어제({y}) 주간 회고·개선이 main 에 없습니다 — 일요일 21:00 주간 루틴이 돌지 않았거나 늦었어요. "
+                              "발행에는 영향이 없어요. 이번 주에 고칠 것이 밀리니 'EDIT H 주간' 작업 상태를 확인해 주세요."))
 
     # 성과표 첫 줄의 수집 시각('2026-09-25T21:31+09:00 수집')으로 본다(체크아웃은 파일 시각을 새로 쓴다)
     summary = AUTOMATION / "metrics" / "summary.md"

@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from edith import cards, content, newsletter, reel_frames, site, story_frames, style  # noqa: E402
-from edith.common import AUTOMATION, INSTAGRAM_DIR, ROOT, card_height, load_config, send_time_on  # noqa: E402
+from edith.common import AUTOMATION, INSTAGRAM_DIR, ROOT, card_height, image_size, load_config, send_time_on  # noqa: E402
 import fetch_trends  # noqa: E402
 
 
@@ -286,15 +286,16 @@ PHOTO_RES_FROM = "2026-12-19"
 
 
 def _photo_too_small(photo, date):
-    """카드(1080×1440 가득)에 1.1배 넘게 늘려야 하는 사진이면 이유 한 줄. PIL 이 없거나 파일을 못 읽으면 막지 않는다."""
+    """카드(1080×1440 가득)에 1.1배 넘게 늘려야 하는 사진이면 이유 한 줄. 파일을 못 읽으면 막지 않는다."""
     if not photo or str(date) < PHOTO_RES_FROM:
         return ""
     try:
-        from PIL import Image
-        with Image.open(ROOT / photo) as im:
-            w, h = im.size
-    except Exception:
+        size = image_size(ROOT / photo)
+    except OSError:
         return ""
+    if not size:   # 2026-12-23: PIL 로 재다가 PIL 이 없는 클라우드 세션에서 검사가 조용히 통과하고 있어 표준 라이브러리로 바꿨다
+        return ""
+    w, h = size
     k = max(1080 / w, 1440 / h)
     return f"사진이 작아 흐려짐({photo} {w}×{h} — {k:.1f}배로 늘려야 함, 1.1배까지)" if k > 1.1 else ""
 
