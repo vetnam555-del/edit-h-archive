@@ -137,7 +137,7 @@ def t_alert():
     broke = [{"conclusion": "success", "steps": [{"name": "a", "conclusion": "success"}], "runner_name": "r1"},
              {"conclusion": "failure", "steps": [{"name": "Send", "conclusion": "failure"}], "runner_name": "r2"}]
     expect(alert.never_started(no_runner) and not alert.never_started(broke) and not alert.never_started([]), "시작 못 한 실패 구분")
-    saved = {k: getattr(alert, k) for k in ("run_jobs", "rerun", "send_mail", "already_done", "_api")}
+    saved = {k: getattr(alert, k) for k in ("run_jobs", "rerun", "send_mail", "already_done", "_api", "routine_paused")}
     env = {k: os.environ.get(k) for k in ("RUN_NAME", "RUN_ATTEMPT", "RUN_ID", "RUN_EVENT", "RUN_CONCLUSION", "RUN_TRIGGERED_BY")}
     try:
         def run(jobs, attempt=1, done=False, event="schedule", by="vetnam555-del", name="Collect EDIT H metrics"):
@@ -169,6 +169,17 @@ def t_alert():
         prev = (parse_date(day) - dt.timedelta(days=1)).isoformat()
         morning = dt.datetime.combine(parse_date(day), dt.time(8, 40), tz)
         alert._api = lambda method, path: [{"commit": {"message": "Record newsletter send"}}]
+        expect(not alert.retro_missing("2026-12-24", dt.datetime(2026, 12, 24, 8, 40, tzinfo=tz)), "매일 회고를 쉬는 기간(12/23~)인데 회고 빠짐으로 알린다")
+        mon, sun = "2026-12-28", "2026-12-27"   # 매일 회고를 쉬는 동안엔 월요일 아침에 주간 회고 커밋을 본다
+        at = dt.datetime(2026, 12, 28, 8, 40, tzinfo=tz)
+        expect(alert.weekly_missing(mon, at), "주간 회고가 빠졌는데 월요일 아침에 알리지 않는다")
+        expect(not alert.weekly_missing("2026-12-29", at + dt.timedelta(days=1)) and not alert.weekly_missing(mon, at.replace(hour=21)),
+               "월요일 아침이 아닌데 주간 회고를 찾는다")
+        alert._api = lambda method, path: [{"commit": {"message": f"Weekly review {sun}"}}]
+        expect(not alert.weekly_missing(mon, at), "주간 회고가 있는데 알린다")
+        alert._api = lambda method, path: [{"commit": {"message": "Record newsletter send"}}]
+        alert.routine_paused = lambda name, date, cfg=None: False   # 아래는 매일 회고를 하는 설정에서
+        expect(not alert.weekly_missing(mon, at), "매일 회고를 하는 설정에서 주간 회고까지 찾는다")
         expect(alert.retro_missing(day, morning), "어제 회고 커밋이 없는데 알리지 않는다")
         alert._api = lambda method, path: [{"commit": {"message": f"Editor retrospective {prev}"}}]
         expect(not alert.retro_missing(day, morning), "어제 회고가 있는데 알린다")
@@ -1006,6 +1017,26 @@ def t_agents_doc():
     missing = sorted(x for x in paths if not (ROOT / x).exists()) + sorted(f for f in flows if not (ROOT / ".github" / "workflows" / f).exists())
     expect(paths and flows and not missing, f"AGENTS.md 가 없는 파일·워크플로를 가리킨다: {missing}")
     return f"파일 {len(paths)}개·워크플로 {len(flows)}개"
+
+
+def t_routine_switch():
+    """매일 하는 일은 제작·점검만(2026-12-23 운영자 '네 가지 모두 진행') — 회고·개선은 주 1회, 저녁 카드는 쉼. 스위치·지시 파일·저녁 유형이 맞물리나."""
+    import datetime as dt
+    import evening_test_log as etl
+    import routine_on as ro
+    cfg = {"routines": {"daily_until": {"retro": "2026-12-22"}}}
+    expect(ro.paused("retro", "2026-12-23", cfg) and not ro.paused("retro", "2026-12-22", cfg), "쉬는 날짜 경계가 틀렸다")
+    expect(not ro.paused("improve", "2026-12-23", cfg) and not ro.paused("retro", "2026-12-23", {}), "스위치가 없는데 쉰다")
+    for name in ("retro", "improve", "evening"):
+        with contextlib.redirect_stdout(io.StringIO()):
+            expect(ro.main([name, "--date", "2026-12-23"]) == 3 and ro.main([name, "--date", "2026-12-22"]) == 0, f"{name}: 12/23 부터 쉬지 않는다")
+    for f, name in (("retro.md", "retro"), ("improve.md", "improve"), ("evening_pick.md", "evening")):
+        head = (ROOT / "automation" / "routines" / f).read_text(encoding="utf-8")[:900]
+        expect(f"routine_on.py {name}" in head and "⏸ 2026-12-23~" in head, f"{f} 맨 위에 '쉼' 안내가 없다")
+    expect(etl.type_of(dt.date(2026, 12, 19)) == "list" and etl.type_of(dt.date(2026, 12, 24)) == "-", "저녁 유형이 쉬는 날에도 나온다")
+    wk = (ROOT / "automation" / "routines" / "weekly.md").read_text(encoding="utf-8")
+    expect("Weekly review {일요일 날짜}" in wk and "시스템 개선 요청" in wk and "scoreboard.py update" in wk, "주간 루틴이 회고·고치기·점수판을 하지 않는다")
+    return "12/23~ 회고·개선·저녁 쉼, 주간 루틴이 이어받음"
 
 
 def t_codex_fallback():
@@ -5514,6 +5545,7 @@ def main():
     check("큰 소식·놓침 비교·출처 품질(2026-10-23~)", t_headlines)
     check("AGENTS.md(GPT 인수인계)가 가리키는 파일", t_agents_doc)
     check("Codex 자동 대체(Claude 가 멈춘 날)", t_codex_fallback)
+    check("매일 하는 일은 제작·점검만(12/23~)", t_routine_switch)
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
     check("게시 직전 공개 영상이 새 버전인지(12/11~)", t_wait_public_size)

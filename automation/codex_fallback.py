@@ -28,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from edith.common import ROOT, load_config, now_kst, parse_date, weekday_ko  # noqa: E402
+from routine_on import paused as routine_paused  # noqa: E402
 
 PREFIX = "run-claim/"
 START = (7, 25)          # 이때까지 Claude 표시가 없으면 Codex 가 제작한다(제작 루틴 07:05 시작 — 2026-11-14~ 발송 08:00)
@@ -147,6 +148,8 @@ def need_retro(key_set, now=None):
     date, ready = retro_target(now)
     if not key_set:
         return False, date, "OPENAI_API_KEY 시크릿이 없어 꺼져 있음"
+    if routine_paused("retro", date):
+        return False, date, "매일 회고는 쉰다(2026-12-23~ 일요일 주간 루틴이 한 번에)"
     if not ready:
         return False, date, f"아직 {RETRO_AFTER[0]:02d}:{RETRO_AFTER[1]:02d} 전 — Claude 회고(22:00)를 기다림"
     _git("fetch", "-q", "origin", "main")

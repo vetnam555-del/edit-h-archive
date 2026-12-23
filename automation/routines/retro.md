@@ -1,5 +1,9 @@
 # 22:00 편집 회고 (매일)
 
+> **⏸ 2026-12-23~ 매일 하지 않는다 — 회고는 일요일 21:00 주간 루틴(`weekly.md`)이 한 주치를 한 번에 쓴다**(운영자 12/23 '네 가지 모두 진행' — 토큰이 떨어져 발행이 빠지는 일을 막으려고).
+> 이 파일을 받은 세션은 먼저 `python3 automation/routine_on.py retro` 한 줄만 돌린다. **종료 코드 3 이면 아래와 다른 문서를 읽지 말고**
+> 출력된 한 줄로 보고하고 끝낸다. 다시 매일 하려면 `config.json` 의 `routines.daily_until` 에서 `retro` 을 지운다.
+
 오늘(KST) 호의 회고를 쓴다. 지켜보는 사람이 없으니 질문하지 말고 끝까지 진행한다.
 
 1. 한 줄씩 따로 실행: `git fetch origin main` → `git checkout main` → `git pull --ff-only origin main`
