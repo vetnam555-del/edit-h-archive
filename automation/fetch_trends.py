@@ -25,6 +25,7 @@ import re
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -163,9 +164,12 @@ def collect(hours=36, get=_get, now=None, pool=None):
     """pool=None 이면 수집 창고(POOL)를 읽어 합친다 — 바쁜 매체의 RSS 가 덮지 못하는 시간대를 메운다. pool=[] 이면 지금 RSS 만."""
     now = now or now_kst()
     feeds, failed = [], []
-    for name, url, kind in FEEDS + WIDE_FEEDS:
+    sources = FEEDS + WIDE_FEEDS
+    with ThreadPoolExecutor(6) as ex:   # 매체가 28곳으로 늘어(12/24~) 한 곳씩 읽으면 1분 가까이 걸린다 — 함께 읽고 결과는 적힌 순서대로
+        jobs = [ex.submit(get, url) for _, url, _ in sources]
+    for (name, url, kind), job in zip(sources, jobs):
         try:
-            got = recent(parse_feed(get(url), name, kind), hours, now)
+            got = recent(parse_feed(job.result(), name, kind), hours, now)
             feeds += [r for r in got if wide_keep(r["title"])] if kind == WIDE else got
         except Exception as e:   # noqa: BLE001 — 한 매체가 막혀도 나머지는 읽는다
             failed.append(f"{name}: {type(e).__name__}")
