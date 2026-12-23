@@ -1868,6 +1868,11 @@ def t_plain_voice():
     found = " ".join(voice.problems(bad))
     expect(all(w in found for w in ("한마디(insight)가", "긴 줄표", "'A가 아니라 B'", "틀에 박힌 말")), f"AI 투를 막지 못한다: {found[:200]}")
     expect(voice.problems(dict(bad, date="2026-12-23")) == [] and voice.problems(dict(bad, rewind=True)) == [], "12/23 까지 호·예비 호에 새 문체 규칙이 걸린다")
+    off = json.loads(json.dumps(good, ensure_ascii=False))
+    off["cards"]["issues"][1]["scene"] = "책상 위 오래된 다이얼 기계"
+    off["cards"]["cover"].pop("scene")
+    expect([n for n, _ in voice.photo_match(off)] == ["표지", "카드 2"] and voice.photo_match(good) == [] and any("따로 논다" in n for n in voice.notes(off)),
+           "사진과 글이 어긋난 카드(운영자 12/23 '내용과 이미지 매칭')를 알리지 않는다")
     free = content_mod.prepare(json.loads(json.dumps(dict(raw, date="2026-12-24", vol=180), ensure_ascii=False)), "2026-12-24")
     expect(free["format3"] and not free["items"][0].get("heads"), "소제목·영향 줄 없는 원고가 막힌다(12/24~ 선택)")
     html_cards = "".join(plain_cards.build(free)[0])

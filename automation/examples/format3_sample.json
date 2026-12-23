@@ -309,8 +309,9 @@
    "title": "올리브영 가방 들고\n==무신사에 줄 섰다==",
    "sub": "지난주 홍대와 성수에서 있었던 일",
    "target": "올리브영 자주 가는 사람이라면",
-   "photo": "assets/photos/shelf-green-bag-subway.jpg",
-   "credit": "이미지 = AI 생성(Higgsfield)"
+   "photo": "assets/photos/shelf-green-bag-queue.jpg",
+   "credit": "이미지 = AI 생성(Higgsfield)",
+   "scene": "올리브영 가방들이 셔터 앞에 줄을 선 모습"
   },
   "issues": [
    {
@@ -318,42 +319,50 @@
     "headline": "\"환승\n완료됐습니다\"",
     "body": "가방을 받은 무신사 직원이 이렇게 말했대요. 기관사 옷을 입고요. 올리브영 가방을 내면 15만원어치 화장품이 든 가방으로 바꿔 주는 행사였는데, 첫 손님은 새벽 0시 30분에 왔어요.",
     "photo": "assets/photos/shelf-conductor-lipstick.jpg",
+    "scene": "기관사 장갑이 화장품을 내미는 손",
     "credit": "이미지 = AI 생성(Higgsfield)",
     "number": "125%",
     "number_label": "처음 산 손님 증가"
    },
    {
     "no": 2,
-    "headline": "깔고 3주 뒤에도\n켜는 AI 비서",
-    "body": "피클을 새로 깐 사람 열 명 중 여섯이 3주 뒤에도 앱을 켰어요. 클로드와 챗GPT는 절반이 안 됐고요. 22일에는 KT와 LG유플러스가 같은 날 손을 잡았어요.",
-    "photo": "assets/photos/shelf-restaurant-phone.jpg",
+    "headline": "대신 전화하는 AI 비서\n3주 뒤에도 켠다",
+    "body": "식당 예약 전화를 대신 걸어 주는 피클 이야기예요. 새로 깐 사람 열 명 중 여섯이 3주 뒤에도 앱을 켰어요. 클로드와 챗GPT는 절반이 안 됐고요.",
+    "photo": "assets/photos/shelf-phone-headset.jpg",
+    "scene": "대신 전화해 주는 AI 비서, 헤드셋을 쓴 휴대폰",
     "credit": "이미지 = AI 생성(Higgsfield)",
     "number": "59.4%",
-    "number_label": "3주 뒤 다시 켠 비율"
+    "number_label": "3주 뒤 다시 켠 비율",
+    "focus": "center 25%"
    },
    {
     "no": 3,
     "headline": "매달 주던 적립금이\n1월에 없어져요",
     "body": "현대면세점 이야기예요. 제일 높은 등급이면 한 해 12만원이었어요. 가격은 그대로 두고 혜택을 줄이는 걸 스킴플레이션이라고 불러요.",
-    "photo": "assets/photos/shelf-wallet-cards.jpg",
+    "photo": "assets/photos/shelf-empty-wallet.jpg",
+    "scene": "적립금이 없어져 텅 빈 지갑",
     "credit": "이미지 = AI 생성(Higgsfield)",
     "number": "12만원",
-    "number_label": "최고 등급 한 해 적립금"
+    "number_label": "최고 등급 한 해 적립금",
+    "focus": "center 12%"
    },
    {
     "no": 4,
     "headline": "폐점 안내문을 붙였더니\n손님이 줄을 섰다",
     "body": "대구 경북대 북문의 버블티 가게 아마스빈이에요. 사장님이 A4 용지에 쓴 안내문이 인스타그램에 퍼졌고, 손님이 몰려와서 폐점을 취소했어요.",
-    "photo": "assets/photos/shelf-bubble-tea-campus.jpg",
+    "photo": "assets/photos/shelf-door-notice-bubble-tea.jpg",
+    "scene": "유리문에 붙은 폐점 안내문과 버블티",
     "credit": "이미지 = AI 생성(Higgsfield)",
     "number": "2배",
-    "number_label": "1년 전보다 늘어난 매출"
+    "number_label": "1년 전보다 늘어난 매출",
+    "focus": "center 100%"
    },
    {
     "no": 5,
     "headline": "내년 광고 보고서에서\n점검표만 뽑았어요",
     "body": "상품 이름과 후기, 가격이 AI가 읽고 비교하기 쉽게 정리돼 있는지부터 보세요. 네이버는 벌써 AI 브리핑 안에 쇼핑 광고를 넣고 있어요.",
-    "photo": "assets/photos/shelf-checked-paper.jpg",
+    "photo": "assets/photos/shelf-checklist-sheet.jpg",
+    "scene": "두꺼운 보고서에서 뽑아 든 점검표",
     "credit": "이미지 = AI 생성(Higgsfield)",
     "number": "3가지",
     "number_label": "먼저 볼 점검 항목"
