@@ -12,7 +12,8 @@
   python3 automation/rank_candidates.py --anjang 2026-12-17   # 그날 안장 10개가 우리 후보 어디에 있었나(수집·순위·고르기)
 
 점수(높을수록 위): 갈래(광고·커머스·소비 3 · 플랫폼 2 · AI 1.5 · 그 밖 0) + 다룬 매체 수(최대 4) + 네이버 묶음 기사 수(20건마다 1, 최대 3)
-+ 저장형(리포트·전망·조사·1년 뒤) 1.5 + 18시간 안 1 − 생활 경제만(세금·금리·증시 등, 갈래 낱말 없음) 2.
++ 저장형(리포트·전망·조사·1년 뒤) 1.5 + 18시간 안 1 + 이야기(경쟁·유행·환승·반토막 등) 2 − 보도자료 말(인증·주주·기증 등) 2.5
+− 생활 경제만(세금·금리·증시 등, 갈래 낱말 없음) 2.
 최근 7일 우리 호·저녁 게시와 같은 이야기는 뺀다(운영자 12/12 '중복은 피로도').
 """
 import argparse
@@ -32,7 +33,7 @@ RECENT_DAYS = 7
 import re  # noqa: E402
 
 # 순위용 갈래 낱말 — 화면 묶음(fetch_trends.MKT_WORDS)보다 좁게. '매출·출시·가격'처럼 어디에나 나오는 말은 약한 가점만.
-STRONG_MKT = re.compile(r"마케팅|마케터|광고|브랜드|커머스|쇼핑|유통|소비|팝업|굿즈|구독|결제|크리에이터|인플루언서|트렌드|MZ|매장|편의점|마트|백화점|리테일|"
+STRONG_MKT = re.compile(r"마케팅|마케터|광고|브랜드|커머스|쇼핑|유통|소비|팝업|굿즈|구독|결제|크리에이터|인플루언서|트렌드|MZ|매장|편의점|(?<!스)마트|백화점|리테일|"
                         r"캠페인|콜라보|협업|프로모션|할인|취향|체류|숏폼|라이브커머스|라이브 쇼핑")
 WEAK_MKT = re.compile(r"매출|출시|가격|판매|앱|이용자|회원|가입자|고객|이모티콘|캐릭터|사명|간판|명절|선물")
 # 마케터 독자에게 먼 소식 — 갈래 낱말이 약하면 감점(반도체·지배구조·재판·영화 평·인사)
@@ -54,12 +55,21 @@ HOOK = re.compile(r"단독|처음|최초|역대|\d+배|\d[\d,.]*만\s?명|돌파
 B2B = re.compile(r"B2B|솔루션|파트너십|파트너로|라운드테이블|개최|선정|인증|MOU|맞손|성료|설명회|컨퍼런스|세미나|데모데이|투자 유치|시리즈[A-C]")
 
 
+# 이야기가 있는 기사(2026-12-24 호~, 운영자 12/23 '비교하고 고치기') — 겨루거나, 뜨거나, 줄거나, 이름이 붙은 현상. 안장 12월 헤드라인에 되풀이된 꼴이다.
+# 보도자료는 여러 매체가 그대로 실어 '다룬 매체 수'가 많아져서 이런 기사를 밀어냈다(12/23 '삼성전자 스마트빌딩 인증' 5위, '올리브영·무신사 앱 361만명' 36위).
+STORY = re.compile(r"쟁탈|경쟁(?!력|사)|맞붙|맞불|저격|신경전|환승|갈아타|유행|열풍|붐|인기(?! ?메뉴| ?상품)|플레이션|반토막|혜택 줄|줄이고|사라|되살|살렸|비결|세대교체|바통|달라진|뒤집|제쳤|앞섰|"
+                   r"재방문|함께 쓰|같이 쓰|몰렸|몰려|줄 ?섰|새벽부터|왜 |진짜|밈")
+PR_WORDS = re.compile(r"장학금|기증|기부|주주|노조|권고사직|인증|수상|상생|동반성장|채용|서밋|포럼|개소|취임|선임|물적 분할|수료|봉사|플래티넘|고도화")
+
+
 def _tier(title):
     from edith.content import AI_WORDS
     bonus = (1.0 if WEAK_MKT.search(title) else 0.0) + (1.5 if EVERYDAY.search(title) else 0.0) + (1.0 if HOOK.search(title) else 0.0)
     bonus -= 1.5 if B2B.search(title) else 0.0
     bonus += 1.5 if CONSUMER.search(title) else 0.0
     bonus += 1.0 if (AI_WORDS.search(title) and STRONG_MKT.search(title)) else 0.0   # 'AI 검색에 제품 띄우기'처럼 AI × 마케팅
+    bonus += 2.0 if STORY.search(title) else 0.0
+    bonus -= 2.5 if PR_WORDS.search(title) else 0.0
     if STRONG_MKT.search(title):
         return "광고·커머스·소비", 4.0 + bonus
     if ft.PLATFORM_WORDS.search(title) or EVERYDAY.search(title) or CONSUMER.search(title):

@@ -5,7 +5,10 @@
   python3 automation/api_usage.py record --task retro --date 2026-12-19 --file claude-execution-output.json [--run-id N]
       # Claude Code 실행 기록(JSON)의 마지막 결과에서 비용·토큰을 읽어 automation/api_usage/{YYYY-MM}.jsonl 에 한 줄 더한다
   python3 automation/api_usage.py status       # 지금까지 쓴 돈·남은 크레딧·작업별 평균
-  python3 automation/api_usage.py guard        # 남은 크레딧이 한 번 돌리기에 모자라면 종료 코드 3 (워크플로가 실행을 건너뛴다)
+  python3 automation/api_usage.py guard [--need 10]   # 남은 크레딧이 한 번 돌리기에 모자라면 종료 코드 3 (워크플로가 실행을 건너뛴다)
+  python3 automation/api_usage.py extract --task produce --date 2026-12-25 --file 실행기록.json --out usage.json --report report.md
+      # 실행 기록에서 숫자 한 줄과 마지막 답만 뽑는다(대화 전체는 공개 저장소 작업물로 넘기지 않는다)
+  python3 automation/api_usage.py record --line usage.json      # 뽑아 둔 한 줄을 적는다
 
 비용은 Claude Code 가 계산한 total_cost_usd 를 그대로 쓴다(공식 단가 기준 추정 — 실제 청구는 Claude Console 의 사용량 화면이 정답).
 API 키나 응답 본문은 적지 않는다. 숫자만 남긴다.
@@ -77,12 +80,29 @@ def spent():
     return round(sum(float(x.get("cost_usd") or 0) for x in all_lines()), 4)
 
 
-def cmd_record(a):
-    result = read_result(a.file)
+def cmd_extract(a):
+    result = read_result(a.file) if a.file else None
     if result is None:
-        print("실행 기록에 결과가 없습니다 — 비용을 적지 못했습니다(Claude Console 사용량에서 확인)")
+        print("실행 기록에 결과가 없습니다 — 비용은 Claude Console 사용량에서 확인")
         return 0
-    line = make_line(result, a.task, a.date, a.run_id, a.model)
+    Path(a.out).write_text(json.dumps(make_line(result, a.task, a.date, a.run_id, a.model), ensure_ascii=False) + "\n", encoding="utf-8")
+    stop = "" if result.get("subtype") == "success" else f"(끝까지 못 감: {result.get('subtype')})\n\n"
+    if a.report:
+        Path(a.report).write_text(stop + str(result.get("result") or "(마지막 답 없음)")[:6000] + "\n", encoding="utf-8")
+    print(f"{a.task} {a.date}: ${float(result.get('total_cost_usd') or 0):.2f} {stop.strip()}")
+    return 0
+
+
+def cmd_record(a):
+    if a.line:
+        line = json.loads(Path(a.line).read_text(encoding="utf-8"))
+        a.date, a.task = line["date"], line["task"]
+    else:
+        result = read_result(a.file)
+        if result is None:
+            print("실행 기록에 결과가 없습니다 — 비용을 적지 못했습니다(Claude Console 사용량에서 확인)")
+            return 0
+        line = make_line(result, a.task, a.date, a.run_id, a.model)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     f = LOG_DIR / f"{a.date[:7]}.jsonl"
     with f.open("a", encoding="utf-8") as fh:
@@ -106,9 +126,9 @@ def cmd_status(_a):
     return 0
 
 
-def cmd_guard(_a):
+def cmd_guard(a):
     left = budget() - spent()
-    if left < RESERVE:
+    if left < (a.need or RESERVE):
         print(f"남은 API 크레딧 ${left:.2f} — 한 번 돌리기에 모자라 이번 실행을 건너뜁니다")
         return 3
     print(f"남은 API 크레딧 ${left:.2f}")
@@ -119,15 +139,23 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("record")
-    r.add_argument("--task", required=True)
-    r.add_argument("--date", required=True)
-    r.add_argument("--file", required=True)
-    r.add_argument("--run-id", default="")
-    r.add_argument("--model", default="")
+    x = sub.add_parser("extract")
+    for p in (r, x):
+        p.add_argument("--task", default="")
+        p.add_argument("--date", default="")
+        p.add_argument("--file", default="")
+        p.add_argument("--run-id", default="")
+        p.add_argument("--model", default="")
+    r.add_argument("--line", default="", help="extract 가 뽑아 둔 한 줄(json)")
+    x.add_argument("--out", required=True)
+    x.add_argument("--report", default="")
     sub.add_parser("status")
-    sub.add_parser("guard")
+    g = sub.add_parser("guard")
+    g.add_argument("--need", type=float, default=0, help="이번 실행에 쓸 수 있는 최대 금액(달러)")
     a = ap.parse_args(argv)
-    return {"record": cmd_record, "status": cmd_status, "guard": cmd_guard}[a.cmd](a)
+    if a.cmd == "record" and not a.line and not (a.task and a.date and a.file):
+        ap.error("record 에는 --line 또는 --task·--date·--file 이 필요합니다")
+    return {"record": cmd_record, "extract": cmd_extract, "status": cmd_status, "guard": cmd_guard}[a.cmd](a)
 
 
 if __name__ == "__main__":

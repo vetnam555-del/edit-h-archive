@@ -2,7 +2,8 @@
 
 운영자 12/19 "주제 선정하거나 그럴 때 이미지가 굉장히 중요한 거 알지? 썸네일도 고려해서, 말뿐이 아니라 레퍼런스·경쟁사를 조사해 근거를 받쳐서 후킹이 강하게".
 조사 기록(계정별 표·출처·한계): `automation/reviews/2026-12-19-cover-research.md`. 이 문서는 **아침 표지(01장)와 저녁 리드 표지 바탕 그림**에 쓴다.
-RUNBOOK '★ 꼭 지킬 10개' 6(제목)·7(사진)이 이 문서를 가리킨다. 규칙 수를 늘리지 않으려고 RUNBOOK '사진 5장'의 옛 표지 점검 ①~⑤ 를 이 문서로 옮겼다.
+RUNBOOK '★ 꼭 지킬 10개' 6(제목)·7(사진)이 이 문서를 가리킨다.
+**12/23 운영자 'AI스러운 디자인 개선'과 맞춘 것**(12/24 호~ '사진과 글' 양식): 그림 톤은 '누가 대충 찍은 한 장'(시네마틱·흐린 배경 금지), 기사 속 행사·줄 선 사람·매장은 재현하지 않고, 알아볼 수 있는 얼굴은 넣지 않는다. 그래서 '사람'은 **손·몸짓·뒷모습·옆모습**으로 넣는다. 규칙 수를 늘리지 않으려고 RUNBOOK '사진 5장'의 옛 표지 점검 ①~⑤ 를 이 문서로 옮겼다.
 
 ## 0. 근거 세 가지 (2026-12-19 조사)
 
@@ -14,12 +15,12 @@ RUNBOOK '★ 꼭 지킬 10개' 6(제목)·7(사진)이 이 문서를 가리킨�
 3. **작게 봐도 1초, 글자는 얼굴을 비켜서, 매일 다른 색.** 큰 계정 표지는 큰 글자 한 덩어리(두 줄) + 작은 태그 하나뿐이다. 우리 11장 중 8장이 같은 금빛·주황 톤이라 프로필 격자에서 한 장처럼 보인다.
    릴스 코치 reels_mon01(12/19, 약 10시간 좋아요 222·댓글 190)은 제목을 위쪽 1/3 띠에, 얼굴은 가운데, 보조 문구는 가슴 높이 색 상자에 두어 **글자가 얼굴을 가리지 않게** 나눈다.
 
-시안(12/19 선물하기 소식 — 발행본 금빛 선물 상자 vs 새 기준 '문 앞 상자 더미에 웃음 참는 직장인', 격자 120px 비교): `automation/reviews/2026-12-19-cover-sample.jpg`(시안의 글자는 위치만 어림한 것).
+시안(12/19 선물하기 소식 — 발행본 금빛 선물 상자 vs 새 기준 '문 앞 상자 더미에 웃음 참는 직장인', 격자 120px 비교): `automation/reviews/2026-12-19-cover-sample.jpg`(시안의 글자는 위치만 어림한 것). 12/23 운영자 결정 전 시안이라 정면 얼굴·흐린 배경이 들어가 있다 — 지금 기준은 뒷모습·손과 '대충 찍은 한 장' 톤.
 
 ## 1. 주제를 고를 때 — 표지 장면부터 (RUNBOOK 1-4 H PICK 고르기 때)
 
-H PICK 후보 2~3개마다 **표지 장면 한 줄**을 먼저 적는다: `누가(어떤 사람) · 무엇을 하며 · 어떤 표정 · 무엇과 함께(소식의 물건) · 이상한 점 하나`.
-- 예(12/19 카톡 '나에게 선물' 4,100만 개): '퇴근길 30대 직장인이 자기 집 문 앞에서 자기 이름이 적힌 선물 상자 더미를 보고 웃음을 참는 얼굴'.
+H PICK 후보 2~3개마다 **표지 장면 한 줄**을 먼저 적는다: `누가(어떤 사람의 손·몸짓) · 무엇을 하며 · 어떤 몸짓의 감정 · 무엇과 함께(소식의 물건) · 이상한 점 하나`.
+- 예(12/19 카톡 '나에게 선물' 4,100만 개): '퇴근길 직장인이 자기 집 문 앞, 천장까지 쌓인 선물 상자 더미 앞에서 장바구니를 든 채 멈춰 선 뒷모습'.
 - 장면이 10초 안에 안 떠오르는 후보는 H PICK 자리에서 한 칸 내린다(02~05 로). 같은 점수면 **장면이 떠오르는 쪽**이 H PICK.
 - 표지 제목 후보 3개(RUNBOOK 2-0 ⑥)는 이 장면과 같은 이야기를 해야 한다 — 제목이 '반전'이면 장면에도 그 반전이 보이게.
 
@@ -27,15 +28,15 @@ H PICK 후보 2~3개마다 **표지 장면 한 줄**을 먼저 적는다: `누�
 
 | # | 기준 | 하지 않을 것 |
 |---|---|---|
-| 1 | **주인공 하나** — 사람(얼굴·손·몸짓) 기본. 사람이 어색한 소식(공장·제도)만 그 소식의 진짜 물건·장소 하나를 크게 | 사물 여러 개 늘어놓기, 정물 비유만 있는 장면 |
-| 2 | **감정이 보인다** — 놀람·당황·웃음 참기·걱정 중 하나. 제목의 반전과 같은 감정 | 무표정 모델 사진, 과장된 만화 표정 |
-| 3 | **실사 톤** — 휴대폰·35mm 로 찍은 다큐 사진처럼, 자연광, 한국 일상 장소 | 3D·점토·일러스트·그림책 톤, 따뜻한 금빛 시네마틱 조명을 매일 |
+| 1 | **주인공 하나** — 사람의 손·몸짓·뒷모습이 소식의 물건 하나와 함께. 사람이 어색한 소식(공장·제도)만 그 물건·장소 하나를 크게 | 사물 여러 개 늘어놓기, 알아볼 수 있는 정면 얼굴(12/23), 기사 속 행사·줄·매장 재현(12/23) |
+| 2 | **감정이 보인다** — 몸짓으로(멈춰 선 발, 머리를 감싼 손, 들다 만 상자). 제목의 반전과 같은 감정 | 포즈 잡은 모델 사진, 과장된 만화 표정 |
+| 3 | **실사 톤** — 누가 대충 찍은 한 장처럼(평평한 빛·전부 초점·살짝 기운 구도·차분한 색, 12/23), 한국 일상 장소 | 3D·점토·일러스트, 시네마틱 조명·흐린 배경(보케), 금빛 톤을 매일 |
 | 4 | **비틀기 하나** — 크기·개수·위치 중 하나만 말이 안 되게(선물 상자가 천장까지 등) | 비틀기 둘 이상, 무슨 비유인지 설명이 필요한 장면 |
-| 5 | **자리** — 얼굴과 물건은 화면 위쪽 55% 안. 아래 45% 는 어둡고 단순하게(제목 띠·한 줄 판단이 덮는다) | 주인공이 가운데·아래에 있어 제목에 가림 |
+| 5 | **자리** — 사람과 물건은 화면 위쪽 55% 안. 아래 45% 는 단순하게(12/24~ 표지는 아래에 흰 제목 두 줄·타겟 한 줄이 그늘 위에 얹힌다) | 주인공이 가운데·아래에 있어 제목에 가림 |
 | 6 | **색** — 그날의 주된 색 하나를 정하고 최근 3일 표지와 다르게(파랑·초록·빨강·흰 낮빛 중). 주인공과 배경 밝기 차이를 크게 | 사흘 연속 같은 톤 |
 
 그대로 금지(RUNBOOK '사진 5장'): 글자·로고·상표·간판, 원형 아바타·말풍선·스티커·만화 캐릭터(운영자 12/12), **실존 인물·연예인·정치인을 닮은 얼굴**, 실제 사건 현장처럼 보이는 장면(사고·재난·시위), EDIT H 캐릭터.
-사람은 'AI 가 만든 이름 없는 사람'만 — 특정 인물로 읽힐 만큼 유명인 분위기(정장 차림 정치인 연단 등)를 주지 않는다.
+사람은 'AI 가 만든 이름 없는 사람'의 손·몸짓·뒷모습만 — 얼굴은 프레임 밖이나 알아볼 수 없게(12/23), 유명인 분위기(정장 차림 연단 등)를 주지 않는다.
 
 ## 3. 그림 만들기 — 프롬프트 틀 (힉스필드·어사이드 이미지 생성 공통)
 
@@ -43,14 +44,14 @@ H PICK 후보 2~3개마다 **표지 장면 한 줄**을 먼저 적는다: `누�
 빈칸 `{…}` 만 채워 그대로 붙인다(영어로):
 
 ```
-Candid documentary photo shot on a 35mm phone camera, natural light, eye level, shallow depth of field, realistic skin texture.
-SUBJECT: {one Korean person: age, clothes, e.g. "a Korean office worker in her 30s in a gray coat"} {action, e.g. "standing at her apartment door"}, {emotion, e.g. "trying not to laugh, eyes wide"}.
+Amateur candid snapshot, flat overhead light, everything in focus, slightly crooked framing, dull natural colors, not cinematic, no bokeh.
+SUBJECT: {one Korean person seen from behind or only hands/body, e.g. "a Korean office worker in a gray coat, seen from behind"} {action, e.g. "frozen mid-step at her apartment door"}, {body language, e.g. "one hand on her head"}. The face is not visible.
 STORY OBJECT: {the news object, e.g. "a tower of identical gift boxes with plain kraft wrapping, all addressed to her"}.
 TWIST: {one impossible thing, e.g. "the boxes are stacked up to the ceiling and spill into the hallway"}.
-SETTING: {a concrete everyday place in Korea, e.g. "narrow apartment hallway in Seoul at night, warm door light"}.
-COMPOSITION: vertical 3:4. The face and the object fill the upper 55% of the frame. The lower 45% is darker, simple and out of focus (a title will be placed there). One subject only, nothing else competing.
+SETTING: {a concrete everyday place in Korea, e.g. "narrow apartment hallway in Seoul at night, plain ceiling light"}.
+COMPOSITION: vertical 3:4. The face and the object fill the upper 55% of the frame. The lower 45% is plain and simple, like a floor or wall (a title will be placed there). One subject only, nothing else competing.
 COLOR: dominant {today's color, e.g. "cool blue"} tone with strong light-dark contrast between the subject and the background.
-NEGATIVE: no text, no letters, no numbers, no logos, no brand names, no signage, no watermark, no speech bubbles, no stickers, no cartoon, no illustration, no 3D render, no clay, not resembling any real or famous person.
+NEGATIVE: no text, no letters, no numbers, no logos, no brand names, no signage, no watermark, no speech bubbles, no stickers, no cartoon, no illustration, no 3D render, no clay, no identifiable faces, no phone in the scene, not resembling any real or famous person.
 ```
 
 사람이 어색한 소식이면 SUBJECT 를 '{the real object or place} as the single hero, seen from very close'로, EMOTION 줄은 빼고 TWIST 로 긴장을 준다.
@@ -67,7 +68,7 @@ ffmpeg -loglevel error -y -i instagram/{날짜}/01_*cover*.png -vf scale=120:-1 
 
 1. 120px 에서도 **누가 무엇과 있는지** 보이나(사람·물건이 뭉개지면 다시)
 2. 그림만 보고 오늘 PICK 소식이 짐작되나 · 제목과 같은 이야기인가
-3. 감정 하나가 읽히나(사람 표지)
+3. 몸짓으로 감정 하나가 읽히나(사람 표지) · 얼굴이 알아볼 수 있게 나오지 않았나 · 시네마틱·흐린 배경이 아닌가
 4. 주인공이 제목 띠에 가리지 않나(위쪽 55%)
 5. 최근 3일 표지(`instagram/{날짜}/01_*`)와 주된 색이 다른가
 6. 손가락·글자·로고 깨짐, 실존 인물 닮음이 없나

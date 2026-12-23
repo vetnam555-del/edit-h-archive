@@ -180,6 +180,12 @@ def build_briefing_v5(d, hook, font_css):
 def build_briefing(d, hook, font_css):
     """(html, 파일명 목록) — 형식 2(H PICK 이 있는) 호의 스토리 전용 화면. 형식이 맞지 않으면 ("", [])."""
     from .cards import cards_v5
+    from .common import plain_on
+    if plain_on(d):   # 12/24~ '사진과 글' 양식
+        from . import plain_cards
+        from .cards import V5_CSS
+        frames, names = plain_cards.build_story(d, hook)
+        return _page(frames, font_css, reel_frames.FRAME_CSS + V5_CSS + plain_cards.PLAIN_CSS), names
     if cards_v5(d):   # 12/02~ 형식 3 — 캐릭터 없는 v5 문법
         return build_briefing_v5(d, hook, font_css)
     issues = d.get("card_issues") or []

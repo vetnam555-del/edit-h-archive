@@ -1,0 +1,858 @@
+{
+ "_about": "사진 선반 — AI 이미지 도구가 없는 날(API 크레딧 대체 제작 등)에 카드 사진으로 쓰는 실사 느낌 장면. shelf-*.jpg 18장은 2026-12-23 이 용도로 만들었고, 나머지는 지난 호에서 쓴 AI 장면 중 실사에 가까운 것만(로봇·말풍선·동전 산더미 같은 소품 장면은 뺐다). 고르기: python3 automation/photo_shelf.py \"주제어\" --date {날짜}. 평소 제작은 그날 소식에 맞춰 새로 만든다(여기서 고르지 않는다).",
+ "assets/photos/shelf-ad-panels.jpg": {
+  "scene": "지하철역 광고판 앞을 지나는 사람들",
+  "tags": [
+   "광고",
+   "옥외광고",
+   "광고비",
+   "캠페인",
+   "브랜드",
+   "마케팅",
+   "전광판",
+   "지하철",
+   "매체"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)",
+  "neutral": true
+ },
+ "assets/photos/shelf-creator-tripod.jpg": {
+  "scene": "책상에서 제품을 찍는 크리에이터",
+  "tags": [
+   "크리에이터",
+   "인플루언서",
+   "숏폼",
+   "콘텐츠",
+   "촬영",
+   "라이브커머스",
+   "협찬",
+   "유튜브",
+   "인스타그램",
+   "SNS",
+   "틱톡"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-popup-queue.jpg": {
+  "scene": "벽돌 건물 팝업스토어 앞에 선 줄",
+  "tags": [
+   "팝업",
+   "팝업스토어",
+   "오픈런",
+   "성수",
+   "브랜드",
+   "매장",
+   "줄",
+   "MZ",
+   "패션",
+   "굿즈"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-team-charts.jpg": {
+  "scene": "그래프를 놓고 회의하는 팀",
+  "tags": [
+   "회의",
+   "마케터",
+   "마케팅",
+   "전략",
+   "실적",
+   "성과",
+   "조직",
+   "팀",
+   "기획",
+   "퍼포먼스",
+   "직장인"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)",
+  "neutral": true
+ },
+ "assets/photos/shelf-parcels.jpg": {
+  "scene": "현관 앞에 쌓인 택배 상자",
+  "tags": [
+   "택배",
+   "배송",
+   "이커머스",
+   "온라인쇼핑",
+   "쇼핑몰",
+   "주문",
+   "새벽배송",
+   "쿠팡",
+   "반품",
+   "커머스"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-delivery-rider.jpg": {
+  "scene": "비 갠 저녁 도로의 배달 오토바이",
+  "tags": [
+   "배달",
+   "배달앱",
+   "배민",
+   "쿠팡이츠",
+   "라이더",
+   "음식",
+   "수수료",
+   "플랫폼",
+   "퀵"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-logistics.jpg": {
+  "scene": "상자가 지나가는 물류센터 컨베이어",
+  "tags": [
+   "물류",
+   "풀필먼트",
+   "배송",
+   "창고",
+   "유통",
+   "수출",
+   "이커머스",
+   "자동화",
+   "공급망"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-data-center.jpg": {
+  "scene": "서버실을 걷는 엔지니어 뒷모습",
+  "tags": [
+   "AI",
+   "인공지능",
+   "데이터센터",
+   "클라우드",
+   "서버",
+   "네이버",
+   "카카오",
+   "오픈AI",
+   "구글",
+   "엔비디아",
+   "인프라",
+   "장애",
+   "먹통"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-cosmetics.jpg": {
+  "scene": "화장품 매장에서 립 제품을 고르는 손",
+  "tags": [
+   "뷰티",
+   "화장품",
+   "K뷰티",
+   "올리브영",
+   "립스틱",
+   "코스메틱",
+   "인디브랜드",
+   "매장",
+   "면세"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-cafe-counter.jpg": {
+  "scene": "카페 계산대에서 커피를 건네는 손",
+  "tags": [
+   "카페",
+   "커피",
+   "외식",
+   "자영업",
+   "소상공인",
+   "프랜차이즈",
+   "결제",
+   "키오스크",
+   "가격",
+   "음료"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-ott-sofa.jpg": {
+  "scene": "밤에 소파에서 큰 화면을 보는 사람",
+  "tags": [
+   "OTT",
+   "넷플릭스",
+   "티빙",
+   "드라마",
+   "영화",
+   "스트리밍",
+   "콘텐츠",
+   "TV",
+   "구독",
+   "유튜브",
+   "광고요금제"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-subway-headphones.jpg": {
+  "scene": "지하철에서 헤드폰 끼고 휴대폰을 보는 사람",
+  "tags": [
+   "숏폼",
+   "영상",
+   "유튜브",
+   "음악",
+   "앱",
+   "스마트폰",
+   "이용자",
+   "체류시간",
+   "모바일",
+   "쇼츠",
+   "릴스",
+   "알고리즘"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)",
+  "neutral": true
+ },
+ "assets/photos/shelf-mall-escalator.jpg": {
+  "scene": "연말 쇼핑몰 에스컬레이터 인파",
+  "tags": [
+   "백화점",
+   "쇼핑몰",
+   "유통",
+   "소비",
+   "연말",
+   "인파",
+   "매출",
+   "세일",
+   "크리스마스",
+   "외국인",
+   "관광객"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)",
+  "neutral": true
+ },
+ "assets/photos/shelf-job-interview.jpg": {
+  "scene": "면접 책상 위 서류철과 손",
+  "tags": [
+   "면접",
+   "채용",
+   "취업",
+   "이직",
+   "커리어",
+   "이력서",
+   "인사",
+   "공채",
+   "구직"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-night-report.jpg": {
+  "scene": "늦은 밤 그래프를 정리하는 책상",
+  "tags": [
+   "리포트",
+   "보고서",
+   "데이터",
+   "분석",
+   "성과",
+   "지표",
+   "통계",
+   "조사",
+   "야근",
+   "전망",
+   "트렌드"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)",
+  "neutral": true
+ },
+ "assets/photos/ai-shopping-bags.jpg": {
+  "scene": "카페 탁자 위 무지 쇼핑백",
+  "tags": [
+   "소비",
+   "쇼핑",
+   "할인",
+   "유통",
+   "세일",
+   "구매",
+   "선물",
+   "면세"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)",
+  "neutral": true
+ },
+ "assets/photos/ai-stock-tablet.jpg": {
+  "scene": "태블릿의 주가 차트",
+  "tags": [
+   "주식",
+   "증시",
+   "코스피",
+   "투자",
+   "주가",
+   "ETF",
+   "펀드",
+   "나스닥"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/ai-office-desk.jpg": {
+  "scene": "아침 햇살 드는 빈 사무실 책상",
+  "tags": [
+   "직장",
+   "회사",
+   "월급",
+   "연봉",
+   "업무",
+   "근무",
+   "재택"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)",
+  "neutral": true
+ },
+ "assets/photos/ai-subway-morning.jpg": {
+  "scene": "아침 햇살 드는 빈 지하철",
+  "tags": [
+   "출근",
+   "퇴근",
+   "지하철",
+   "대중교통",
+   "도시"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)",
+  "neutral": true
+ },
+ "assets/photos/ai-coin-jar.jpg": {
+  "scene": "유리병에 담긴 동전",
+  "tags": [
+   "저축",
+   "예금",
+   "적금",
+   "이자",
+   "금리",
+   "돈"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/ai-card-phone.jpg": {
+  "scene": "결제 카드와 스마트폰",
+  "tags": [
+   "결제",
+   "간편결제",
+   "핀테크",
+   "페이",
+   "포인트",
+   "신용카드",
+   "송금",
+   "토스"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/ai-groceries.jpg": {
+  "scene": "종이봉투에 담긴 채소와 사과",
+  "tags": [
+   "물가",
+   "장보기",
+   "식품",
+   "마트",
+   "채소",
+   "식비"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/ai-calculator-forms.jpg": {
+  "scene": "계산기와 안경, 빈 서류",
+  "tags": [
+   "세금",
+   "연말정산",
+   "공제",
+   "환급",
+   "서류",
+   "예산",
+   "비용"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/ai-apartments.jpg": {
+  "scene": "해 질 녘 아파트 단지",
+  "tags": [
+   "부동산",
+   "아파트",
+   "집값",
+   "전세",
+   "주택",
+   "청약"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-02-04.jpg": {
+  "scene": "매장에 놓인 유아차",
+  "tags": [
+   "육아",
+   "유아차",
+   "명품",
+   "오픈런",
+   "출산",
+   "키즈"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-03-01.jpg": {
+  "scene": "신문 뭉치 위 안경",
+  "tags": [
+   "뉴스",
+   "신문",
+   "언론",
+   "리포트",
+   "보고서",
+   "기사"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)",
+  "neutral": true
+ },
+ "assets/photos/2026-12-03-05.jpg": {
+  "scene": "긴 영수증이 늘어진 장바구니 수레",
+  "tags": [
+   "물가",
+   "장보기",
+   "마트",
+   "영수증",
+   "소비자물가",
+   "식비",
+   "인상"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-05-01.jpg": {
+  "scene": "쌓아 올린 메모리 반도체",
+  "tags": [
+   "반도체",
+   "메모리",
+   "삼성전자",
+   "SK하이닉스",
+   "D램",
+   "HBM"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-05-02.jpg": {
+  "scene": "눈 덮인 공장 건설 현장",
+  "tags": [
+   "공장",
+   "투자",
+   "건설",
+   "착공",
+   "미국",
+   "수출"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-05-03.jpg": {
+  "scene": "열린 금고 안의 데이터",
+  "tags": [
+   "보안",
+   "해킹",
+   "유출",
+   "은행",
+   "데이터",
+   "개인정보"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-05-05.jpg": {
+  "scene": "딸기 케이크와 금빛 트리",
+  "tags": [
+   "케이크",
+   "연말",
+   "크리스마스",
+   "디저트",
+   "호텔",
+   "베이커리"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-06-01.jpg": {
+  "scene": "낮과 밤이 나뉜 벽시계",
+  "tags": [
+   "시간",
+   "24시간",
+   "마감",
+   "근무시간",
+   "연장"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-06-03.jpg": {
+  "scene": "찢어진 택배 상자",
+  "tags": [
+   "택배",
+   "유출",
+   "이커머스",
+   "파손",
+   "배송",
+   "사고"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-09-02.jpg": {
+  "scene": "자물쇠가 달린 지갑",
+  "tags": [
+   "개인정보",
+   "결제",
+   "보안",
+   "신분증",
+   "인증"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-09-05.jpg": {
+  "scene": "휴대폰에서 쏟아지는 동전",
+  "tags": [
+   "간편결제",
+   "모바일결제",
+   "페이",
+   "거래액",
+   "매출",
+   "수익"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-12.jpg": {
+  "scene": "해 질 녘 주유기",
+  "tags": [
+   "기름값",
+   "유가",
+   "휘발유",
+   "에너지",
+   "주유"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-12-02.jpg": {
+  "scene": "교실 책상 위 휴지와 체온계",
+  "tags": [
+   "독감",
+   "학교",
+   "학생",
+   "교육",
+   "건강"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-13.jpg": {
+  "scene": "낚싯바늘에 걸린 택배 상자",
+  "tags": [
+   "사기",
+   "피싱",
+   "스미싱",
+   "택배",
+   "주의"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-13-01.jpg": {
+  "scene": "낚싯바늘에 걸린 편지 봉투",
+  "tags": [
+   "피싱",
+   "문자",
+   "이메일",
+   "사칭",
+   "스팸",
+   "사기"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-13-04.jpg": {
+  "scene": "눈 오는 창가의 동전 병",
+  "tags": [
+   "예금",
+   "적금",
+   "이자",
+   "금리",
+   "저축",
+   "겨울"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-13-05.jpg": {
+  "scene": "바구니에 가득한 딸기",
+  "tags": [
+   "딸기",
+   "과일",
+   "제철",
+   "디저트",
+   "농산물",
+   "신제품"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-17-01.jpg": {
+  "scene": "서류 위 작은 집과 열쇠",
+  "tags": [
+   "월세",
+   "전세",
+   "주거",
+   "집",
+   "계약"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-17-04.jpg": {
+  "scene": "빈 복도에 놓인 의자",
+  "tags": [
+   "취업",
+   "고용",
+   "일자리",
+   "퇴사",
+   "구조조정",
+   "희망퇴직"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-17-05.jpg": {
+  "scene": "구름 위를 나란히 나는 비행기",
+  "tags": [
+   "항공",
+   "여행",
+   "해외여행",
+   "공항",
+   "항공사",
+   "마일리지"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-19.jpg": {
+  "scene": "금빛 리본 선물 상자",
+  "tags": [
+   "선물",
+   "선물하기",
+   "연말",
+   "포장",
+   "명절",
+   "기념일"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-19-04.jpg": {
+  "scene": "옛 텔레비전과 쇼핑 수레",
+  "tags": [
+   "홈쇼핑",
+   "방송",
+   "TV",
+   "커머스",
+   "방송광고"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-19-05.jpg": {
+  "scene": "탁자 위 안경",
+  "tags": [
+   "스마트안경",
+   "웨어러블",
+   "기기",
+   "메타",
+   "안경"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/2026-12-23.jpg": {
+  "scene": "편의점에서 간식을 사는 외국인 관광객",
+  "tags": [
+   "편의점",
+   "외국인",
+   "관광객",
+   "관광",
+   "CU",
+   "GS25"
+  ],
+  "credit": "이미지 = AI 생성(피클)"
+ },
+ "assets/photos/2026-12-23-01.jpg": {
+  "scene": "편의점 진열대에서 음료를 고르는 손",
+  "tags": [
+   "편의점",
+   "음료",
+   "라면",
+   "간식",
+   "신제품",
+   "PB"
+  ],
+  "credit": "이미지 = AI 생성(피클)"
+ },
+ "assets/photos/2026-12-23-02.jpg": {
+  "scene": "창가에서 이어폰 끼고 일하는 사람",
+  "tags": [
+   "AI비서",
+   "음성",
+   "이어폰",
+   "통신사",
+   "통화",
+   "노트북"
+  ],
+  "credit": "이미지 = AI 생성(피클)"
+ },
+ "assets/photos/2026-12-23-03.jpg": {
+  "scene": "휴대폰 화면을 누르는 손",
+  "tags": [
+   "메신저",
+   "카카오톡",
+   "카톡",
+   "앱",
+   "챗봇",
+   "캐릭터"
+  ],
+  "credit": "이미지 = AI 생성(피클)"
+ },
+ "assets/photos/2026-12-23-04.jpg": {
+  "scene": "마트에서 선물세트를 고르는 사람들",
+  "tags": [
+   "설",
+   "명절",
+   "선물세트",
+   "한우",
+   "마트",
+   "이마트",
+   "추석"
+  ],
+  "credit": "이미지 = AI 생성(피클)"
+ },
+ "assets/photos/2026-12-23-05.jpg": {
+  "scene": "노트북과 휴대폰으로 일하는 손",
+  "tags": [
+   "AI",
+   "인공지능",
+   "챗GPT",
+   "클로드",
+   "제미나이",
+   "생성형",
+   "모델",
+   "개발",
+   "오픈AI",
+   "앤트로픽"
+  ],
+  "credit": "이미지 = AI 생성(피클)"
+ },
+ "assets/photos/shelf-ai-speaker.jpg": {
+  "scene": "부엌에서 AI 스피커에게 말하는 사람",
+  "tags": [
+   "AI비서",
+   "AI",
+   "음성",
+   "스피커",
+   "비서",
+   "챗봇",
+   "에이전트",
+   "스마트홈",
+   "가전",
+   "통신사"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-developer-night.jpg": {
+  "scene": "밤에 두 화면으로 일하는 개발자 뒷모습",
+  "tags": [
+   "AI",
+   "개발",
+   "개발자",
+   "챗GPT",
+   "클로드",
+   "제미나이",
+   "오픈AI",
+   "앤트로픽",
+   "생성형",
+   "모델",
+   "코딩",
+   "스타트업",
+   "소프트웨어",
+   "IT"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-robot-barista.jpg": {
+  "scene": "카페에서 커피를 만드는 로봇 팔",
+  "tags": [
+   "로봇",
+   "자동화",
+   "무인",
+   "휴머노이드",
+   "AI",
+   "카페",
+   "무인매장",
+   "인건비",
+   "외식"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-green-bag-subway.jpg": {
+  "scene": "지하철 빈자리에 혼자 앉은 초록 가방",
+  "tags": [
+   "환승",
+   "갈아타기",
+   "쇼핑",
+   "화장품",
+   "뷰티",
+   "멤버십",
+   "지하철",
+   "고객",
+   "경쟁",
+   "이동"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-conductor-lipstick.jpg": {
+  "scene": "승강장에서 기관사 장갑이 내미는 립스틱",
+  "tags": [
+   "화장품",
+   "뷰티",
+   "립스틱",
+   "환승",
+   "행사",
+   "체험",
+   "브랜드",
+   "마케팅"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-restaurant-phone.jpg": {
+  "scene": "식당 계산대의 오래된 전화기",
+  "tags": [
+   "전화",
+   "예약",
+   "식당",
+   "자영업",
+   "소상공인",
+   "AI 비서",
+   "통화",
+   "통신",
+   "외식"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-wallet-cards.jpg": {
+  "scene": "카드가 넘치는 지갑과 귤",
+  "tags": [
+   "멤버십",
+   "적립금",
+   "포인트",
+   "카드",
+   "지갑",
+   "할인",
+   "소비",
+   "결제",
+   "가계"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-bubble-tea-campus.jpg": {
+  "scene": "캠퍼스 담장 위 버블티 두 잔",
+  "tags": [
+   "버블티",
+   "음료",
+   "카페",
+   "디저트",
+   "대학",
+   "1020",
+   "외식",
+   "프랜차이즈"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-checked-paper.jpg": {
+  "scene": "빨간 펜으로 표시한 종이 더미와 귤",
+  "tags": [
+   "보고서",
+   "점검",
+   "체크리스트",
+   "기획",
+   "전망",
+   "조사",
+   "직장인",
+   "마케팅",
+   "업무"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ }
+}

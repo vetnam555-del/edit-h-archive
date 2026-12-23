@@ -109,7 +109,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write   # 알림 기록 커밋
-      actions: write    # 오늘 예비 호 실행이 하나도 안 돌았으면 rewind.yml 을 대신 부른다(alert.rewind_rescue, 2026-11-22~)
+      actions: write    # 오늘 호가 없으면 claude-api-produce.yml(12/23~, alert.api_rescue)이나 rewind.yml(alert.rewind_rescue)을 대신 부른다
       issues: write     # 알림 메일을 못 보내면 GitHub 이슈로 대신(alert.post_issue)
     concurrency:
       group: alerts-watch
@@ -126,6 +126,8 @@ jobs:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           GITHUB_TOKEN: ${{ github.token }}   # 아직 돌고 있는 발송·게시가 있으면 그 항목은 다음 점검으로 미룬다
+          # 오늘 호가 없으면 API 크레딧 대체 제작을 부른다(alert.api_rescue) — 로그인 값이 있는지만 보고 값은 넘기지 않는다
+          API_READY: ${{ (secrets.ANTHROPIC_API_KEY != '' || (vars.ANTHROPIC_FEDERATION_RULE_ID != '' && vars.ANTHROPIC_ORGANIZATION_ID != '')) && 'yes' || '' }}
           IN_MODE: ${{ inputs.mode }}
           IN_DATE: ${{ inputs.date }}
         run: |

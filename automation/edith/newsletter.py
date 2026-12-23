@@ -11,7 +11,7 @@ VOL.092 대비 보강: 출처를 원문 링크로, '카드뉴스 보기' 링크 
 import json
 import re
 
-from .common import esc, load_config, md, plain, send_time_ko, send_time_on
+from .common import latest_source_date, SENSE_FROM, esc, load_config, md, plain, plain_on, send_time_ko, send_time_on
 from .content import BRIEFS_FROM, TODO_FROM, TODO_MAX, WEEK_FROM
 
 F = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif"
@@ -1105,6 +1105,35 @@ def _b_title(hero):
     return "<br>".join(out)
 
 
+PHONE_TITLE_W = 350   # 휴대폰(390px)에서 큰 제목 칸 폭
+
+
+def phone_title(d, base):
+    """메일 큰 제목 — (줄 목록, 글자 크기). 12/24 호~ 휴대폰에서 정해 둔 줄이 살짝 넘쳐 낱말 하나만 다음 줄에 남는 것을 막는다
+    (12/23 '외국인 4000만 건 계산한 편의점,/얼마나 남았을까?' 가 '편의점,'만 남긴 세 줄이 됐다).
+    ① 줄마다 들어가면 그대로 ② 정한 줄바꿈을 빼고 흘리면 두 줄이면 그렇게 ③ 아니면 글자를 24px 까지 줄인다."""
+    rows = [re.sub(r"==(.+?)==", r"\1", r).strip() for r in str(d.get("hero_title") or d["title"]).split("\n") if r.strip()]
+    if str(d.get("date", ""))[:10] < SENSE_FROM:
+        return rows, base
+    from .cards import _units
+
+    def width(t, px=base):
+        return _units(t) * px * 1.02
+    if all(width(r) <= PHONE_TITLE_W for r in rows):
+        return rows, base
+    lines = [""]
+    for w in " ".join(rows).split():
+        t = f"{lines[-1]} {w}".strip()
+        if width(t) <= PHONE_TITLE_W or not lines[-1]:
+            lines[-1] = t
+        else:
+            lines.append(w)
+    if len(lines) <= 2:
+        return [" ".join(rows)], base
+    need = min(int(PHONE_TITLE_W / (width(r, 1))) for r in rows)
+    return rows, need if 24 <= need < base else base
+
+
 def _b_header(d):
     """검정 띠 — 머리줄(EDIT H. · No. · 날짜 · 읽는 시간) + 제목(둘째 줄 주황) + 한 단락(lead) + 시세 한 줄 + 오늘의 10가지."""
     day = d["date_obj"]
@@ -1385,7 +1414,8 @@ def _e_stat(st, keep=False):
 def _e_header(d):
     day = d["date_obj"]
     meta = f"No.{esc(d['vol'])} · {day.year}.{day.month:02d}.{day.day:02d} {_WD_EN.get(d['weekday'], '')}"
-    hero = "<br>".join(esc(plain(re.sub(r"==(.+?)==", r"\1", x))) for x in str(d.get("hero_title") or d["title"]).split("\n") if x.strip())
+    title_rows, title_px = phone_title(d, 30)
+    hero = "<br>".join(esc(plain(x)) for x in title_rows)
     parts = [f"읽는 시간 {d['read_minutes']}분"]
     m = d.get("market")
     if m and m.get("rows"):
@@ -1411,7 +1441,7 @@ def _e_header(d):
     return ("\n<!-- 머리(양식 E) -->" + _e_row(
         head
         + _div(f"font-size:12px;font-weight:800;line-height:1;color:{B_ACC};margin-top:34px;letter-spacing:1px;", "TODAY'S EDIT")
-        + _div(f"font-size:30px;font-weight:900;line-height:1.25;color:{B_DARK};margin-top:12px;letter-spacing:-0.8px;word-break:keep-all;", hero)
+        + _div(f"font-size:{title_px}px;font-weight:900;line-height:1.25;color:{B_DARK};margin-top:12px;letter-spacing:-0.8px;word-break:keep-all;", hero)
         + _div(f"font-size:15.5px;font-weight:400;line-height:1.75;color:{E_BODY};margin-top:16px;", md(d["lead"], BOLD, BOLD))
         + mkt
         + _div(f"font-size:13px;font-weight:900;line-height:1;color:{B_DARK};margin-top:36px;letter-spacing:0.5px;", "( 오늘의 10가지 )")
@@ -1511,10 +1541,61 @@ def _e_body(d, site):
     return out
 
 
+# 2026-12-24 호~ 본문 문장마다 붙던 매체 이름 괄호 '(뉴시스·뉴스핌)'를 메일에서 뗀다(운영자 12/23 '비교하고 고치기') — 12/23 호는 본문 약 3,500자에 36번이라
+# 읽다가 자꾸 걸렸고, 같은 이름이 바로 아래 '출처' 줄에 링크로 다시 나온다. 원고에는 그대로 써서 숫자 2곳 대조·점검에 쓴다(없애는 건 보이는 글뿐).
+UNSOURCE_FROM = "2026-12-24"
+_OUTLET_TAIL = re.compile(r"(?:뉴스\d*|뉴스핌|일보|경제|신문|비즈|비즈니스|투데이|리뷰|블로터|지디넷(?:코리아)?|뉴시스|이데일리|데일리|데일리안|더피알|테크M|"
+                          r"TV|YTN|KBS|MBC|SBS|JTBC|한겨레|경향|공식 발표|보도자료|공시|브리핑|타임스|저널|위키트리)$")
+
+
+def unsource(text, names=()):
+    """매체 이름만 든 괄호를 뗀다 — '(뉴시스·뉴스핌)' '(연합뉴스 등)'. '(다회용 가방)'·'(현지시간)' 같은 풀이 괄호는 둔다."""
+    known = [re.sub(r"\s+", "", str(n)) for n in names if n]
+
+    def is_outlet(w):
+        key = re.sub(r"\s+", "", re.sub(r"\s+등$", "", w.strip()))
+        return len(key) >= 2 and (any(k.startswith(key) or key.startswith(k) for k in known) or (len(key) <= 14 and bool(_OUTLET_TAIL.search(key))))
+
+    def drop(m):
+        words = [w for w in re.split(r"[·,/、]", m[1]) if w.strip()]
+        return "" if words and all(is_outlet(w) for w in words) else m[0]
+    return re.sub(r"\s*\(([^()]*)\)", drop, text) if isinstance(text, str) else text
+
+
+def _unsourced(d):
+    """보이는 글에서만 매체 괄호를 뗀 사본. 날짜 전 호는 그대로(다시 만들어도 게시된 메일과 같게)."""
+    if not d.get("format3") or str(d.get("date", ""))[:10] < UNSOURCE_FROM:
+        return d
+
+    def clean(it):
+        names = [s.get("name") for s in it.get("sources") or []]
+        out = dict(it)
+        for k in ("body", "summary", "next", "insight", "takeaway"):
+            out[k] = unsource(out[k], names) if k in out else None
+            if out[k] is None:
+                del out[k]
+        for k in ("paragraphs", "why", "checklist"):
+            if isinstance(out.get(k), list):
+                out[k] = [unsource(p, names) if isinstance(p, str) else p for p in out[k]]
+        if isinstance(out.get("who"), list):
+            out["who"] = [dict(w, text=unsource(w.get("text"), names)) for w in out["who"]]
+        src = [dict(s) for s in it.get("sources") or []]
+        if src:   # 출처 줄 날짜는 가장 최근 기사의 날짜 — 마지막에 적은 매체 날짜(12.11 회사 공지)가 찍히면 묵은 소식처럼 보인다
+            src[-1]["date"] = latest_source_date(src, d["date"]) or src[-1].get("date", "")
+            out["sources"] = src
+        return out
+    return dict(d, big_issue=clean(d["big_issue"]), items=[clean(it) for it in d.get("items") or []])
+
+
 def render(d, site, n_cards):
+    d = _unsourced(d)
     campaign = "daily_" + d["date"].replace("-", "")
     title = plain(d["title"])
-    if _e_on(d):
+    page_bg = "#FFFFFF" if plain_on(d) else E_BG   # 12/24 호~ '편지' 양식은 흰 바탕
+    if plain_on(d):
+        from . import plain_mail
+        body = plain_mail.body(d, site)
+    elif _e_on(d):
         body = _e_body(d, site)
     elif _b_on(d):
         body = _b_body(d, site)
@@ -1588,12 +1669,12 @@ def render(d, site, n_cards):
 @media (max-width:480px){{.px{{padding-left:20px!important;padding-right:20px!important;}}.h-cover{{font-size:26px!important;}}}}
 </style>
 </head>
-<body style="margin:0;padding:0;background:{E_BG if _e2(d) else BOX};{'-webkit-text-size-adjust:100%;text-size-adjust:100%;-ms-text-size-adjust:100%;' if _e2(d) else ''}" bgcolor="{E_BG if _e2(d) else BOX}">
+<body style="margin:0;padding:0;background:{page_bg if _e2(d) else BOX};{'-webkit-text-size-adjust:100%;text-size-adjust:100%;-ms-text-size-adjust:100%;' if _e2(d) else ''}" bgcolor="{page_bg if _e2(d) else BOX}">
 <!-- 프리헤더 -->
 <div style="display:none;max-height:0;overflow:hidden;">{esc(plain(d['subtitle']))}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e2(d) else BOX}" style="background:{E_BG if _e2(d) else BOX};{'-webkit-text-size-adjust:100%;text-size-adjust:100%;' if _e2(d) else ''}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{page_bg if _e2(d) else BOX}" style="background:{page_bg if _e2(d) else BOX};{'-webkit-text-size-adjust:100%;text-size-adjust:100%;' if _e2(d) else ''}">
 <tr><td align="center" style="padding:0;">
-{'<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->' if _e_fluid(d) else ''}<table role="presentation" width="{'100%' if _e_fluid(d) else '600'}" cellpadding="0" cellspacing="0" bgcolor="{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'}" style="max-width:600px;width:100%;background:{E_BG if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'};table-layout:fixed;">
+{'<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->' if _e_fluid(d) else ''}<table role="presentation" width="{'100%' if _e_fluid(d) else '600'}" cellpadding="0" cellspacing="0" bgcolor="{page_bg if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'}" style="max-width:600px;width:100%;background:{page_bg if _e_on(d) else B_BG if _b_on(d) else '#FFFFFF'};table-layout:fixed;">
 {''.join(body)}
 </table>{'<!--[if mso]></td></tr></table><![endif]-->' if _e_fluid(d) else ''}
 </td></tr>

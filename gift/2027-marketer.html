@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<title>광고비 손익 계산기 + 2027 마케팅 달력 | EDIT H</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root { --ink: #111; --sub: #57534C; --mute: #8A857C; --line: #E9E5DD; --band: #F6F4EF; --brand: #FF5233; --brand-ink: #C2410C; --peach: #FFEDE5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    line-height: 1.6; letter-spacing: -0.01em; word-break: keep-all; -webkit-text-size-adjust: 100%; }
+  a { color: inherit; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 0 20px; }
+  .top { border-bottom: 1px solid var(--line); } .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.04em; text-decoration: none; } .logo i { font-style: normal; color: var(--brand); }
+  .top span { font-size: 13px; font-weight: 700; color: var(--brand-ink); background: var(--peach); padding: 5px 11px; border-radius: 999px; }
+  h1 { margin: 40px 0 12px; font-size: clamp(31px, 8.4vw, 46px); line-height: 1.16; font-weight: 800; letter-spacing: -0.045em; }
+  h1 em { font-style: normal; color: var(--brand); }
+  .lead { margin: 0 0 28px; font-size: 16.5px; color: var(--sub); max-width: 32em; }
+  h2 { margin: 64px 0 6px; font-size: 25px; line-height: 1.25; font-weight: 800; letter-spacing: -0.04em; }
+  .h2sub { margin: 0 0 18px; font-size: 14.5px; color: var(--sub); }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; }
+  .form label { display: block; min-width: 0; font-size: 14px; font-weight: 700; }
+  .in { display: flex; align-items: center; margin-top: 6px; border: 1.5px solid #D8D3C9; border-radius: 12px; background: #fff; }
+  .in:focus-within { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(255,82,51,.18); }
+  .in input, .in select { flex: 1; width: 100%; min-width: 0; height: 50px; padding: 0 0 0 14px; font: inherit; font-size: 17px; font-weight: 700; color: var(--ink);
+    background: transparent; border: 0; outline: 0; border-radius: 12px; }
+  .in select { padding-right: 10px; font-size: 16px; }
+  .in i { flex: none; padding: 0 14px 0 6px; font-style: normal; font-weight: 500; color: var(--mute); }
+  .form small { display: block; margin-top: 5px; font-size: 12.5px; font-weight: 400; line-height: 1.45; color: var(--mute); }
+  .wide { grid-column: 1 / -1; }
+  .out { margin-top: 24px; padding: 26px 22px 22px; background: var(--ink); color: #fff; border-radius: 20px; }
+  .out .k { margin: 0; font-size: 14px; font-weight: 600; color: #BDB6AA; }
+  .out .n { margin: 2px 0 8px; font-size: clamp(50px, 15vw, 72px); line-height: 1.05; font-weight: 800; letter-spacing: -0.05em; color: var(--brand); font-variant-numeric: tabular-nums; }
+  .out .n.none { font-size: 30px; line-height: 1.25; }
+  .out .s { margin: 0; font-size: 16px; line-height: 1.6; } .out .s b { font-weight: 800; }
+  .cp { width: 100%; margin-top: 20px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .cp caption { text-align: left; padding-bottom: 6px; font-size: 14px; font-weight: 600; color: #BDB6AA; }
+  .cp td { padding: 9px 0; border-top: 1px solid #333; } .cp td:last-child { text-align: right; font-weight: 800; } .cp tr.on td { color: var(--brand); }
+  .month { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .month h3 { margin: 0 0 12px; font-size: 18px; font-weight: 800; letter-spacing: -0.03em; }
+  .verdict { margin: 16px 0 0; padding: 16px 18px; background: var(--band); border-radius: 14px; font-size: 16px; } .verdict b { font-weight: 800; }
+  .verdict .minus { color: #B42318; } .verdict .plus { color: #15703A; }
+  .fine { margin: 18px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--mute); }
+  .btn { display: inline-block; padding: 14px 20px; font: inherit; font-size: 15.5px; font-weight: 700; color: #fff; background: var(--ink); border: 0; border-radius: 12px; text-decoration: none; cursor: pointer; }
+  .btn.line { color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .cal li { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: center; padding: 13px 0; border-top: 1px solid var(--line); }
+  .cal b { font-size: 16.5px; font-weight: 700; letter-spacing: -0.02em; }
+  .cal .len { margin-left: 7px; padding: 2px 7px; font-size: 12px; font-weight: 700; color: var(--brand-ink); background: var(--peach); border-radius: 6px; white-space: nowrap; }
+  .cal .d { grid-column: 1; font-size: 14px; color: var(--sub); }
+  .cal .pre { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-size: 12.5px; line-height: 1.4; color: var(--mute); } .cal .pre strong { display: block; font-size: 16px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .cal a { color: inherit; }
+  .todo li { padding: 18px 0; border-top: 1px solid var(--line); }
+  .todo .w { font-size: 13px; font-weight: 700; color: var(--brand-ink); }
+  .todo b { display: block; margin: 1px 0 4px; font-size: 17.5px; line-height: 1.4; font-weight: 700; letter-spacing: -0.025em; }
+  .todo p { margin: 0; font-size: 15px; color: var(--sub); } .todo a { font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .foot { margin-top: 64px; padding: 34px 0 48px; background: var(--band); } .foot p { margin: 0 0 16px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .foot small { display: block; margin-top: 18px; font-size: 13px; color: var(--mute); }
+  [hidden] { display: none !important; }
+  @media (max-width: 420px) { .form { gap: 14px 10px; } .in input { padding-left: 12px; } .in i { padding-right: 11px; } }
+  @media print { .top span, .acts, .foot { display: none; } }
+</style></head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="https://vetnam555-del.github.io/edit-h-archive/">EDIT<i> H</i></a><span>구독 선물</span></div></header>
+<main class="wrap">
+  <h1>광고비, 얼마까지<br>써도 <em>남을까?</em></h1>
+  <p class="lead">판매가와 원가만 넣으면 본전이 되는 광고 성과를 바로 알려 드려요. 아래에는 2027년 연휴와 마케팅 날짜를 모았어요.</p>
+  <section aria-labelledby="calc-h">
+  <h2 id="calc-h" style="margin-top:0">내 상품으로 셈해 보기</h2>
+  <p class="h2sub">지금 칸에는 예시 숫자가 들어 있어요. 내 상품 숫자로 바꾸면 바로 다시 계산해요. 넣은 숫자는 어디로도 보내지 않아요.</p>
+  <div class="form" id="form">
+    <label>판매가<span class="in"><input id="r-price" inputmode="numeric" value="30,000"><i>원</i></span></label>
+    <label>원가<span class="in"><input id="r-cost" inputmode="numeric" value="9,000"><i>원</i></span></label>
+    <label>배송·포장비<span class="in"><input id="r-ship" inputmode="numeric" value="3,000"><i>원</i></span><small>내가 부담하는 돈만</small></label>
+    <label>판매 수수료<span class="in"><input id="r-fee" inputmode="decimal" value="6"><i>%</i></span><small>결제 수수료까지 더해서</small></label>
+    <label>쿠폰·할인<span class="in"><input id="r-coupon" inputmode="decimal" value="0"><i>%</i></span></label>
+    <label>보고서 광고비<span class="in"><select id="r-vat"><option value="ex">부가세 별도</option><option value="in">부가세 포함</option></select></span><small>모르면 그대로 두세요</small></label>
+  </div>
+  <div class="out" aria-live="polite">
+    <p class="k">본전이 되는 ROAS</p>
+    <p class="n" id="o-be">-</p>
+    <p class="s" id="o-say"></p>
+    <table class="cp"><caption>쿠폰을 붙이면 본전이 이렇게 올라가요</caption><tbody id="o-cp"></tbody></table>
+  </div>
+  <div class="month">
+    <h3>이번 달, 남았을까?</h3>
+    <div class="form">
+      <label>이번 달 광고비<span class="in"><input id="r-spend" inputmode="numeric" placeholder="100"><i>만원</i></span></label>
+      <label>보고서 ROAS<span class="in"><input id="r-roas" inputmode="numeric" placeholder="300"><i>%</i></span></label>
+    </div>
+    <p class="verdict" id="o-month">광고비와 ROAS를 넣으면 남은 돈을 알려 드려요.</p>
+  </div>
+  <p class="fine">ROAS는 광고비로 만든 매출이에요. 1만원을 써서 3만원어치 팔았으면 300%예요. 판매가, 원가, 배송비는 부가세가 들어간 금액으로 넣어 주세요.
+  일반과세자 기준이고 인건비, 임대료, 반품은 빠져 있어요. 면세 상품이나 간이과세자는 결과가 달라요.</p>
+  <div class="acts"><button type="button" class="btn line" id="r-share">동료에게 계산기 보내기</button></div>
+</section>
+  <section data-list aria-labelledby="cal-h">
+    <h2 id="cal-h">2027 마케팅 달력</h2>
+    <p class="h2sub">3일 이상 쉬는 연휴가 10번 있어요. 오른쪽은 4주 전 날짜예요. 준비를 시작할 날로 잡아 보세요.</p>
+    <ul class="cal"><li data-until="2027-01-03"><div><b>새해 연휴</b><span class="len">3일 연휴</span></div><div class="d">1월 1일(금)~3일(일)</div><div class="pre" data-day="2026-12-04">4주 전<strong>12/4</strong></div></li><li data-until="2027-02-09"><div><b>설 연휴</b><span class="len">4일 연휴</span></div><div class="d">2월 6일(토)~9일(화) · 설날은 7일(일)</div><div class="pre" data-day="2027-01-09">4주 전<strong>1/9</strong></div></li><li data-until="2027-02-14"><div><b>밸런타인데이</b></div><div class="d">2월 14일(일)</div><div class="pre" data-day="2027-01-17">4주 전<strong>1/17</strong></div></li><li data-until="2027-03-01"><div><b>삼일절 연휴</b><span class="len">3일 연휴</span></div><div class="d">2월 27일(토)~3월 1일(월)</div><div class="pre" data-day="2027-01-30">4주 전<strong>1/30</strong></div></li><li data-until="2027-03-14"><div><b>화이트데이</b></div><div class="d">3월 14일(일)</div><div class="pre" data-day="2027-02-14">4주 전<strong>2/14</strong></div></li><li data-until="2027-05-03"><div><b>노동절 연휴</b><span class="len">3일 연휴</span></div><div class="d">5월 1일(토)~3일(월) · 3일(월) 대체공휴일</div><div class="pre" data-day="2027-04-03">4주 전<strong>4/3</strong></div></li><li data-until="2027-05-05"><div><b>어린이날</b><span class="len">쉬는 날</span></div><div class="d">5월 5일(수)</div><div class="pre" data-day="2027-04-07">4주 전<strong>4/7</strong></div></li><li data-until="2027-05-08"><div><b>어버이날</b></div><div class="d">5월 8일(토)</div><div class="pre" data-day="2027-04-10">4주 전<strong>4/10</strong></div></li><li data-until="2027-05-13"><div><b>부처님오신날</b><span class="len">쉬는 날</span></div><div class="d">5월 13일(목)</div><div class="pre" data-day="2027-04-15">4주 전<strong>4/15</strong></div></li><li data-until="2027-05-15"><div><b>스승의날</b></div><div class="d">5월 15일(토)</div><div class="pre" data-day="2027-04-17">4주 전<strong>4/17</strong></div></li><li data-until="2027-05-17"><div><b>성년의날</b></div><div class="d">5월 17일(월)</div><div class="pre" data-day="2027-04-19">4주 전<strong>4/19</strong></div></li><li data-until="2027-07-19"><div><b>제헌절 연휴</b><span class="len">3일 연휴</span></div><div class="d">7월 17일(토)~19일(월) · 19일(월) 대체공휴일</div><div class="pre" data-day="2027-06-19">4주 전<strong>6/19</strong></div></li><li data-until="2027-08-16"><div><b>광복절 연휴</b><span class="len">3일 연휴</span></div><div class="d">8월 14일(토)~16일(월) · 16일(월) 대체공휴일</div><div class="pre" data-day="2027-07-17">4주 전<strong>7/17</strong></div></li><li data-until="2027-09-16"><div><b>추석 연휴</b><span class="len">3일 연휴</span></div><div class="d">9월 14일(화)~16일(목) · 추석은 15일(수)</div><div class="pre" data-day="2027-08-17">4주 전<strong>8/17</strong></div></li><li data-until="2027-10-04"><div><b>개천절 연휴</b><span class="len">3일 연휴</span></div><div class="d">10월 2일(토)~4일(월) · 4일(월) 대체공휴일</div><div class="pre" data-day="2027-09-04">4주 전<strong>9/4</strong></div></li><li data-until="2027-10-11"><div><b>한글날 연휴</b><span class="len">3일 연휴</span></div><div class="d">10월 9일(토)~11일(월) · 11일(월) 대체공휴일</div><div class="pre" data-day="2027-09-11">4주 전<strong>9/11</strong></div></li><li data-until="2027-11-11"><div><b>빼빼로데이·광군제</b></div><div class="d">11월 11일(목) · <a href="https://vetnam555-del.github.io/edit-h-archive/2026-12-19.html">2026년 카톡 선물이 가장 많이 오간 날</a></div><div class="pre" data-day="2027-10-14">4주 전<strong>10/14</strong></div></li><li data-until="2027-11-26"><div><b>블랙프라이데이</b></div><div class="d">11월 26일(금)</div><div class="pre" data-day="2027-10-29">4주 전<strong>10/29</strong></div></li><li data-until="2027-12-27"><div><b>성탄절 연휴</b><span class="len">3일 연휴</span></div><div class="d">12월 25일(토)~27일(월) · 27일(월) 대체공휴일</div><div class="pre" data-day="2027-11-27">4주 전<strong>11/27</strong></div></li></ul>
+    <div class="acts"><a class="btn" href="2027-marketer.ics" download="2027-marketing-calendar.ics">달력 파일 받기</a></div>
+    <p class="fine">달력 파일(.ics)을 열면 날짜와 4주 전 알림이 한꺼번에 들어가요. 안드로이드는 쓰는 캘린더 앱에 따라 열리지 않을 수 있어요.
+    공휴일은 <a href="https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2027">한국천문연구원 달력자료(2027년)</a>를 따랐어요. 임시공휴일이 새로 정해지면 달라질 수 있어요.</p>
+  </section>
+  <section data-list aria-label="1~3월에 챙길 것"><h2>1~3월에 챙길 것</h2><p class="h2sub">EDIT H가 두 곳 이상에서 확인해 보낸 소식에서 골랐어요.</p><ul class="todo"><li data-until="2027-01-25"><span class="w">~1/25</span><b>네이버 AI탭에 우리 상품이 뜨는지 검색해 보기</b><p>네이버가 AI탭에 쇼핑 광고를 1월 25일까지 시험으로 붙이고 있어요. 손님이 물어볼 만한 문장으로 직접 검색해 보세요. <a href="https://vetnam555-del.github.io/edit-h-archive/2026-12-06.html">그날 소식 보기</a></p></li><li data-until="2027-01-27"><span class="w">~1/27</span><b>설 기획전 시작일 정하기</b><p>이마트와 롯데마트는 1월 27일까지 설 선물세트 예약을 받아요. 이마트는 1월 15일까지 예약하면 혜택이 가장 커요. <a href="https://vetnam555-del.github.io/edit-h-archive/2026-12-17.html">그날 소식 보기</a></p></li><li><span class="w">3월</span><b>영상으로 팔 상품 하나 골라 두기</b><p>영상을 보다가 바로 결제하는 틱톡샵이 3월 한국에 나와요. 자세한 운영 방식은 틱톡이 2027년 중에 공개할 예정이에요. <a href="https://vetnam555-del.github.io/edit-h-archive/2026-12-11.html">그날 소식 보기</a></p></li><li><span class="w">광고 전</span><b>&#x27;친환경&#x27; 문구에 근거가 있는지 확인하기</b><p>공정위와 기후에너지환경부가 환경 광고 기준을 하나로 묶었어요. 포장재만 친환경인데 제품 전체가 그런 것처럼 쓰면 문제가 될 수 있어요. <a href="https://vetnam555-del.github.io/edit-h-archive/2026-12-01.html">그날 소식 보기</a></p></li><li><span class="w">기획할 때</span><b>크리에이터 추천 링크도 후보에 넣기</b><p>지그재그에서는 2026년 1~10월에 크리에이터 추천 링크로 약 1200억원이 결제됐어요. <a href="https://vetnam555-del.github.io/edit-h-archive/2026-12-23.html">그날 소식 보기</a></p></li></ul></section>
+</main>
+<footer class="foot"><div class="wrap"><p>아침 8시, 꼭 알아야 할 소식 10가지를 메일로 보내 드려요.</p>
+  <a class="btn" href="https://vetnam555-del.github.io/edit-h-archive/subscribe.html?ref=calc">무료로 구독하기</a>
+  <small>2026.12.23 기준이에요. <a href="https://vetnam555-del.github.io/edit-h-archive/">지난 호 보기</a></small></div></footer>
+<script>
+/* 광고비 손익 계산기(구독 선물 2027 마케터 판, 2026-12-23 운영자 '구독 페이지 고치기').
+ * edith/gift_v2.py 가 이 파일을 선물 페이지에 그대로 넣고, selftest(t_roas_calc)가 node 로 손계산 사례와 맞춰 본다.
+ * 바깥 사실은 쓰지 않는다 — 넣은 숫자로만 셈한다. 부가세율 10%(부가가치세법 제30조)만 고정값.
+ * 가정: 일반과세자, 판매가·원가·배송비는 모두 부가세 포함 금액. 면세 상품·간이과세자·반품은 셈에 넣지 않는다(화면에 그렇게 적는다).
+ *   left  = 결제액 - 원가 - 배송·포장비 - 결제액 × 수수료율      주문 한 건에서 광고 전에 남는 돈(부가세 포함)
+ *   maxAd = left ÷ 1.1 (보고서 광고비가 부가세 별도) 또는 left (포함)  주문 한 건에 쓸 수 있는 광고비
+ *   be    = 결제액 ÷ maxAd × 100                              본전 ROAS(%)
+ */
+(function (root) {
+  var VAT = 1.1;
+
+  function plan(s) {
+    var pay = s.price * (1 - (s.coupon || 0) / 100);
+    var fee = pay * (s.fee || 0) / 100;
+    var left = pay - (s.cost || 0) - (s.ship || 0) - fee;
+    var maxAd = left / (s.adVat === 'in' ? 1 : VAT);
+    return { pay: pay, fee: fee, left: left, maxAd: maxAd > 0 ? maxAd : 0, be: maxAd > 0 && pay > 0 ? pay / maxAd * 100 : null };
+  }
+
+  // 이번 달 광고비(spend, 보고서 금액)와 보고서 ROAS(%)로 본 손익 — 부가세를 뺀 돈
+  function month(s, spend, roas) {
+    var p = plan(s);
+    if (!(p.pay > 0)) return null;
+    var sales = spend * roas / 100, orders = sales / p.pay;
+    return { sales: sales, orders: orders, profit: (orders * p.left - spend * (s.adVat === 'in' ? 1 : VAT)) / VAT };
+  }
+
+  function coupons(s, list) {
+    return list.map(function (c) {
+      var x = {}; for (var k in s) x[k] = s[k];
+      x.coupon = c;
+      var p = plan(x);
+      return { coupon: c, be: p.be, maxAd: p.maxAd };
+    });
+  }
+
+  var api = { plan: plan, month: month, coupons: coupons };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RoasCalc = api;
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>
+(function () {
+  var C = window.RoasCalc, $ = function (id) { return document.getElementById(id); }, KEY = 'edith-roas-calc';
+  var ids = ['price', 'cost', 'ship', 'fee', 'coupon', 'vat', 'spend', 'roas'], money = { price: 1, cost: 1, ship: 1, spend: 1 };
+  function num(id) { var v = String($('r-' + id).value).replace(/[^0-9.]/g, ''); return v ? Number(v) || 0 : 0; }
+  function won(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+  function big(n) { n = Math.round(Math.abs(n) / 1000) / 10; return n >= 1 ? n.toLocaleString('ko-KR') + '만원' : won(Math.round(n * 10000)); }
+  function up(n) { return Math.ceil(n - 1e-6); }
+  function pct(n) { return up(n).toLocaleString('ko-KR') + '%'; }   // 본전은 올림 — 이만큼은 나와야 손해가 아니다
+  function save() { try { var o = {}; ids.forEach(function (k) { o[k] = $('r-' + k).value; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || '{}'); ids.forEach(function (k) { if (o[k] != null && o[k] !== '') $('r-' + k).value = o[k]; }); } catch (e) {} }
+  function run() {
+    var s = { price: num('price'), cost: num('cost'), ship: num('ship'), fee: num('fee'), coupon: Math.min(num('coupon'), 100), adVat: $('r-vat').value };
+    var p = C.plan(s), be = $('o-be'), say = $('o-say');
+    if (!s.price) { be.className = 'n none'; be.textContent = '판매가를 넣어 주세요'; say.textContent = ''; }
+    else if (p.be === null) { be.className = 'n none'; be.textContent = '광고를 켜면 손해예요'; say.textContent = '광고비를 쓰기 전부터 한 건에 ' + won(-p.left) + '이 모자라요. 판매가나 원가부터 바꿔야 해요.'; }
+    else {
+      be.className = 'n'; be.textContent = pct(p.be);
+      say.innerHTML = '주문 한 건에 광고비를 <b>' + won(Math.floor(p.maxAd)) + '</b>까지 쓸 수 있어요. 광고비 1만원을 쓰면 매출이 <b>' + won(up(p.be) * 100) + '</b>은 나와야 본전이에요.';
+    }
+    var list = [0, 10, 20, 30];
+    if (list.indexOf(s.coupon) < 0) { list.push(s.coupon); list.sort(function (a, b) { return a - b; }); }
+    $('o-cp').innerHTML = s.price ? C.coupons(s, list).map(function (r) {
+      return '<tr' + (r.coupon === s.coupon ? ' class="on"' : '') + '><td>' + (r.coupon ? r.coupon + '% 할인' : '할인 없음') + '</td><td>' + (r.be === null ? '팔수록 손해' : pct(r.be)) + '</td></tr>';
+    }).join('') : '';
+    var spend = num('spend') * 10000, roas = num('roas'), m = spend && roas ? C.month(s, spend, roas) : null, box = $('o-month');
+    if (!m) box.textContent = '광고비와 ROAS를 넣으면 남은 돈을 알려 드려요.';
+    else {
+      var ok = m.profit >= 0;
+      box.innerHTML = '약 ' + Math.round(m.orders).toLocaleString('ko-KR') + '건을 팔아 광고비까지 빼고 <b class="' + (ok ? 'plus">' + big(m.profit) + ' 남았어요' : 'minus">' + big(m.profit) + ' 손해예요') + '</b>.' +
+        (ok || p.be === null ? '' : ' 본전까지 ROAS ' + (up(p.be) - roas).toLocaleString('ko-KR') + '%포인트가 모자라요.');
+    }
+    save();
+  }
+  load();
+  ids.forEach(function (k) {
+    var el = $('r-' + k);
+    el.addEventListener('input', run); el.addEventListener('change', run);
+    if (money[k]) el.addEventListener('blur', function () { var n = num(k); if (n) el.value = n.toLocaleString('ko-KR'); });
+    if (el.tagName === 'INPUT') el.addEventListener('focus', function () { el.select(); });
+  });
+  $('r-share').addEventListener('click', function () {
+    var url = location.href.split('#')[0].split('?')[0] + '?ref=share', b = this;
+    var done = function () { b.textContent = '링크를 복사했어요'; setTimeout(function () { b.textContent = '동료에게 계산기 보내기'; }, 1600); };
+    if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
+    try { navigator.clipboard.writeText(url).then(done, function () { prompt('이 링크를 복사하세요', url); }); } catch (e) { prompt('이 링크를 복사하세요', url); }
+  });
+  run();
+  // 지난 날짜는 숨긴다(한국 시각) — 묶음이 비면 제목째, 이미 지난 '4주 전'도 뺀다
+  var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  document.querySelectorAll('li[data-until]').forEach(function (li) { if (li.getAttribute('data-until') < today) li.hidden = true; });
+  document.querySelectorAll('.pre[data-day]').forEach(function (e) { if (e.getAttribute('data-day') < today) e.hidden = true; });
+  document.querySelectorAll('section[data-list]').forEach(function (s) { if (!s.querySelector('li:not([hidden])')) s.hidden = true; });
+})();
+</script>
+</body></html>

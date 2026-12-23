@@ -6,8 +6,8 @@
 1. 아래 명령을 한 줄씩 따로 실행한다(&& 로 묶지 않는다): `git fetch origin main` → `git checkout main` → `git pull --ff-only origin main`
 2. `python3 automation/check_today.py` — `publish: false` 면 사유를 한 줄로 보고하고 끝낸다.
    `publish: true` 면 **바로** `python3 automation/codex_fallback.py claim claude` 로 '제작 시작' 표시를 남긴다
-   (07:25 Codex 자동 대체·08:05 예비 호가 이 표시를 본다 — RUNBOOK 을 읽기 전에 먼저 남긴다).
-   **종료 코드 3 이면 제작하지 않는다** — 다른 Claude 제작 세션이 이미 시작했거나(2026-12-02 두 세션이 겹쳐 힉스필드를 두 번 씀) Codex 가 맡았다. 한 줄 보고하고 끝낸다.
+   (07:18 API 크레딧 대체 제작·07:25 Codex 자동 대체가 이 표시를 본다 — RUNBOOK 을 읽기 전에 먼저 남긴다. 없으면 같은 호를 겹쳐 만든다).
+   **종료 코드 3 이면 제작하지 않는다** — 다른 Claude 제작 세션이 이미 시작했거나(2026-12-02 두 세션이 겹쳐 힉스필드를 두 번 씀) GitHub 의 대체 제작(API 크레딧·Codex)이 맡았다. 한 줄 보고하고 끝낸다.
    (먼저 뜬 세션이 멈춘 걸 운영 대화가 확인하고 구조로 띄운 세션만 `claim claude --again`.)
 2-1. `automation/next_issue/{날짜}.md` 가 있으면 먼저 읽는다 — 운영 대화가 전날 남긴 후보·출처·이미 만든 그림(2026-12-03~). 단서일 뿐, 고르는 기준·출처 규칙은 그대로.
 3. `automation/RUNBOOK.md` 를 처음부터 읽고 0~6단계를 순서대로 그대로 수행한다(날짜는 오늘 KST. 2번에서 한 check_today·claim 은 다시 하지 않아도 된다).
@@ -19,7 +19,7 @@
 5. 출처는 RUNBOOK 1-3 그대로 지킨다. 특히:
    - 숫자·날짜·고유명사는 두 번째 기사 본문에서도 같은 값을 직접 찾은 뒤에만 쓰고, 빌드 전에 `python3 automation/check_sources.py` 를 돌린다.
    - 실적·공시 이야기는 가능하면 회사 공시(DART 등) 원문을 출처에 함께 건다.
-   - 결론(takeaway)은 '지켜보세요' 대신 지금 할 수 있는 한 가지(해지·비교·확인할 곳)로 쓴다.
+   - 할 일(takeaway)은 진짜 있을 때만, '지켜보세요' 대신 지금 할 수 있는 한 가지(해지·비교·확인할 곳)로 쓴다.
    - 기사는 저장소의 `automation/read_article.py` 로 읽는다(임시로 만든 읽기 도구는 쓰지 않는다).
 5-1. **RUNBOOK 맨 위 '★ 꼭 지킬 10개'가 먼저다**(2026-12-18 호~, 운영자 12/17 '세 가지 진행'). 시간이 빠듯하면 그 10개만 지키고 아래 절은 명령·꼴을 찾을 때만 본다.
    후보는 `python3 automation/rank_candidates.py --save` 상위 20에서 먼저(10가지 중 6개 이상), 마케터 갈래 7개 이상. 보고 `기준:` 줄에 `갈래 N/10 · 후보20에서 M개`.

@@ -6,7 +6,8 @@
 import json
 import re
 
-from .common import AUTOMATION, CONTENT_DIR, MANIFEST, ROOT, card_height, cover_photo_problem, load_config, parse_date, plain, source_label, weekday_ko
+from . import voice
+from .common import AUTOMATION, CONTENT_DIR, MANIFEST, PLAIN_FROM, ROOT, SENSE_FROM, card_height, cover_photo_problem, load_config, parse_date, plain, source_label, weekday_ko
 
 POLLS_DIR = AUTOMATION / "polls"
 
@@ -742,6 +743,96 @@ def card_repeat_problems(data, date_str):
     return out
 
 
+# ── 2026-12-24 호~ 문장·숫자 검사(common.SENSE_FROM, 운영자 12/23 '네 가지 모두 진행') ─────────────────────────────
+# 12/23 호 점검: ① 심층 장 '외국인 덕에 얼마 남았나? — 18.0% 더 남았다'의 18.0% 는 회사 전체 누적 영업이익 증가율(외국인 매출 비중 2.5%)이고 메일 본문엔 없던 숫자
+# ② H PICK 1,046자·단위 붙은 숫자 19개(12/02~12/19 열여섯 호는 642~965자·0~14개) ③ insight 10개 중 5개가 '~해 보세요'(그 전 호는 0~1개).
+# 막는 기준은 그 열여섯 호가 모두 통과하는 선이다. 원인을 말하는 문장('~덕에'·'이제 ~가 아니라')은 기계가 못 가려 확인 목록으로 보여 준다.
+PICK_TEXT_MAX, PICK_NUMBERS_MAX = 1000, 15
+CARD_BODY_PLAIN = 150          # 12/24 호~ '사진과 글' 카드(plain_cards) — 소식 장 본문 2~3문장
+DEEP_TEXT_RANGE = (90, 300)    # 심층 장 글(cards.deep.text)
+ITEM_NUMBERS_MAX = 8   # 02~10 한 소식의 단위 붙은 숫자(12/23 비교 — 12/17 은 한 소식에 16개, 12/07 은 18개였다)
+ASK_ENDING_MAX = 2
+READ_CHARS_PER_MIN = 500   # 한국어 글 읽기 흔한 기준(분당 500자)
+_UNIT_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?\s?(?:[만억조천]\d*)?\s?(?:%p?|퍼센트|원|달러|건|명|배|곳|개|회|점|대|만|억|조|↑|↓)")
+_ASK_ENDING = re.compile(r"(세요|봐요|봅시다|합시다)[.!]?$")
+_CLAIM = re.compile(r"덕(?:에|분에|택에)|때문에|탓에|이제[^.]{0,40}(?:아니라|아니에요)|끝났|사라졌|유일|최초")
+
+
+def _flat(x):
+    """원고 조각의 글자만 이어 붙인다(출처 이름·주소·날짜는 뺀다)."""
+    if isinstance(x, dict):
+        return " ".join(_flat(v) for k, v in x.items() if k not in ("url", "date", "name", "sources", "photo", "credit"))
+    if isinstance(x, (list, tuple)):
+        return " ".join(_flat(v) for v in x)
+    return plain(x).replace("==", "").replace("**", "").strip() if isinstance(x, str) else ""
+
+
+def _pick_text(big):
+    return " ".join(t for t in (_flat(big.get(k)) for k in ("paragraphs", "why", "next", "who")) if t)
+
+
+def _values(text):
+    """단위 붙은 숫자의 앞 숫자만 — '18.0%' 와 '18%' 는 같은 값으로."""
+    return {float(re.match(r"[\d,.]+", t).group(0).replace(",", "").rstrip(".")) for t in _UNIT_NUMBER.findall(text)}
+
+
+def sense_problems(data):
+    """12/24 호~ 빌드가 막는 세 가지 — 메일에 없는 심층 장 숫자 · 빽빽한 H PICK · 똑같은 끝맺음."""
+    if not data.get("format3") or data.get("rewind") or str(data.get("date", ""))[:10] < SENSE_FROM:
+        return []
+    out, big = [], data.get("big_issue") or {}
+    deep = (data.get("cards") or {}).get("deep") or {}
+    body = _pick_text(big)
+    known = _values(" ".join((body, _flat(big.get("numbers")), _flat(big.get("stat")), _flat(big.get("title")), _flat(big.get("insight")))))
+    stray = [t.strip() for t in _UNIT_NUMBER.findall(_flat(deep.get("headline"))) if not _values(t) <= known]
+    if stray:
+        out.append(f"cards.deep.headline '{_flat(deep.get('headline'))}' 의 숫자 {', '.join(stray)} 이(가) 메일 H PICK 본문에 없다 — 카드에만 있는 숫자는 "
+                   f"무엇의 숫자인지 확인되지 않는다. 카드 질문('{_flat(deep.get('ask'))}')에 바로 답하는 본문 숫자로 바꾼다"
+                   "(12/23 '외국인 덕에 … 18.0%' 는 회사 전체 이익 증가율이었다)")
+    n = len(_UNIT_NUMBER.findall(body))
+    if len(body) > PICK_TEXT_MAX:
+        out.append(f"big_issue 본문(paragraphs·why·next·who)이 {len(body)}자 — {PICK_TEXT_MAX}자 안으로. 덜 중요한 숫자·곁가지부터 뺀다")
+    if n > PICK_NUMBERS_MAX:
+        out.append(f"big_issue 본문에 단위 붙은 숫자가 {n}개 — {PICK_NUMBERS_MAX}개 안으로. 핵심 숫자 3개는 numbers 칸에 두고 본문에선 이야기로 푼다")
+    for it in data.get("items") or []:
+        k = len(_UNIT_NUMBER.findall(_flat(it.get("body"))))
+        if k > ITEM_NUMBERS_MAX:
+            out.append(f"{int(it.get('no') or 0):02d} '{_flat(it.get('title'))[:24]}' 본문에 단위 붙은 숫자가 {k}개 — {ITEM_NUMBERS_MAX}개 안으로. 이야기를 끌고 가는 숫자 2~3개만 남긴다")
+    asks = [f"{int(it['no']):02d}" for it in data.get("all_items") or [] if _ASK_ENDING.search(_flat(it.get("insight")))]
+    if len(asks) > ASK_ENDING_MAX:
+        out.append(f"insight(결론 한 문장) {len(asks)}개({'·'.join(asks)})가 '~해 보세요' 꼴로 끝난다 — {ASK_ENDING_MAX}개까지. "
+                   "나머지는 무엇이 왜 달라지는지를 말하는 문장으로 바꾼다(할 일은 takeaway 칸에)")
+    return out
+
+
+def sense_notes(data):
+    """막지 않고 한눈에 보여 주는 두 줄 — 제목 ↔ 큰 숫자 짝, 원인·단정 문장. 읽고 안 맞으면 고친다."""
+    if not data.get("format3") or data.get("rewind") or str(data.get("date", ""))[:10] < SENSE_FROM:
+        return []
+    cards, big, out = data.get("cards") or {}, data.get("big_issue") or {}, voice.notes(data)
+    deep = cards.get("deep") or {}
+    pairs = [f"{int(ci['no']):02d} '{_flat(ci.get('headline'))}' ↔ {_flat(ci.get('number'))}({_flat(ci.get('number_label'))})"
+             for ci in data.get("card_issues") or [] if ci.get("number")]
+    if deep.get("ask"):
+        pairs.insert(1, f"심층 '{_flat(deep['ask'])}' ↔ {_flat(deep.get('headline'))}")
+    if pairs:
+        out.append("큰 숫자가 그 장 제목에 답하나요?(딴 얘기면 바꾸기 — 예 '통신사가 줄 섰다' ↔ '누적 투자 유치액') " + " · ".join(pairs))
+    lines = [_flat(deep.get("ask")), _flat(deep.get("headline")), _flat((cards.get("cover") or {}).get("title")), *(_flat(v) for v in (big.get("heads") or {}).values())]
+    lines += [_flat(it.get("insight")) for it in data.get("all_items") or []]
+    claims = [t for t in dict.fromkeys(lines) if t and _CLAIM.search(t)]
+    if claims:
+        out.append("원인·단정을 말하는 문장 — 기사가 그렇게 말했나요? 숫자가 그 원인의 숫자인가요?(아니면 약하게 고치기) " + " / ".join(f"'{t[:60]}'" for t in claims[:4]))
+    return out
+
+
+def reading_minutes(data):
+    """메일 '읽는 시간' — 본문 글자 수 ÷ 분당 500자(반올림, 3분 이상). 12/24 호 전에는 길이와 상관없이 8분이었다."""
+    items = data.get("all_items") or []
+    text = " ".join([_flat(data.get("lead")), _pick_text(data.get("big_issue") or {})]
+                    + [_flat(it.get(k)) for it in items for k in ("title", "body", "summary", "insight", "takeaway")])
+    return max(3, round(len(text) / READ_CHARS_PER_MIN))
+
+
 WEEKEND_WORD_FROM = "2026-11-27"
 # 2026-11-26 운영자 '안장출근길보다 왜 항상 인사이트나 내용이 부족해 보일까?' → '그래 이대로 진행해 줘'. 11/24~26 을 재 보니 안장 하루 약 13,500자 · 소식당
 # 3~4문단(600~1,000자, 배경 숫자·업계 대응·구조 해석)인데 우리는 하루 약 1,500자 · 02~05 본문 140~190자(2~3문장, '해석·전망 없이')이고 마무리는
@@ -887,6 +978,7 @@ def format3_notes(data):
     out += cover_look_note(data)
     out += deep_dropped_note(data)
     out += deep_repeat_note(data)
+    out += sense_notes(data)
     bt =plain(str((data.get("big_issue") or {}).get("title") or ""))
     if len(bt) > PICK_TITLE_MAX:   # 12/02 첫 호 49자 — 메일 H PICK 제목이 휴대폰에서 3줄로 늘어졌다
         out.append(f"H PICK 제목(big_issue.title)이 {len(bt)}자 — 메일 휴대폰 화면에서 3줄이 돼요. {PICK_TITLE_MAX}자 안(두 줄)으로 줄이세요: '{bt[:40]}…'")
@@ -945,7 +1037,7 @@ AI_WORDS = re.compile(r"(?<![A-Za-z])AI(?![A-Za-z])|인공지능|생성형|챗GP
 # 생활 경제가 H PICK 이면 big_issue.lane_why(마케터 일·소비 흐름 연결 한 줄)가 있어야 경고가 없다. 막지는 않는다(채점표 7번 감점).
 PICK_LANE_FROM = "2026-12-18"
 PICK_LANE_WHY_MAX = 60
-PICK_LANE_WORDS = re.compile(r"마케팅|마케터|광고|브랜드|매체|플랫폼|커머스|쇼핑|유통|판매|구매|소비|트렌드|크리에이터|인플루언서|콘텐츠|검색|SNS|마트|매장|리테일|편의점|백화점|"
+PICK_LANE_WORDS = re.compile(r"마케팅|마케터|광고|브랜드|매체|플랫폼|커머스|쇼핑|유통|판매|구매|소비|트렌드|크리에이터|인플루언서|콘텐츠|검색|SNS|(?<!스)마트|매장|리테일|편의점|백화점|"
                              r"카카오|카톡|네이버|쿠팡|배민|토스|구글|유튜브|메타|인스타|틱톡|애플|아마존|오픈AI|"
                              r"결제|구독|페이|앱|개인정보|넷플릭스|무신사|올리브영|컬리|당근|이커머스|e커머스|팝업|굿즈|MZ|소비자")
 PICK_ECON_WORDS = re.compile(r"연말정산|세금|세액|공제|금리|증시|코스피|코스닥|주가|부동산|아파트|집값|전세|월세|물가|환율|대출|예금|적금|배당|채권|"
@@ -992,7 +1084,7 @@ def items_lane_note(data):
             "fetch_trends 맨 위 '마케터 갈래 후보'에서 바꾸기"]
 
 
-def _format3_items(items, where):
+def _format3_items(items, where, free=False):
     """형식 3 items 검사 — 정확히 9개, 02~05 깊게(지금 규칙), 06~10 짧게(2~3문장 120~220자·숫자), 모두 insight."""
     if len(items) != FORMAT3_ITEMS:
         raise ContentError(f"{where}: 형식 3(2026-12-02~)은 items 가 정확히 {FORMAT3_ITEMS}개(02~10)여야 합니다. 지금 {len(items)}개 — "
@@ -1004,22 +1096,25 @@ def _format3_items(items, where):
             if n < DEEP_BODY_MIN:
                 raise ContentError(f"{w}: body {n}자 — 02~05 는 4~6문장 {DEEP_BODY_MIN}자 이상(무슨 일 → 왜·배경 숫자 → 누가 어떻게 움직이나)")
             # 메일 질문 소제목(운영자 12/01 오후 — 고정 이름표 대신 소식마다 다른 질문, 뉴닉·토스피드·캐릿 방식)
+            # 12/24 호~(free) 소제목은 선택 — 쓰면 지금처럼 문단 수를 맞춘다. 모든 소식이 묻고 답하는 꼴이 AI 티의 하나였다(voice.py)
             heads, paras = it.get("heads"), [p for p in str(it.get("body") or "").split("\n\n") if p.strip()]
-            if (not isinstance(heads, list) or not HEADS_RANGE[0] <= len(heads) <= HEADS_RANGE[1]
+            if free and not heads:
+                pass
+            elif (not isinstance(heads, list) or not HEADS_RANGE[0] <= len(heads) <= HEADS_RANGE[1]
                     or any(not isinstance(h, str) or not 1 <= len(plain(h).strip()) <= HEAD_MAX for h in heads)):
                 raise ContentError(f"{w}: heads(메일 질문 소제목 {HEADS_RANGE[0]}~{HEADS_RANGE[1]}개, 각 {HEAD_MAX}자 — 예 [\"영상 보다가 바로 산다고?\", "
                                    "\"티빙까지 쇼핑을 여는 이유는?\"])가 필요해요(형식 3 02~05)")
-            if len(paras) != len(heads):
+            if heads and len(paras) != len(heads):
                 raise ContentError(f"{w}: body 문단 {len(paras)}개 ≠ heads {len(heads)}개 — body 를 빈 줄(\\n\\n)로 나눠 소제목마다 한 문단")
         else:
             if not SHORT_BODY_MIN <= n <= SHORT_BODY_MAX:
                 raise ContentError(f"{w}: body {n}자 — 06~10 은 2~3문장 {SHORT_BODY_MIN}~{SHORT_BODY_MAX}자(무엇이·얼마나·언제)")
             if not re.search(r"\d", plain(str(it.get("body") or ""))):
                 raise ContentError(f"{w}: body 에 숫자가 없어요 — 06~10 도 숫자 1개 이상(서로 다른 출처 2곳에서 확인한 것)")
-            if not 2 <= len(_sentences(it.get("body"))) <= 3:
+            if not 2 <= len(_sentences(it.get("body"))) <= (5 if free else 3):   # 12/24~ 짧은 문장을 섞어 쓴다
                 raise ContentError(f"{w}: body {len(_sentences(it.get('body')))}문장 — 06~10 은 2~3문장")
         ins = plain(str(it.get("insight") or "")).strip()
-        if not ins:
+        if not ins and not free:   # 12/24 호~ 선택(호 전체 3개까지 — voice.SAY_MAX)
             raise ContentError(f"{w}: insight('왜 중요해?' 한 줄 — 출처에 있는 사실·분석으로만)가 없어요. 형식 3 은 10개 모두 씁니다")
         if len(ins) > INSIGHT_MAX:
             raise ContentError(f"{w}: insight {len(ins)}자 — {INSIGHT_MAX}자 이하 한 줄로")
@@ -1080,6 +1175,7 @@ def prepare(data, date_str):
     data["format"] = fmt
     f3 = fmt == 2 and is_format3(data, date_str)
     data["format3"] = f3   # 형식 3(12/02~)도 format 은 2 — H PICK·items 꼴은 같고, 개수·필수 칸·카드가 다르다
+    free = f3 and date_str >= PLAIN_FROM   # 12/24 호~ 결론 문장·질문 소제목·영향 줄을 강제하지 않는다(voice.py)
     for key in ("title", "subtitle", "lead", "observation", "big_issue", "question", "sections" if fmt == 1 else "items"):
         _need(data, key, where)
 
@@ -1093,12 +1189,12 @@ def prepare(data, date_str):
         _need(big, key, f"{where} big_issue")
     if f3:
         ins = plain(str(big.get("insight") or "")).strip()
-        if not ins:
+        if not ins and not free:
             raise ContentError(f"{where} big_issue: insight('왜 중요해?' 한 줄 — H PICK 장·메일에 나가요)가 없어요(형식 3, 2026-12-02~)")
         if len(ins) > INSIGHT_MAX:
             raise ContentError(f"{where} big_issue: insight {len(ins)}자 — {INSIGHT_MAX}자 이하 한 줄로")
         bh = big.get("heads")
-        if not isinstance(bh, dict) or not all(str(bh.get(k) or "").strip() for k in ("what", "why")):
+        if not (free and not bh) and (not isinstance(bh, dict) or not all(str(bh.get(k) or "").strip() for k in ("what", "why"))):
             raise ContentError(f"{where} big_issue: heads({{\"what\": \"뭐가 막혀?\", \"why\": \"쿠팡은 왜 막아?\"}} — 그날 독자 질문 소제목)가 필요해요. "
                                "형식 3 은 '무슨 일이야?·왜 중요해?' 같은 고정 이름표를 쓰지 않아요(운영자 12/01)")
         if (data.get("cards") or {}).get("dive"):
@@ -1127,12 +1223,14 @@ def prepare(data, date_str):
             raise ContentError(f"{where}: trends 중 메인 5가지(서로 다른 자리)에 든 흐름 소식이 {len(picked)}개 — {TRENDS_PICKED}개 이상(오늘 사건만 다섯이면 하나를 흐름 소식으로)")
     if fmt == 2 and date_str >= PICK_PLUS_FROM and not data.get("rewind"):
         nxt = plain(str(big.get("next") or "")).strip()
-        if not nxt:
+        if not nxt and not free:
             raise ContentError(f"{where} big_issue: next('앞으로 어떻게 될까?' 1~2문장 — 다음 날짜·갈림길·조건)가 없어요(2026-11-27~, RUNBOOK '깊이')")
         if len(nxt) > NEXT_MAX:
             raise ContentError(f"{where} big_issue: next {len(nxt)}자 — {NEXT_MAX}자 이하 1~2문장")
         who = big.get("who")
-        if not isinstance(who, list) or not 2 <= len(who) <= 3 or any(
+        if free and not who:
+            who = []
+        elif not isinstance(who, list) or not 2 <= len(who) <= 3 or any(
                 not isinstance(w, dict) or not str(w.get("label") or "").strip() or not str(w.get("text") or "").strip() for w in who):
             raise ContentError(f"{where} big_issue: who('누가 영향받나' 2~3줄 — [{{\"label\": \"🛒 장 보던 사람\", \"text\": \"…\"}}])가 필요해요(2026-11-27~)")
         for i, w in enumerate(who):
@@ -1178,7 +1276,7 @@ def prepare(data, date_str):
                     raise ContentError(f"{w}: insight {len(ins)}자 — {INSIGHT_MAX}자 이하 한 줄로")
             items.append(it)
     if f3:
-        _format3_items(items, where)
+        _format3_items(items, where, free)
     elif len(items) != ITEMS[fmt]:
         what = "섹션 아이템은 모두 9개(빅이슈 01 + 02~10)" if fmt == 1 else "items 는 정확히 4개(H PICK 01 + 02~05)"
         raise ContentError(f"{where}: {what}여야 합니다. 지금 {len(items)}개")
@@ -1227,6 +1325,8 @@ def prepare(data, date_str):
             if re.search(r"오늘\s*(이\s*)?주말", plain(str(text or ""))):
                 raise ContentError(f"{where} {path}: '오늘 주말'이라고 썼는데 이 호는 {data['weekday']}요일이에요 — '이번 주말'처럼 고치기")
     data.setdefault("briefs", [])
+    if f3 and date_str >= SENSE_FROM:   # 원고(견본)에 적힌 8 을 그대로 쓰지 않고 글자 수로 — 12/02~12/23 은 길이가 달라도 늘 8분이었다
+        data["read_minutes"] = reading_minutes({**data, "all_items": [big] + items})
     data.setdefault("read_minutes", 8 if f3 else 7 if fmt == 1 or (date_str >= DEEP_FROM and not data.get("rewind")) else (5 if len(data["briefs"]) > 2 else 4))
     data.setdefault("emoji", "🧭")
     data.setdefault("keywords", [big["tag"]] + [it["tag"] for it in items[:4]])
@@ -1252,8 +1352,10 @@ def prepare(data, date_str):
     if fmt == 2:
         deep = cards.get("deep") or {}
         _need(deep, "headline", f"{where} cards.deep")
-        pts = _need(deep, "points", f"{where} cards.deep")
-        if not 2 <= len(pts) <= 3:
+        if free and deep.get("text"):   # 12/24 호~ 심층 장은 문단(text) — 요점은 선택
+            deep.setdefault("points", [])
+        pts = deep["points"] if free and deep.get("text") else _need(deep, "points", f"{where} cards.deep")
+        if not (free and deep.get("text")) and not 2 <= len(pts) <= 3:
             raise ContentError(f"{where} cards.deep: points 는 2~3개여야 합니다('왜 중요해?' 요점)")
         if deep.get("chart") is not None:
             _chart(deep["chart"], f"{where} cards.deep.chart")
@@ -1307,9 +1409,10 @@ def prepare(data, date_str):
             problems.append(f"cards.cover.pose: 표지 H 자세 '{prev[1]}' 가 지난 호({prev[0]})와 같다 — 피드에서 두 장이 한 장처럼 보인다. "
                             f"다른 자세를 pose 로 고른다({', '.join(p for p in _poses if p != prev[1])}) — 운영자 피드백 장부 #1")
     problems += card_repeat_problems(data, date_str)
+    problems += sense_problems(data) + voice.problems(data)
     for i, it in enumerate(data["card_issues"], 1):
         w = f"cards.issues[{i}]"
-        if f3 and not it.get("compare") and not str(it.get("number_label") or "").strip():
+        if f3 and not free and not it.get("compare") and not str(it.get("number_label") or "").strip():
             problems.append(f"{w}.number_label 이 없다 — 큰 숫자 '{it.get('number', '')}' 바로 밑 '무엇의 숫자인지' 한 줄(22자 이하) — 카드 v5 는 모든 소식 장에 나간다")
         elif (it.get("accent") and not it.get("compare") and not data.get("rewind") and not cards.get("dive")
                 and date_str >= PICK_LABEL_FROM and not str(it.get("number_label") or "").strip()):
@@ -1318,7 +1421,7 @@ def prepare(data, date_str):
         if "number" in it:
             _len_check(it["number"], CARD_LIMITS["number"], f"{w}.number", problems)
         _len_check(it["headline"], CARD_LIMITS["headline"], f"{w}.headline", problems)
-        _len_check(it["body"], CARD_LIMITS["body"], f"{w}.body", problems)
+        _len_check(it["body"], CARD_BODY_PLAIN if free else CARD_LIMITS["body"], f"{w}.body", problems)
         if it.get("takeaway"):
             _len_check(it["takeaway"], CARD_LIMITS["takeaway"], f"{w}.takeaway", problems)
         problems += card_rule_problems(it, data.get("date", ""), w)
@@ -1336,7 +1439,11 @@ def prepare(data, date_str):
     _len_check(data["observation"], CARD_LIMITS["observation"], "observation(관찰 카드)", problems)
     if fmt == 2:
         _len_check(cards["deep"]["headline"], CARD_LIMITS["deep_headline"], "cards.deep.headline", problems)
-        for i, pt in enumerate(cards["deep"]["points"], 1):
+        if free and cards["deep"].get("text"):
+            n = len(plain(" ".join(cards["deep"]["text"]) if isinstance(cards["deep"]["text"], list) else str(cards["deep"]["text"])))
+            if not DEEP_TEXT_RANGE[0] <= n <= DEEP_TEXT_RANGE[1]:
+                problems.append(f"cards.deep.text(심층 장 글, 문단 1~3개)가 {n}자 — {DEEP_TEXT_RANGE[0]}~{DEEP_TEXT_RANGE[1]}자")
+        for i, pt in enumerate(cards["deep"].get("points") or [], 1):
             _len_check(pt, CARD_LIMITS["deep_point"], f"cards.deep.points[{i}]", problems)
         if cards["deep"].get("ask"):
             _len_check(cards["deep"]["ask"], CARD_LIMITS["ask"], "cards.deep.ask", problems)

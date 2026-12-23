@@ -9,9 +9,15 @@ Claude 는 사용량이 바닥나는 순간을 미리 알 수 없다. 그래서 
   · 22:00 편집 회고가 다음 날 새벽까지 없으면(커밋 'Editor retrospective {날짜}') Codex 가 learnings.md 회고를 쓴다.
 OPENAI_API_KEY 시크릿이 없으면 아무것도 하지 않는다(키를 넣어야 켜진다 — API 사용료는 Codex 가 일한 날만 든다).
 
+2026-12-23~ Claude API 크레딧 대체 제작(.github/workflows/claude-api-produce.yml, 운영자 '네 가지 모두 진행')도 같은 표시로 판단한다:
+  · 07:18 까지 Claude 표시도 오늘 호도 없으면 바로, 표시는 있는데 08:05 까지 호가 없으면(만들다 멈춤 — 11/13) 그때 `run-claim/{날짜}-api` 를 남기고 제작.
+  · 09:30 뒤에는 시작하지 않는다. 시각·시작 날짜·한 번에 쓸 금액은 config.json 의 `api_fallback`. Codex(07:25)는 api 표시를 보면 물러난다.
+
   python3 automation/codex_fallback.py claim claude            # 제작 루틴: 시작 표시(실패해도 제작은 계속)
   python3 automation/codex_fallback.py claims                  # 오늘 누가 표시했나
   python3 automation/codex_fallback.py wait-produce            # 워크플로: 07:25 까지 기다려 Codex 제작이 필요한지(go=true/false)
+  python3 automation/codex_fallback.py wait-api                # 워크플로: API 크레딧 대체 제작이 필요한지 기다려 본다(go=, date=)
+  python3 automation/codex_fallback.py unpack --file issue.tar.gz   # 워크플로: 만든 작업이 넘긴 묶음에서 제작 산출물만 푼다
   python3 automation/codex_fallback.py wait-codex              # rewind.yml: Codex 가 제작 중이면 오늘 호가 오거나 08:45 까지 기다림
   python3 automation/codex_fallback.py need-retro              # 워크플로: 회고가 빠졌나(need=true/false, date=)
   python3 automation/codex_fallback.py restore --allow content/2026-10-26.json ...   # Codex 가 건드린 허용 밖 파일을 되돌림
@@ -21,8 +27,10 @@ import argparse
 import datetime as dt
 import fnmatch
 import os
+import re
 import subprocess
 import sys
+import tarfile
 import time
 from pathlib import Path
 
@@ -40,7 +48,8 @@ POLL = 60
 # 제작 산출물(RUNBOOK 5단계 git add 와 같은 경로) — 이 밖의 변경은 되돌린다
 PRODUCE_PATHS = ["{d}.html", "content/{d}.json", "instagram/{d}/*", "manifest.json", "index.html", "feed.xml", "sitemap.xml",
                  "assets/photos/*", "automation/headlines/*", "automation/market/*", "quiz/{d}.html",
-                 "content/weekly/{d}.json", "instagram/{d}-weekly/*"]   # 금요일 주간 특집(RUNBOOK 4-1, Codex 리뷰)
+                 "content/weekly/{d}.json", "instagram/{d}-weekly/*",
+                 "automation/trends/{d}.json", "automation/candidates/{d}.json"]   # 금요일 주간 특집(RUNBOOK 4-1, Codex 리뷰)
 
 
 def _git(*args, check=False):
@@ -97,6 +106,8 @@ def produce_decision(date, now, has_issue, who, key_set):
         return False, "Claude 제작 루틴이 시작했음(표시 있음)"
     if "codex" in who:
         return False, "Codex 가 이미 맡았음"
+    if "api" in who:
+        return False, "Claude API 크레딧 제작이 이미 맡았음"
     if (now.hour, now.minute) >= LATEST:
         return False, f"{LATEST[0]:02d}:{LATEST[1]:02d} 이후 — 예비 호({REWIND_DEADLINE})에 맡김"
     if (now.hour, now.minute) < START:
@@ -122,14 +133,116 @@ def wait_produce(date, key_set):
         time.sleep(min(POLL, left))
 
 
+# ── Claude API 크레딧 대체 제작(2026-12-23~) ──────────────────────────────────────────────
+API_DEFAULT = {"from": "2026-12-25", "start": "07:18", "takeover": "08:05", "latest": "09:30", "max_usd_per_run": 10}
+
+
+def api_settings(cfg=None):
+    return {**API_DEFAULT, **((cfg if cfg is not None else load_config()).get("api_fallback") or {})}
+
+
+def _hm(text):
+    h, m = str(text).split(":")
+    return int(h), int(m)
+
+
+def api_decision(date, now, has_issue, who, ready, st=None, force=False):
+    """(API 크레딧으로 대신 만들까, 이유). force = 사람이 늦게라도 내 달라고 부른 실행(시각·시작 날짜 제한 없음)."""
+    st = st or api_settings()
+    t = (now.hour, now.minute)
+    if not ready:
+        return False, "API 로그인(ANTHROPIC_API_KEY 또는 페더레이션 변수)이 없어 꺼져 있음"
+    if not st.get("enabled", True):
+        return False, "config.api_fallback.enabled 가 꺼져 있음"
+    if has_issue:
+        return False, "오늘 호가 이미 main 에 있음"
+    if force:
+        return True, "사람이 부른 실행(시각·표시 제한 없음)"
+    if "api" in who:
+        return False, "API 크레딧 제작이 이미 맡았음(하루 한 번 — 다시 하려면 force)"
+    if "codex" in who:
+        return False, "Codex 가 이미 맡았음"
+    if date < st["from"]:
+        return False, f"{st['from']} 부터 켜진다"
+    if not publish_day(date):
+        return False, "발행일이 아님"
+    if t >= _hm(st["latest"]):
+        return False, f"{st['latest']} 이후 — 오늘은 쉰다"
+    if t < _hm(st["start"]):
+        return False, f"아직 {st['start']} 전"
+    if "claude" in who:
+        if t < _hm(st["takeover"]):
+            return False, f"Claude 제작 루틴이 시작했음 — {st['takeover']} 까지 기다림"
+        return True, f"Claude 가 시작했지만 {st['takeover']} 까지 오늘 호가 없음(만들다 멈춤)"
+    return True, f"{st['start']} 까지 Claude 표시도 오늘 호도 없음"
+
+
+def wait_api(date, ready, force=False, sleep=time.sleep):
+    """기다렸다 판단 — 시작 시각까지, Claude 표시가 있으면 넘겨받을 시각까지. 오늘 호가 올라오면 바로 끝."""
+    st = api_settings()
+    start = now_kst().replace(hour=_hm(st["start"])[0], minute=_hm(st["start"])[1], second=0, microsecond=0)
+    if not force and start - now_kst() > dt.timedelta(minutes=330):
+        return False, "아직 너무 이른 시각 — 뒤 예약 실행에 맡김"
+    while True:
+        who = claims(date) if ready else set()
+        ok, why = api_decision(date, now_kst(), published(date) if ready else False, who, ready, st, force)
+        waiting = why.startswith("아직 ") or why.endswith("까지 기다림")
+        if ok or not waiting:
+            return ok, why
+        sleep(POLL)
+
+
+def fixture(date):
+    """모델 없이 이 길을 끝까지 시험할 때 쓰는 가짜 원고 — 견본(examples/format3_sample.json)에 날짜와 선반 사진만 넣는다(dry_run 에서만)."""
+    import json
+    import photo_shelf
+    raw = json.loads((ROOT / "automation" / "examples" / "format3_sample.json").read_text(encoding="utf-8"))
+    raw = {k: v for k, v in raw.items() if not k.startswith("_")}   # 12/24~ 새 문체 규칙에 맞는 견본(옛 format3.json 은 한마디 10개라 막힌다)
+    raw["date"] = date
+    shots = photo_shelf.pick("광고 플랫폼 커머스 AI 소비", date, 6)
+    slots = [raw["cards"]["cover"], *raw["cards"]["issues"]]
+    for slot, c in zip(slots, shots):
+        slot.update(photo=c["photo"], credit=c["credit"])
+        slot.pop("photo_auto", None)
+    path = ROOT / "content" / f"{date}.json"
+    path.write_text(json.dumps(raw, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return path
+
+
+def safe_members(tar, patterns):
+    """묶음에서 꺼내도 되는 것만 — 보통 파일이고 제작 산출물 경로에 드는 것. (이름 목록, 뺀 이름 목록)."""
+    good, bad = [], []
+    for m in tar.getmembers():
+        name = re.sub(r"^(\./)+", "", m.name)
+        if m.isdir():
+            continue
+        if m.isfile() and not name.startswith("/") and ".." not in name.split("/") and allowed(name, patterns):
+            good.append((m, name))
+        else:
+            bad.append(m.name)
+    return good, bad
+
+
+def unpack(path, date, root=ROOT):
+    """만든 작업(모델이 돈 서버)이 넘긴 묶음에서 제작 산출물만 이 저장소에 푼다. 링크·밖 경로·코드 파일은 버린다."""
+    pats = [p.format(d=date) for p in PRODUCE_PATHS]
+    with tarfile.open(path) as tar:
+        good, bad = safe_members(tar, pats)
+        for m, name in good:
+            f = root / name
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(tar.extractfile(m).read())
+    return [n for _, n in good], bad
+
+
 def wait_codex(date):
     """예비 호가 기다릴까 — Codex 표시가 있고 오늘 호가 아직 없으면 CODEX_WAIT_UNTIL 까지 지켜본다."""
-    while "codex" in claims(date) and not published(date):
+    while claims(date) & {"codex", "api"} and not published(date):
         now = now_kst()
         if (now.hour, now.minute) >= CODEX_WAIT_UNTIL:
             return f"{CODEX_WAIT_UNTIL[0]:02d}:{CODEX_WAIT_UNTIL[1]:02d} 까지 Codex 제작이 끝나지 않음 — 예비 호 판단으로"
         time.sleep(POLL)
-    return "Codex 제작 없음" if "codex" not in claims(date) else "Codex 가 오늘 호를 올림"
+    return "대체 제작 없음" if not claims(date) & {"codex", "api"} else "대체 제작이 오늘 호를 올림"
 
 
 def retro_target(now):
@@ -212,8 +325,10 @@ def _out(**kv):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["claim", "claims", "wait-produce", "wait-codex", "need-retro", "restore", "prune"])
-    ap.add_argument("who", nargs="?", choices=["claude", "codex"])
+    ap.add_argument("cmd", choices=["claim", "claims", "wait-produce", "wait-api", "wait-codex", "need-retro", "restore", "unpack", "fixture", "prune"])
+    ap.add_argument("who", nargs="?", choices=["claude", "codex", "api"])
+    ap.add_argument("--file", default="", help="unpack: 묶음 파일")
+    ap.add_argument("--force", action="store_true", help="wait-api·claim api: 시각 제한 없이(사람이 부른 실행)")
     ap.add_argument("--date", default="")
     ap.add_argument("--allow", nargs="*", default=[], help="restore: 남길 경로(글롭)")
     ap.add_argument("--produce", action="store_true", help="restore: 제작 산출물 경로를 남김")
@@ -224,16 +339,21 @@ def main():
     key_set = bool(os.environ.get("OPENAI_API_KEY_SET"))
     if args.cmd == "claim":
         if not args.who:
-            ap.error("claim 에는 claude 또는 codex 가 필요합니다")
+            ap.error("claim 에는 claude·codex·api 중 하나가 필요합니다")
         mine = claims(date)
         other = mine - {args.who}
         if args.who == "claude" and "claude" in mine and not args.again:
             # 2026-12-02 사고 — 06:46 에 손으로 띄운 제작 세션과 07:05 배차 세션이 함께 돌아 힉스필드 4.15 를 두 번 썼다
             print(f"■ 오늘({date}) 다른 Claude 제작 세션이 이미 시작했습니다(표시 {PREFIX}{date}-claude) — 이 세션은 제작하지 말고 그대로 보고하고 끝내세요")
             return 3
-        if "codex" in other and args.who == "claude":
-            print(f"■ Codex 가 오늘({date}) 제작을 맡았습니다 — 이 세션은 제작하지 말고 그대로 보고하고 끝내세요")
+        if other & {"codex", "api"} and args.who == "claude":
+            print(f"■ {'Codex' if 'codex' in other else 'Claude API 크레딧 작업(GitHub)'} 이(가) 오늘({date}) 제작을 맡았습니다 — 이 세션은 제작하지 말고 그대로 보고하고 끝내세요")
             return 3
+        if args.who == "api":   # 기다리는 동안 바뀐 것까지 한 번 더 본다
+            go, why = api_decision(date, now_kst(), published(date), mine, True, force=args.force)
+            if not go:
+                print(f"■ API 크레딧 제작을 하지 않습니다 — {why}")
+                return 3
         if args.who == "codex" and ("claude" in other or published(date)):
             # 07:25 판단 뒤 이 작업이 시작되기 전에 Claude 가 늦게 시작했거나 오늘 호가 올라왔다(Codex 리뷰) — 제작하지 않는다
             print(f"■ 오늘({date}) 이미 {'Claude 가 제작을 시작했다' if 'claude' in other else '오늘 호가 올라왔다'} — Codex 는 제작하지 않습니다")
@@ -253,6 +373,18 @@ def main():
         print(f"{date}: Codex 제작 {'시작' if ok else '안 함'} — {why}")
         _out(go="true" if ok else "false", date=date)
         return 0
+    if args.cmd == "wait-api":
+        ok, why = wait_api(date, bool(os.environ.get("API_READY")), args.force)
+        print(f"{date}: API 크레딧 제작 {'시작' if ok else '안 함'} — {why}")
+        _out(go="true" if ok else "false", date=date, why=why)
+        return 0
+    if args.cmd == "fixture":
+        print(f"시험 원고: {fixture(date).relative_to(ROOT)}")
+        return 0
+    if args.cmd == "unpack":
+        got, bad = unpack(args.file, date)
+        print(f"푼 파일 {len(got)}개" + (f" · 버린 것 {len(bad)}개: {', '.join(bad[:8])}" if bad else ""))
+        return 0 if f"content/{date}.json" in got else 1
     if args.cmd == "wait-codex":
         print(f"{date}: {wait_codex(date)}")
         return 0
