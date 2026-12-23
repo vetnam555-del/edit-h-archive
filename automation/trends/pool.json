@@ -1,7 +1,14 @@
 {
-"updated": "2026-12-24T02:25+09:00",
+"updated": "2026-12-24T04:37+09:00",
 "hours": 48,
 "feeds": [
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "한국나노기술원, 국산 '8인치 에피소재' GaN 전력반도체로 제작·검증",
+"url": "https://www.etnews.com/20261220000088",
+"at": "2026-12-24T04:00:00+09:00"
+},
 {
 "source": "블로터",
 "kind": "IT·플랫폼",
@@ -36,6 +43,13 @@
 "title": "K뷰티, 유럽 5개국에서 ‘아마존 1위’ 올랐다",
 "url": "https://www.seoul.co.kr/news/newsView.php?id=20261224030001",
 "at": "2026-12-24T00:48:04+09:00"
+},
+{
+"source": "한국경제",
+"kind": "유통·소비(종합지)",
+"title": "공정위, 쿠팡 '조사방해' 제재 착수",
+"url": "https://www.hankyung.com/article/2026122391791",
+"at": "2026-12-24T00:42:19+09:00"
 },
 {
 "source": "이코노믹리뷰",
@@ -92,6 +106,34 @@
 "title": "12월 24일 목요일 별자리 오늘의 운세 “On the Same Page”",
 "url": "https://www.econovill.com/news/articleView.html?idxno=761379",
 "at": "2026-12-24T00:01:00+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "[오늘의 운세] 2026년 12월 24일 오행별 행운의 컬러",
+"url": "https://www.hankyung.com/article/2026121475227",
+"at": "2026-12-24T00:00:06+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "[오늘의 운세] 2026년 12월 24일 별자리 운세",
+"url": "https://www.hankyung.com/article/2026121471487",
+"at": "2026-12-24T00:00:05+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "[오늘의 운세] 12월 24일 띠별 운세",
+"url": "https://www.hankyung.com/article/2026121471837",
+"at": "2026-12-24T00:00:04+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "[오늘의 운세] 오늘 뭐 먹지?…12월 24일 띠별 추천 점심메뉴",
+"url": "https://www.hankyung.com/article/2026121471257",
+"at": "2026-12-24T00:00:03+09:00"
 },
 {
 "source": "매드타임스",
@@ -908,7 +950,7 @@
 {
 "source": "한국경제",
 "kind": "유통·소비(종합지)",
-"title": "정부 계약·조달 갈등, 감사원 정식감사 대신…중재기관과 협업 처리",
+"title": "정부 계약·조달 갈등…감사원 정식감사 대신 중재기관과 협업 처리",
 "url": "https://www.hankyung.com/article/2026122388781",
 "at": "2026-12-23T17:55:50+09:00"
 },
@@ -8170,13 +8212,6 @@
 "title": "12월 22일 화요일 띠별 오늘의 운세 ‘역지사지(易地思之)’",
 "url": "https://www.econovill.com/news/articleView.html?idxno=761388",
 "at": "2026-12-22T05:01:00+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "앤트로픽, 나스닥100 편입 첫날 10% 급락…클로드 연구 제한 논란",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682040",
-"at": "2026-12-22T02:36:03+09:00"
 }
 ]
 }
