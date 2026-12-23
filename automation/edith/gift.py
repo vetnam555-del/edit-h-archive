@@ -37,6 +37,8 @@ def active_gift(day=None, cfg=None):
     if not count:
         return None
     return {"title": data["title"], "short": data.get("short") or data["title"], "slug": g["slug"], "count": count,
+            # 문구 속 '(N가지)' — 달력까지 든 판(2027-01-01~)은 가짓수가 선물 크기를 말해 주지 않아 붙이지 않는다
+            "count_text": "" if data.get("calendar") else f"({count}가지)",
             "pitch": data.get("pitch") or "날짜별로 챙길 것만 모았어요.",   # 환영 메일 한 줄(2026-11-22~ 계산기 판)
             "url": f"{cfg['site_url'].rstrip('/')}/gift/{g['slug']}.html"}
 

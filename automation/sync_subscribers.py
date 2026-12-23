@@ -180,12 +180,17 @@ def first_issue_message(sender, to_addr, cfg, issue):
     if m:
         _, mo, d = issue["date"].split("-")
         banner = ('<tr><td class="px" style="padding:16px 36px; background:#F5F5EE; font-size:14px; line-height:1.7; color:#333;">'
-                  f'구독 고마워요! 기다리지 않게 가장 최근 호({int(mo)}/{int(d)})를 바로 보내드려요. 새 호는 매일 {when}에 가요.</td></tr>')
+                  f'구독 고마워요! 기다리지 않게 가장 최근 호({int(mo)}/{int(d)})를 바로 보내드려요. 새 호는 {when}에 가요.</td></tr>')
         page = page[:m.end()] + banner + page[m.end():]
     msg = build_message(issue, page, to_addr, cfg, sender)
     del msg["Subject"]
     msg["Subject"] = f"{cfg['email']['subject_prefix']} 첫 메일 — {issue['title']}"
     return msg
+
+
+# 환영 메일의 소개 — 2026-12-23: '매일'·'트렌드 5가지(주말은 적게)'는 지금 형식(12/02~ 날마다 10가지, 12/20~ 만들지 못한 날은 쉼)과 달랐다
+WHAT_WE_SEND = ("꼭 알아야 할 소식 10가지를 골라 소식마다 출처를 두 곳씩 달아 보내드려요. 그중 하나는 H PICK으로 조금 더 깊게 풀어요. "
+                "주말에도 보내고, 제대로 준비하지 못한 날은 하루 쉬어 가요.")
 
 
 def welcome_message(sender, to_addr, cfg, now=None, first=None):
@@ -206,27 +211,27 @@ def welcome_message(sender, to_addr, cfg, now=None, first=None):
     lead = "반응이 좋았던 지난 호" if by_score else "최근 호"
     from edith.gift import active_gift
     gift = active_gift(now.date().isoformat(), cfg)   # 구독 선물(E5) — 기간 안이면 맨 앞에
-    gift_txt = (f"구독 선물로 '{gift['title']}'({gift['count']}가지)를 준비했어요. {gift['pitch']}\n{gift['url']}\n\n"
+    gift_josa = "을" if gift and not gift["count_text"] else "를"   # '…달력'을 / '(11가지)'를
+    gift_txt = (f"구독 선물로 '{gift['title']}'{gift['count_text']}{gift_josa} 준비했어요. {gift['pitch']}\n{gift['url']}\n\n"
                 if gift else "")
     gift_html = (f'<p style="font-size:15px; line-height:1.8; color:#333; margin:0 0 18px; background:#F5F5EE; border-left:4px solid #B91C1C; '
                  f'padding:12px 16px;">🎁 구독 선물 — <a href="{gift["url"]}" style="color:#B91C1C; font-weight:800; text-decoration:none;">'
-                 f'{html.escape(gift["title"])}</a>({gift["count"]}가지). {html.escape(gift["pitch"])}</p>' if gift else "")
+                 f'{html.escape(gift["title"])}</a>{gift["count_text"]}. {html.escape(gift["pitch"])}</p>' if gift else "")
 
-    first_html = (f"가장 최근 호(VOL.{html.escape(str(first['vol']))})를 이어서 <b>바로</b> 보내드려요. 새 호는 <b>{day} {when}</b>부터 매일 가요."
+    first_html = (f"가장 최근 호(VOL.{html.escape(str(first['vol']))})를 이어서 <b>바로</b> 보내드려요. 새 호는 <b>{when}</b>에 가요."
                   if first else f"<b>{day} {when}</b>에 첫 메일이 가요.")
 
     msg = EmailMessage()
-    msg["Subject"] = f"{cfg['email']['subject_prefix']} 구독해 주셔서 고마워요 — {day} {when}에 만나요"
+    msg["Subject"] = f"{cfg['email']['subject_prefix']} 구독해 주셔서 고마워요" + ("" if first else f" — {day} {when}에 만나요")
     msg["From"] = formataddr((cfg["email"]["from_name"], sender))
     msg["To"] = to_addr
     msg["List-Unsubscribe"] = f"<{unsub}>"
     rows = [f"· VOL.{i['vol']} {i['title']}\n  {site}/{i['filename']}" for i in picks]
     msg.set_content(
         "EDIT H를 구독해 주셔서 고마워요.\n\n" + gift_txt +
-        (f"가장 최근 호(VOL.{first['vol']})를 이어서 바로 보내드려요. 새 호는 {day} {when}부터 매일 가요.\n" if first else
+        (f"가장 최근 호(VOL.{first['vol']})를 이어서 바로 보내드려요. 새 호는 {when}에 가요.\n" if first else
          f"{day} {when}에 첫 메일이 가요.\n") +
-        "매일 아침, 알아두면 좋은 트렌드 5가지를 확인된 숫자로 정리하고 짧게 읽는 소식을 더해 보내드려요(평일 10가지, 주말·공휴일은 조금 적게).\n"
-        "그중 하나는 H PICK으로 조금 더 깊게 풀어요.\n\n"
+        f"{WHAT_WE_SEND}\n\n"
         f"기다리는 동안 {lead}를 먼저 읽어보세요.\n" + "\n".join(rows) + "\n\n"
         f"인스타그램에서는 같은 이야기를 카드로 넘겨볼 수 있어요: {insta}\n\n"
         "메일이 스팸함으로 가지 않게 이 주소를 주소록에 추가해 주세요. 다뤄줬으면 하는 주제가 있으면 이 메일에 그대로 답장하셔도 돼요.\n\n"
@@ -250,7 +255,7 @@ def welcome_message(sender, to_addr, cfg, now=None, first=None):
   <p style="font-size:19px; font-weight:800; margin:0 0 14px;">구독해 주셔서 고마워요.</p>
   {gift_html}
   <p style="font-size:15px; line-height:1.8; color:#333; margin:0 0 12px;">{first_html}
-  매일 아침, 알아두면 좋은 트렌드 5가지를 확인된 숫자로 정리하고 짧게 읽는 소식을 더해 보내드려요(평일 10가지, 주말·공휴일은 조금 적게). 그중 하나는 H PICK으로 조금 더 깊게 풀어요.</p>
+  {WHAT_WE_SEND}</p>
   <p style="font-size:15px; line-height:1.8; color:#333; margin:18px 0 6px;">기다리는 동안 {lead}를 먼저 읽어보세요.</p>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0">{li}</table>
   <p style="font-size:15px; line-height:1.8; color:#333; margin:22px 0 12px;">인스타그램에서는 같은 이야기를 카드로 넘겨볼 수 있어요 —

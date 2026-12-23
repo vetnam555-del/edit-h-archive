@@ -41,9 +41,9 @@ h1{{font-size:80px;line-height:1.16;font-weight:800;letter-spacing:-3px;margin:0
 <div class="mark">EDIT H<b>.</b></div>
 <div class="wrap">
   <h1>바쁜 아침,<br>꼭 알아야 할 것만</h1>
-  <div class="sub">현직 퍼포먼스 마케터가 매일 아침<br>소식 10가지를 골라 보내요</div>
+  <div class="sub">현직 퍼포먼스 마케터가<br>소식 10가지를 골라 보내요</div>
 </div>
-<div class="foot"><b>{when}</b>&nbsp;&nbsp;매일 아침 무료 뉴스레터</div>
+<div class="foot"><b>{when}</b>&nbsp;&nbsp;무료 아침 뉴스레터</div>
 <img class="face" src="{face}" alt="">
 </body></html>"""
 

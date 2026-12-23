@@ -27,6 +27,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import visit_counter  # noqa: E402
 from edith.common import AUTOMATION, CONTENT_DIR, INSTAGRAM_DIR, load_config, now_kst, weekday_ko  # noqa: E402
 
 METRICS = AUTOMATION / "metrics"
@@ -709,6 +710,8 @@ def summary_md(snap):
               + (" · 도달·저장 인사이트 권한 없음(좋아요·댓글만)" if ig.get("insights") is False else ""),
               f"- 메일 발송 대상 **{sub.get('sending', '–')}**명 (명단 {sub.get('listed', '–')} · 수신 제외 {sub.get('excluded', '–')})"
               f" · 최근 {DAYS}일 구독 신청 {mb.get('signups_14d', '–')} · 수신 거부 {mb.get('unsubs_14d', '–')}"]
+    if "visits" in snap and "visits" not in (snap.get("failed") or []):
+        lines.append(visit_counter.line(snap["visits"]))
     for name, why in (snap.get("failed_why") or {}).items():
         lines.append(f"- ⚠ {name} 수집 실패: {why}")
     lines += _goal_lines(snap)
@@ -719,7 +722,9 @@ def summary_md(snap):
                  # 2026-11-01~ 첫 화면(index.html)에서 바로 구독 — 들어온 길 + '-home'
                  "web-home": "웹 첫 화면", "ig-home": "인스타→첫 화면", "share-home": "추천 메일→첫 화면", "letter-home": "뉴스레터→첫 화면",
                  # 2026-11-02~ 댓글 키워드 → DM 으로 보낸 구독 링크(comment_dm.py)
-                 "ig-dm": "인스타 댓글→DM"}
+                 "ig-dm": "인스타 댓글→DM",
+                 # 2026-12-23~ 주소에 ref 가 없어도 이전 페이지로 가른다(assets/visit.js guess)
+                 "littly": "리틀리(인스타 프로필)", "littly-home": "리틀리→첫 화면", "search": "검색", "search-home": "검색→첫 화면"}
         lines.append("- 구독 경로(최근 %d일): " % DAYS + " · ".join(
             f"{names.get(k, k)} {v}" for k, v in sorted(refs.items(), key=lambda kv: -kv[1])))
     lines.append("")
@@ -830,7 +835,8 @@ def main():
     weekly_days = [(today - dt.timedelta(days=i)).isoformat() for i in range(WEEKLY_DAYS)]
     for name, fn in (("instagram", lambda: instagram(sorted(issues), weekly_days)),
                      ("mail", lambda: mailbox(sorted(issues), {d: f["title"] for d, f in issues.items()})),
-                     ("subscribers", subscribers)):
+                     ("subscribers", subscribers),
+                     ("visits", visit_counter.collect)):   # 구독 길 방문 수(12/23~) — 집계 코드가 없으면 None
         try:
             snap[name] = fn()
         except Exception as e:  # noqa: BLE001 — 한 곳이 막혀도 나머지는 모은다

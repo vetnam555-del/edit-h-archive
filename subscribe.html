@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EDIT H 구독하기 | 현직 마케터가 고르는 아침 소식 10가지</title>
-<meta name="description" content="현직 퍼포먼스 마케터가 경제, 소비 트렌드, 마케팅, 테크 소식 중 꼭 알아야 할 10가지를 골라 매일 아침 8시에 보내는 무료 뉴스레터 EDIT H 구독 신청.">
+<meta name="description" content="현직 퍼포먼스 마케터가 경제, 소비 트렌드, 마케팅, 테크 소식 중 꼭 알아야 할 10가지를 골라 아침 8시에 보내는 무료 뉴스레터 EDIT H 구독 신청.">
 <link rel="canonical" href="https://vetnam555-del.github.io/edit-h-archive/subscribe.html">
 <meta name="theme-color" content="#FFFFFF">
 <meta property="og:title" content="EDIT H | 바쁜 아침, 꼭 알아야 할 것만">
-<meta property="og:description" content="현직 퍼포먼스 마케터가 매일 아침 8시, 소식 10가지를 골라 보내는 무료 뉴스레터.">
+<meta property="og:description" content="현직 퍼포먼스 마케터가 아침 8시, 소식 10가지를 골라 보내는 무료 뉴스레터.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://vetnam555-del.github.io/edit-h-archive/og_image.png">
 <meta property="og:image:width" content="1200">
@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <!-- 2026-11-01 운영자: 메일·지난 호의 'EDIT H 구독하기' 버튼이 옛 구독 화면으로 간다 → 첫 화면(index.html)과 같은 디자인·문구 체계로 다시 짰다
      (automation/reviews/2026-11-01-copy.md). 구독 칸은 첫 화면과 같은 Formspree 주소·칸. 최근 호 미리보기는 manifest.json 의 마지막 호(예비 호 제외). -->
+<meta name="visit-counter" content="">
 <style>
   :root {
     --bg: #FFFFFF; --band: #F6F4EF; --ink: #111111; --sub: #57534C; --mute: #8A857C; --line: #E9E5DD;
@@ -86,6 +87,7 @@
   .assure { margin: 14px 0 0; font-size: 13px; color: var(--mute); }
   .gift { display: flex; gap: 10px; align-items: baseline; margin-top: 22px; max-width: 500px; font-size: 14px; line-height: 1.55; color: var(--sub); }
   .gift .tag { flex: none; font-size: 12px; font-weight: 700; color: var(--brand-ink); background: var(--peach); padding: 3px 8px; border-radius: 6px; }
+  .gift[hidden] { display: none; }
   .gift b { color: var(--ink); font-weight: 700; }
   .success { max-width: 500px; padding: 16px 18px; font-size: 15px; line-height: 1.65; color: #14532D; background: #ECFDF3; border: 1px solid #BBF7D0; border-radius: 14px; }
   .error { margin: 12px 0 0; padding: 12px 14px; font-size: 13.5px; color: #7F1D1D; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; }
@@ -217,7 +219,7 @@
 <section class="hero" id="subscribe" aria-labelledby="hero-title">
   <div class="wrap">
     <div class="hero-copy">
-      <p class="kicker"><span class="dot" aria-hidden="true"></span>매일 아침 8:00 · 무료 뉴스레터</p>
+      <p class="kicker"><span class="dot" aria-hidden="true"></span>아침 8:00 · 무료 뉴스레터</p>
       <h1 id="hero-title">바쁜 아침,<br><span class="hl">꼭 알아야 할</span> 것만</h1>
       <p class="lead">현직 퍼포먼스 마케터가 경제, 소비 트렌드, 마케팅, 테크 소식 중 오늘 알아야 할 10가지를 골라요. 소식마다 한 줄 결론을 달아 8분 안팎으로 읽게 정리하고, 숫자는 서로 다른 두 곳에서 확인해요.</p>
 
@@ -240,12 +242,13 @@
       <!-- 성공 문구는 폼 밖에: 접수되면 폼을 숨기는데, 폼 안에 두면 이 문구도 같이 숨는다 -->
       <div class="success" id="successMsg" role="status" hidden>
         <b>구독 신청이 접수됐어요.</b><br>
-        환영 메일과 가장 최근 호를 곧 보내드려요. 그다음부터 매일 아침 8시에 찾아갈게요. 메일이 안 보이면 스팸함(프로모션 탭)을 확인해 주세요.
+        환영 메일과 가장 최근 호를 곧 보내드려요. 새 호는 아침 8시에 찾아갈게요. 메일이 안 보이면 스팸함(프로모션 탭)을 확인해 주세요.
       </div>
-      <p class="assure">주말 포함 매일 보내요. 광고는 넣지 않고, 해지는 메일 맨 아래 링크로 언제든 할 수 있어요.</p>
+      <p class="assure">주말에도 보내고, 제대로 준비하지 못한 날은 하루 쉬어 가요. 광고는 넣지 않고, 해지는 메일 맨 아래 링크로 언제든 할 수 있어요.</p>
       <p class="byline">보내는 사람: EDIT H 에디터(현직 퍼포먼스 마케터)<span id="issueCount"></span></p>
       <!-- 구독 선물(E5, automation/gifts·build_gift.py) — config.gift 의 from~until(KST) 밖이면 아래 스크립트가 숨긴다. 날짜를 바꾸면 여기도(index.html 도) -->
-      <div class="gift" id="gift" data-from="2026-11-23" data-until="2026-12-31"><span class="tag">구독 선물</span><span>구독하면 환영 메일로 <b>연말정산 카드 계산기</b>를 바로 보내 드려요. 연봉과 카드 사용액만 넣으면 남은 12월에 체크카드와 신용카드 중 무엇을 써야 세금을 얼마 더 돌려받는지 1분 만에 나와요. 안 찾은 실손보험금처럼 12월 31일 전에 챙길 것도 함께 담았어요.</span></div>
+      <div class="gift" data-from="2026-11-23" data-until="2026-12-31"><span class="tag">구독 선물</span><span>구독하면 환영 메일로 <b>연말정산 카드 계산기</b>를 바로 보내 드려요. 연봉과 카드 사용액만 넣으면 남은 12월에 체크카드와 신용카드 중 무엇을 써야 세금을 얼마 더 돌려받는지 1분 만에 나와요. 안 찾은 실손보험금처럼 12월 31일 전에 챙길 것도 함께 담았어요.</span></div>
+      <div class="gift" data-from="2027-01-01" data-until="2027-03-31" hidden><span class="tag">구독 선물</span><span>구독하면 환영 메일로 <b>광고비 손익 계산기</b>를 바로 보내 드려요. 판매가와 원가를 넣으면 광고비를 얼마까지 써도 남는지 1분 만에 나와요. 2027년 연휴와 마케팅 날짜를 모은 달력도 함께 담았어요.</span></div>
     </div>
 
     <div class="preview">
@@ -287,28 +290,36 @@
       <summary>개인정보 처리방침</summary>
       <p>구독 신청에 입력한 이메일과 이름은 EDIT H 뉴스레터 발송 및 구독 관리 목적으로만 사용합니다.
         수신 거부 시 발송 목록에서 제거되며, 관련 문의는 makefair@naver.com으로 연락해주세요.</p>
+      <p id="visitNote" hidden>방문 횟수는 쿠키를 쓰지 않는 GoatCounter로 세요. 이름과 이메일은 보내지 않아요.</p>
     </details>
   </div>
 </footer>
 
+<script src="assets/visit.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   // 어디서 왔는지(구독 경로) — 숫자로만 집계한다(collect_metrics.py). share=추천 메일, letter=뉴스레터 속 버튼,
-  // web=웹 아카이브, ig=인스타 프로필 링크, direct=직접. 주소 파라미터가 없으면 utm_source → 이전 페이지로 짐작한다.
-  var q = new URLSearchParams(location.search);
+  // web=웹 아카이브, ig=인스타 프로필 링크, direct=직접. 주소 파라미터가 없으면 utm_source → 이전 페이지(인스타·리틀리·검색)로 짐작한다.
+  var q = new URLSearchParams(location.search), V = window.EdithVisit;
   var clean = function (s) { return (s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20); };
   var ref = clean(q.get('ref'));
   if (!ref) { var u = clean(q.get('utm_source')); ref = (u === 'instagram') ? 'ig' : (u === 'ig' ? 'ig' : ''); }
   if (!ref) {
-    var r = document.referrer || '';
-    ref = /instagram\.com/.test(r) ? 'ig' : (r.indexOf('edit-h-archive') >= 0 ? 'web' : 'direct');
+    ref = V ? V.guess(document.referrer || '', 'direct') : 'direct';
   }
   $('ref').value = ref;
 
+  // 방문 수(assets/visit.js) — 집계 코드가 비어 있으면 아무것도 보내지 않는다
+  var hit = V ? V.counter('sub', ref) : function () {};
+  hit('visit');
+  $('email').addEventListener('focus', function () { hit('start'); });
+
   // 구독 선물 — 기간 밖이면 숨긴다
-  var g = $('gift'), now = new Date();
-  if (g && (now < new Date(g.dataset.from + 'T00:00:00+09:00') || now > new Date(g.dataset.until + 'T23:59:59+09:00'))) g.remove();
+  var now = new Date();
+  document.querySelectorAll('.gift[data-from]').forEach(function (g) {
+    g.hidden = now < new Date(g.dataset.from + 'T00:00:00+09:00') || now > new Date(g.dataset.until + 'T23:59:59+09:00');
+  });
 
   // 최근 호 미리보기 — manifest.json 의 마지막 호(예비 호 제외)를 휴대폰 화면에 그대로
   fetch('manifest.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (m) {
@@ -325,7 +336,7 @@
     $('subscribed_at').value = new Date().toISOString();
     btn.disabled = true; btn.textContent = '신청하는 중…'; err.hidden = true;
     fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
-      .then(function (r) { if (!r.ok) throw new Error('submit failed'); form.hidden = true; ok.hidden = false; })
+      .then(function (r) { if (!r.ok) throw new Error('submit failed'); form.hidden = true; ok.hidden = false; hit('done'); })
       .catch(function () { err.hidden = false; btn.disabled = false; btn.textContent = '무료로 구독하기'; });
   });
   document.querySelectorAll('[data-privacy]').forEach(function (a) {
