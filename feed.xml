@@ -4,9 +4,16 @@
   <title>EDIT H — 바쁜 아침을 편집합니다</title>
   <link>https://vetnam555-del.github.io/edit-h-archive/</link>
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
-  <description>매일 아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
+  <description>아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Wed, 23 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.180 한두 시간짜리 광고 세팅, 10분도 안 걸린대요</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-24.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-24.html</guid>
+    <pubDate>Thu, 24 Dec 2026 08:00:00 +0900</pubDate>
+    <description>마케터용 챗GPT, 심부름값 15만원 붙은 케이크, 배민에서 시키는 옷, 손님이 살린 버블티 가게</description>
+  </item>
   <item>
     <title>VOL.179 외국인 4000만 건 계산한 편의점, 얼마나 남았을까?</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-23.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-22.html</guid>
     <pubDate>Sun, 22 Nov 2026 08:00:00 +0900</pubDate>
     <description>금값 37% 하락·GTA 6 첫날 5조원·중국 하늘길 1731만명·손정의 SK하이닉스 보도·tvN 채널 송출 갈등 — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.150 개인은 1.6조 샀는데, 코스피는 5% 빠졌다</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-11-21.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-21.html</guid>
-    <pubDate>Sat, 21 Nov 2026 08:00:00 +0900</pubDate>
-    <description>코스피 5% 급락·롯데리아×무신사 버거·컬리 개인정보 유출·독감 입원 1.5배·전자정부 세계 1위 — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>

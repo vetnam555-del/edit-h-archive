@@ -1,0 +1,405 @@
+{
+ "date": "2026-12-24",
+ "made_at": "2026-12-24T00:55+09:00",
+ "top": [
+  {
+   "score": 11.5,
+   "tier": "광고·커머스·소비",
+   "title": "틱톡샵서 K-브랜드 매출 100억 원 만든 올세일, 미국·멕시코 이어 유럽 시장 공략",
+   "outlets": 4,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "벤처스퀘어",
+    "아시아경제",
+    "조선비즈",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.fnnews.com/news/202612230922091341",
+    "https://biz.chosun.com/distribution/channel/2026/12/23/ZXWCVTJXPZCFVMH2JFXQMTBRTI/",
+    "https://view.asiae.co.kr/article/2026122308132644082"
+   ],
+   "titles": [
+    "조선미녀, 이탈리아 첫 단독 팝업 운영...유럽 공략",
+    "조선미녀, 이탈리아 첫 단독 팝업 마무리… 현지 고객 접점 확대",
+    "조선미녀, 이탈리아 첫 단독 팝업 흥행…유럽 시장 공략 속도",
+    "틱톡샵서 K-브랜드 매출 100억 원 만든 올세일, 미국·멕시코 이어 유럽 시장 공략"
+   ]
+  },
+  {
+   "score": 10.5,
+   "tier": "플랫폼",
+   "title": "스토리는 '픽코마', 뮤직·미디어는 '카카오엔터'...카카오 그룹, 콘텐츠 체질 개선 '속도'",
+   "outlets": 5,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "블로터",
+    "아시아경제",
+    "연합뉴스",
+    "테크M",
+    "한국경제 라이프"
+   ],
+   "urls": [
+    "https://www.hankyung.com/article/2026122386641",
+    "https://www.techm.kr/news/articleView.html?idxno=158648",
+    "https://www.yna.co.kr/view/AKR20261223075400005"
+   ],
+   "titles": [
+    "카카오엔터, 스토리 사업 떼낸다",
+    "스토리는 '픽코마', 뮤직·미디어는 '카카오엔터'...카카오 그룹, 콘텐츠 체질 개선 '속도'",
+    "카카오엔터, 스토리 분할해 픽코마에 넘긴다…뮤직·미디어 집중",
+    "'IP-영상 시너지' 6년 만에 원점…카카오, 스토리 픽코마로 묶고 엔터는 뮤직 올인"
+   ]
+  },
+  {
+   "score": 10.0,
+   "tier": "플랫폼",
+   "title": "1만원대 헬로키티 케이크 인기…세븐일레븐, 2만5000개 완판",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261223_0003920361"
+   ],
+   "titles": [
+    "1만원대 헬로키티 케이크 인기…세븐일레븐, 2만5000개 완판"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "플랫폼",
+   "title": "챗GPT가 상품 추천하고 장바구니까지 담는다…아임웹, 오픈AI ‘닷츠’와 자사몰 연결",
+   "outlets": 4,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "디지털투데이",
+    "벤처스퀘어",
+    "지디넷코리아",
+    "한스경제"
+   ],
+   "urls": [
+    "http://www.hansbiz.co.kr/news/articleView.html?idxno=897650",
+    "https://zdnet.co.kr/view/?no=20261223112353",
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724910"
+   ],
+   "titles": [
+    "아임웹, 오픈AI 닷츠 협력사 참여… 에이전틱 커머스 확대",
+    "아임웹, 오픈AI ‘닷츠’ 협력사 참여…\"에이전틱 커머스 지원 확대\"",
+    "오픈AI ‘닷츠’ 협력사로 참여…에이전틱 커머스 지원 확대",
+    "챗GPT가 상품 추천하고 장바구니까지 담는다…아임웹, 오픈AI ‘닷츠’와 자사몰 연결"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "다시 돌아온 해리포터…CJ올리브영·쿠팡, 글로벌 IP로 소비자 잡는다",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "아시아경제",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261223_0003920547",
+    "https://www.fnnews.com/news/202612231010039857",
+    "https://view.asiae.co.kr/article/2026122309243448931"
+   ],
+   "titles": [
+    "다시 돌아온 해리포터…CJ올리브영·쿠팡, 글로벌 IP로 소비자 잡는다",
+    "CJ올리브영, 해리포터와 협업…50여개 브랜드 참여",
+    "해리포터 만난 올리브영…K뷰티 협업 상품 230종 선보인다"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "아이돌부터 햄버거까지…무신사, '패션 밖 협업' 거래액 184억",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "더피알",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.fnnews.com/news/202612230959350523",
+    "https://www.the-pr.co.kr/news/articleView.html?idxno=63872",
+    "https://www.newsis.com/view/NISX20261223_0003920477"
+   ],
+   "titles": [
+    "무신사, 올해 IP 협업 상품 거래액 184억 달성",
+    "무신사, 패션 밖으로 넓힌 IP 협업…올해 거래액 184억원",
+    "아이돌부터 햄버거까지…무신사, '패션 밖 협업' 거래액 184억"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "플랫폼",
+   "title": "카카오엔터, 사업구조 재편…웹툰·웹소설 픽코마로 매각",
+   "outlets": 3,
+   "big": 32,
+   "save": false,
+   "sources": [
+    "서울신문",
+    "아이뉴스24",
+    "전자신문"
+   ],
+   "urls": [
+    "https://www.inews24.com/view/9991275",
+    "https://www.seoul.co.kr/news/newsView.php?id=20261223500031",
+    "https://n.news.naver.com/mnews/article/030/0003500064"
+   ],
+   "titles": [
+    "카카오, 콘텐츠 사업 재편⋯웹툰·웹소설 사업 日 픽코마로 통합",
+    "카카오엔터, 웹툰·웹소설 사업 떼어 픽코마로…음악·영상에 집중",
+    "카카오엔터, 사업구조 재편…웹툰·웹소설 픽코마로 매각"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "한우·홈파티 먹거리 최대 50%↓…이마트, 창립 33주년 2차 할인",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "아시아경제",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.fnnews.com/news/202612230902110727",
+    "https://view.asiae.co.kr/article/2026122222451594085"
+   ],
+   "titles": [
+    "이마트, 창립 33주년 기념행사 2탄…연말 먹거리 총출동",
+    "한우·홈파티 먹거리 최대 50%↓…이마트, 창립 33주년 2차 할인"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "플랫폼",
+   "title": "롯데웰푸드, 호빵까지 번진 '칸쵸 열풍'…주문 10배에 생산 확대",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "블로터"
+   ],
+   "urls": [
+    "https://www.bloter.net/news/articleView.html?idxno=682171"
+   ],
+   "titles": [
+    "롯데웰푸드, 호빵까지 번진 '칸쵸 열풍'…주문 10배에 생산 확대"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "오픈AI, ‘챗GPT 포 마케팅’ 출시… 캠페인 기획부터 성과 분석까지 한곳에서",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30169"
+   ],
+   "titles": [
+    "오픈AI, ‘챗GPT 포 마케팅’ 출시… 캠페인 기획부터 성과 분석까지 한곳에서"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "옴니사, 연말 AI 활용 설문… 57% 유통업체 이용 중단 의향",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "한스경제"
+   ],
+   "urls": [
+    "http://www.hansbiz.co.kr/news/articleView.html?idxno=897897"
+   ],
+   "titles": [
+    "옴니사, 연말 AI 활용 설문… 57% 유통업체 이용 중단 의향"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "광고·커머스·소비",
+   "title": "AI 시대, 광고회사의 인재상이 달라진다…HSAD AI디렉터스가 제시하는 새로운 크리에이티브",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매일경제"
+   ],
+   "urls": [
+    "https://www.mk.co.kr/news/business/12239403"
+   ],
+   "titles": [
+    "AI 시대, 광고회사의 인재상이 달라진다…HSAD AI디렉터스가 제시하는 새로운 크리에이티브"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "플랫폼",
+   "title": "[단독]공정위, 쿠팡 '조사방해' 제재 착수…자료 열람 막고 제출 지연 혐의",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "뉴시스"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261223_0003921978"
+   ],
+   "titles": [
+    "[단독]공정위, 쿠팡 '조사방해' 제재 착수…자료 열람 막고 제출 지연 혐의"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "플랫폼",
+   "title": "일본 스타벅스 \"회원 웹서비스 부정접속 발생\"…개인정보 유출 우려",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261223132201"
+   ],
+   "titles": [
+    "일본 스타벅스 \"회원 웹서비스 부정접속 발생\"…개인정보 유출 우려"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "광고·커머스·소비",
+   "title": "전자가전 경쟁축 이동…소비자 89% 구매 전 ‘소재’ 따진다",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=762075"
+   ],
+   "titles": [
+    "전자가전 경쟁축 이동…소비자 89% 구매 전 ‘소재’ 따진다"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "광고·커머스·소비",
+   "title": "통신3사, 연말 마케팅 경쟁 '치열'...멤버십 확대·장기고객 초청·키즈폰 출시",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "테크M"
+   ],
+   "urls": [
+    "https://www.techm.kr/news/articleView.html?idxno=158640"
+   ],
+   "titles": [
+    "통신3사, 연말 마케팅 경쟁 '치열'...멤버십 확대·장기고객 초청·키즈폰 출시"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "AI",
+   "title": "'모두의 AI' 이용자 감소에 배경훈 \"예상한 수준...공공서비스에 차별점 둘 것\"",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "아이뉴스24",
+    "지디넷코리아",
+    "테크M"
+   ],
+   "urls": [
+    "https://www.techm.kr/news/articleView.html?idxno=158642",
+    "https://zdnet.co.kr/view/?no=20261223114028",
+    "https://zdnet.co.kr/view/?no=20261223104207"
+   ],
+   "titles": [
+    "'모두의 AI' 이용자 감소에 배경훈 \"예상한 수준...공공서비스에 차별점 둘 것\"",
+    "배경훈 부총리 \"모두의 AI 이용자 주말보다 20% 늘었다\"",
+    "배경훈 부총리 \"세계에서 AI 가장 잘 활용하는 나라로\"",
+    "배경훈 부총리 \"AI로 업무 생산성 10배 향상⋯장관들도 AX 교육\""
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "손끝으로 동화를 읽는 아이들…kt 밀리의서재, 임직원이 만든 점자동화책 기증",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "벤처스퀘어",
+    "아이뉴스24",
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=762044",
+    "https://www.inews24.com/view/9991299",
+    "https://www.venturesquare.net/1139540/"
+   ],
+   "titles": [
+    "밀리의서재 임직원 손끝으로 점자동화책 만들었다",
+    "kt 밀리의서재, 시각장애아동에 '손끝으로 읽는 동화' 전달",
+    "손끝으로 동화를 읽는 아이들…kt 밀리의서재, 임직원이 만든 점자동화책 기증"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "\"올영서 갈아타라\"…무신사의 도발",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.hankyung.com/article/2026122386921"
+   ],
+   "titles": [
+    "\"올영서 갈아타라\"…무신사의 도발"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "AI 쇼핑 협업 늘리고, 바이오 대규모 수주… 롯데 신사업 탄력",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.fnnews.com/news/202612231820047746"
+   ],
+   "titles": [
+    "AI 쇼핑 협업 늘리고, 바이오 대규모 수주… 롯데 신사업 탄력"
+   ]
+  }
+ ]
+}
