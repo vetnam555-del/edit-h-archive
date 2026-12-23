@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>오늘 올릴 스토리 · EDIT H</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#fff;color:#161513;padding:28px 18px 60px;max-width:640px;margin:0 auto;letter-spacing:-.02em;word-break:keep-all}
+h1{font-size:26px;line-height:1.3}p{font-size:16px;line-height:1.6;color:#55524c;margin-top:8px}
+section{margin-top:34px;padding-top:26px;border-top:1px solid #e8e5df}h2{font-size:20px}.row{display:flex;gap:10px;overflow-x:auto;padding:14px 0 4px;-webkit-overflow-scrolling:touch}
+.row img{height:300px;border-radius:12px;border:1px solid #e8e5df;flex:none;background:#f5f3ef}
+button{display:block;width:100%;margin-top:12px;padding:16px;font:700 17px/1.2 inherit;font-family:inherit;border:0;border-radius:14px;background:#161513;color:#fff}button.g{background:#f1efea;color:#161513}button:disabled{opacity:.5}
+ol{padding-left:22px;margin-top:10px;font-size:16px;line-height:1.75;color:#3a3732}#msg{margin-top:22px;font-size:16px;color:#55524c}
+</style></head><body>
+<h1>오늘 올릴 스토리</h1>
+<p>사진을 저장해서 인스타 앱에서 올리면 돼요. 노래와 링크 스티커도 앱에서 붙일 수 있어요.</p>
+<ol><li>'사진 저장하기'를 누르고 '이미지 저장'을 골라요</li><li>인스타 스토리에서 저장한 사진을 순서대로 골라요</li><li>스티커에서 '음악'과 '링크'를 붙여요</li></ol>
+<button class="g" id="cp">구독 링크 복사하기</button>
+<div id="msg">불러오는 중이에요…</div><div id="list"></div>
+<script>
+const API='https://api.github.com/repos/vetnam555-del/edit-h-archive/contents/instagram',SUB='https://vetnam555-del.github.io/edit-h-archive/subscribe.html?ref=ig-story';
+const NAMES=['s1_hook','s1_pick','s1_cover','s2_pick','s2_news1','s2','s3_news1','s3_news2','s3','s4_news2','s4_rest','s4'];
+const day=n=>new Date(Date.now()+9*36e5-n*864e5).toISOString().slice(0,10),$=i=>document.getElementById(i);
+const ok=u=>new Promise(r=>{const i=new Image;i.onload=()=>r(true);i.onerror=()=>r(false);i.src=u});
+const label=k=>{const d=k.slice(0,10),t=k.slice(11);return `${+d.slice(5,7)}월 ${+d.slice(8,10)}일 ${({'':'아침 카드',evening:'저녁 카드',intro:'소개',recap:'위클리'})[t]??t}`};
+async function files(k,known){ // 목록을 못 받으면(하루 요청 한도 등) 정해진 파일 이름으로 하나씩 확인
+  if(known){try{const r=await fetch(`${API}/${k}/story`);if(r.status===404)return[];if(r.ok)return(await r.json()).filter(f=>/\.jpe?g$/i.test(f.name)).map(f=>`instagram/${k}/story/${f.name}`).sort()}catch(e){}}
+  const us=NAMES.map(n=>`instagram/${k}/story/${n}.jpg`),h=await Promise.all(us.map(ok));return us.filter((_,i)=>h[i])}
+const load=(us,k)=>Promise.all(us.map(async(u,i)=>new File([await(await fetch(u)).blob()],`EDITH_${k}_${i+1}.jpg`,{type:'image/jpeg'})));
+async function save(b,us,k,ready){b.disabled=true;const t=b.textContent;b.textContent='준비하는 중…';
+  try{const fs=await ready.catch(()=>load(us,k)); // 미리 받아 둔다 — 아이폰은 누른 뒤 오래 걸리면 공유 창을 막는다
+    if(navigator.canShare&&navigator.canShare({files:fs}))await navigator.share({files:fs});
+    else fs.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()})}
+  catch(e){if(e.name!=='AbortError')alert('저장하지 못했어요. 사진을 길게 눌러 저장해 주세요.')}
+  b.textContent=t;b.disabled=false}
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(SUB);$('cp').textContent='복사했어요 ✓'}catch(e){prompt('이 주소를 복사하세요',SUB)}};
+(async()=>{const days=[day(0),day(1)];let keys=null;
+  try{const r=await fetch(API);if(r.ok)keys=(await r.json()).filter(f=>f.type==='dir'&&days.includes(f.name.slice(0,10))&&!/-news\d/.test(f.name)).map(f=>f.name)}catch(e){}
+  const known=!!keys;keys=(keys||days.flatMap(d=>[d,d+'-evening',d+'-recap'])).sort().reverse();let n=0;
+  for(const k of keys){const us=await files(k,known);if(!us.length)continue;n++;
+    const s=document.createElement('section'),h=document.createElement('h2'),w=document.createElement('div'),b=document.createElement('button');
+    h.textContent=`${label(k)} · ${us.length}장`;w.className='row';us.forEach(u=>{const i=new Image;i.src=u;i.alt='';w.append(i)});b.textContent='사진 저장하기';const ready=load(us,k);ready.catch(()=>{});b.onclick=()=>save(b,us,k,ready);s.append(h,w,b);$('list').append(s)}
+  $('msg').textContent=n?'':'아직 올라온 스토리 사진이 없어요. 아침 8시가 지나면 다시 열어 주세요.'})();
+</script></body></html>

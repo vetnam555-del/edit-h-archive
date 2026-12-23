@@ -722,7 +722,7 @@ def summary_md(snap):
                  # 2026-11-01~ 첫 화면(index.html)에서 바로 구독 — 들어온 길 + '-home'
                  "web-home": "웹 첫 화면", "ig-home": "인스타→첫 화면", "share-home": "추천 메일→첫 화면", "letter-home": "뉴스레터→첫 화면",
                  # 2026-11-02~ 댓글 키워드 → DM 으로 보낸 구독 링크(comment_dm.py)
-                 "ig-dm": "인스타 댓글→DM",
+                 "ig-dm": "인스타 댓글→DM", "ig-story": "인스타 스토리",
                  # 2026-12-23~ 주소에 ref 가 없어도 이전 페이지로 가른다(assets/visit.js guess)
                  "littly": "리틀리(인스타 프로필)", "littly-home": "리틀리→첫 화면", "search": "검색", "search-home": "검색→첫 화면"}
         lines.append("- 구독 경로(최근 %d일): " % DAYS + " · ".join(
