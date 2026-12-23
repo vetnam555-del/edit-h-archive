@@ -1840,7 +1840,7 @@ def t_unsource():
     raw = {k: v for k, v in raw.items() if not k.startswith("_")}
     late, early = dict(raw, date="2026-12-24", format3=True), dict(raw, date="2026-12-23", format3=True)
     shown = json.dumps(nl._unsourced(late)["items"] + [nl._unsourced(late)["big_issue"]], ensure_ascii=False)
-    expect("(뉴스1·조선비즈)" not in shown and "(46.6%)" in shown and nl._unsourced(late)["big_issue"]["sources"][-1]["date"] == "12.22",
+    expect("(뉴스1·조선비즈)" not in shown and "21일(현지시간)" in shown and nl._unsourced(late)["big_issue"]["sources"][-1]["date"] == "12.22",
            "12/24 호 메일에 매체 괄호가 남거나, 풀이 괄호까지 떼거나, 출처 날짜가 가장 최근 기사가 아니다")
     expect(nl._unsourced(early) is early, "12/23 까지 호의 메일이 바뀐다(다시 빌드해도 게시된 그대로여야 한다)")
     expect(all(len(content_mod._UNIT_NUMBER.findall(it["body"])) <= content_mod.ITEM_NUMBERS_MAX for it in raw["items"]), "견본 소식에 숫자가 너무 많다")
@@ -1851,6 +1851,38 @@ def t_unsource():
     for doc in ("automation/RUNBOOK.md", "automation/api_prompts/produce.md", "automation/codex_prompts/produce.md"):
         expect("format3_sample.json" in (ROOT / doc).read_text(encoding="utf-8"), f"{doc} 가 새 글 견본을 가리키지 않는다")
     return "매체 괄호만 떼고 풀이는 둠 · 견본 · 한 소식 숫자 8개까지"
+
+
+def t_plain_voice():
+    """'사람이 쓴 글·사진과 글' 양식(12/24 호~, 운영자 12/23 'ai스러운 문체, 디자인이 보이는데 개선해줘')."""
+    from edith import cards, common, plain_cards, plain_mail, voice
+    from edith import content as content_mod
+    from edith import newsletter as nl
+    raw = json.loads((AUTOMATION / "examples" / "format3_sample.json").read_text(encoding="utf-8"))
+    raw = {k: v for k, v in raw.items() if not k.startswith("_")}
+    good = dict(raw, date="2026-12-24", format3=True)
+    expect(voice.problems(good) == [] and voice.notes(good) == [], f"새 글 견본이 문체 점검에 걸린다: {voice.problems(good)} {voice.notes(good)}")
+    bad = json.loads(json.dumps(good, ensure_ascii=False))
+    for i, it in enumerate(bad["items"]):
+        it["insight"] = f"가게 {i}번은 물건이 아니라 경험을 팔아요 — 시장이 바뀌는 신호예요"
+    found = " ".join(voice.problems(bad))
+    expect(all(w in found for w in ("한마디(insight)가", "긴 줄표", "'A가 아니라 B'", "틀에 박힌 말")), f"AI 투를 막지 못한다: {found[:200]}")
+    expect(voice.problems(dict(bad, date="2026-12-23")) == [] and voice.problems(dict(bad, rewind=True)) == [], "12/23 까지 호·예비 호에 새 문체 규칙이 걸린다")
+    free = content_mod.prepare(json.loads(json.dumps(dict(raw, date="2026-12-24", vol=180), ensure_ascii=False)), "2026-12-24")
+    expect(free["format3"] and not free["items"][0].get("heads"), "소제목·영향 줄 없는 원고가 막힌다(12/24~ 선택)")
+    html_cards = "".join(plain_cards.build(free)[0])
+    names = plain_cards.build(free)[1]
+    expect(names == cards.CARD_NAMES_5 and len(names) == 9, "카드 장 수·파일 이름이 바뀌었다(게시·성과 수집이 이 이름을 쓴다)")
+    for old in ("TODAY'S", "오늘의 저장각", 'class="bar"', "number_label", "넘겨서 10가지"):
+        expect(old not in html_cards, f"새 카드에 옛 장식이 남았다: {old}")
+    expect(html_cards.count(cards.ACC) == 9, f"주황은 장마다 'EDIT H.' 점 하나여야 한다(지금 {html_cards.count(cards.ACC)}곳)")
+    mail = "".join(plain_mail.body(dict(free, date_obj=common.parse_date("2026-12-24"), read_minutes=6), "https://example.com"))
+    expect("에디터 H</b>" in mail and "—" not in re.sub(r"<!--.*?-->", "", mail), "새 메일에 에디터 한마디가 없거나 긴 줄표가 남았다")
+    for old in ("TODAY'S EDIT", "( 01 )", "숫자로 보면", "누가 영향받나"):
+        expect(old not in mail, f"새 메일에 옛 틀이 남았다: {old}")
+    expect(not common.plain_on(dict(good, date="2026-12-23")), "나간 호(12/23)가 새 양식으로 바뀐다")
+    expect(voice.smart({"t": '"환승 완료"래요', "url": "a'b'c"}) == {"t": "“환승 완료”래요", "url": "a'b'c"}, "둥근 따옴표 바꾸기가 어긋난다")
+    return "교훈 3개까지·줄표 0·'아니라' 2번까지 · 카드 9장 이름 그대로 · 메일 옛 틀 없음 · 12/23 까지 그대로"
 
 
 def t_roas_calc():
@@ -5793,6 +5825,7 @@ def main():
     check("구독 선물 광고비 손익 계산기(2027-01-01~)", t_roas_calc)
     check("구독 길 방문 수(12/23~)", t_visit_counter)
     check("메일 매체 괄호 떼기·새 글 견본(12/24~)", t_unsource)
+    check("사람이 쓴 글·'사진과 글' 양식(12/24~)", t_plain_voice)
     check("사진 표지 H 혼잣말(11/23~)", t_cover_h)
     check("H PICK 흰 바탕(11/24~)", t_pick_light)
     check("카드 v4 — 2번째 5가지·3D 아이콘 장면(11/25~)", t_cards_v4)

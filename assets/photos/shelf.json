@@ -765,5 +765,94 @@
    "외식"
   ],
   "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-green-bag-subway.jpg": {
+  "scene": "지하철 빈자리에 혼자 앉은 초록 가방",
+  "tags": [
+   "환승",
+   "갈아타기",
+   "쇼핑",
+   "화장품",
+   "뷰티",
+   "멤버십",
+   "지하철",
+   "고객",
+   "경쟁",
+   "이동"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-conductor-lipstick.jpg": {
+  "scene": "승강장에서 기관사 장갑이 내미는 립스틱",
+  "tags": [
+   "화장품",
+   "뷰티",
+   "립스틱",
+   "환승",
+   "행사",
+   "체험",
+   "브랜드",
+   "마케팅"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-restaurant-phone.jpg": {
+  "scene": "식당 계산대의 오래된 전화기",
+  "tags": [
+   "전화",
+   "예약",
+   "식당",
+   "자영업",
+   "소상공인",
+   "AI 비서",
+   "통화",
+   "통신",
+   "외식"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-wallet-cards.jpg": {
+  "scene": "카드가 넘치는 지갑과 귤",
+  "tags": [
+   "멤버십",
+   "적립금",
+   "포인트",
+   "카드",
+   "지갑",
+   "할인",
+   "소비",
+   "결제",
+   "가계"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-bubble-tea-campus.jpg": {
+  "scene": "캠퍼스 담장 위 버블티 두 잔",
+  "tags": [
+   "버블티",
+   "음료",
+   "카페",
+   "디저트",
+   "대학",
+   "1020",
+   "외식",
+   "프랜차이즈"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
+ },
+ "assets/photos/shelf-checked-paper.jpg": {
+  "scene": "빨간 펜으로 표시한 종이 더미와 귤",
+  "tags": [
+   "보고서",
+   "점검",
+   "체크리스트",
+   "기획",
+   "전망",
+   "조사",
+   "직장인",
+   "마케팅",
+   "업무"
+  ],
+  "credit": "이미지 = AI 생성(Higgsfield)"
  }
 }

@@ -2,7 +2,7 @@
 import json
 import re
 
-from .common import card_height, dive_on, load_config, INDEX, MANIFEST, ROOT, SENSE_FROM, esc, plain, save_ab_day, send_time_ko, send_time_on
+from .common import plain_on, card_height, dive_on, load_config, INDEX, MANIFEST, ROOT, SENSE_FROM, esc, plain, save_ab_day, send_time_ko, send_time_on
 from .gift import PROMO_FROM, active_gift
 
 
@@ -414,6 +414,8 @@ def instagram_caption(d, site):
     lines += ["", *tail, "— 에디터 H"]
     if save_ab_day(d["date"]):   # E36 월·수·금 저장 A/B — 해시태그 바로 앞 저장 안내 1줄(화·목·토·일 호는 없음)
         lines += ["", _pick(_SAVE_AB, d)]
+    if plain_on(d):   # 12/24~ 고정 안내 줄의 긴 줄표를 없앤다(운영자 12/23 'ai스러운 문체')
+        lines = ["에디터 H" if x == "— 에디터 H" else re.sub(r"(\S)\s+[—–]\s+", lambda m: m[1] + (". " if m[1] in "요죠다" else ", "), x) for x in lines]
     lines += ["", _tags(d, ig.get("hashtags"))]
     return "\n".join(lines)
 

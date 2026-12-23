@@ -6,7 +6,8 @@
 import json
 import re
 
-from .common import AUTOMATION, CONTENT_DIR, MANIFEST, ROOT, SENSE_FROM, card_height, cover_photo_problem, load_config, parse_date, plain, source_label, weekday_ko
+from . import voice
+from .common import AUTOMATION, CONTENT_DIR, MANIFEST, PLAIN_FROM, ROOT, SENSE_FROM, card_height, cover_photo_problem, load_config, parse_date, plain, source_label, weekday_ko
 
 POLLS_DIR = AUTOMATION / "polls"
 
@@ -747,6 +748,8 @@ def card_repeat_problems(data, date_str):
 # ② H PICK 1,046자·단위 붙은 숫자 19개(12/02~12/19 열여섯 호는 642~965자·0~14개) ③ insight 10개 중 5개가 '~해 보세요'(그 전 호는 0~1개).
 # 막는 기준은 그 열여섯 호가 모두 통과하는 선이다. 원인을 말하는 문장('~덕에'·'이제 ~가 아니라')은 기계가 못 가려 확인 목록으로 보여 준다.
 PICK_TEXT_MAX, PICK_NUMBERS_MAX = 1000, 15
+CARD_BODY_PLAIN = 150          # 12/24 호~ '사진과 글' 카드(plain_cards) — 소식 장 본문 2~3문장
+DEEP_TEXT_RANGE = (90, 300)    # 심층 장 글(cards.deep.text)
 ITEM_NUMBERS_MAX = 8   # 02~10 한 소식의 단위 붙은 숫자(12/23 비교 — 12/17 은 한 소식에 16개, 12/07 은 18개였다)
 ASK_ENDING_MAX = 2
 READ_CHARS_PER_MIN = 500   # 한국어 글 읽기 흔한 기준(분당 500자)
@@ -806,7 +809,7 @@ def sense_notes(data):
     """막지 않고 한눈에 보여 주는 두 줄 — 제목 ↔ 큰 숫자 짝, 원인·단정 문장. 읽고 안 맞으면 고친다."""
     if not data.get("format3") or data.get("rewind") or str(data.get("date", ""))[:10] < SENSE_FROM:
         return []
-    cards, big, out = data.get("cards") or {}, data.get("big_issue") or {}, []
+    cards, big, out = data.get("cards") or {}, data.get("big_issue") or {}, voice.notes(data)
     deep = cards.get("deep") or {}
     pairs = [f"{int(ci['no']):02d} '{_flat(ci.get('headline'))}' ↔ {_flat(ci.get('number'))}({_flat(ci.get('number_label'))})"
              for ci in data.get("card_issues") or [] if ci.get("number")]
@@ -1063,7 +1066,7 @@ def items_lane_note(data):
             "fetch_trends 맨 위 '마케터 갈래 후보'에서 바꾸기"]
 
 
-def _format3_items(items, where):
+def _format3_items(items, where, free=False):
     """형식 3 items 검사 — 정확히 9개, 02~05 깊게(지금 규칙), 06~10 짧게(2~3문장 120~220자·숫자), 모두 insight."""
     if len(items) != FORMAT3_ITEMS:
         raise ContentError(f"{where}: 형식 3(2026-12-02~)은 items 가 정확히 {FORMAT3_ITEMS}개(02~10)여야 합니다. 지금 {len(items)}개 — "
@@ -1075,22 +1078,25 @@ def _format3_items(items, where):
             if n < DEEP_BODY_MIN:
                 raise ContentError(f"{w}: body {n}자 — 02~05 는 4~6문장 {DEEP_BODY_MIN}자 이상(무슨 일 → 왜·배경 숫자 → 누가 어떻게 움직이나)")
             # 메일 질문 소제목(운영자 12/01 오후 — 고정 이름표 대신 소식마다 다른 질문, 뉴닉·토스피드·캐릿 방식)
+            # 12/24 호~(free) 소제목은 선택 — 쓰면 지금처럼 문단 수를 맞춘다. 모든 소식이 묻고 답하는 꼴이 AI 티의 하나였다(voice.py)
             heads, paras = it.get("heads"), [p for p in str(it.get("body") or "").split("\n\n") if p.strip()]
-            if (not isinstance(heads, list) or not HEADS_RANGE[0] <= len(heads) <= HEADS_RANGE[1]
+            if free and not heads:
+                pass
+            elif (not isinstance(heads, list) or not HEADS_RANGE[0] <= len(heads) <= HEADS_RANGE[1]
                     or any(not isinstance(h, str) or not 1 <= len(plain(h).strip()) <= HEAD_MAX for h in heads)):
                 raise ContentError(f"{w}: heads(메일 질문 소제목 {HEADS_RANGE[0]}~{HEADS_RANGE[1]}개, 각 {HEAD_MAX}자 — 예 [\"영상 보다가 바로 산다고?\", "
                                    "\"티빙까지 쇼핑을 여는 이유는?\"])가 필요해요(형식 3 02~05)")
-            if len(paras) != len(heads):
+            if heads and len(paras) != len(heads):
                 raise ContentError(f"{w}: body 문단 {len(paras)}개 ≠ heads {len(heads)}개 — body 를 빈 줄(\\n\\n)로 나눠 소제목마다 한 문단")
         else:
             if not SHORT_BODY_MIN <= n <= SHORT_BODY_MAX:
                 raise ContentError(f"{w}: body {n}자 — 06~10 은 2~3문장 {SHORT_BODY_MIN}~{SHORT_BODY_MAX}자(무엇이·얼마나·언제)")
             if not re.search(r"\d", plain(str(it.get("body") or ""))):
                 raise ContentError(f"{w}: body 에 숫자가 없어요 — 06~10 도 숫자 1개 이상(서로 다른 출처 2곳에서 확인한 것)")
-            if not 2 <= len(_sentences(it.get("body"))) <= 3:
+            if not 2 <= len(_sentences(it.get("body"))) <= (5 if free else 3):   # 12/24~ 짧은 문장을 섞어 쓴다
                 raise ContentError(f"{w}: body {len(_sentences(it.get('body')))}문장 — 06~10 은 2~3문장")
         ins = plain(str(it.get("insight") or "")).strip()
-        if not ins:
+        if not ins and not free:   # 12/24 호~ 선택(호 전체 3개까지 — voice.SAY_MAX)
             raise ContentError(f"{w}: insight('왜 중요해?' 한 줄 — 출처에 있는 사실·분석으로만)가 없어요. 형식 3 은 10개 모두 씁니다")
         if len(ins) > INSIGHT_MAX:
             raise ContentError(f"{w}: insight {len(ins)}자 — {INSIGHT_MAX}자 이하 한 줄로")
@@ -1151,6 +1157,7 @@ def prepare(data, date_str):
     data["format"] = fmt
     f3 = fmt == 2 and is_format3(data, date_str)
     data["format3"] = f3   # 형식 3(12/02~)도 format 은 2 — H PICK·items 꼴은 같고, 개수·필수 칸·카드가 다르다
+    free = f3 and date_str >= PLAIN_FROM   # 12/24 호~ 결론 문장·질문 소제목·영향 줄을 강제하지 않는다(voice.py)
     for key in ("title", "subtitle", "lead", "observation", "big_issue", "question", "sections" if fmt == 1 else "items"):
         _need(data, key, where)
 
@@ -1164,12 +1171,12 @@ def prepare(data, date_str):
         _need(big, key, f"{where} big_issue")
     if f3:
         ins = plain(str(big.get("insight") or "")).strip()
-        if not ins:
+        if not ins and not free:
             raise ContentError(f"{where} big_issue: insight('왜 중요해?' 한 줄 — H PICK 장·메일에 나가요)가 없어요(형식 3, 2026-12-02~)")
         if len(ins) > INSIGHT_MAX:
             raise ContentError(f"{where} big_issue: insight {len(ins)}자 — {INSIGHT_MAX}자 이하 한 줄로")
         bh = big.get("heads")
-        if not isinstance(bh, dict) or not all(str(bh.get(k) or "").strip() for k in ("what", "why")):
+        if not (free and not bh) and (not isinstance(bh, dict) or not all(str(bh.get(k) or "").strip() for k in ("what", "why"))):
             raise ContentError(f"{where} big_issue: heads({{\"what\": \"뭐가 막혀?\", \"why\": \"쿠팡은 왜 막아?\"}} — 그날 독자 질문 소제목)가 필요해요. "
                                "형식 3 은 '무슨 일이야?·왜 중요해?' 같은 고정 이름표를 쓰지 않아요(운영자 12/01)")
         if (data.get("cards") or {}).get("dive"):
@@ -1198,12 +1205,14 @@ def prepare(data, date_str):
             raise ContentError(f"{where}: trends 중 메인 5가지(서로 다른 자리)에 든 흐름 소식이 {len(picked)}개 — {TRENDS_PICKED}개 이상(오늘 사건만 다섯이면 하나를 흐름 소식으로)")
     if fmt == 2 and date_str >= PICK_PLUS_FROM and not data.get("rewind"):
         nxt = plain(str(big.get("next") or "")).strip()
-        if not nxt:
+        if not nxt and not free:
             raise ContentError(f"{where} big_issue: next('앞으로 어떻게 될까?' 1~2문장 — 다음 날짜·갈림길·조건)가 없어요(2026-11-27~, RUNBOOK '깊이')")
         if len(nxt) > NEXT_MAX:
             raise ContentError(f"{where} big_issue: next {len(nxt)}자 — {NEXT_MAX}자 이하 1~2문장")
         who = big.get("who")
-        if not isinstance(who, list) or not 2 <= len(who) <= 3 or any(
+        if free and not who:
+            who = []
+        elif not isinstance(who, list) or not 2 <= len(who) <= 3 or any(
                 not isinstance(w, dict) or not str(w.get("label") or "").strip() or not str(w.get("text") or "").strip() for w in who):
             raise ContentError(f"{where} big_issue: who('누가 영향받나' 2~3줄 — [{{\"label\": \"🛒 장 보던 사람\", \"text\": \"…\"}}])가 필요해요(2026-11-27~)")
         for i, w in enumerate(who):
@@ -1249,7 +1258,7 @@ def prepare(data, date_str):
                     raise ContentError(f"{w}: insight {len(ins)}자 — {INSIGHT_MAX}자 이하 한 줄로")
             items.append(it)
     if f3:
-        _format3_items(items, where)
+        _format3_items(items, where, free)
     elif len(items) != ITEMS[fmt]:
         what = "섹션 아이템은 모두 9개(빅이슈 01 + 02~10)" if fmt == 1 else "items 는 정확히 4개(H PICK 01 + 02~05)"
         raise ContentError(f"{where}: {what}여야 합니다. 지금 {len(items)}개")
@@ -1325,8 +1334,10 @@ def prepare(data, date_str):
     if fmt == 2:
         deep = cards.get("deep") or {}
         _need(deep, "headline", f"{where} cards.deep")
-        pts = _need(deep, "points", f"{where} cards.deep")
-        if not 2 <= len(pts) <= 3:
+        if free and deep.get("text"):   # 12/24 호~ 심층 장은 문단(text) — 요점은 선택
+            deep.setdefault("points", [])
+        pts = deep["points"] if free and deep.get("text") else _need(deep, "points", f"{where} cards.deep")
+        if not (free and deep.get("text")) and not 2 <= len(pts) <= 3:
             raise ContentError(f"{where} cards.deep: points 는 2~3개여야 합니다('왜 중요해?' 요점)")
         if deep.get("chart") is not None:
             _chart(deep["chart"], f"{where} cards.deep.chart")
@@ -1380,10 +1391,10 @@ def prepare(data, date_str):
             problems.append(f"cards.cover.pose: 표지 H 자세 '{prev[1]}' 가 지난 호({prev[0]})와 같다 — 피드에서 두 장이 한 장처럼 보인다. "
                             f"다른 자세를 pose 로 고른다({', '.join(p for p in _poses if p != prev[1])}) — 운영자 피드백 장부 #1")
     problems += card_repeat_problems(data, date_str)
-    problems += sense_problems(data)
+    problems += sense_problems(data) + voice.problems(data)
     for i, it in enumerate(data["card_issues"], 1):
         w = f"cards.issues[{i}]"
-        if f3 and not it.get("compare") and not str(it.get("number_label") or "").strip():
+        if f3 and not free and not it.get("compare") and not str(it.get("number_label") or "").strip():
             problems.append(f"{w}.number_label 이 없다 — 큰 숫자 '{it.get('number', '')}' 바로 밑 '무엇의 숫자인지' 한 줄(22자 이하) — 카드 v5 는 모든 소식 장에 나간다")
         elif (it.get("accent") and not it.get("compare") and not data.get("rewind") and not cards.get("dive")
                 and date_str >= PICK_LABEL_FROM and not str(it.get("number_label") or "").strip()):
@@ -1392,7 +1403,7 @@ def prepare(data, date_str):
         if "number" in it:
             _len_check(it["number"], CARD_LIMITS["number"], f"{w}.number", problems)
         _len_check(it["headline"], CARD_LIMITS["headline"], f"{w}.headline", problems)
-        _len_check(it["body"], CARD_LIMITS["body"], f"{w}.body", problems)
+        _len_check(it["body"], CARD_BODY_PLAIN if free else CARD_LIMITS["body"], f"{w}.body", problems)
         if it.get("takeaway"):
             _len_check(it["takeaway"], CARD_LIMITS["takeaway"], f"{w}.takeaway", problems)
         problems += card_rule_problems(it, data.get("date", ""), w)
@@ -1410,7 +1421,11 @@ def prepare(data, date_str):
     _len_check(data["observation"], CARD_LIMITS["observation"], "observation(관찰 카드)", problems)
     if fmt == 2:
         _len_check(cards["deep"]["headline"], CARD_LIMITS["deep_headline"], "cards.deep.headline", problems)
-        for i, pt in enumerate(cards["deep"]["points"], 1):
+        if free and cards["deep"].get("text"):
+            n = len(plain(" ".join(cards["deep"]["text"]) if isinstance(cards["deep"]["text"], list) else str(cards["deep"]["text"])))
+            if not DEEP_TEXT_RANGE[0] <= n <= DEEP_TEXT_RANGE[1]:
+                problems.append(f"cards.deep.text(심층 장 글, 문단 1~3개)가 {n}자 — {DEEP_TEXT_RANGE[0]}~{DEEP_TEXT_RANGE[1]}자")
+        for i, pt in enumerate(cards["deep"].get("points") or [], 1):
             _len_check(pt, CARD_LIMITS["deep_point"], f"cards.deep.points[{i}]", problems)
         if cards["deep"].get("ask"):
             _len_check(cards["deep"]["ask"], CARD_LIMITS["ask"], "cards.deep.ask", problems)

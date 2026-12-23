@@ -85,6 +85,10 @@ def _title_lines(d):
 def hook(d):
     """질문 제목을 크게. 표지 사진이 있으면 어둡게 깔고, 없으면 먹색 바탕."""
     cov = d["cards"]["cover"]
+    from .common import plain_on
+    if plain_on(d) and cov.get("photo"):   # 12/24~ 아침 스토리 첫 장 — 표지 카드와 같은 모양
+        from . import plain_cards
+        return plain_cards.cover(d, SAFE_BOTTOM, "reel ")
     lines = _rewrap(_title_lines(d))
     size = _fit(lines, 132, width=900)
     title = "<br>".join(_mark_on_dark(line) for line in lines)
@@ -185,10 +189,12 @@ def build(d, font_css):
     """(html, 파일명 목록). 형식 2(H PICK 이 있는) 데일리 호에서만 쓴다."""
     frames = [hook(d), number(d), answer(d), cta(d)]
     files = [f"r{i}_{name}.png" for i, name in enumerate(REEL_FRAMES, 1)]
+    from .common import plain_on
+    from .plain_cards import PLAIN_CSS
     page = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
 <style>{font_css}
 {CSS}
-{FRAME_CSS}</style></head><body>
+{PLAIN_CSS if plain_on(d) else ""}{FRAME_CSS}</style></head><body>
 {''.join(frames)}
 </body></html>"""
     return page, files
