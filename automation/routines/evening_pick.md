@@ -6,6 +6,8 @@
 
 > **⏸ 12/17·12/18 저녁 게시(12/18 은 WEEKLY EDIT 포함)는 힉스필드를 쓰지 않는다 — 기사 사진으로**(운영자 12/17 '기사 사진으로'). 장마다 그 소식 기사에 실린 사진을 `python3 automation/read_article.py <기사 주소> --photo assets/photos/{날짜}-evening-N.jpg` 로 받아 쓰고 출처는 '사진 = ○○ 기사 사진'. 사진 목록·기본 사진은 쓰지 않는다. 12/19 부터 다시 힉스필드.
 
+> **부탁받은 날 하루만 올릴 때**(운영자 12/23 '오늘 저녁꺼 발행해줘')는 아래 옛 틀 대신 `python3 automation/evening_plain.py automation/evening/{날짜}.json` — 흰 바탕·사람 사진 6장, 견본 `automation/evening/2026-12-23.json`.
+
 운영자 12/02: 아침 호 말고 하루 한 번 더 인스타에 — 평소엔 '지금 뜨는 것'(오늘 뜬 트렌드 하나), 큰 소식이 있는 날만 '놓치면 안 될 것'('특보' 말고 이 이름).
 하루 **한 번**, **인스타에만**(메일 안 보냄). 시안 `automation/reviews/2026-12-02-flash/sample_evening_both.jpg`, 견본 원고 `automation/examples/evening.json`.
 ## ★★ 2026-12-13~2027-01-10 — 4주 매일 저녁 시험(세 유형 돌려 가며, 이 절이 아래 모든 절보다 먼저)

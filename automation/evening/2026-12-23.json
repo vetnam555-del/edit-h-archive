@@ -1,0 +1,103 @@
+{
+ "date": "2026-12-23",
+ "kind": "lead",
+ "style": "plain",
+ "test_type": "comment",
+ "topic": "무신사의 올리브영 환승 행사",
+ "pages": [
+  {
+   "photo": "assets/photos/shelf-bag-queue-studio.jpg",
+   "pos": "center 20%",
+   "kicker": "올리브영 자주 가는 사람이라면",
+   "title": "올리브영 가방 들고\n무신사에 줄 섰다",
+   "alt": "초록 가방을 든 사람들이 줄을 서 있고 맨 앞 사람이 가방을 내민다"
+  },
+  {
+   "photo": "assets/photos/shelf-conductor-lipstick-studio.jpg",
+   "pos": "center 18%",
+   "title": "가방을 내밀자\n“환승 완료됐습니다”",
+   "text": [
+    "올리브영 다회용 가방을 내면 15만원어치 화장품이 든 가방으로 바꿔 줬어요. 홍대와 성수에서 하루 100명씩이요.",
+    "홍대점 첫 손님은 새벽 0시 30분에 왔대요."
+   ],
+   "alt": "기관사 옷을 입은 직원이 경례하며 립스틱을 들고 있다"
+  },
+  {
+   "photo": "assets/photos/shelf-clothes-and-lipstick.jpg",
+   "pos": "center 18%",
+   "title": "옷만 사던 손님이\n화장품도 샀다",
+   "text": [
+    "무신사가 발표한 숫자예요. 행사 일주일 동안 두 매장에서 처음 산 손님이 한 주 전보다 125% 늘었어요.",
+    "옷만 사다가 화장품을 처음 산 손님도 80%쯤 늘었고요."
+   ],
+   "alt": "옷을 한 아름 안고 화장품까지 쥔 사람"
+  },
+  {
+   "photo": "assets/photos/2026-12-23-evening-4.jpg",
+   "pos": "center 20%",
+   "title": "사실 두 회사는\n싸우는 중이에요",
+   "text": [
+    "무신사는 올리브영이 브랜드 입점을 막았다며 8일에 내용증명을 보냈어요. 올리브영은 브랜드의 선택이라고 하고요.",
+    "행사를 두고도 유쾌하다는 말과 지나치다는 말이 갈려요."
+   ],
+   "alt": "초록 앞치마와 검은 앞치마를 두른 두 직원이 가방 하나를 잡아당긴다"
+  },
+  {
+   "photo": "assets/photos/2026-12-23-evening-5.jpg",
+   "pos": "center 10%",
+   "title": "올리브영 회원 쿠폰은\n내일까지예요",
+   "text": [
+    "무신사 앱에서 올리브영 등급을 인증하면 쿠폰을 최대 5만1000원어치 줘요. 24일까지예요. 일주일 동안 8만7000건이 들어왔대요.",
+    "**에디터 H** 등급 인증은 ‘저 화장품에 이만큼 써요’ 하는 자기소개서잖아요. 무신사가 진짜 얻은 건 이쪽 같아요."
+   ],
+   "alt": "빈 쿠폰과 빨간 시계를 들고 뛰는 사람",
+   "h": 670
+  },
+  {
+   "photo": "assets/photos/2026-12-23-evening-6.jpg",
+   "pos": "center 18%",
+   "title": "환승할래요,\n그대로 있을래요?",
+   "text": [
+    "댓글로 알려 주세요. 이유도 한마디 남겨 주면 더 재밌고요."
+   ],
+   "alt": "초록 가방과 검은 가방을 양손에 들고 고민하는 사람",
+   "h": 860
+  }
+ ],
+ "sources": [
+  {
+   "name": "뉴스1",
+   "url": "https://n.news.naver.com/mnews/article/421/0009358331"
+  },
+  {
+   "name": "조선비즈",
+   "url": "https://biz.chosun.com/distribution/channel/2026/12/22/QK6MNAQWLNCXZAN2QM4WP47JY4/"
+  },
+  {
+   "name": "아이뉴스24",
+   "url": "https://inews24.com/view/2037085"
+  },
+  {
+   "name": "파이낸셜뉴스",
+   "url": "https://www.fnnews.com/news/202612141729586836"
+  },
+  {
+   "name": "연합뉴스",
+   "url": "https://www.koreancenter.or.kr/news/articleView.html?idxno=1453941"
+  },
+  {
+   "name": "무신사 공지",
+   "url": "https://www.musinsa.com/content/1572526002978298007"
+  }
+ ],
+ "caption": {
+  "hook": "올리브영 가방을 들고 무신사 앞에 줄을 섰대요 🛍️",
+  "body": "무신사 뷰티가 올리브영 다회용 가방을 가져온 손님에게 15만원어치 화장품을 줬어요. 기관사 옷을 입은 직원이 “환승 완료됐습니다” 하고 맞아 줬고요. 처음 산 손님은 한 주 전보다 125% 늘었대요.\n\n그런데 두 회사는 지금 브랜드 입점을 두고 다투는 중이에요. 무신사 앱에서 올리브영 등급을 인증하면 받는 쿠폰은 24일까지예요.",
+  "question": "무신사로 환승할래요, 올리브영에 그대로 있을래요?",
+  "tags": [
+   "무신사",
+   "올리브영",
+   "마케팅"
+  ]
+ }
+}
