@@ -70,11 +70,12 @@
 
 ## Claude API 크레딧으로 돌리기 (2026-12-19~, 운영자 'EDIT H 자동화에 써줘')
 
-- `.github/workflows/claude-api.yml` 이 같은 지시 파일을 GitHub Actions 에서 Claude API 키(Secret `ANTHROPIC_API_KEY`)로 돌린다.
-  지시 파일 앞에 `automation/api_prompts/preamble.md`(이 러너에서 다른 점)를 붙인다. 지금은 회고·점검만, 손으로 부를 때만 돈다.
-- 쓴 토큰·비용은 `automation/api_usage/{YYYY-MM}.jsonl` 에 남는다. `python3 automation/api_usage.py status` 로 합계·남은 크레딧을 본다.
-  남은 크레딧이 한 번 돌리기에 모자라면 워크플로가 실행을 건너뛴다(크레딧 액수는 `config.json` 의 `api_budget_usd`, 없으면 200).
-- 예약으로 바꿀 때는 같은 작업의 클로드 예약을 **같은 날 함께** 끈다(두 쪽이 다 돌면 회고·점검이 두 번 된다).
+- **대체 제작**(2026-12-25~, 운영자 12/23 '네 가지 모두 진행'): `.github/workflows/claude-api-produce.yml` — 제작 루틴이 멈춘 아침에만. 판단은 `codex_fallback.api_decision`,
+  지시는 `automation/api_prompts/produce.md`(적힌 절만 읽는 짧은 판), 사진은 `automation/photo_shelf.py`. 자세히: AGENTS 0-1b.
+- **점검·회고를 손으로**: `.github/workflows/claude-api.yml` 이 `check.md`·`retro.md` 를 GitHub Actions 에서 돌린다(매일 회고는 12/23~ 쉼). 앞에 `automation/api_prompts/preamble.md` 를 붙인다.
+- 로그인은 Secret `ANTHROPIC_API_KEY` 또는 저장소 변수 `ANTHROPIC_FEDERATION_RULE_ID`·`ANTHROPIC_ORGANIZATION_ID`(키 없이). 없으면 아무것도 하지 않는다.
+- 쓴 토큰·비용은 `automation/api_usage/{YYYY-MM}.jsonl` 에 남는다. `python3 automation/api_usage.py status` 로 합계·남은 크레딧을 본다(크레딧 액수 `config.json` `api_budget_usd`,
+  한 번 상한 `api_fallback.max_usd_per_run`). 어사이드처럼 다른 곳에서 쓴 크레딧은 여기 안 잡힌다 — 실제 잔액은 Claude Console.
 
 ## 고칠 때
 

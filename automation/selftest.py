@@ -1019,6 +1019,73 @@ def t_agents_doc():
     return f"파일 {len(paths)}개·워크플로 {len(flows)}개"
 
 
+def t_api_fallback():
+    """Claude API 크레딧 대체 제작(claude-api-produce.yml, 2026-12-23 운영자 '네 가지 모두 진행') — 시작 판단·넘겨받기·묶음 풀기·비용 기록·사진 선반·워크플로 권한."""
+    import tarfile
+    import api_usage
+    import build_issue
+    import codex_fallback as cf
+    import photo_shelf
+    st = {**cf.API_DEFAULT}
+    d = "2026-12-28"
+    at = lambda h, m: now_kst().replace(year=2026, month=12, day=28, hour=h, minute=m)   # noqa: E731
+    go = lambda h, m, who=(), issue=False, ready=True, day=d, force=False: cf.api_decision(day, at(h, m), issue, set(who), ready, st, force)[0]   # noqa: E731
+    expect(go(7, 18) and not go(7, 17), "07:18 부터 — 표시도 호도 없으면 시작해야 한다")
+    expect(not go(7, 40, ["claude"]) and go(8, 5, ["claude"]), "Claude 표시가 있으면 08:05 까지 기다렸다 넘겨받아야 한다(11/13 만들다 멈춤)")
+    expect(not go(9, 30) and not go(7, 30, issue=True) and not go(7, 30, ["api"]) and not go(7, 30, ["codex"]) and not go(7, 30, ready=False)
+           and not go(7, 30, day="2026-12-24"), "늦은 시각·이미 나온 호·맡은 쪽·로그인 없음·시작 날짜 전인데 시작한다")
+    expect(go(11, 0, ["api"], force=True) and not go(11, 0, issue=True, force=True), "사람이 부른 실행(force)은 시각·표시와 상관없이, 오늘 호가 있으면 하지 않는다")
+    expect(not cf.produce_decision("2026-12-28", at(7, 26), False, {"api"}, True)[0], "API 가 맡았는데 Codex 도 만든다")
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        src = tmp / "src"
+        for name in (f"content/{d}.json", f"{d}.html", f"instagram/{d}/ig/01.jpg", "automation/build_issue.py", ".github/workflows/x.yml"):
+            (src / name).parent.mkdir(parents=True, exist_ok=True)
+            (src / name).write_text("{}", encoding="utf-8")
+        (src / "manifest.json").symlink_to("/etc/passwd")
+        with tarfile.open(tmp / "a.tar.gz", "w:gz") as t:
+            for f in sorted(src.rglob("*")):
+                if f.is_file() or f.is_symlink():
+                    t.add(f, arcname=str(f.relative_to(src)))
+            t.add(src / f"{d}.html", arcname=f"instagram/{d}/../../evil.html")
+        got, bad = cf.unpack(tmp / "a.tar.gz", d, root=tmp / "out")
+        expect(sorted(got) == [f"{d}.html", f"content/{d}.json", f"instagram/{d}/ig/01.jpg"] and len(bad) == 4 and not (tmp / "out" / "manifest.json").exists(),
+               f"묶음에서 산출물만 풀지 않는다: {got} / {bad}")
+        run = [{"type": "system"}, {"type": "result", "subtype": "error_max_budget_usd", "is_error": True, "total_cost_usd": 9.98, "num_turns": 88, "usage": {"output_tokens": 5}}]
+        (tmp / "run.json").write_text(json.dumps(run), encoding="utf-8")
+        saved, api_usage.LOG_DIR = api_usage.LOG_DIR, tmp / "log"
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                api_usage.main(["extract", "--task", "produce", "--date", d, "--file", str(tmp / "run.json"), "--out", str(tmp / "u.json"), "--report", str(tmp / "r.md")])
+                api_usage.main(["record", "--line", str(tmp / "u.json")])
+                low, enough = api_usage.main(["guard", "--need", "195"]), api_usage.main(["guard", "--need", "10"])
+            expect(api_usage.spent() == 9.98 and low == 3 and enough == 0 and "끝까지 못 감" in (tmp / "r.md").read_text(encoding="utf-8"), "비용 기록·남은 크레딧 확인이 틀렸다")
+        finally:
+            api_usage.LOG_DIR = saved
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    # 사진 선반 — 파일·크기·출처가 빌드 검사를 통과하고, 마케터 갈래마다 고를 것이 있다
+    shelf = photo_shelf.shelf()
+    for p, m in shelf.items():
+        expect((ROOT / p).exists() and not build_issue._photo_too_small(p, "2026-12-28") and ("Higgsfield" in m["credit"] or "AI 생성" in m["credit"]) and m["tags"] and m["scene"],
+               f"사진 선반 {p}: 파일·크기·출처·주제어 중 빠진 것이 있다")
+    for q in ("광고 캠페인", "플랫폼 앱 유튜브", "이커머스 배송", "AI 챗GPT", "소비 트렌드 매장", "마케터 채용"):
+        expect(photo_shelf.pick(q, "2027-01-20", 1)[0]["score"] >= 2, f"사진 선반에 '{q}'에 맞는 사진이 없다")
+    six = photo_shelf.pick("광고 플랫폼 커머스 AI 소비", "2026-12-28", 6)
+    expect(len({c["photo"] for c in six}) == 6, "선반에서 서로 다른 여섯 장을 못 고른다")
+    wf = (ROOT / ".github" / "workflows" / "claude-api-produce.yml").read_text(encoding="utf-8")
+    make = wf[wf.index("\n  make:"):wf.index("\n  publish:")]
+    expect("contents: read" in make and "contents: write" not in make and "persist-credentials: false" in make and "--max-budget-usd" in make and "SMTP" not in make,
+           "모델이 도는 작업에 올리기 권한·메일 비밀값이 있거나 금액 상한이 없다")
+    expect("unpack --date" in wf and "build_issue.py" in wf[wf.index("\n  publish:"):] and "API_READY" in (ROOT / ".github" / "workflows" / "alerts.yml").read_text(encoding="utf-8"),
+           "올리는 작업이 산출물만 풀어 다시 빌드하지 않거나, 발행 점검이 대체 제작을 부르지 못한다")
+    pr = (AUTOMATION / "api_prompts" / "produce.md").read_text(encoding="utf-8")
+    rb = (AUTOMATION / "RUNBOOK.md").read_text(encoding="utf-8")
+    expect("photo_shelf.py" in pr and "check_sources.py" in pr and all(x in rb for x in ("## ★ 꼭 지킬 10개", "### 1-3. ", "## 2. ", "### 에디터 H 노트", "### 카드뉴스", "### 사진 5장", "## 0. 준비", "채널 방향")),
+           "대체 제작 지시문이 가리키는 RUNBOOK 절 이름이 바뀌었다 — automation/api_prompts/produce.md 2단계를 같이 고치세요")
+    return f"07:18 시작·08:05 넘겨받기·09:30 끝 · 산출물만 풀기 · 비용 기록 · 사진 선반 {len(shelf)}장"
+
+
 def t_routine_switch():
     """매일 하는 일은 제작·점검만(2026-12-23 운영자 '네 가지 모두 진행') — 회고·개선은 주 1회, 저녁 카드는 쉼. 스위치·지시 파일·저녁 유형이 맞물리나."""
     import datetime as dt
@@ -5579,6 +5646,7 @@ def main():
     check("큰 소식·놓침 비교·출처 품질(2026-10-23~)", t_headlines)
     check("AGENTS.md(GPT 인수인계)가 가리키는 파일", t_agents_doc)
     check("Codex 자동 대체(Claude 가 멈춘 날)", t_codex_fallback)
+    check("API 크레딧 대체 제작(12/25~)", t_api_fallback)
     check("매일 하는 일은 제작·점검만(12/23~)", t_routine_switch)
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)

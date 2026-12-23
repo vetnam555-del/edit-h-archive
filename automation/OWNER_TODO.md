@@ -9,6 +9,17 @@
 > 경쟁 매체 비교는 토큰 없이 도는 웹 추적기(`automation/competitors_web.py`, 매주 일요일)가 맡는다.
 > **2026-11-12: '매일 새 세션' 전환을 마쳤다**(운영자 결정) — 루틴 보고는 이제 그날 새로 뜬 'EDIT H …' 대화에 남고, 꼭 알릴 일은 휴대폰 알림으로 온다(`automation/routines/README.md`).
 
+## ★ 먼저 — 토큰이 떨어진 날에도 발행되게: Claude API 로그인 넣기 (2026-12-23)
+
+- [ ] **API 키를 GitHub 에 넣기(1분).** Claude Console → API keys 에서 키를 만들고, GitHub 저장소 → Settings → Secrets and variables → Actions →
+  **Secrets** 탭 → New repository secret → 이름 `ANTHROPIC_API_KEY` 에 붙여 넣는다(채팅에는 붙여 넣지 않는다).
+  넣으면 그다음 날부터: 07:18 까지 제작이 시작되지 않거나 만들다 멈춰 08:05 까지 호가 없으면 GitHub 이 API 크레딧으로 오늘 호를 대신 만들어 메일·인스타까지 보낸다
+  (`claude-api-produce.yml`, 한 번에 10달러까지·하루 한 번, 멈춘 날만 쓴다). 넣기 전에는 지금처럼 아무 일도 하지 않는다.
+  - **키 없이 하려면(페더레이션 — 등록하시던 방식):** Claude Console → Workload identity → Connect workload → GitHub Actions 에서 저장소 `vetnam555-del/edit-h-archive`,
+    subject 를 `repo:vetnam555-del/edit-h-archive:ref:refs/heads/main` 으로 좁혀 만든 뒤, 같은 GitHub 화면의 **Variables** 탭에
+    `ANTHROPIC_FEDERATION_RULE_ID`(fdrl_…)·`ANTHROPIC_ORGANIZATION_ID` 를 넣는다(서비스 계정·워크스페이스 ID 가 나오면 `ANTHROPIC_SERVICE_ACCOUNT_ID`·`ANTHROPIC_WORKSPACE_ID` 도).
+- [ ] **휴대폰에서 구독 신청 한 번 해 보기.** 구독자가 45일째 13명 그대로다 — 신청이 실제로 되는지부터. 환영 메일이 오면 정상.
+
 ## 결정 두 가지 (2026-11-15 주간 루틴 — 답만 주면 다음 개선 루틴이 켠다, 둘 다 비용 0)
 
 - [ ] **평일 AI 영상 릴스를 저녁 7시 반에 올려 볼까요?(E22, 한 주 시험)** — 지금은 아침 8시 반~50분에 올린다(11/13 "오늘 자 나갈 때 영상 릴스 같이").

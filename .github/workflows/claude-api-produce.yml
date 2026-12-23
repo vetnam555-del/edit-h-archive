@@ -1,0 +1,279 @@
+# EDIT H 대체 제작 — Claude 제작 루틴이 멈춘 아침, Claude API 크레딧으로 GitHub Actions 에서 오늘 호를 만든다
+# (2026-12-23 운영자 '네 가지 모두 진행' — 12/14~12/23 열흘에 새 호가 나간 날이 5일뿐이었다. 토큰이 떨어지면 대신 만들 장치가 하나도 없었다).
+# · 언제: 07:18 까지 '제작 시작' 표시(run-claim/{날짜}-claude)도 오늘 호도 없으면 바로, 표시는 있는데 08:05 까지 호가 없으면(만들다 멈춤) 그때.
+#   09:30 뒤에는 시작하지 않는다. 시각·시작 날짜·한 번에 쓸 금액은 config.json 의 api_fallback(판단은 codex_fallback.api_decision).
+# · 로그인(둘 중 하나, 없으면 아무것도 하지 않는다): Secret ANTHROPIC_API_KEY
+#   또는 저장소 변수 ANTHROPIC_FEDERATION_RULE_ID·ANTHROPIC_ORGANIZATION_ID(키 없이 GitHub 신원으로 — 있으면 ANTHROPIC_SERVICE_ACCOUNT_ID·ANTHROPIC_WORKSPACE_ID 도).
+# · 작업을 셋으로 나눈다: decide(판단·표시) → make(모델이 글을 쓴다 — 저장소를 읽기만 하는 토큰, 올리기 권한 없음)
+#   → publish(새 서버에서 산출물만 꺼내 우리 코드로 다시 빌드·커밋·발송·게시). 모델이 읽은 기사 속 지시문이 저장소나 메일에 닿지 못하게.
+# · 한 번에 config.api_fallback.max_usd_per_run 달러까지, 하루 한 번. 쓴 돈은 automation/api_usage/ 에 한 줄씩 남는다.
+# · 시험: Run workflow — fixture 를 켜면 모델 없이(0원) 견본 원고로 만들기 → 넘기기 → 다시 빌드까지 돈다. dry_run 은 올리지 않는다.
+name: EDIT H API production
+
+on:
+  schedule:   # GitHub 예약은 늦거나 빠지기 쉬워 새벽에 미리 시작해 기다린다(codex-fallback.yml 과 같은 방식, 공개 저장소라 무료)
+    - cron: "38 18 * * *"    # KST 03:38
+    - cron: "38 20 * * *"    # KST 05:38
+    - cron: "38 21 * * *"    # KST 06:38
+    - cron: "14 22 * * *"    # KST 07:14
+    - cron: "7 23 * * *"     # KST 08:07 — 만들다 멈춘 날·앞 예약이 모두 빠진 날
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "날짜 YYYY-MM-DD (비우면 오늘 KST)"
+        required: false
+      dry_run:
+        description: "만들고 다시 빌드까지만 — 표시·커밋·발송·게시 없이(크레딧은 든다)"
+        type: boolean
+        default: true
+      fixture:
+        description: "모델 없이 견본 원고로 길만 시험(0원, dry_run 과 함께)"
+        type: boolean
+        default: false
+      force:
+        description: "시각·표시 제한 없이 지금 만든다(사람이 늦게라도 낼 때)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claude-api-produce
+  cancel-in-progress: false
+
+env:
+  API_READY: ${{ (secrets.ANTHROPIC_API_KEY != '' || (vars.ANTHROPIC_FEDERATION_RULE_ID != '' && vars.ANTHROPIC_ORGANIZATION_ID != '')) && 'yes' || '' }}
+  MODEL: claude-opus-5-5   # 클로드 예약 제작 세션과 같은 모델
+
+jobs:
+  decide:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    permissions:
+      contents: write   # '제작 시작' 표시 가지(run-claim/{날짜}-api)만 만든다
+    outputs:
+      go: ${{ steps.decide.outputs.go }}
+      date: ${{ steps.decide.outputs.date }}
+      why: ${{ steps.decide.outputs.why }}
+      cap: ${{ steps.decide.outputs.cap }}
+      dry: ${{ steps.decide.outputs.dry }}
+      fixture: ${{ steps.decide.outputs.fixture }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Wait and decide
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_DATE: ${{ inputs.date }}
+          IN_DRY: ${{ inputs.dry_run }}
+          IN_FIXTURE: ${{ inputs.fixture }}
+          IN_FORCE: ${{ inputs.force }}
+        run: |
+          case "$IN_DATE" in ""|20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) echo "::error::날짜는 YYYY-MM-DD 꼴로"; exit 1 ;; esac
+          DATE="${IN_DATE:-$(TZ=Asia/Seoul date +%F)}"
+          CAP=$(python3 -c "import sys; sys.path.insert(0,'automation'); import codex_fallback as c; print(c.api_settings()['max_usd_per_run'])")
+          echo "cap=$CAP" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$IN_FIXTURE" = "true" ]; then
+            { echo "go=true"; echo "date=${IN_DATE:-$(TZ=Asia/Seoul date -d tomorrow +%F)}"; echo "dry=yes"; echo "fixture=yes"; echo "why=모델 없이 길만 시험"; } >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$IN_DRY" = "true" ]; then
+            [ -n "$API_READY" ] || { echo "API 로그인이 없어 꺼져 있음"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; }
+            python3 automation/api_usage.py guard --need "$CAP" || { echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; }
+            { echo "go=true"; echo "date=$DATE"; echo "dry=yes"; echo "why=시험 실행(올리지 않음)"; } >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          FORCE=""; [ "$IN_FORCE" = "true" ] && FORCE="--force"
+          GITHUB_OUTPUT= python3 automation/codex_fallback.py prune || true
+          python3 automation/codex_fallback.py wait-api --date "$DATE" $FORCE      # go·date·why 를 적는다
+          grep -q '^go=true$' "$GITHUB_OUTPUT" || exit 0
+          python3 automation/api_usage.py guard --need "$CAP" || { echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          set +e; python3 automation/codex_fallback.py claim api --date "$DATE" $FORCE; code=$?; set -e
+          [ "$code" = "0" ] || echo "go=false" >> "$GITHUB_OUTPUT"      # 3 = 그사이 다른 쪽이 맡았거나 오늘 호가 올라옴
+          [ "$code" = "0" ] || [ "$code" = "3" ]
+
+  make:
+    needs: decide
+    if: needs.decide.outputs.go == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    permissions:
+      contents: read     # 모델이 도는 작업엔 올리기 권한을 주지 않는다
+      id-token: write    # 키 없이 로그인(페더레이션)할 때 GitHub 신원 증명
+    env:
+      EDITH_DATE: ${{ needs.decide.outputs.date }}
+      FIXTURE: ${{ needs.decide.outputs.fixture }}
+      CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"   # 모델이 돌리는 명령에서는 로그인 값이 보이지 않게
+      BASH_DEFAULT_TIMEOUT_MS: "240000"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install tools (card rendering, ffmpeg, pdftotext)
+        timeout-minutes: 12
+        run: |
+          (npm install --no-save --no-package-lock playwright > /dev/null && npx playwright install --with-deps chromium > /dev/null)
+          APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
+          for i in 1 2; do timeout 200 sudo apt-get $APT install -y -qq ffmpeg poppler-utils > /dev/null && break; timeout 200 sudo apt-get $APT update -qq; done
+          command -v ffmpeg > /dev/null || echo "::warning::ffmpeg 설치 실패 — 카드 붙여 보기만 못 한다"
+
+      - name: Prepare prompt
+        run: |
+          {
+            echo "오늘 날짜: $EDITH_DATE (한국 시각). 아래 지시를 처음부터 끝까지 그대로 한다."; echo
+            sed "s/\$EDITH_DATE/$EDITH_DATE/g" automation/api_prompts/produce.md
+          } > .api-prompt.md
+
+      - name: Test manuscript (no model, no cost)
+        if: env.FIXTURE == 'yes'
+        run: python3 automation/codex_fallback.py fixture --date "$EDITH_DATE" && python3 automation/build_issue.py "$EDITH_DATE"
+
+      - name: Claude (API credit) makes today's issue
+        id: claude
+        if: env.FIXTURE != 'yes'
+        continue-on-error: true   # 금액 상한에서 멈춰도 원고가 다 됐으면 다음 작업이 다시 빌드해 본다
+        timeout-minutes: 48
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          github_token: ${{ github.token }}   # 이 작업의 읽기 전용 토큰
+          allowed_bots: "github-actions,claude"   # 발행 점검(alerts.yml)이 부른 실행도 돌게 — 이 워크플로는 예약과 사람·점검이 부를 때만 돈다
+          prompt: "저장소 맨 위 .api-prompt.md 를 처음부터 끝까지 읽고 그대로 수행하세요."
+          claude_args: >-
+            --model ${{ env.MODEL }}
+            --effort medium
+            --max-turns 160
+            --max-budget-usd ${{ needs.decide.outputs.cap }}
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
+
+      - name: Pack only issue files
+        if: always()
+        env:
+          EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          python3 automation/api_usage.py extract --task produce --date "$EDITH_DATE" --file "$EXEC_FILE" --run-id "$GITHUB_RUN_ID" --model "$MODEL" \
+            --out "$RUNNER_TEMP/out/usage.json" --report "$RUNNER_TEMP/out/report.md" || true
+          python3 automation/codex_fallback.py restore --produce --date "$EDITH_DATE"
+          git status --porcelain --untracked-files=all | sed -e 's/^...//' -e 's/^"//' -e 's/"$//' > "$RUNNER_TEMP/files.txt"
+          wc -l < "$RUNNER_TEMP/files.txt"
+          [ -s "$RUNNER_TEMP/files.txt" ] && tar czf "$RUNNER_TEMP/out/issue.tar.gz" --ignore-failed-read -T "$RUNNER_TEMP/files.txt" || echo "만든 파일이 없습니다"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: made-${{ needs.decide.outputs.date }}
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish:
+    needs: [decide, make]
+    if: ${{ !cancelled() && needs.decide.outputs.go == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75   # 일찍 끝나면 08:00 발송 시각까지 기다린다
+    permissions:
+      contents: write
+      actions: write
+      issues: write   # 알림 메일을 못 보내면 GitHub 이슈로 대신(alert.post_issue)
+    env:
+      EDITH_DATE: ${{ needs.decide.outputs.date }}
+      DRY: ${{ needs.decide.outputs.dry }}
+      GH_TOKEN: ${{ github.token }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: made-${{ needs.decide.outputs.date }}
+          path: ${{ runner.temp }}/made
+
+      - name: Record API usage (cost)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          M="$RUNNER_TEMP/made"
+          [ -s "$M/report.md" ] && { echo "## 제작 보고"; echo; cat "$M/report.md"; } >> "$GITHUB_STEP_SUMMARY"
+          [ -s "$M/usage.json" ] || { echo "사용 기록 없음"; exit 0; }
+          python3 automation/api_usage.py record --line "$M/usage.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          git add automation/api_usage && git commit -q -m "API usage produce $EDITH_DATE"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i * 5)); done
+          echo "::warning::사용량 기록을 main 에 올리지 못했습니다(실행 요약에는 남음)"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright (card rendering)
+        run: |
+          npm install --no-save --no-package-lock playwright > /dev/null
+          npx playwright install --with-deps chromium > /dev/null
+
+      - name: Unpack issue files only and rebuild with our code
+        run: |
+          python3 automation/codex_fallback.py unpack --date "$EDITH_DATE" --file "$RUNNER_TEMP/made/issue.tar.gz"
+          python3 - <<'PY'
+          import json, os, sys
+          d = os.environ["EDITH_DATE"]
+          c = json.load(open(f"content/{d}.json", encoding="utf-8"))
+          if c.get("date") != d or c.get("rewind"):
+              sys.exit(f"content/{d}.json 이 오늘 정규 호가 아니다(date={c.get('date')}, rewind={c.get('rewind')})")
+          PY
+          [ "$EDITH_DATE" = "$(TZ=Asia/Seoul date +%F)" ] && { timeout 200 python3 automation/check_sources.py --date "$EDITH_DATE" || true; }   # 새 서버에서 숫자 2곳을 다시 읽어 빌드가 막을 수 있게
+          python3 automation/build_issue.py "$EDITH_DATE"
+
+      - name: Keep the built issue (dry run)
+        if: env.DRY != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: built-${{ needs.decide.outputs.date }}
+          path: |
+            ${{ needs.decide.outputs.date }}.html
+            instagram/${{ needs.decide.outputs.date }}/ig/
+          retention-days: 7
+
+      - name: Publish, send, post, alert
+        if: env.DRY == ''
+        run: |
+          DATE="$EDITH_DATE"
+          git fetch -q origin main
+          if git cat-file -e "origin/main:$DATE.html" 2>/dev/null; then
+            echo "오늘 호가 이미 main 에 있습니다(제작 루틴이 먼저 냄) — 대체 호는 올리지 않습니다"; exit 0
+          fi
+          git reset -q
+          git add "content/$DATE.json" "$DATE.html" "instagram/$DATE" manifest.json index.html feed.xml sitemap.xml assets/photos
+          for p in automation/headlines automation/market "automation/trends/$DATE.json" "automation/candidates/$DATE.json"; do [ -e "$p" ] && git add "$p"; done
+          TITLE=$(python3 -c "import json;c=json.load(open('content/$DATE.json',encoding='utf-8'));print(c.get('title','').replace('**','').replace('==',''))")
+          git commit -q -m "Publish EDIT H $DATE — $TITLE (대체 제작)"
+          pushed=""
+          for i in 1 2 3 4; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && pushed=1 && break; sleep $((i * 5)); done
+          [ -n "$pushed" ] || { echo "::error::대체 호를 main 에 푸시하지 못했습니다"; exit 1; }
+          sleep 60   # GitHub Pages 가 새 카드 이미지를 올릴 시간
+          if [ "$DATE" = "$(TZ=Asia/Seoul date +%F)" ]; then python3 automation/wait_until_send.py schedule; fi
+          gh workflow run send-newsletter.yml --ref main -f date="$DATE"
+          gh workflow run post-instagram.yml --ref main -f key="$DATE" -f mode=post -f only=carousel
+          if [ "$DATE" = "$(TZ=Asia/Seoul date +%F)" ]; then gh workflow run evening.yml --ref main; fi
+          python3 automation/alert.py api --date "$DATE"
+
+      - name: Tell the owner it failed
+        if: failure() && env.DRY == ''
+        run: python3 automation/alert.py api-failed --date "$EDITH_DATE" || true

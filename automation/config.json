@@ -11,6 +11,11 @@
   "skip_kr_public_holidays": false,
   "_publish_note": "2026-09-25 요청: 주말·공휴일 상관없이 매일 발행. 영업일만 내려면 publish_days 를 월~금, skip_kr_public_holidays 를 true 로.",
   "reserve_issue": false,
+  "api_budget_usd": 200,
+  "api_fallback": {
+    "enabled": true, "from": "2026-12-25", "start": "07:18", "takeover": "08:05", "latest": "09:30", "max_usd_per_run": 10,
+    "_note": "Claude API 크레딧 대체 제작(.github/workflows/claude-api-produce.yml) — 2026-12-23 운영자 '네 가지 모두 진행'. 07:18 까지 '제작 시작' 표시도 오늘 호도 없으면 바로, 표시는 있는데 08:05 까지 호가 없으면(만들다 멈춤) 그때 GitHub 에서 대신 만든다. 09:30 뒤엔 시작하지 않는다. 한 번에 max_usd_per_run 달러까지(넘으면 멈춤), 크레딧 합계는 api_budget_usd. 로그인은 Secret ANTHROPIC_API_KEY 또는 저장소 변수 ANTHROPIC_FEDERATION_RULE_ID·ANTHROPIC_ORGANIZATION_ID(둘 중 하나 — 없으면 아무것도 하지 않는다). 12/24 호까지는 어사이드가 만들어 12/25 부터. 끄려면 enabled 를 false."
+  },
   "routines": {
     "daily_until": {"retro": "2026-12-22", "improve": "2026-12-22", "evening": "2026-12-22"},
     "_note": "2026-12-23 운영자 '네 가지 모두 진행' — 토큰이 떨어져 발행이 빠지지 않게(12/14~12/23 열흘에 새 호 5번) 매일 하는 일은 제작·점검만 남긴다. 회고·개선은 일요일 21:00 주간 루틴이 한 번에, 저녁 카드(12/13~1/10 4주 시험)는 쉰다. 값은 '이 날까지 매일 했다'. 되돌리려면 그 이름을 지운다. 루틴 지시 파일 첫 단계가 automation/routine_on.py 로 이 값을 본다."
