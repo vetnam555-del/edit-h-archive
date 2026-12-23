@@ -110,6 +110,9 @@ def photo_match(d):
     그 줄의 낱말 하나가 그 카드 글(제목·본문)에 나와야 한다. [(자리, 이유)]"""
     cards = d.get("cards") or {}
     slots = [("표지", cards.get("cover") or {})] + [(f"카드 {c.get('no')}", c) for c in cards.get("issues") or []]
+    deep = cards.get("deep") or {}
+    if deep.get("photo"):
+        slots.append(("04 장", dict(deep, body=" ".join(deep["text"]) if isinstance(deep.get("text"), list) else deep.get("text"))))
     out = []
     for name, c in slots:
         scene = _p(c.get("scene"))
@@ -123,6 +126,11 @@ def photo_match(d):
         if not any(len(w) >= 2 and w in text for w in words):
             out.append((name, f"사진('{scene}')의 낱말이 카드 글에 하나도 없다"))
     return out
+
+
+# 사진 속 사람 — 운영자 12/23 '이미지가 삭막해 보여, 후킹이나 흥미를 느끼게끔'. 상위 계정 표지 18장 중 10장에 사람, 우리는 11장 중 0장이었다(12/19 조사)
+PEOPLE = re.compile(r"사람|손님|직원|사장|주인|회사원|직장인|여자|남자|여성|남성|부부|커플|가족|친구|학생|아이|엄마|아빠|할머니|할아버지|기사|배달원|점원|요리사|의사|누군가|표정|얼굴|손들|두 손|양손")
+PEOPLE_MIN = 4
 
 
 def notes(d):
@@ -143,6 +151,13 @@ def notes(d):
     if off:
         out.append("사진과 글이 따로 논다 — " + " / ".join(f"{n}: {w}" for n, w in off) + ". 제목의 사물이나 일어난 일을 그대로 찍은 사진으로 바꾸거나, 사진 속 사물을 글에 쓴다")
     cards = d.get("cards") or {}
+    shots = [_p(c.get("scene")) for c in [cards.get("cover") or {}, *(cards.get("issues") or [])]]
+    people = sum(bool(PEOPLE.search(s)) for s in shots)
+    if shots and all(shots) and (people < PEOPLE_MIN or not PEOPLE.search(shots[0])):
+        out.append(f"사람이 나오는 사진이 {people}장{'(표지에 없음)' if not PEOPLE.search(shots[0]) else ''} — 표지는 꼭, 여섯 장 중 {PEOPLE_MIN}장 이상은 "
+                   "사람이 제목의 일을 몸으로 보여 주는 장면으로(RUNBOOK '사진 7장'). 사망·사고·범죄 피해 소식만 차분한 사물 사진으로 둔다")
+    if not (cards.get("deep") or {}).get("photo") and not (cards.get("deep") or {}).get("chart"):
+        out.append("04 장에 사진(cards.deep.photo)이 없다 — 글만 있는 장은 삭막하다")
     if not (cards.get("deep") or {}).get("text"):
         out.append("심층 카드(04)에 문단(cards.deep.text, 1~3개 90~300자)이 없다 — 요점(points)만 있으면 토막말로 나간다. 사람이 말하듯 두세 문장으로 쓴다")
     short = [f"{ci.get('no')}번" for ci in cards.get("issues") or [] if len(_p(ci.get("body"))) < 60]

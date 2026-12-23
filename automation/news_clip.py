@@ -1,32 +1,40 @@
 #!/usr/bin/env python3
-"""뉴스 클립 릴스 만들기 (RUNBOOK_NEWS_CLIP.md 배치 v8 — 1.2배/1.35배).
+"""뉴스 클립 릴스 만들기 (RUNBOOK_NEWS_CLIP.md '화면 — 꽉 찬 화면').
 
-공개 원본 영상(미국 정부 저작물·공공누리 1유형)의 구간을 잘라 제목·출처·자막을 얹고
-끝 화면(2.5초)을 붙여 1080×1920 릴스 한 편과 확인 그림을 만든다.
+공개 원본 영상(미국 정부 저작물·국회 영상회의록 등)의 구간을 잘라 화면을 꽉 채우고 제목·출처·자막을 얹은 뒤
+끝 화면(2.5초)을 붙여 1080×1920 릴스 한 편과 확인 그림을 만든다. 첫 3초에는 구독하면 받는 것 한 줄이 뜬다.
 
-  python3 automation/news_clip.py spec.json OUT_DIR
+  python3 automation/news_clip.py spec.json OUT_DIR          만들기 + 검수
+  python3 automation/news_clip.py spec.json OUT_DIR --check  원고만 점검(영상은 만들지 않음)
 
 spec.json:
 {
   "src": "https://…/video.mp4",           # mp4·m3u8 주소나 파일
-  "zoom": 1.2,                            # 1.2 또는 1.35
   "title": "평균 자산 5.9억,<br><span class=a>우리 집은?</span>",
-  "source": "국가데이터처 브리핑(공공누리 1유형) · 2026.12.3 · 편집 EDIT H",
+  "source": "국회 영상회의록 · 2026.12.3 기획재정위원회 · 편집 EDIT H",
+  "promo": "…",                           # 안 쓰면 기본 문구(PROMO)
   "segs": [{"ss": 52.4, "du": 9.2,
+            "frame": "one", "fx": 0.45,
             "subs": [{"who": "국가데이터처", "html": "가구 평균 자산<br><span class=a>5억 9,478만 원</span>", "a": 0, "z": 9.2}]}],
-  "end": {"kicker": "그래서?", "big": "…", "small": "…"}
+  "end": {"big": "…", "small": "…"}
 }
 자막 html 의 줄은 직접 <br> 로 나누고, 붙어야 할 말은 &nbsp; 로 묶는다(RUNBOOK_NEWS_CLIP).
+
+frame — 가로 영상을 세로 화면에 채우는 법. 말하는 사람이 잘리면 안 된다(운영자 12/07 '중앙에 다 잘려 가지고'):
+  "one"   한 사람이 말하는 화면. fx = 원본에서 그 사람 얼굴의 가로 자리(왼쪽 끝 0 ~ 오른쪽 끝 1). frames.jpg 를 보고 적는다.
+  "two"   좌우로 나뉜 화면(질의자 | 답변자). 두 사람을 위아래로 쌓는다. fy = 위에서 얼마나 내려서 자를지(기본 0.02).
+  "wide"  자르면 안 되는 화면(여러 사람·자료). 원본 전체를 가운데 두고 둘레는 같은 영상을 흐리게 채운다. frame 을 안 쓰면 이것.
 
 구간 안에 끼우기(12/18~, 운영자 '영상 소스를 가져와서 풍부하게') — 말소리는 원본 그대로 이어지고 그림만 바뀐다
 (소리를 끊거나 정지 화면을 넣으면 check_reel 이 막는다):
   "cuts":  [{"src": "https://…/broll.mp4", "ss": 3.0, "a": 4.0, "z": 7.5, "credit": "영상: Pexels · 작가명"}]
-           a~z 동안 영상 창을 다른 영상(B-roll·CC BY 유튜브 등)으로 바꾼다. src 는 mp4 주소나 파일, ss 는 그 영상의 시작 초.
+           a~z 동안 그림을 다른 영상(B-roll·CC BY 유튜브 등)으로 바꾼다. src 는 mp4 주소나 파일, ss 는 그 영상의 시작 초.
   "cards": [{"html": "<span class=a>5억 9,478만</span><br>가구 평균 자산", "a": 10.0, "z": 12.5}]
-           a~z 동안 영상 창 위에 숫자 그래픽을 반투명으로 얹는다(밑 영상이 비쳐 움직임이 남는다). 3초 안쪽 권장.
+           a~z 동안 그림 위에 숫자를 반투명으로 얹는다(밑 영상이 비쳐 움직임이 남는다). 3초 안쪽 권장.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -36,8 +44,15 @@ from pathlib import Path
 FONT = "file://" + os.environ.get("EDITH_CLIP_FONT", "/root/.cache/edit-h-fonts/PretendardVariable.woff2")
 BG = "#0D0C0A"
 ACC = "#FF5233"
-# 배치(영상 기준 1080×1920): zoom → (제목 top, 출처 y, 영상 y, 자막 y)
-LAYOUT = {1.0: (455, 635, 687, 1315), 1.2: (395, 575, 627, 1376), 1.35: (350, 530, 582, 1422)}
+# 배치(1080×1920) — 2026-12-24~ 꽉 찬 화면(운영자 12/23 '릴스도 고치기'). 그 전엔 가로 영상을 검정 바탕 가운데에 두어 화면의 38%만 썼다.
+TOP = 330                                   # 그림이 시작하는 y. 그 위는 같은 영상을 흐리게 깔고 제목을 얹는다(얼굴이 제목에 안 가리게)
+BOX = {"one": (1080, 1590), "two": (1080, 1080), "wide": (1080, 608)}   # 그림 크기
+BOX_Y = {"one": TOP, "two": TOP, "wide": 560}
+SUB_Y = {"one": 1310, "two": 1424, "wide": 1230}      # 자막 칸(높이 270) 위쪽 — 인스타 계정 줄(y≈1680) 위에서 끝난다
+CHIP_Y, TITLE_Y, SRC_Y = 214, 284, 466
+PROMO = "이런 소식, 아침 8시에 메일로 보내드려요"      # 첫 3초 — 끝까지 보는 사람이 적어(평균 시청 중간값 12초) 구독 안내를 앞에도 둔다
+PROMO_SEC = 3.0
+END_SEC = 2.5
 
 HEAD = ("<!DOCTYPE html><html><head><meta charset='utf-8'><style>"
         "@font-face{font-family:'Pretendard';font-weight:45 920;src:url('%s') format('woff2-variations');}"
@@ -79,94 +94,228 @@ await b.close();})();"""
     run(["node", str(jf), str(spec)])
 
 
+def frame_of(sg):
+    f = sg.get("frame") or "wide"
+    return f if f in BOX else "wide"
+
+
+def plain(html):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", str(html or "")).replace("&nbsp;", " ")).strip()
+
+
+def check_spec(spec, caption=""):
+    """(막는 것, 알려만 주는 것) — 만들기 전에. 자막은 실제 발언의 번역·받아쓰기라 문체를 보지 않는다."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from edith import voice
+    bad, tip = [], []
+    segs = spec.get("segs") or []
+    if not segs:
+        bad.append("segs 가 비었어요")
+    if len(re.split(r"<br\s*/?>", spec.get("title", ""))) > 2:
+        bad.append("제목은 두 줄까지예요")
+    for x in re.split(r"<br\s*/?>", spec.get("title", "")):
+        if len(plain(x)) > 13:
+            bad.append(f"제목 한 줄이 13자를 넘어요: {plain(x)}")
+    if len(spec.get("promo") or PROMO) > 24:
+        bad.append(f"첫 3초 안내(promo)가 24자를 넘어요: {spec['promo']}")
+    for i, sg in enumerate(segs, 1):
+        f = sg.get("frame")
+        if f == "one" and not (isinstance(sg.get("fx"), (int, float)) and 0 <= sg["fx"] <= 1):
+            bad.append(f"{i}번 구간: frame 'one' 에는 fx(얼굴의 가로 자리 0~1)를 적어요 — 없으면 말하는 사람이 잘려요")
+        elif f and f not in BOX:
+            bad.append(f"{i}번 구간: frame 은 one·two·wide 중 하나예요(지금 {f})")
+        elif not f:
+            tip.append(f"{i}번 구간에 frame 이 없어 원본 전체(wide)로 넣어요 — 한 사람이 말하면 one + fx, 좌우로 나뉜 화면이면 two")
+        subs = sorted(sg.get("subs") or [], key=lambda x: x["a"])
+        for x, y in zip(subs, subs[1:]):
+            if y["a"] < x["z"] - 0.01:
+                bad.append(f"{i}번 구간: 자막 '{plain(x['html'])}' 과 '{plain(y['html'])}' 이 겹쳐요")
+    if segs and (not segs[0].get("subs") or min(x["a"] for x in segs[0]["subs"]) > 0.3):
+        bad.append("첫 자막이 0.3초 안에 떠야 해요(가장 센 한마디로 시작)")
+    end = spec.get("end") or {}
+    words = [("제목", plain(spec.get("title"))), ("끝 화면", plain(end.get("big"))), ("끝 화면 설명", plain(end.get("small"))), ("첫 3초 안내", spec.get("promo") or ""), ("캡션", caption)]
+    for name, rx in (("긴 줄표(—)", voice.DASH), ("'A가 아니라 B'", voice.CONTRAST), ("틀에 박힌 말", voice.STOCK)):
+        hit = [f"{w}: {m.group(0).strip()}" for w, t in words for m in rx.finditer(t)]
+        if hit:
+            bad.append(f"{name} — {' / '.join(hit[:4])}")
+    dur = sum(float(x["du"]) for x in segs) + END_SEC
+    if dur > 40:
+        tip.append(f"{dur:.0f}초예요 — 40초를 넘긴 두 편은 9%·27%만 보고 나갔어요(30초 안팎 세 편은 40%·48%·82%). 가장 센 대목만 남겨요")
+    return bad, tip
+
+
+def _gift(day):
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from edith.gift import active_gift
+        g = active_gift(day)
+        return g["short"] if g else ""
+    except Exception as e:  # noqa: BLE001 — 선물 줄이 없어도 릴스는 나가야 한다
+        print(f"  (선물 줄 생략: {type(e).__name__})")
+        return ""
+
+
+def _shot(sg, src):
+    """원본 → 그림 칸(BOX) 크기로. 말하는 사람이 가운데 오게 자른다."""
+    f = frame_of(sg)
+    w, h = BOX[f]
+    sharp = "unsharp=5:5:0.5:5:5:0"          # 720p 원본을 키우면 흐려져 살짝만 또렷하게
+    if f == "one":
+        fx = float(sg["fx"])
+        return (f"[{src}]crop='min(iw,ih*{w}/{h})':ih:'min(max(iw*{fx}-ow/2,0),iw-ow)':0,scale={w}:{h}:flags=lanczos,{sharp}[shot]")
+    if f == "two":
+        fy, hh = float(sg.get("fy", 0.02)), h // 2
+        half = f"crop=iw/2:'iw/2*{hh}/{w}':{{x}}:'min(ih*{fy},ih-oh)',scale={w}:{hh}:flags=lanczos,{sharp}"
+        return f"[{src}]split[l][r];[l]{half.format(x='0')}[lt];[r]{half.format(x='iw/2')}[rt];[lt][rt]vstack[shot]"
+    return f"[{src}]scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}[shot]"
+
+
+def shot_changes(path, start, du):
+    """구간 안에서 화면이 바뀌는 때(초, 구간 기준) — 한 사람에 맞춰 자른 자리에 다른 화면이 들어오면 둘 다 잘린다.
+    실제 원본에서 잰 값: 바뀌는 곳 0.26~0.58, 나머지는 0.05 아래."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-an", "-vf",
+                        f"trim=start={start:.3f}:duration={du:.3f},setpts=PTS-STARTPTS,scale=320:180,select='gte(scene,0.15)',metadata=print",
+                        "-f", "null", "-"], capture_output=True, text=True).stderr
+    return [int(float(x) * 1000) / 1000 for x in re.findall(r"pts_time:([0-9.]+)", r)]
+
+
 def build(spec, out):
     out.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="nclip_"))
-    k = float(spec.get("zoom", 1.2))
-    ty, sy, vy, suby = LAYOUT[k]
-    w = int(1080 * k) // 2 * 2
-    h = int(608 * k) // 2 * 2
+    m = re.match(r"\d{4}-\d{2}-\d{2}", out.name)
+    gift = _gift(m.group(0) if m else None)
+    shade = "text-shadow:0 2px 14px rgba(0,0,0,.55)"
     jobs = [
-        (page(200, f"<div style='position:absolute;left:96px;right:96px;top:15px;text-align:center;font-weight:900;"
-                   f"font-size:70px;line-height:1.12;letter-spacing:-0.045em;word-break:keep-all'>{spec['title']}</div>"),
-         200, tmp / "top.png"),
-        (page(40, f"<div style='position:absolute;left:96px;right:96px;top:4px;text-align:center;font-weight:700;"
-                  f"font-size:22px;color:#9A958A'>{spec['source']}</div>"), 40, tmp / "src.png"),
+        (page(190, f"<div style='position:absolute;left:80px;right:80px;top:6px;text-align:center;font-weight:900;font-size:76px;"
+                   f"line-height:1.14;letter-spacing:-0.045em;word-break:keep-all;{shade}'>{spec['title']}</div>"), 190, tmp / "top.png"),
+        (page(40, f"<div style='position:absolute;left:80px;right:80px;top:4px;text-align:center;font-weight:600;font-size:23px;"
+                  f"color:#EFECE5;{shade}'>{spec['source']}</div>"), 40, tmp / "src.png"),
+        (page(64, f"<div style='position:absolute;inset:0;text-align:center'><span style='display:inline-block;background:#fff;color:#161513;"
+                  f"font-weight:700;font-size:31px;line-height:1;padding:14px 24px 15px;border-radius:32px'>{spec.get('promo') or PROMO}</span></div>"),
+         64, tmp / "chip.png"),
     ]
+    # 그림 위 어둠 — 위는 제목, 아래는 자막이 읽히게. 원본에 박힌 이름표도 아래쪽 어둠에 묻힌다(이름은 우리 자막이 다시 적는다)
+    for f in {frame_of(sg) for sg in spec["segs"]}:
+        low = SUB_Y[f]
+        jobs.append((page(1920, f"<div style='position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,12,10,.62) 0,rgba(13,12,10,.56) {SRC_Y + 10}px,"
+                                f"rgba(13,12,10,0) {SRC_Y + 210}px,rgba(13,12,10,0) {low - 260}px,rgba(13,12,10,.78) {low + 30}px,rgba(13,12,10,.9) {low + 320}px,"
+                                f"rgba(13,12,10,.95) 1920px)'></div>"), 1920, tmp / f"shade_{f}.png"))
+        w, h = BOX[f]
+        jobs.append((page(h, "<div style='position:absolute;inset:0;background:linear-gradient(180deg,#000 0,#fff 150px,#fff calc(100% - 110px),#000 100%)'></div>"
+                          if f != "one" else "<div style='position:absolute;inset:0;background:linear-gradient(180deg,#000 0,#fff 150px)'></div>", "#000"),
+                     h, tmp / f"mask_{f}.png"))
     subs = []
     for si, sg in enumerate(spec["segs"]):
+        w, h = BOX[frame_of(sg)]
         for ui, sb in enumerate(sg["subs"]):
             p = tmp / f"sub_{si}_{ui}.png"
-            if sb.get("q"):   # 기자 질문 — 주황 상자(12/08 운영자 '젠슨 황처럼 재미있게' — 묻고 답하는 구도가 보이게)
-                who = (f"<div style='display:inline-block;background:{ACC};color:#fff;font-weight:900;font-size:28px;"
-                       f"padding:4px 14px;border-radius:6px'>Q · {sb['who']}</div>")
+            if sb.get("q"):   # 질문 — 주황 상자(12/08 운영자 '젠슨 황처럼 재미있게' — 묻고 답하는 구도가 보이게)
+                who = (f"<div style='display:inline-block;background:{ACC};color:#fff;font-weight:800;font-size:29px;"
+                       f"padding:5px 15px;border-radius:7px'>{sb['who']}</div>")
             else:
-                who = f"<div style='font-weight:800;font-size:28px;color:{ACC}'>{sb['who']}</div>" if sb.get("who") else ""
-            size = int(spec.get("sub_size", 56))
-            jobs.append((page(300, f"<div style='position:absolute;left:120px;right:140px;top:6px;text-align:center'>{who}"
-                                   f"<div style='margin-top:6px;font-weight:800;font-size:{size}px;line-height:1.28;"
-                                   f"letter-spacing:-0.03em;word-break:keep-all'>{sb['html']}</div></div>"), 300, p))
+                who = f"<div style='font-weight:700;font-size:29px;color:#E9E5DC;{shade}'>{sb['who']}</div>" if sb.get("who") else ""
+            size = int(spec.get("sub_size", 62))
+            jobs.append((page(270, f"<div style='position:absolute;left:110px;right:130px;top:6px;text-align:center'>{who}"
+                                   f"<div style='margin-top:10px;font-weight:800;font-size:{size}px;line-height:1.28;"
+                                   f"letter-spacing:-0.03em;word-break:keep-all;{shade}'>{sb['html']}</div></div>"), 270, p))
             subs.append((si, sb["a"], sb["z"], p))
         for ci, c in enumerate(sg.get("cuts", [])):
             if c.get("credit"):
-                jobs.append((page(40, f"<div style='position:absolute;right:24px;top:4px;font-weight:700;font-size:22px;"
+                jobs.append((page(40, f"<div style='position:absolute;left:80px;right:80px;top:4px;text-align:center;font-weight:600;font-size:22px;"
                                       f"color:#fff;opacity:.85;text-shadow:0 1px 3px #000'>{c['credit']}</div>"), 40, tmp / f"cr_{si}_{ci}.png"))
         for ci, c in enumerate(sg.get("cards", [])):
-            ch = int(608 * k) // 2 * 2
-            jobs.append((page(ch, f"<div style='position:absolute;inset:0;background:rgba(13,12,10,.80);display:flex;align-items:center;"
-                                  f"justify-content:center;text-align:center;padding:0 90px'><div style='font-weight:900;font-size:84px;"
-                                  f"line-height:1.15;letter-spacing:-0.045em;word-break:keep-all'>{c['html']}</div></div>"), ch, tmp / f"cd_{si}_{ci}.png"))
+            jobs.append((page(620, f"<div style='position:absolute;inset:0;background:radial-gradient(closest-side,rgba(13,12,10,.82) 55%,rgba(13,12,10,0));"
+                                   f"display:flex;align-items:center;justify-content:center;text-align:center;padding:0 90px'><div style='font-weight:900;"
+                                   f"font-size:88px;line-height:1.16;letter-spacing:-0.045em;word-break:keep-all'>{c['html']}</div></div>"), 620, tmp / f"cd_{si}_{ci}.png"))
     e = spec["end"]
-    jobs.append((page(1920, f"<div style='position:absolute;left:96px;right:96px;top:505px;text-align:center'>"
-                            f"<div style='font-weight:900;font-size:34px'>EDIT H<span class=a>.</span></div>"
-                            f"<div style='margin-top:70px;font-weight:800;font-size:30px;color:{ACC}'>{e['kicker']}</div>"
-                            f"<div style='margin-top:16px;font-weight:900;font-size:76px;line-height:1.18;letter-spacing:-0.045em;word-break:keep-all'>{e['big']}</div>"
-                            f"<div style='margin-top:30px;font-weight:600;font-size:36px;line-height:1.5;color:#CFCAC0;word-break:keep-all'>{e['small']}</div>"
-                            f"<div style='margin-top:44px;border-top:2px solid #fff;padding-top:26px;font-weight:800;font-size:34px;line-height:1.45'>"
-                            f"매일 아침 8시, 꼭 알아야 할 10가지<br><span style='color:#8E8A82;font-size:27px;font-weight:600'>프로필 링크에서 무료 구독</span></div></div>",
-                      BG), 1920, tmp / "end.png"))
-    render(jobs, tmp)
-
-    segs = []
+    extra = f"<div style='margin-top:14px'>지금 구독하면 {gift}도 드려요.</div>" if gift else ""
+    # 끝 화면 — 카드뉴스 끝 장과 같은 흰 바탕(12/24~). '그래서?' 머리말과 '매일'(못 나가는 날이 있다)은 뺐다
+    jobs.append((page(1920, f"<div style='position:absolute;left:96px;right:96px;top:470px;text-align:center;color:#161513'>"
+                            f"<div style='font-weight:900;font-size:80px;line-height:1.2;letter-spacing:-0.045em;word-break:keep-all'>{e['big']}</div>"
+                            f"<div style='margin-top:34px;font-weight:500;font-size:38px;line-height:1.55;color:#33312D;word-break:keep-all'>{e['small']}</div>"
+                            f"<div style='margin-top:96px;font-weight:600;font-size:38px;line-height:1.5;color:#33312D;word-break:keep-all'>"
+                            f"소식 열 가지를 아침 8시에 메일로 보내요.{extra}</div>"
+                            f"<div style='margin:36px 40px 0;background:#161513;color:#fff;font-weight:700;font-size:40px;line-height:1;padding:38px 0 40px;border-radius:16px'>"
+                            f"프로필 링크에서 무료로 구독</div>"
+                            f"<div style='margin-top:72px;font-weight:900;font-size:36px'>EDIT H<span class=a>.</span></div></div>",
+                      "#FFFFFF"), 1920, tmp / "end.png"))
+    mixed = []
     for si, sg in enumerate(spec["segs"]):
         ss, du = float(sg["ss"]), float(sg["du"])
         pre = max(0.0, ss - 5)
+        ff("-ss", f"{pre:.3f}", "-i", spec["src"], "-t", f"{du + 10:.3f}", "-c", "copy", str(tmp / f"win{si}.mp4"))
+        if frame_of(sg) == "wide":
+            continue
+        for t in shot_changes(tmp / f"win{si}.mp4", ss - pre, du):
+            if 0.04 < t < du - 0.04 and not any(float(c["a"]) <= t and float(c["z"]) >= du - 0.05 for c in sg.get("cuts", [])):
+                mixed.append(f"{si + 1}번 구간 {t}초에 화면이 바뀌어요 — 거기서 둘로 나눠요: 앞 du {t}, 뒤 ss {ss + t + float(spec.get('ss_offset', 0)):.3f} · du {du - t:.3f}"
+                             " (뒤 구간의 frame·fx 는 바뀐 화면에 맞게)")
+    if mixed:
+        raise SystemExit("✗ 자른 자리에 다른 화면이 들어와 말하는 사람이 잘려요 — 구간을 나눠서 다시(말소리는 이어져요):\n  " + "\n  ".join(mixed))
+    render(jobs, tmp)
+
+    def joined(i, j):
+        """원본에서 바로 이어지는 두 구간인가 — 그러면 소리를 줄였다 키우지 않는다."""
+        if not 0 <= i < j < len(spec["segs"]):
+            return False
+        x, y = spec["segs"][i], spec["segs"][j]
+        return abs(float(x["ss"]) + float(x["du"]) - float(y["ss"])) < 0.05
+
+    def one_seg(si):
+        sg = spec["segs"][si]
+        ss, du = float(sg["ss"]), float(sg["du"])
+        f = frame_of(sg)
+        w, h = BOX[f]
         win = tmp / f"win{si}.mp4"
-        ff("-ss", f"{pre:.3f}", "-i", spec["src"], "-t", f"{du + 10:.3f}", "-c", "copy", str(win))
-        st = ss - pre
-        mine = [s for s in subs if s[0] == si]
-        ins = ["-i", str(win), "-i", str(tmp / "top.png"), "-i", str(tmp / "src.png")]
-        filt = (f"[0:v]trim=start={st:.3f}:duration={du:.3f},setpts=PTS-STARTPTS,scale={w}:{h},crop=1080:{h}:(iw-1080)/2:0,"
-                f"setsar=1,fps=30[v];color=c=0x0D0C0A:s=1080x1920:d={du:.3f}:r=30[bg];[bg][v]overlay=0:{vy}:shortest=1[b0];"
-                f"[b0][1:v]overlay=0:{ty - 15}[b1];[b1][2:v]overlay=0:{sy}[b2]")
-        last, i = "b2", 3
+        st = ss - max(0.0, ss - 5)
+        still = ["-loop", "1", "-framerate", "30", "-t", f"{du:.3f}", "-i"]
+        ins = ["-i", str(win), *still, str(tmp / f"mask_{f}.png"), "-i", str(tmp / f"shade_{f}.png"), "-i", str(tmp / "top.png"), "-i", str(tmp / "src.png")]
+        filt = f"[0:v]trim=start={st:.3f}:duration={du:.3f},setpts=PTS-STARTPTS,fps=30,setsar=1[v];" + _shot(sg, "v")
+        last, i = "shot", 5
         for ci, c in enumerate(sg.get("cuts", [])):   # 그림만 바꾸기 — 소리는 [0:a] 그대로
             a, z = float(c["a"]), float(c["z"])
             ins += ["-ss", f"{float(c.get('ss', 0)):.3f}", "-t", f"{z - a + 0.5:.3f}", "-i", str(c["src"])]
-            filt += (f";[{i}:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop=1080:{h},setsar=1,fps=30,"
-                     f"setpts=PTS-STARTPTS+{a:.3f}/TB[c{i}];[{last}][c{i}]overlay=0:{vy}:enable='between(t,{a},{z})':eof_action=pass[k{i}]")
+            filt += (f";[{i}:v]scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},setsar=1,fps=30,"
+                     f"setpts=PTS-STARTPTS+{a:.3f}/TB[c{i}];[{last}][c{i}]overlay=0:0:enable='gte(t,{a})*lt(t,{z})':eof_action=pass[k{i}]")
             last, i = f"k{i}", i + 1
-            if c.get("credit"):
-                ins += ["-i", str(tmp / f"cr_{si}_{ci}.png")]
-                filt += f";[{last}][{i}:v]overlay=0:{vy + h - 46}:enable='between(t,{a},{z})'[k{i}]"
-                last, i = f"k{i}", i + 1
-        for ci, c in enumerate(sg.get("cards", [])):  # 숫자 그래픽 — 반투명이라 밑 영상 움직임이 남는다
-            ins += ["-i", str(tmp / f"cd_{si}_{ci}.png")]
-            filt += f";[{last}][{i}:v]overlay=0:{vy}:enable='between(t,{c['a']},{c['z']})'[k{i}]"
-            last, i = f"k{i}", i + 1
-        for _, a, z, p in mine:
-            ins += ["-i", str(p)]
-            filt += f";[{last}][{i}:v]overlay=0:{suby}:enable='between(t,{a},{z})'[o{i}]"
+        # 둘레는 같은 영상을 흐리게 — 검은 빈칸 없이
+        filt += (f";[{last}]setsar=1,split[fg0][bg0];[bg0]scale=108:192:force_original_aspect_ratio=increase,crop=108:192,gblur=sigma=9,"
+                 f"scale=1080:1920:flags=bicubic,eq=brightness=-0.06:saturation=0.85,setsar=1[bg];[1:v]format=gray,scale={w}:{h}[mk];"
+                 f"[fg0]format=yuva420p[fg1];[fg1][mk]alphamerge[fg];[bg][fg]overlay=0:{BOX_Y[f]}:shortest=1[b0];[b0][2:v]overlay=0:0[b1];"
+                 f"[b1][3:v]overlay=0:{TITLE_Y}[b2];[b2][4:v]overlay=0:{SRC_Y}[b3]")
+        last = "b3"
+
+        def put(png, y, a=None, z=None):
+            nonlocal last, i, filt
+            ins.extend(["-i", str(png)])
+            on = f":enable='gte(t,{a})*lt(t,{z})'" if a is not None else ""   # 끝 시각은 빼야 앞뒤 자막이 한 화면에 겹치지 않는다(12/10 상원 편)
+            filt += f";[{last}][{i}:v]overlay=0:{y}{on}[o{i}]"
             last, i = f"o{i}", i + 1
+        t0 = sum(float(x["du"]) for x in spec["segs"][:si])
+        if t0 < PROMO_SEC:
+            put(tmp / "chip.png", CHIP_Y, 0, round(PROMO_SEC - t0, 3))
+        for ci, c in enumerate(sg.get("cards", [])):  # 숫자 — 반투명이라 밑 영상 움직임이 남는다
+            put(tmp / f"cd_{si}_{ci}.png", 560, c["a"], c["z"])
+        for ci, c in enumerate(sg.get("cuts", [])):
+            if c.get("credit"):
+                put(tmp / f"cr_{si}_{ci}.png", SRC_Y + 32, c["a"], c["z"])
+        for sj, a, z, p in subs:
+            if sj == si:
+                put(p, SUB_Y[f], a, z)
         filt += (f";[{last}]format=yuv420p[vo];[0:a]atrim=start={st:.3f}:duration={du:.3f},asetpts=PTS-STARTPTS,"
-                 f"afade=t=in:st=0:d=0.05,afade=t=out:st={du - 0.2:.3f}:d=0.2,aresample=48000[ao]")
-        sp = tmp / f"seg_{si}.mp4"
+                 + ("" if joined(si - 1, si) else "afade=t=in:st=0:d=0.05,")
+                 + ("" if joined(si, si + 1) else f"afade=t=out:st={max(0, du - 0.2):.3f}:d={min(0.2, du):.3f},") + "aresample=48000[ao]")
+        sp = tmp / f"seg_{si}.mkv"   # 소리는 끝까지 무손실로 — AAC 조각을 이으면 이음매마다 짧게 빈다
         ff(*ins, "-filter_complex", filt, "-map", "[vo]", "-map", "[ao]", "-t", f"{du:.3f}", "-r", "30",
-           "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", str(sp))
-        segs.append(sp)
-    endv = tmp / "seg_end.mp4"
-    ff("-loop", "1", "-i", str(tmp / "end.png"), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", "2.5",
-       "-vf", "format=yuv420p,fps=30", "-c:v", "libx264", "-crf", "17", "-c:a", "aac", "-b:a", "160k", "-shortest", str(endv))
+           "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(sp))
+        return sp
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=max(1, min(3, (os.cpu_count() or 2) // 2))) as ex:
+        segs = list(ex.map(one_seg, range(len(spec["segs"]))))
+    endv = tmp / "seg_end.mkv"
+    ff("-loop", "1", "-i", str(tmp / "end.png"), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", str(END_SEC),
+       "-vf", "format=yuv420p,fps=30", "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", "-shortest", str(endv))
     segs.append(endv)
     lst = tmp / "list.txt"
     lst.write_text("".join(f"file '{s}'\n" for s in segs))
@@ -178,35 +327,60 @@ def build(spec, out):
     return reel, dur, tmp
 
 
-def previews(reel, dur, out, phone_ui=None):
-    """0.5초 + 자막 구간 몇 곳 + 끝 화면 → 휴대폰처럼 보기(좌우 자름·인스타 버튼)."""
-    ts = [0.5] + [round(dur * f, 1) for f in (0.3, 0.55, 0.8)] + [round(dur - 1.0, 1)]
+def _phone_ui(png):
+    """인스타 화면 흉내(920×2000) — 12/07 실제 아이폰 캡처에서 잰 자리: 오른쪽 버튼 줄과 아래 계정·캡션 줄. 글자가 가려지는지 보는 용도."""
+    dots = "".join(f"<div style='position:absolute;right:26px;top:{1170 + 122 * n}px;width:58px;height:58px;border:5px solid #fff;border-radius:50%;opacity:.9'></div>" for n in range(4))
+    body = (f"<div style='position:absolute;inset:0;width:920px'><div style='position:absolute;left:40px;top:92px;font-weight:800;font-size:46px'>릴스</div>{dots}"
+            "<div style='position:absolute;left:36px;top:1606px;font-weight:700;font-size:34px'>edit.h.kr <span style='border:2px solid #fff;border-radius:10px;padding:4px 14px;font-size:28px;margin-left:12px'>팔로우</span></div>"
+            "<div style='position:absolute;left:36px;top:1680px;font-size:32px;opacity:.9'>캡션 첫 줄이 여기에 보여요…</div>"
+            "<div style='position:absolute;left:0;top:1824px;width:920px;height:176px;background:#000'></div></div>")
+    render([(page(2000, body), 2000, png)], png.parent)
+
+
+def previews(reel, dur, out, phone_ui=None, times=None):
+    """첫 1초 + 구간마다 한 장 + 끝 화면 → 휴대폰처럼 보기(좌우 자름·인스타 버튼). times 가 없으면 고르게 나눈 세 곳."""
+    ts = [1.0] + (times or [round(dur * f, 1) for f in (0.3, 0.55, 0.8)]) + [round(dur - 1.0, 1)]
+    ui = Path(phone_ui) if phone_ui and Path(phone_ui).exists() else out / "_ui.png"
+    if not ui.exists():
+        _phone_ui(ui)
     phs = []
     for t in ts:
         fr = out / f"_fr_{t}.png"
         ph = out / f"_ph_{t}.png"
         ff("-ss", str(t), "-i", str(reel), "-frames:v", "1", str(fr))
-        if phone_ui and Path(phone_ui).exists():
-            ff("-f", "lavfi", "-i", "color=c=black:s=920x2000", "-i", str(fr), "-i", str(phone_ui), "-frames:v", "1",
-               "-filter_complex", "[1:v]scale=1016:1807,crop=920:1807:48:0[v];[0:v][v]overlay=0:17[a];[a][2:v]overlay=0:0,scale=300:-1", str(ph))
-        else:
-            ff("-i", str(fr), "-vf", "scale=300:-1", str(ph))
+        ff("-f", "lavfi", "-i", "color=c=black:s=920x2000", "-i", str(fr), "-i", str(ui), "-frames:v", "1",
+           "-filter_complex", "[1:v]scale=1016:1807,crop=920:1807:48:0[v];[0:v][v]overlay=0:17[a];[a][2:v]overlay=0:0,scale=360:-1", str(ph))
         phs.append(ph)
     pv = out / "phone_preview.png"
     n = len(phs)
     filt = "".join(f"[{i}]pad=iw+8:ih:0:0:white[p{i}];" for i in range(n - 1)) + "".join(f"[p{i}]" for i in range(n - 1)) + f"[{n - 1}]hstack={n}"
     ff(*sum((["-i", str(p)] for p in phs), []), "-filter_complex", filt, str(pv))
-    for p in out.glob("_*.png"):
-        p.unlink()
+    for p in [*out.glob("_*.png"), *out.glob("r*.html"), out / "render.json", out / "render.js"]:
+        p.unlink(missing_ok=True)
     return pv
 
 
 if __name__ == "__main__":
-    spec = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-    out = Path(sys.argv[2])
+    argv = [x for x in sys.argv[1:] if x != "--check"]
+    spec = json.loads(Path(argv[0]).read_text(encoding="utf-8"))
+    out = Path(argv[1])
+    cap = out / "caption.txt"
+    bad, tip = check_spec(spec, cap.read_text(encoding="utf-8") if cap.exists() else "")
+    for t in tip:
+        print("  ·", t)
+    if bad:
+        print("✗ 원고 점검 — 고쳐서 다시:\n  " + "\n  ".join(bad))
+        sys.exit(1)
+    if "--check" in sys.argv:
+        print("✓ 원고 점검 통과")
+        sys.exit(0)
     reel, dur, tmp = build(spec, out)
-    pv = previews(reel, dur, out, spec.get("phone_ui"))
-    print(f"✓ {reel} {dur:.1f}초 · 미리보기 {pv}")
+    mids, t0 = [], 0.0
+    for sg in spec["segs"]:
+        mids.append(round(t0 + float(sg["du"]) * 0.6, 2))
+        t0 += float(sg["du"])
+    pv = previews(reel, dur, out, spec.get("phone_ui"), mids[:9])
+    print(f"✓ {reel} {dur:.1f}초 · 미리보기 {pv} — 말하는 사람이 잘리지 않았는지 구간마다 본다")
     # 운영자 12/10 '정상적으로 작동하는지 이상 없는지 검수하고 올려 줘' — 멈춤·정지 사진·검은 화면·소리 끊김·음량
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import check_reel  # noqa: E402

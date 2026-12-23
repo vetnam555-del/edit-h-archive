@@ -315,6 +315,8 @@ def higgsfield_photo_problem(d):
     slots = [("표지", cards.get("cover") or {})]
     slots += [(f"소식 {c.get('no', i + 1):02d}" if isinstance(c.get("no", i + 1), int) else f"소식 {i + 1}", c)
               for i, c in enumerate(d.get("card_issues") or cards.get("issues") or [])]
+    if (cards.get("deep") or {}).get("photo"):
+        slots.append(("04 장", cards["deep"]))
     bad = []
     for name, c in slots:
         small = _photo_too_small(c.get("photo"), d.get("date"))
@@ -329,6 +331,31 @@ def higgsfield_photo_problem(d):
     return bad
 
 
+def mail_photos(d):
+    """메일용 작은 사진(가로 1080, `-m.jpg`) — 원본은 장당 0.4~1MB 라 메일에 여섯 장 넣으면 무겁다. 표지는 세로로 길어 제목 뒤 글이 밀리므로 위쪽만 자른다.
+    ffmpeg 가 없는 환경이면 만들지 않는다 — 메일이 원본을 쓴다(plain_mail.photo)."""
+    import shutil
+    import subprocess
+    from edith.common import plain_on
+    from edith.plain_mail import mail_photo_path
+    if not plain_on(d) or not shutil.which("ffmpeg"):
+        return []
+    cov, made = (d.get("cards") or {}).get("cover") or {}, []
+    for i, c in enumerate([cov, *(d.get("card_issues") or [])]):
+        rel = str(c.get("photo") or "")
+        if not rel or not (ROOT / rel).exists():
+            continue
+        crop = "crop=iw:min(ih\\,iw*0.86):0:(ih-oh)*0.18," if i == 0 else ""
+        out = ROOT / mail_photo_path(rel)
+        r = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(ROOT / rel), "-vf", f"{crop}scale=1080:-2", "-q:v", "5", str(out)], capture_output=True, text=True)
+        if r.returncode:
+            print(f"  ↘ 메일용 작은 사진을 못 만들어 원본을 씁니다({rel}): {r.stderr.strip()[-120:]}")
+            out.unlink(missing_ok=True)
+        else:
+            made.append(out)
+    return made
+
+
 def stop_if_not_higgsfield(d):
     bad = higgsfield_photo_problem(d)
     if bad:
@@ -341,7 +368,7 @@ def stop_if_not_higgsfield(d):
         print("✗ 카드 사진은 모두 AI 장면(출처 '이미지 = AI 생성(…)')이고 1080×1440 을 채울 만큼 커야 합니다(2026-12-13~ 운영자 12/12, 해상도 12/18). 멈춥니다:")
         for b in bad:
             print(f"    {b}")
-        print("  → RUNBOOK '사진 5장'대로 AI 장면으로 다시 만드세요. AI 도구가 모두 막혔으면 원고에 photo_fallback 이유 한 줄을 넣고 큰 무료 사진(Unsplash·Pexels, 출처 '사진 = Unsplash · 작가명')이나 큰 기사 사진으로 바꾸세요.")
+        print("  → RUNBOOK '사진 7장'대로 AI 장면으로 다시 만드세요. AI 도구가 모두 막혔으면 원고에 photo_fallback 이유 한 줄을 넣고 큰 무료 사진(Unsplash·Pexels, 출처 '사진 = Unsplash · 작가명')이나 큰 기사 사진으로 바꾸세요.")
         sys.exit(6)
 
 
@@ -434,6 +461,7 @@ def main():
     n_issue_cards = len(d["card_issues"]) if files else 0
     if not args.no_cards and make_mail_hero(d, ROOT / "instagram" / args.date):
         print(f"  메일 표지 그림 instagram/{args.date}/mail_hero.jpg")
+    mail_photos(d)
     (ROOT / f"{args.date}.html").write_text(newsletter.render(d, site_url, n_issue_cards), encoding="utf-8")
     if d.get("quiz"):   # 금요일 '이번 주 퀴즈' 웹 화면(메일 1번 문제 버튼이 여기로 온다)
         from edith import quiz as quiz_mod
@@ -490,7 +518,7 @@ def main():
             # 2026-10-22 운영자: 같은 표지가 1~2주 간격으로 반복됐다 — 30일 안에 쓴 사진이면 알린다
             print(f"  ↘ 표지 사진 {cover['photo']} 을 {last} 호에도 썼어요 — {fetch_photo.RECENT_DAYS}일 안에 같은 표지는 피드에서 반복으로 보인다."
                   " 위키미디어에서 새 사진을 찾거나 --library 가 주는 다른 후보를 쓰세요")
-        # 힉스필드 그림은 그날 소식 전용이라 library.json 에 넣지 않는다(RUNBOOK '사진 5장') — 12/12·12/13 호에 넣으라는 경고가 거꾸로 떴다
+        # 힉스필드 그림은 그날 소식 전용이라 library.json 에 넣지 않는다(RUNBOOK '사진 7장') — 12/12·12/13 호에 넣으라는 경고가 거꾸로 떴다
         if not fetch_photo.registered(cover["photo"]) and "higgsfield" not in str(cover.get("credit") or "").lower():
             print(f"  ↘ 새 표지 사진 {cover['photo']} — 대체 사진 목록(assets/photos/library.json)에 subject·tags 한 줄을 더해 두세요")
     if overflow:

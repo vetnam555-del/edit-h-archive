@@ -1,12 +1,12 @@
 """메일 '편지' 양식(2026-12-24 호~, common.PLAIN_FROM) — 운영자 12/23 'ai스러운 … 디자인이 보이는데 개선해줘'.
 
 12/23 까지의 양식 E 에서 뺀 것: 베이지 바탕, 'TODAY'S EDIT', '( 01 ) H PICK ───' 머리, 큰 주황 숫자, '숫자로 보면' 회색 칸, 이모지로 시작하는 '누가 영향받나?',
-소식마다 붙던 주황 세로줄 교훈. 남긴 것: 흰 바탕, 제목, 문단, 기사 링크. 숫자는 문장 안에서 읽힌다. 비교 그래프(cards.deep.chart)는 있는 날만.
+소식마다 붙던 주황 세로줄 교훈. 남긴 것: 흰 바탕, 제목, 카드에 쓴 사진(표지·01~05), 문단, 기사 링크. 숫자는 문장 안에서 읽힌다. 비교 그래프(cards.deep.chart)는 있는 날만.
 """
 import re
 
 from . import newsletter as nl
-from .common import plain
+from .common import ROOT, plain
 from .voice import smart
 
 LINE, TXT, SUB, INK = "#E4E1DA", "#3A372F", "#6B665E", "#0D0C0A"   # 어두운 화면에서 바뀌는 색(newsletter._DARK_MAP_E)과 같은 값만 쓴다
@@ -46,7 +46,28 @@ def _rule(mt=38):
     return f'<div style="border-top:1px solid {LINE};margin-top:{mt}px;font-size:0;line-height:0;">&nbsp;</div>'
 
 
-def _header(d):
+def photo(c, site, mt=20, alt=""):
+    """카드에 쓴 사진을 메일에도 — 글만 이어지면 삭막하다(운영자 12/23 '흥미를 느끼게끔'). 빌드가 만든 작은 판(-m.jpg)이 있으면 그것을 쓴다."""
+    rel = str((c or {}).get("photo") or "")
+    if not rel:
+        return ""
+    small = mail_photo_path(rel)
+    if (ROOT / small).exists():
+        rel = small
+    alt = nl.esc(plain(str(c.get("scene") or alt)))
+    return (f'<div style="margin-top:{mt}px;font-size:0;line-height:0;"><img src="{site}/{nl.esc(rel)}" width="100%" alt="{alt}" '
+            'style="display:block;width:100%;height:auto;border:0;"></div>')
+
+
+def mail_photo_path(rel):
+    return re.sub(r"\.(jpe?g|png|webp)$", "-m.jpg", rel, flags=re.I)
+
+
+def _card(d, no):
+    return next((c for c in d.get("card_issues") or [] if int(c.get("no", 0)) == int(no)), None)
+
+
+def _header(d, site=""):
     day = d["date_obj"]
     rows, px = nl.phone_title(d, 28)
     hero = "<br>".join(nl.esc(plain(x)) for x in rows)
@@ -70,15 +91,15 @@ def _header(d):
            f'{day.month}월 {day.day}일 {d["weekday"]}요일, {int(d["vol"])}번째</td></tr></table>')
     return "\n<!-- 머리(편지 양식) -->" + nl._e_row(
         top + nl._div(f"font-size:{px}px;font-weight:800;line-height:1.35;color:{INK};margin-top:36px;letter-spacing:-0.8px;word-break:keep-all;", hero)
-        + lead + _head("오늘의 열 가지", 32) + toc + todo_html + mkt, 28)
+        + photo((d.get("cards") or {}).get("cover"), site, 22) + lead + _head("오늘의 열 가지", 32) + toc + todo_html + mkt, 28)
 
 
-def _pick(d):
+def _pick(d, site=""):
     b = d["big_issue"]
     heads = b.get("heads") or {}
     chart = ((d.get("cards") or {}).get("deep") or {}).get("chart")
     who = "".join(_p(f"{_EMOJI.sub('', plain(str(w['label'])))}: {w['text']}", 8) for w in b.get("who") or [])
-    inner = (_rule() + _title(f"1. {nl.pick_title(d)}", 24, 30)
+    inner = (_rule() + _title(f"1. {nl.pick_title(d)}", 24, 30) + photo(_card(d, 1), site)
              + (_head(heads["what"], 20) if heads.get("what") else "") + "".join(_p(p) for p in b["paragraphs"])
              + (nl._chart_block(chart) if chart else "")
              + (_head(heads["why"]) if heads.get("why") else "") + "".join(_p(p) for p in b["why"])
@@ -87,20 +108,20 @@ def _pick(d):
     return "\n<!-- 01 H PICK -->" + nl._e_row(nl._e_clean(inner))
 
 
-def _item(it):
+def _item(it, d=None, site=""):
     heads = it.get("heads") or []
     paras = [x for x in str(it.get("body") or "").split("\n\n") if x.strip()]
     if heads and len(heads) == len(paras):
         body = "".join(_head(h, 18 if i == 0 else 24) + _p(x, 8) for i, (h, x) in enumerate(zip(heads, paras)))
     else:
         body = "".join(_p(x) for x in paras)
-    inner = _rule() + _title(f"{int(it['no'])}. {it['title']}", 20, 28) + body + _say(it.get("insight")) + _todo(it.get("takeaway")) + _refs(it["sources"])
+    inner = _rule() + _title(f"{int(it['no'])}. {it['title']}", 20, 28) + photo(_card(d or {}, it["no"]), site, 16) + body + _say(it.get("insight")) + _todo(it.get("takeaway")) + _refs(it["sources"])
     return f"\n<!-- 이슈 {it['no']} -->" + nl._e_row(nl._e_clean(inner))
 
 
 def body(d, site):
     d = smart(d)
-    out = [_header(d), _pick(d)] + [_item(it) for it in d["items"]]
+    out = [_header(d, site), _pick(d, site)] + [_item(it, d, site) for it in d["items"]]
     if d.get("quiz"):
         out.append(nl._e_block(nl._quiz_block(d, site)))
     if d.get("poll_result"):

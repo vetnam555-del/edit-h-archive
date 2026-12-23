@@ -179,18 +179,23 @@ def first_issue_message(sender, to_addr, cfg, issue):
     m = re.search(r'<table role="presentation" width="600"[^>]*>', page)
     if m:
         _, mo, d = issue["date"].split("-")
-        banner = ('<tr><td class="px" style="padding:16px 36px; background:#F5F5EE; font-size:14px; line-height:1.7; color:#333;">'
-                  f'구독 고마워요! 기다리지 않게 가장 최근 호({int(mo)}/{int(d)})를 바로 보내드려요. 새 호는 {when}에 가요.</td></tr>')
+        banner = ('<tr><td class="px" style="padding:20px 36px 0; font-family:Pretendard,Apple SD Gothic Neo,Malgun Gothic,sans-serif; font-size:15px; line-height:1.8; color:#6B665E;">'
+                  f'구독 고마워요. 기다리지 않게 가장 최근 호({int(mo)}/{int(d)})를 바로 보내드려요. 새 호는 {when}에 가요.</td></tr>')
         page = page[:m.end()] + banner + page[m.end():]
     msg = build_message(issue, page, to_addr, cfg, sender)
     del msg["Subject"]
-    msg["Subject"] = f"{cfg['email']['subject_prefix']} 첫 메일 — {issue['title']}"
+    msg["Subject"] = f"{cfg['email']['subject_prefix']} 첫 메일이에요. {_no_dash(issue['title'])}"
     return msg
 
 
-# 환영 메일의 소개 — 2026-12-23: '매일'·'트렌드 5가지(주말은 적게)'는 지금 형식(12/02~ 날마다 10가지, 12/20~ 만들지 못한 날은 쉼)과 달랐다
-WHAT_WE_SEND = ("꼭 알아야 할 소식 10가지를 골라 소식마다 출처를 두 곳씩 달아 보내드려요. 그중 하나는 H PICK으로 조금 더 깊게 풀어요. "
-                "주말에도 보내고, 제대로 준비하지 못한 날은 하루 쉬어 가요.")
+# 환영 메일의 소개 — 2026-12-23: '매일'·'H PICK'은 지금 메일(12/24~ '편지' 양식, 못 만든 날은 쉼)에 없는 말이라 뺐다
+WHAT_WE_SEND = ("꼭 알아야 할 소식 열 가지를 골라 보내드려요. 하나는 조금 길게 쓰고, 나머지는 짧게 전해요. "
+                "소식마다 기사를 두 곳씩 붙여 두니 더 궁금하면 눌러 보세요. 주말에도 보내요.")
+
+
+def _no_dash(text):
+    """지난 제목에 남은 긴 줄표를 쉼표로 — 새 구독자가 처음 보는 메일이라 지금 말투(edith/voice.py)에 맞춘다."""
+    return re.sub(r"\s*[—–]\s*", ", ", str(text)).strip()
 
 
 def welcome_message(sender, to_addr, cfg, now=None, first=None):
@@ -210,62 +215,56 @@ def welcome_message(sender, to_addr, cfg, now=None, first=None):
     insta = "https://www.instagram.com/edit.h.kr/"
     lead = "반응이 좋았던 지난 호" if by_score else "최근 호"
     from edith.gift import active_gift
+    from edith.newsletter import B_ACC as ACC
     gift = active_gift(now.date().isoformat(), cfg)   # 구독 선물(E5) — 기간 안이면 맨 앞에
     gift_josa = "을" if gift and not gift["count_text"] else "를"   # '…달력'을 / '(11가지)'를
     gift_txt = (f"구독 선물로 '{gift['title']}'{gift['count_text']}{gift_josa} 준비했어요. {gift['pitch']}\n{gift['url']}\n\n"
                 if gift else "")
-    gift_html = (f'<p style="font-size:15px; line-height:1.8; color:#333; margin:0 0 18px; background:#F5F5EE; border-left:4px solid #B91C1C; '
-                 f'padding:12px 16px;">🎁 구독 선물 — <a href="{gift["url"]}" style="color:#B91C1C; font-weight:800; text-decoration:none;">'
-                 f'{html.escape(gift["title"])}</a>{gift["count_text"]}. {html.escape(gift["pitch"])}</p>' if gift else "")
-
-    first_html = (f"가장 최근 호(VOL.{html.escape(str(first['vol']))})를 이어서 <b>바로</b> 보내드려요. 새 호는 <b>{when}</b>에 가요."
-                  if first else f"<b>{day} {when}</b>에 첫 메일이 가요.")
+    p = 'style="font-size:16px; line-height:1.85; color:#3A372F; margin:0 0 16px;"'
+    link = "color:#0D0C0A; font-weight:700; text-decoration:underline;"
+    gift_html = (f'<p {p}>구독 선물로 <a href="{gift["url"]}" style="{link}">{html.escape(gift["title"])}</a>{gift["count_text"]}{gift_josa} 준비했어요. '
+                 f'{html.escape(gift["pitch"])}</p>' if gift else "")
+    first_txt = (f"가장 최근 호를 이어서 바로 보내드려요. 새 호는 {when}에 가요." if first else f"{day} {when}에 첫 메일이 가요.")
 
     msg = EmailMessage()
-    msg["Subject"] = f"{cfg['email']['subject_prefix']} 구독해 주셔서 고마워요" + ("" if first else f" — {day} {when}에 만나요")
+    msg["Subject"] = f"{cfg['email']['subject_prefix']} 구독해 주셔서 고마워요" + ("" if first else f". {day} {when}에 만나요")
     msg["From"] = formataddr((cfg["email"]["from_name"], sender))
     msg["To"] = to_addr
     msg["List-Unsubscribe"] = f"<{unsub}>"
-    rows = [f"· VOL.{i['vol']} {i['title']}\n  {site}/{i['filename']}" for i in picks]
+    rows = [f"{_no_dash(i['title'])}\n{site}/{i['filename']}" for i in picks]
     msg.set_content(
-        "EDIT H를 구독해 주셔서 고마워요.\n\n" + gift_txt +
-        (f"가장 최근 호(VOL.{first['vol']})를 이어서 바로 보내드려요. 새 호는 {when}에 가요.\n" if first else
-         f"{day} {when}에 첫 메일이 가요.\n") +
-        f"{WHAT_WE_SEND}\n\n"
-        f"기다리는 동안 {lead}를 먼저 읽어보세요.\n" + "\n".join(rows) + "\n\n"
-        f"인스타그램에서는 같은 이야기를 카드로 넘겨볼 수 있어요: {insta}\n\n"
-        "메일이 스팸함으로 가지 않게 이 주소를 주소록에 추가해 주세요. 다뤄줬으면 하는 주제가 있으면 이 메일에 그대로 답장하셔도 돼요.\n\n"
-        "— 에디터 H 드림\n\n"
-        f"신청하지 않으셨다면 여기서 수신을 거부할 수 있어요: {unsub}\n")
+        "EDIT H를 구독해 주셔서 고마워요.\n\n"
+        f"{first_txt}\n\n{WHAT_WE_SEND}\n\n" + gift_txt +
+        f"기다리는 동안 {lead}를 먼저 읽어 보세요.\n\n" + "\n\n".join(rows) + "\n\n"
+        f"같은 이야기를 인스타그램에서 카드로 넘겨 볼 수도 있어요.\n{insta}\n\n"
+        "메일이 스팸함으로 가지 않게 이 주소를 주소록에 추가해 주세요. 다뤄 줬으면 하는 주제가 있으면 이 메일에 그대로 답장하셔도 돼요.\n\n"
+        "에디터 H 드림\n\n"
+        f"신청하지 않으셨다면 여기서 수신을 거부할 수 있어요.\n{unsub}\n")
 
     li = "".join(
-        f'<tr><td style="padding:10px 0; border-top:1px solid #EEE;">'
-        f'<a href="{site}/{i["filename"]}" style="color:#1A1A1A; text-decoration:none;">'
-        f'<span style="font-size:12px; color:#B91C1C; font-weight:800;">VOL.{i["vol"]}</span><br>'
-        f'<span style="font-size:16px; font-weight:800; line-height:1.5;">{html.escape(i["title"])}</span></a></td></tr>'
+        f'<p style="font-size:16px; line-height:1.6; margin:0 0 12px;"><a href="{site}/{i["filename"]}" style="{link}">{html.escape(_no_dash(i["title"]))}</a></p>'
         for i in picks)
+    # '편지' 양식(edith/plain_mail.py)과 같은 모양 — 흰 바탕, 본문 글씨, 주황은 EDIT H 의 점 하나(2026-12-23 운영자 '위클리와 메일 고치기')
     msg.add_alternative(plain_refs(f"""<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
 <meta name="color-scheme" content="light only"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin:0; padding:0; background:#FAFAF7;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAFAF7;"><tr><td align="center" style="padding:28px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px; background:#FFFFFF; font-family:'Apple SD Gothic Neo','Pretendard','Malgun Gothic',sans-serif; color:#1A1A1A;">
-<tr><td style="padding:36px 32px 8px;">
-  <div style="font-size:34px; font-weight:900; letter-spacing:-1.5px;">EDIT<span style="color:#B91C1C;"> H</span></div>
-  <div style="height:2px; background:#000; margin:18px 0 24px;"></div>
-  <p style="font-size:19px; font-weight:800; margin:0 0 14px;">구독해 주셔서 고마워요.</p>
+<body style="margin:0; padding:0; background:#FFFFFF;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background:#FFFFFF; font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif; color:#0D0C0A; word-break:keep-all;">
+<tr><td style="padding:28px 24px 12px;">
+  <div style="font-size:20px; font-weight:900; line-height:1.2;">EDIT H<span style="color:{ACC};">.</span></div>
+  <p style="font-size:24px; font-weight:800; line-height:1.4; letter-spacing:-0.4px; margin:30px 0 18px;">구독해 주셔서 고마워요</p>
+  <div style="font-size:0; line-height:0; margin:0 0 22px;"><img src="{site}/assets/photos/brand-morning-paper-m.jpg" width="100%" alt="아침에 신문을 받아 들고 웃는 사람" style="display:block; width:100%; height:auto; border:0;"></div>
+  <p {p}>{first_txt}</p>
+  <p {p}>{WHAT_WE_SEND}</p>
   {gift_html}
-  <p style="font-size:15px; line-height:1.8; color:#333; margin:0 0 12px;">{first_html}
-  {WHAT_WE_SEND}</p>
-  <p style="font-size:15px; line-height:1.8; color:#333; margin:18px 0 6px;">기다리는 동안 {lead}를 먼저 읽어보세요.</p>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">{li}</table>
-  <p style="font-size:15px; line-height:1.8; color:#333; margin:22px 0 12px;">인스타그램에서는 같은 이야기를 카드로 넘겨볼 수 있어요 —
-  <a href="{insta}" style="color:#B91C1C; font-weight:800; text-decoration:none;">@edit.h.kr</a></p>
-  <p style="font-size:14px; line-height:1.8; color:#666; margin:0 0 18px;">메일이 스팸함으로 가지 않게 이 주소를 주소록에 추가해 주세요.
-  다뤄줬으면 하는 주제가 있으면 이 메일에 그대로 답장하셔도 돼요.</p>
-  <p style="font-size:15px; font-weight:800; margin:0 0 28px;">— 에디터 H 드림</p>
+  <p {p}>기다리는 동안 {lead}를 먼저 읽어 보세요.</p>
+  {li}
+  <p style="font-size:16px; line-height:1.85; color:#3A372F; margin:22px 0 16px;">같은 이야기를 인스타그램 <a href="{insta}" style="{link}">@edit.h.kr</a>에서 카드로 넘겨 볼 수도 있어요.</p>
+  <p {p}>메일이 스팸함으로 가지 않게 이 주소를 주소록에 추가해 주세요. 다뤄 줬으면 하는 주제가 있으면 이 메일에 그대로 답장하셔도 돼요.</p>
+  <p {p}>에디터 H 드림</p>
 </td></tr>
-<tr><td style="padding:16px 32px 28px; font-size:12px; color:#999; border-top:1px solid #EEE;">
-  신청하지 않으셨다면 <a href="{html.escape(unsub)}" style="color:#999;">여기서 수신을 거부</a>할 수 있어요.
+<tr><td style="padding:16px 24px 32px; font-size:13px; line-height:1.6; color:#6B665E; border-top:1px solid #E4E1DA;">
+  신청하지 않으셨다면 <a href="{html.escape(unsub)}" style="color:#6B665E;">여기서 수신을 거부</a>할 수 있어요.
 </td></tr></table></td></tr></table></body></html>"""), subtype="html")   # 숫자 문자 참조 → 글자(메일 필터가 &#x 를 깨뜨린다)
     return msg
 

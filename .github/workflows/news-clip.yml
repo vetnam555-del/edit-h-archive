@@ -129,6 +129,7 @@ jobs:
               hi = max(float(g["ss"]) + float(g["du"]) for g in spec["segs"]) + 11
               subprocess.run(["python3", "automation/fetch_assembly_hls.py", src.removesuffix("/playlist.m3u8"), str(lo), str(hi - lo), f"{tmp}/src.mp4"], check=True)
               spec["src"] = f"{tmp}/src.mp4"
+              spec["ss_offset"] = lo   # 안내 문구의 시각을 원본 기준으로 되돌려 적게
               for g in spec["segs"]:
                   g["ss"] = round(float(g["ss"]) - lo, 3)
           json.dump(spec, open(f"{tmp}/spec.json", "w", encoding="utf-8"), ensure_ascii=False)

@@ -531,6 +531,7 @@ def t_send_time():
         if not load_config().get("reserve_issue"):   # 2026-12-23~ 만들지 못한 날은 쉰다 — '매일 보낸다'고 약속하지 않는다
             daily = re.findall(r"매일 (?:아침|발행|보내|\d)[^<]{0,12}", re.sub(r"<!--.*?-->", "", page, flags=re.S))
             expect(not daily, f"{name} 이 '매일'을 약속한다(만들지 못한 날은 쉰다 — config.reserve_issue): {daily}")
+        expect(not re.search(r"쉬어 ?가|하루 쉬|준비하지 못한 날", page), f"{name} 에 '못 만든 날은 쉰다'는 말이 남았다(운영자 12/23 '이런 내용은 빼줘')")
         expect(len(said) >= 4 and all(x in (ko, colon, padded) for x in said), f"{name} 의 발송 시각 문구가 설정({now})과 다르다: {sorted(set(said))}")
     watch = (hh * 60 + mm + 40)
     expect(f"wait_until_send.py schedule --at {watch // 60:02d}:{watch % 60:02d}" in (ROOT / ".github" / "workflows" / "alerts.yml").read_text(encoding="utf-8"),
@@ -1085,7 +1086,7 @@ def t_api_fallback():
            "올리는 작업이 산출물만 풀어 다시 빌드하지 않거나, 발행 점검이 대체 제작을 부르지 못한다")
     pr = (AUTOMATION / "api_prompts" / "produce.md").read_text(encoding="utf-8")
     rb = (AUTOMATION / "RUNBOOK.md").read_text(encoding="utf-8")
-    expect("photo_shelf.py" in pr and "check_sources.py" in pr and all(x in rb for x in ("## ★ 꼭 지킬 10개", "### 1-3. ", "## 2. ", "### 에디터 H 노트", "### 카드뉴스", "### 사진 5장", "## 0. 준비", "채널 방향")),
+    expect("photo_shelf.py" in pr and "check_sources.py" in pr and all(x in rb for x in ("## ★ 꼭 지킬 10개", "### 1-3. ", "## 2. ", "### 에디터 H 노트", "### 카드뉴스", "### 사진 7장", "## 0. 준비", "채널 방향")),
            "대체 제작 지시문이 가리키는 RUNBOOK 절 이름이 바뀌었다 — automation/api_prompts/produce.md 2단계를 같이 고치세요")
     return f"07:18 시작·08:05 넘겨받기·09:30 끝 · 산출물만 풀기 · 비용 기록 · 사진 선반 {len(shelf)}장"
 
@@ -1232,9 +1233,9 @@ def t_weekly_recap():
     d = json.loads((AUTOMATION / "examples" / "recap.json").read_text(encoding="utf-8"))
     expect(not wr.check(d), f"견본이 검사에 걸린다: {wr.check(d)}")
     bad = copy.deepcopy(d); bad["rows"] = bad["rows"][:4]; bad["rows"][0]["photo"] = "assets/photos/없음.jpg"
-    bad["rows"][1]["title"] = "가" * 30; bad["rows"][2]["issue"] = "2099-01-01"; bad["rows"][3]["cat"] = "STUFF"
+    bad["rows"][1]["title"] = "가" * 30; bad["rows"][2]["issue"] = "2099-01-01"; bad["rows"][3]["sub"] = "값이 — 또 올랐다"
     probs = " / ".join(wr.check(bad))
-    for w in ("5개", "그림이 없어요", "17자", "호(content)가 없어요", "STUFF"):
+    for w in ("5개", "그림이 없어요", "20자", "호(content)가 없어요", "줄표"):
         expect(w in probs, f"WEEKLY EDIT 검사가 '{w}' 를 못 잡는다: {probs}")
     with tempfile.TemporaryDirectory() as tmp:
         out, _ = wr.build(d, Path(tmp))
@@ -1242,8 +1243,13 @@ def t_weekly_recap():
         for f in (f"ig/01_edit_h_{key}.jpg", f"ig/02_edit_h_{key}.jpg", "story/s1_cover.jpg", "caption.txt", "first_comment.txt", "alt_text.json"):
             expect((out / f).is_file(), f"WEEKLY EDIT 결과에 {f} 가 없다")
         cap = (out / "caption.txt").read_text(encoding="utf-8")
-        expect("01 " in cap and "05 " in cap and "프로필 링크" in cap and "weekly" not in key, "WEEKLY EDIT 캡션·키가 이상하다")
-    return "견본 통과 · 피드 2장+스토리 · 5개·그림·17자·호·분류 검사"
+        expect("1. " in cap and "5. " in cap and "프로필 링크" in cap and "weekly" not in key, "WEEKLY EDIT 캡션·키가 이상하다")
+        expect("—" not in cap and "이미지 = AI 생성" not in cap, "주간 캡션에 긴 줄표나 'AI 생성' 표시가 남았다")
+    # 2026-12-23 운영자 '위클리와 메일 고치기' — 흰 바탕 '사진과 글', 영어 머리말·번호·AI 표시 없음
+    pages = wr._list_page(d, 1440) + wr._list_page(d, 1920, story=True) + wr._cta_page(d)
+    for w in ("WEEKLY", "이미지 = AI 생성", "MARKET", "쉬어", "못한 날"):
+        expect(w not in pages, f"주간 카드에 옛 디자인의 '{w}' 가 남았다")
+    return "견본 통과 · 피드 2장+스토리 · 5개·그림·20자·호·말투 검사"
 
 
 def t_mail_font():
@@ -1871,6 +1877,12 @@ def t_plain_voice():
     off = json.loads(json.dumps(good, ensure_ascii=False))
     off["cards"]["issues"][1]["scene"] = "책상 위 오래된 다이얼 기계"
     off["cards"]["cover"].pop("scene")
+    dull = json.loads(json.dumps(good, ensure_ascii=False))
+    for c in [dull["cards"]["cover"], *dull["cards"]["issues"]]:
+        c["scene"] = "책상 위 빈 상자"
+    dull["cards"]["deep"].pop("photo")
+    found = " ".join(voice.notes(dull))
+    expect("사람이 나오는 사진이 0장(표지에 없음)" in found and "04 장에 사진" in found, f"사람 없는 삭막한 사진(운영자 12/23)을 알리지 않는다: {found[:200]}")
     expect([n for n, _ in voice.photo_match(off)] == ["표지", "카드 2"] and voice.photo_match(good) == [] and any("따로 논다" in n for n in voice.notes(off)),
            "사진과 글이 어긋난 카드(운영자 12/23 '내용과 이미지 매칭')를 알리지 않는다")
     free = content_mod.prepare(json.loads(json.dumps(dict(raw, date="2026-12-24", vol=180), ensure_ascii=False)), "2026-12-24")
@@ -1882,6 +1894,8 @@ def t_plain_voice():
         expect(old not in html_cards, f"새 카드에 옛 장식이 남았다: {old}")
     expect(html_cards.count(cards.ACC) == 9, f"주황은 장마다 'EDIT H.' 점 하나여야 한다(지금 {html_cards.count(cards.ACC)}곳)")
     mail = "".join(plain_mail.body(dict(free, date_obj=common.parse_date("2026-12-24"), read_minutes=6), "https://example.com"))
+    expect(mail.count("<img src=\"https://example.com/assets/photos/") == 6, f"메일에 카드 사진 6장(표지·01~05)이 들어가지 않았다: {mail.count('/assets/photos/')}")
+    expect(len(set(re.findall(r"url\('data:[^']{200}", html_cards))) >= 1 and "saturate" not in html_cards, "카드 사진 색을 다시 눌렀다(12/23 '삭막해 보여')")
     expect("에디터 H</b>" in mail and "—" not in re.sub(r"<!--.*?-->", "", mail), "새 메일에 에디터 한마디가 없거나 긴 줄표가 남았다")
     for old in ("TODAY'S EDIT", "( 01 )", "숫자로 보면", "누가 영향받나"):
         expect(old not in mail, f"새 메일에 옛 틀이 남았다: {old}")
@@ -2577,6 +2591,14 @@ def t_first_issue():
                    and "email=new%40example.com" in body, "첫 메일 제목·받는 사람·맨 위 안내·수신 거부 주소가 이상하다")
             w = ss.welcome_message("a@example.com", "new@example.com", load_config(), now=dt.datetime(2026, 10, 9, 9, 0, tzinfo=tz), first=first)
             expect("바로 보내드려요" in w.get_body(preferencelist=("plain",)).get_content(), "환영 메일이 최근 호를 바로 보낸다고 알리지 않는다")
+            # 2026-12-23 '편지' 양식 — 새 구독자가 처음 보는 메일이라 옛 색·긴 줄표·H PICK 이 돌아오지 않게
+            w2 = ss.welcome_message("a@example.com", "new@example.com", load_config(), now=dt.datetime(2026, 12, 24, 7, 10, tzinfo=tz))
+            for m in (w, w2):
+                texts = [m["Subject"], *(m.get_body(preferencelist=(k,)).get_content() for k in ("plain", "html"))]
+                for bad in ("—", "–", "H PICK", "#B91C1C", "#FAFAF7", "🎁", "쉬어", "못한 날"):
+                    expect(not any(bad in t for t in texts), f"환영 메일에 옛 양식의 '{bad}' 가 남았다")
+                expect("email=new%40example.com" in texts[1] and "email=new%40example.com" in texts[2] and m["List-Unsubscribe"], "환영 메일에 수신 거부 주소가 없다")
+            expect("—" not in msg["Subject"], "첫 메일 제목에 긴 줄표가 남았다")
         finally:
             ss.MANIFEST, ss.SENT_DIR, ss.ROOT = saved
     sub = (ROOT / "subscribe.html").read_text(encoding="utf-8")
@@ -3714,21 +3736,6 @@ def t_brand_v2():
 
 
 
-def t_cover_look():
-    """표지 기록(12/24~, COVER.md 4절): 주인공 갈래가 없거나 틀리면 경고, 12/19 이전·예비 호는 안 봄, 성과표는 주인공별로 묶는다."""
-    from edith import content as c
-    import collect_metrics as cm
-    d = {"date": "2026-12-24", "cards": {"cover": {"photo": "x.jpg", "credit": "이미지 = AI 생성(Higgsfield)"}}}
-    expect(c.cover_look_note(d), "look 없으면 경고")
-    expect(not c.cover_look_note({**d, "date": "2026-12-23"}), "12/23 이전은 안 봄")
-    expect(not c.cover_look_note({**d, "rewind": True}), "예비 호는 안 봄")
-    ok = {**d, "cards": {"cover": {**d["cards"]["cover"], "look": {"subject": "사람"}}}}
-    expect(not c.cover_look_note(ok), "주인공 갈래 있으면 통과")
-    bad = {**d, "cards": {"cover": {**d["cards"]["cover"], "look": {"subject": "고양이"}}}}
-    expect(len(c.cover_look_note(bad)) == 1, "갈래 틀리면 한 줄")
-    expect(os.path.exists(os.path.join(os.path.dirname(cm.__file__), "COVER.md")), "COVER.md 있음")
-
-
 def t_pick_lane():
     """H PICK 갈래(12/18~): 생활 경제 메인은 경고, 마케팅·AI 메인과 lane_why 붙은 메인은 통과, 12/17 이전은 안 봄."""
     from edith import content as c
@@ -3803,7 +3810,7 @@ def t_rank_and_scoreboard():
 def t_higgsfield_photo_rewind():
     """예비 호는 힉스필드 사진 검사에 막히지 않는다(12/16 사고), 정규 호는 그대로 막힌다."""
     import build_issue as b
-    d = {"date": "2026-12-24", "cards": {"cover": {"photo": "x.jpg", "credit": "Wikimedia"}}, "card_issues": []}
+    d = {"date": "2026-12-20", "cards": {"cover": {"photo": "x.jpg", "credit": "Wikimedia"}}, "card_issues": []}
     expect(b.higgsfield_photo_problem(d), "정규 호의 실사 표지는 막힌다")
     expect(not b.higgsfield_photo_problem({**d, "rewind": True}), "예비 호는 막지 않는다")
     p18 = {**d, "date": "2026-12-18"}
@@ -5767,6 +5774,42 @@ def t_wait_public_size():
     return "옛 크기 2번 기다린 뒤 새 크기에서 통과 · 영상 게시 3곳 크기 확인"
 
 
+def t_news_clip():
+    """뉴스 클립 릴스 꽉 찬 화면(2026-12-24~, 운영자 12/23 '릴스도 고치기') — 얼굴이 가운데 오게 자르기·두 사람 쌓기·원고 점검."""
+    import news_clip as nc
+    base = {"title": "가격이 올랐다,<br>얼마나?", "source": "x", "end": {"big": "두 곳에서 확인", "small": "설명"},
+            "segs": [{"ss": 0, "du": 5, "frame": "one", "fx": 0.7, "subs": [{"html": "하나", "a": 0, "z": 2}, {"html": "둘", "a": 2, "z": 5}]}]}
+    expect(nc.check_spec(base) == ([], []), f"멀쩡한 원고를 막는다: {nc.check_spec(base)}")
+    import copy
+    for word, edit in (("fx", lambda d: d["segs"][0].pop("fx")), ("one·two·wide", lambda d: d["segs"][0].update(frame="full")),
+                       ("겹쳐요", lambda d: d["segs"][0]["subs"][1].update(a=1.5)), ("0.3초", lambda d: d["segs"][0]["subs"].pop(0)),
+                       ("13자", lambda d: d.update(title="한 줄이 너무 길어서 화면을 넘어가는 제목")), ("긴 줄표", lambda d: d["end"].update(small="올랐다 — 또")),
+                       ("24자", lambda d: d.update(promo="가" * 25))):
+        bad = copy.deepcopy(base); edit(bad)
+        expect(any(word in x for x in nc.check_spec(bad)[0]), f"릴스 원고 점검이 '{word}' 를 못 잡는다: {nc.check_spec(bad)}")
+    expect(any("원본 전체" in x for x in nc.check_spec({**base, "segs": [{**base["segs"][0], "frame": None}]})[1]), "frame 을 안 쓴 구간을 알리지 않는다")
+    expect("매일" not in nc.PROMO and len(nc.PROMO) <= 24 and all(nc.SUB_Y[f] + 270 <= 1700 for f in nc.BOX), "첫 3초 안내 문구나 자막 자리가 이상하다")
+    # 원본 가로 70% 자리의 흰 막대가 'one' 화면 가운데로, 'two' 는 왼쪽 사람이 위·오른쪽 사람이 아래로 가는지 실제로 잘라 본다
+    src = "color=c=black:s=1280x720:d=0.1:r=30,drawbox=x=876:y=0:w=40:h=720:color=white:t=fill"
+    half = "color=c=black:s=1280x720:d=0.1:r=30,drawbox=x=640:y=0:w=640:h=720:color=white:t=fill"
+    for f, lav, probes in (("one", src, {(540, 800): True, (200, 800): False}), ("two", half, {(540, 200): False, (540, 900): True}), ("wide", src, {(756, 300): True, (300, 300): False})):
+        w, h = nc.BOX[f]
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", lav, "-filter_complex", nc._shot({"frame": f, "fx": 0.7}, "0:v"), "-map", "[shot]",
+                              "-frames:v", "1", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True).stdout
+        expect(len(raw) == w * h, f"frame {f}: 크기가 {w}×{h} 가 아니다({len(raw)})")
+        for (x, y), white in probes.items():
+            expect((raw[y * w + x] > 128) == white, f"frame {f}: ({x},{y}) 자리가 어긋났다 — 말하는 사람이 가운데 오지 않는다")
+    # 구간 안에서 카메라가 바뀌면 그 시각을 알아내는지(12/23 시험 영상에서 5.3초에 두 사람 화면으로 바뀌며 둘 다 잘렸다)
+    with tempfile.TemporaryDirectory() as tmp:
+        f = Path(tmp) / "cut.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=1", "-f", "lavfi", "-i", "smptebars=s=320x180:r=30:d=1",
+                        "-filter_complex", "[0][1]concat=n=2:v=1", "-pix_fmt", "yuv420p", str(f)], check=True)
+        hit = nc.shot_changes(f, 0.5, 1.2)
+        expect(len(hit) == 1 and 0.46 <= hit[0] <= 0.5, f"구간 안에서 화면이 바뀐 시각을 못 찾는다: {hit}")
+        expect(nc.shot_changes(f, 0.1, 0.7) == [], "화면이 안 바뀐 구간을 바뀌었다고 한다")
+    return "원고 점검 7가지 · 한 사람 가운데·두 사람 위아래·전체 화면 · 화면 바뀜 찾기"
+
+
 def t_check_reel():
     """릴스 검수(check_reel) — 움직이는 영상은 통과, 정지 사진+천천히 확대·멈춤·소리 끊김은 막는다(운영자 12/10)."""
     import check_reel
@@ -5827,6 +5870,7 @@ def main():
     check("매일 하는 일은 제작·점검만(12/23~)", t_routine_switch)
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
+    check("뉴스 클립 릴스 — 꽉 찬 화면·첫 3초 안내(12/24~)", t_news_clip)
     check("게시 직전 공개 영상이 새 버전인지(12/11~)", t_wait_public_size)
     check("메일 양식 B(12/04~)", t_mail_b)
     check("메일 양식 E(12/07~)", t_mail_e)
@@ -5899,7 +5943,6 @@ def main():
     check("예비 호는 힉스필드 사진 검사 예외(12/16 사고)", t_higgsfield_photo_rewind)
     check("카드 빈 띠 경고(12/17~) — 위 30% 빈 카드 경고 · 고른 카드 통과", t_blank_band)
     check("H PICK·10가지 갈래 — 마케팅·광고·플랫폼·AI 먼저, 7/10 이상(12/18~)", t_pick_lane)
-    check("표지 기록 cards.cover.look — 주인공 갈래(12/24~ COVER.md)", t_cover_look)
     check("후보 순위표·점수판·규칙 늘리지 않기(12/17~)", t_rank_and_scoreboard)
     check("금요일 주간 특집 퀴즈형(11/27~)", t_weekly_quiz)
     check("오늘 호 바로 가기 latest.html(11/22~)", t_latest_page)

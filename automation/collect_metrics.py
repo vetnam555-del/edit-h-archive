@@ -78,7 +78,6 @@ def issue_facts(day):
         "pick_tag": (c.get("big_issue") or {}).get("tag"),
         "title_style": "질문형" if title.rstrip().endswith("?") else ("숫자형" if re.search(r"\d", title) else "서술형"),
         "cover": cover_kind(cover),
-        "cover_subject": (cover.get("look") or {}).get("subject") or "기록 없음",   # 12/24 호~ COVER.md 4절 — 표지 주인공(사람·손·물건·장소)
         "weekday": weekday_ko(dt.date.fromisoformat(day)),
         "poll": bool(c.get("poll")),
         "source_mode": c.get("source_mode"),
@@ -750,7 +749,7 @@ def summary_md(snap):
         def avg_by(key):
             groups = {}
             for d, f, sc, a in scored:
-                groups.setdefault(f.get(key, "기록 없음"), []).append((sc, a.get("reach"), a.get("views")))
+                groups.setdefault(f[key], []).append((sc, a.get("reach"), a.get("views")))
             out = []
             for k, v in groups.items():
                 (sc, _), (r, nr), (vw, _) = _mean([x[0] for x in v]), _mean([x[1] for x in v]), _mean([x[2] for x in v])
@@ -765,8 +764,6 @@ def summary_md(snap):
         lines += ["", "## 비교 (평균 점수(호 수) · 게시 24시간 뒤 캐러셀 도달·조회(잰 호 수) — 예비 호 제외)", "",
                   f"- 제목 유형: {avg_by('title_style')}",
                   f"- 표지: {avg_by('cover')}",
-                  *([f"- 표지 주인공(12/24~ COVER.md, 그 전은 '기록 없음' — 12/05~12/19 은 사람 0장): {avg_by('cover_subject')}"]
-                    if any(f.get("cover_subject") != "기록 없음" for _, f, _, _ in scored) else []),
                   f"- 요일: {avg_by('weekday')}",
                   *([f"- 독자 축: {avg_by('audience')}"] if len({f.get('audience') for _, f, _, _ in scored}) > 1 else []),
                   *_series_compare(snap),

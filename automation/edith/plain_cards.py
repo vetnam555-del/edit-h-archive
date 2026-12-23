@@ -19,8 +19,8 @@ PLAIN_CSS = """
 .k{background:#FFFFFF;color:#161513;letter-spacing:-0.02em;text-wrap:pretty;}
 .k .a{position:absolute;}
 """
-# AI 그림 특유의 번쩍이는 색을 조금 눌러 휴대폰 사진에 가깝게(운영자 12/10 표지도 '채도를 낮춘' 사진으로 통과)
-PHOTO_TONE = "filter:saturate(.8) contrast(.95) brightness(1.03);"
+# 사진 색은 그대로 둔다 — 12/23 낮엔 채도를 .8 로 눌렀다가 운영자가 '이미지가 삭막해 보여, 흥미를 느끼게끔'이라고 했다
+PHOTO_TONE = ""
 
 
 def _mark(color=K_INK, size=32):
@@ -69,7 +69,7 @@ def cover(d, bottom=62, kind=""):
     top = plain(str(cov.get("target") or cov.get("sub") or "")).strip()
     return f"""<section class="card {kind}k" style="background:{K_INK};">
 <div class="a" style="inset:0;background:url('{_photo_uri(cov["photo"])}') {cov.get("focus") or "center"}/cover no-repeat;{PHOTO_TONE}"></div>
-<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(16,15,13,0) 46%,rgba(16,15,13,.62) 72%,rgba(16,15,13,.84) 100%);"></div>
+<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(16,15,13,0) 52%,rgba(16,15,13,.55) 72%,rgba(16,15,13,.8) 100%);"></div>
 <div class="body" style="justify-content:flex-end;padding:0 {M}px {bottom + 116}px;">
   {f'<div style="margin-bottom:18px;font-weight:600;font-size:{fs(38)};line-height:1.35;color:rgba(255,255,255,.9);">{top}</div>' if top else ""}
   {_title(cov.get("title") or d.get("hero_title"), 100, color="#FFFFFF")}
@@ -79,18 +79,33 @@ def cover(d, bottom=62, kind=""):
 </section>"""
 
 
+def _strip(issues, h="height:300px;flex:none;"):
+    """02 장 맨 위 사진 띠 — 02~05 소식 사진 네 장. 글만 있으면 삭막하고(운영자 12/23), 뒤 장에 무엇이 나오는지도 미리 보인다."""
+    pics = [it for it in issues[1:5] if it.get("photo")]
+    if len(pics) < 3:
+        return ""
+    return (f'<div style="{h}display:flex;gap:6px;">'
+            + "".join(_photo_box(it["photo"], it.get("strip") or it.get("focus"), "flex:1;height:100%;") for it in pics) + "</div>")
+
+
 def today(d):
-    """02 차례 — 날짜와 열 줄. 꼬리표·칸 나눔 없이 번호와 제목만."""
+    """02 차례 — 위에 사진 띠, 아래 날짜와 열 줄. 꼬리표·칸 나눔 없이 번호와 제목만."""
+    strip = _strip(d["card_issues"])
+    gap = 22 if strip else 36
     rows = "".join(
-        f'<div style="display:flex;gap:26px;align-items:baseline;margin-top:{fs(36)};">'
+        f'<div style="display:flex;gap:26px;align-items:baseline;margin-top:{fs(gap)};">'
         f'<span style="flex:none;width:52px;font-weight:500;font-size:{fs(38)};line-height:1.3;color:{K_SUB};font-variant-numeric:tabular-nums;">{int(r["no"])}</span>'
         f'<span style="font-weight:{800 if r["pick"] else 600};font-size:{fs(_fit(r["title"], 44, 850, 30))};line-height:1.3;white-space:nowrap;">{esc(r["title"])}</span></div>'
         for r in d.get("today10") or [])
     return f"""<section class="card k">
-<div class="body" style="justify-content:center;padding:70px {M}px 130px;">
+<div class="body">
+  <i style="position:absolute;top:80px;width:0;height:0;"></i>
+  {strip}
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:{30 if strip else 70}px {M}px 120px;">
   <div style="font-weight:500;font-size:{fs(34)};color:{K_SUB};">{esc(_day(d))}</div>
   <div style="margin-top:10px;font-weight:800;font-size:{fs(74)};line-height:1.2;letter-spacing:-0.045em;">오늘 고른 열 가지</div>
-  <div style="margin-top:{fs(26)};">{rows}</div>
+  <div style="margin-top:{fs(12 if strip else 26)};">{rows}</div>
+  </div>
 </div>
 {_foot()}
 </section>"""
@@ -138,7 +153,7 @@ def _chart(ch):
 
 
 def deep(d):
-    """04 한 걸음 더 — 글만 있는 한 장. 칼럼 한 토막처럼 제목과 문단, 있으면 에디터 H 의 한마디."""
+    """04 한 걸음 더 — 칼럼 한 토막처럼 제목과 문단, 있으면 에디터 H 의 한마디. `cards.deep.photo` 가 있으면 위에 사진(글만 있는 장은 삭막하다 — 운영자 12/23)."""
     deep_, it = d["cards"]["deep"], d["card_issues"][0]
     rows = deep_text(d)
     n = sum(len(plain(r)) for r in rows)
@@ -147,6 +162,22 @@ def deep(d):
     note = (f'<div style="margin-top:{fs(54)};padding-top:{fs(34)};border-top:1px solid {K_LINE};">'
             f'<div style="font-weight:700;font-size:{fs(34)};">에디터 H</div>'
             f'<div style="margin-top:10px;font-weight:500;font-size:{fs(38)};line-height:1.6;color:{K_TEXT};">{say}</div></div>') if say else ""
+    if deep_.get("photo") and not deep_.get("chart"):
+        note = (f'<div style="margin-top:{fs(30)};padding-top:{fs(26)};border-top:1px solid {K_LINE};font-weight:500;font-size:{fs(35)};line-height:1.58;color:{K_TEXT};">'
+                f'<b style="font-weight:700;color:{K_INK};">에디터 H</b>&nbsp; {say}</div>') if say else ""
+        return f"""<section class="card k">
+<div class="body">
+  <i style="position:absolute;top:80px;width:0;height:0;"></i>
+  {_photo_box(deep_["photo"], deep_.get("focus") or "center 12%", "flex:1 1 0;min-height:430px;")}
+  <div style="flex:none;padding:46px {M}px 136px;">
+    {_title(deep_["headline"], 76)}
+    <div style="margin-top:{fs(24)};">{_paras(rows, 38 if n < 190 else 36, 1.6, 20)}</div>
+    {note}
+  </div>
+</div>
+{_credit(deep_.get("credit"), color="#FFFFFF", style=f"right:{M}px;top:26px;text-align:right;")}
+{_foot(d, it)}
+</section>"""
     return f"""<section class="card k">
 <div class="body" style="justify-content:center;padding:90px {M}px 140px;">
   {_title(deep_["headline"], 84)}
@@ -183,13 +214,23 @@ def follow(d):
     else:
         when = send_time_ko(d.get("send_time_kst") or send_time_on(str(d.get("date", ""))[:10])).replace("오전 ", "")
         nxt = _tomorrow_line(d)
-        body = (ask + f'<div style="margin-top:{fs(70)};padding-top:{fs(44)};border-top:1px solid {K_LINE};font-weight:500;font-size:{fs(40)};line-height:1.65;color:{K_TEXT};">'
+        body = (ask + f'<div style="margin-top:{fs(44)};padding-top:{fs(36)};border-top:1px solid {K_LINE};font-weight:500;font-size:{fs(40)};line-height:1.65;color:{K_TEXT};">'
                 + (f'내일은 {plain(nxt)}<br>' if nxt else "") + f'{esc(follow_line(d, when, 10))}</div>')
+    # 표지 사진을 위에 한 번 더(책의 앞뒤 표지처럼) — 글만 있는 끝 장은 휑하다.
+    # 세 줄 요약 날은 글이 많아 낮은 띠만 남는다 — 사진 한 장을 넣으면 얼굴이 잘려 02 장처럼 네 장을 나란히
+    low = 230 if save_ab_day(d.get("date")) else 420
+    cov = d["cards"]["cover"]
+    top = (_strip(d["card_issues"], f"flex:1 1 0;min-height:{low}px;") if low < 400
+           else _photo_box(cov["photo"], cov.get("strip") or "center 30%", f"flex:1 1 0;min-height:{low}px;") if cov.get("photo") else "")
     return f"""<section class="card k">
-<div class="body" style="justify-content:center;padding:80px {M}px 140px;">
+<div class="body">
+  <i style="position:absolute;top:80px;width:0;height:0;"></i>
+  {top}
+  <div style="{f"flex:none;padding:{40 if low < 400 else 52}px" if top else "flex:1;display:flex;flex-direction:column;justify-content:center;padding:80px"} {M}px 136px;">
   {body}
   {_button("팔로우하고 내일 아침에 받기")}
   {link}
+  </div>
 </div>
 {_foot()}
 </section>"""
@@ -205,7 +246,7 @@ def build(d):
 # ── 아침 스토리 4장(1080×1920) — 같은 양식 ────────────────────────────────────────────────────────────────────────
 
 def _story_block(it, photo_h, px, body=True):
-    return (_photo_box(it["photo"], it.get("focus"), f"height:{photo_h}px;border-radius:0;")
+    return (_photo_box(it["photo"], it.get("focus") or "center 18%", f"height:{photo_h}px;border-radius:0;")   # 낮은 칸이라 머리가 잘리지 않게 위쪽부터
             + f'<div style="margin-top:{fs(30)};">{_title(it["headline"], px)}</div>'
             + (f'<div style="margin-top:{fs(18)};">{_paras(_text(it)[:1], 37)}</div>' if body else ""))
 
@@ -222,7 +263,7 @@ def story_pick(d):
 def story_two(d, chunk):
     return f"""<section class="card story k" style="background:#FFFFFF;">
 <div class="body" style="justify-content:center;">
-  {f'<div style="height:{fs(64)};"></div>'.join(_story_block(it, 440, 64, body=False) for it in chunk)}
+  {f'<div style="height:{fs(64)};"></div>'.join(_story_block(it, 500, 62, body=False) for it in chunk)}
   <div style="margin-top:40px;">{_mark()}</div>
 </div></section>"""
 

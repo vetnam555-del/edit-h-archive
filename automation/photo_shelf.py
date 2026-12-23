@@ -30,7 +30,7 @@ def shelf():
 
 def photos_in(content):
     cards = content.get("cards") or {}
-    return [p for p in [(cards.get("cover") or {}).get("photo")] + [ci.get("photo") for ci in cards.get("issues") or []] if p]
+    return [p for p in [(cards.get("cover") or {}).get("photo")] + [ci.get("photo") for ci in cards.get("issues") or []] + [(cards.get("deep") or {}).get("photo")] if p]
 
 
 def last_used(day):
@@ -68,9 +68,9 @@ def pick(words, day, n=5):
         if last and (today - dt.date.fromisoformat(last)).days <= RECENT_DAYS:
             continue
         out.append({"photo": photo, "scene": m["scene"], "credit": m["credit"], "score": score(words, m["tags"]),
-                    "neutral": bool(m.get("neutral")), "last": last or ""})
-    # 맞는 사진 → 어느 주제에나 맞는 중립 사진 → 나머지, 같으면 오래 안 쓴 것부터
-    out.sort(key=lambda c: (-c["score"], not c["neutral"], c["last"], "shelf-" not in c["photo"]))
+                    "neutral": bool(m.get("neutral")), "people": bool(m.get("people")), "last": last or ""})
+    # 맞는 사진 → 사람이 나오는 사진(운영자 12/23 '삭막해 보여') → 어느 주제에나 맞는 중립 사진 → 나머지, 같으면 오래 안 쓴 것부터
+    out.sort(key=lambda c: (not c["score"], -(c["score"] + 2 * c["people"]), not c["neutral"], c["last"], "shelf-" not in c["photo"]))
     return out[:n]
 
 
