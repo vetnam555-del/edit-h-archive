@@ -747,6 +747,7 @@ def card_repeat_problems(data, date_str):
 # ② H PICK 1,046자·단위 붙은 숫자 19개(12/02~12/19 열여섯 호는 642~965자·0~14개) ③ insight 10개 중 5개가 '~해 보세요'(그 전 호는 0~1개).
 # 막는 기준은 그 열여섯 호가 모두 통과하는 선이다. 원인을 말하는 문장('~덕에'·'이제 ~가 아니라')은 기계가 못 가려 확인 목록으로 보여 준다.
 PICK_TEXT_MAX, PICK_NUMBERS_MAX = 1000, 15
+ITEM_NUMBERS_MAX = 8   # 02~10 한 소식의 단위 붙은 숫자(12/23 비교 — 12/17 은 한 소식에 16개, 12/07 은 18개였다)
 ASK_ENDING_MAX = 2
 READ_CHARS_PER_MIN = 500   # 한국어 글 읽기 흔한 기준(분당 500자)
 _UNIT_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?\s?(?:[만억조천]\d*)?\s?(?:%p?|퍼센트|원|달러|건|명|배|곳|개|회|점|대|만|억|조|↑|↓)")
@@ -790,6 +791,10 @@ def sense_problems(data):
         out.append(f"big_issue 본문(paragraphs·why·next·who)이 {len(body)}자 — {PICK_TEXT_MAX}자 안으로. 덜 중요한 숫자·곁가지부터 뺀다")
     if n > PICK_NUMBERS_MAX:
         out.append(f"big_issue 본문에 단위 붙은 숫자가 {n}개 — {PICK_NUMBERS_MAX}개 안으로. 핵심 숫자 3개는 numbers 칸에 두고 본문에선 이야기로 푼다")
+    for it in data.get("items") or []:
+        k = len(_UNIT_NUMBER.findall(_flat(it.get("body"))))
+        if k > ITEM_NUMBERS_MAX:
+            out.append(f"{int(it.get('no') or 0):02d} '{_flat(it.get('title'))[:24]}' 본문에 단위 붙은 숫자가 {k}개 — {ITEM_NUMBERS_MAX}개 안으로. 이야기를 끌고 가는 숫자 2~3개만 남긴다")
     asks = [f"{int(it['no']):02d}" for it in data.get("all_items") or [] if _ASK_ENDING.search(_flat(it.get("insight")))]
     if len(asks) > ASK_ENDING_MAX:
         out.append(f"insight(결론 한 문장) {len(asks)}개({'·'.join(asks)})가 '~해 보세요' 꼴로 끝난다 — {ASK_ENDING_MAX}개까지. "
@@ -1011,7 +1016,7 @@ AI_WORDS = re.compile(r"(?<![A-Za-z])AI(?![A-Za-z])|인공지능|생성형|챗GP
 # 생활 경제가 H PICK 이면 big_issue.lane_why(마케터 일·소비 흐름 연결 한 줄)가 있어야 경고가 없다. 막지는 않는다(채점표 7번 감점).
 PICK_LANE_FROM = "2026-12-18"
 PICK_LANE_WHY_MAX = 60
-PICK_LANE_WORDS = re.compile(r"마케팅|마케터|광고|브랜드|매체|플랫폼|커머스|쇼핑|유통|판매|구매|소비|트렌드|크리에이터|인플루언서|콘텐츠|검색|SNS|마트|매장|리테일|편의점|백화점|"
+PICK_LANE_WORDS = re.compile(r"마케팅|마케터|광고|브랜드|매체|플랫폼|커머스|쇼핑|유통|판매|구매|소비|트렌드|크리에이터|인플루언서|콘텐츠|검색|SNS|(?<!스)마트|매장|리테일|편의점|백화점|"
                              r"카카오|카톡|네이버|쿠팡|배민|토스|구글|유튜브|메타|인스타|틱톡|애플|아마존|오픈AI|"
                              r"결제|구독|페이|앱|개인정보|넷플릭스|무신사|올리브영|컬리|당근|이커머스|e커머스|팝업|굿즈|MZ|소비자")
 PICK_ECON_WORDS = re.compile(r"연말정산|세금|세액|공제|금리|증시|코스피|코스닥|주가|부동산|아파트|집값|전세|월세|물가|환율|대출|예금|적금|배당|채권|"

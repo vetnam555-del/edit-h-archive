@@ -11,7 +11,7 @@ VOL.092 대비 보강: 출처를 원문 링크로, '카드뉴스 보기' 링크 
 import json
 import re
 
-from .common import SENSE_FROM, esc, load_config, md, plain, send_time_ko, send_time_on
+from .common import latest_source_date, SENSE_FROM, esc, load_config, md, plain, send_time_ko, send_time_on
 from .content import BRIEFS_FROM, TODO_FROM, TODO_MAX, WEEK_FROM
 
 F = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif"
@@ -1541,7 +1541,54 @@ def _e_body(d, site):
     return out
 
 
+# 2026-12-24 호~ 본문 문장마다 붙던 매체 이름 괄호 '(뉴시스·뉴스핌)'를 메일에서 뗀다(운영자 12/23 '비교하고 고치기') — 12/23 호는 본문 약 3,500자에 36번이라
+# 읽다가 자꾸 걸렸고, 같은 이름이 바로 아래 '출처' 줄에 링크로 다시 나온다. 원고에는 그대로 써서 숫자 2곳 대조·점검에 쓴다(없애는 건 보이는 글뿐).
+UNSOURCE_FROM = "2026-12-24"
+_OUTLET_TAIL = re.compile(r"(?:뉴스\d*|뉴스핌|일보|경제|신문|비즈|비즈니스|투데이|리뷰|블로터|지디넷(?:코리아)?|뉴시스|이데일리|데일리|데일리안|더피알|테크M|"
+                          r"TV|YTN|KBS|MBC|SBS|JTBC|한겨레|경향|공식 발표|보도자료|공시|브리핑|타임스|저널|위키트리)$")
+
+
+def unsource(text, names=()):
+    """매체 이름만 든 괄호를 뗀다 — '(뉴시스·뉴스핌)' '(연합뉴스 등)'. '(다회용 가방)'·'(현지시간)' 같은 풀이 괄호는 둔다."""
+    known = [re.sub(r"\s+", "", str(n)) for n in names if n]
+
+    def is_outlet(w):
+        key = re.sub(r"\s+", "", re.sub(r"\s+등$", "", w.strip()))
+        return len(key) >= 2 and (any(k.startswith(key) or key.startswith(k) for k in known) or (len(key) <= 14 and bool(_OUTLET_TAIL.search(key))))
+
+    def drop(m):
+        words = [w for w in re.split(r"[·,/、]", m[1]) if w.strip()]
+        return "" if words and all(is_outlet(w) for w in words) else m[0]
+    return re.sub(r"\s*\(([^()]*)\)", drop, text) if isinstance(text, str) else text
+
+
+def _unsourced(d):
+    """보이는 글에서만 매체 괄호를 뗀 사본. 날짜 전 호는 그대로(다시 만들어도 게시된 메일과 같게)."""
+    if not d.get("format3") or str(d.get("date", ""))[:10] < UNSOURCE_FROM:
+        return d
+
+    def clean(it):
+        names = [s.get("name") for s in it.get("sources") or []]
+        out = dict(it)
+        for k in ("body", "summary", "next", "insight", "takeaway"):
+            out[k] = unsource(out[k], names) if k in out else None
+            if out[k] is None:
+                del out[k]
+        for k in ("paragraphs", "why", "checklist"):
+            if isinstance(out.get(k), list):
+                out[k] = [unsource(p, names) if isinstance(p, str) else p for p in out[k]]
+        if isinstance(out.get("who"), list):
+            out["who"] = [dict(w, text=unsource(w.get("text"), names)) for w in out["who"]]
+        src = [dict(s) for s in it.get("sources") or []]
+        if src:   # 출처 줄 날짜는 가장 최근 기사의 날짜 — 마지막에 적은 매체 날짜(12.11 회사 공지)가 찍히면 묵은 소식처럼 보인다
+            src[-1]["date"] = latest_source_date(src, d["date"]) or src[-1].get("date", "")
+            out["sources"] = src
+        return out
+    return dict(d, big_issue=clean(d["big_issue"]), items=[clean(it) for it in d.get("items") or []])
+
+
 def render(d, site, n_cards):
+    d = _unsourced(d)
     campaign = "daily_" + d["date"].replace("-", "")
     title = plain(d["title"])
     if _e_on(d):

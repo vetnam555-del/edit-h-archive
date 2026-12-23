@@ -139,6 +139,9 @@ def issue_texts(d):
             texts += _flat(f"카드 {k}", card.get(k))
         if i == 0:   # 메인 이슈(H PICK)의 깊이 읽기 카드
             texts += _flat("카드 deep", extra.get("deep")) + _flat("카드 dive", extra.get("dive"))
+        for nm in {str(x.get("name") or "") for x in it.get("sources") or []}:   # 매체 이름 속 숫자('아이뉴스24')는 소식의 숫자가 아니다(12/23)
+            if re.search(r"\d", nm):
+                texts = [(k, t.replace(nm, " ")) for k, t in texts]
         out.append((it.get("tag") or f"이슈 {i + 1}", it.get("sources") or [], texts))
     return out
 

@@ -53,6 +53,25 @@ FEEDS = [
     ("테크M", "https://www.techm.kr/rss/allArticle.xml", "IT·플랫폼"),
     ("이코노믹리뷰", "https://www.econovill.com/rss/allArticle.xml", "산업·유통"),
 ]
+# 종합지·경제지의 공개 RSS(2026-12-24 호~, 운영자 12/23 '비교하고 고치기') — 안장 12/23 호 10개 중 7개가 우리 수집 목록에 없었다(무신사 환승 마케팅·
+# 멤버십 축소·머랭롤 등 유통·소비 기사). 위 업계지엔 없는 갈래라 더한다. 글이 많아 제목에 유통·소비·플랫폼 말이 든 것만 남긴다(wide_keep).
+# 네이버 분야별 목록·구글 뉴스 검색은 robots.txt 가 자동 수집을 막아 쓰지 않는다. 뉴스1·쿠키뉴스 RSS 는 이 환경에서 403.
+WIDE = "유통·소비(종합지)"
+WIDE_FEEDS = [
+    ("조선비즈", "https://biz.chosun.com/arc/outboundfeeds/rss/category/distribution/?outputType=xml", WIDE),
+    ("서울신문", "https://www.seoul.co.kr/xml/rss/rss_economy.xml", WIDE),
+    ("뉴시스", "https://www.newsis.com/RSS/industry.xml", WIDE),
+    ("뉴시스", "https://www.newsis.com/RSS/economy.xml", WIDE),
+    ("파이낸셜뉴스", "https://www.fnnews.com/rss/r20/fn_realnews_circulation.xml", WIDE),
+    ("매일경제", "https://www.mk.co.kr/rss/50100032/", WIDE),
+    ("한국경제", "https://www.hankyung.com/feed/economy", WIDE),
+    ("헤럴드경제", "https://biz.heraldcorp.com/rss/google/industry", WIDE),
+    ("아시아경제", "https://www.asiae.co.kr/rss/industry-IT.htm", WIDE),
+    ("연합뉴스", "https://www.yna.co.kr/rss/industry.xml", WIDE),
+    ("국민일보", "https://www.kmib.co.kr/rss/data/kmibEcoRss.xml", WIDE),
+    ("투데이코리아", "https://www.todaykorea.co.kr/rss/allArticle.xml", WIDE),
+    ("한스경제", "https://www.hansbiz.co.kr/rss/allArticle.xml", WIDE),
+]
 HT = "{https://trends.google.com/trending/rss}"
 
 
@@ -144,9 +163,10 @@ def collect(hours=36, get=_get, now=None, pool=None):
     """pool=None 이면 수집 창고(POOL)를 읽어 합친다 — 바쁜 매체의 RSS 가 덮지 못하는 시간대를 메운다. pool=[] 이면 지금 RSS 만."""
     now = now or now_kst()
     feeds, failed = [], []
-    for name, url, kind in FEEDS:
+    for name, url, kind in FEEDS + WIDE_FEEDS:
         try:
-            feeds += recent(parse_feed(get(url), name, kind), hours, now)
+            got = recent(parse_feed(get(url), name, kind), hours, now)
+            feeds += [r for r in got if wide_keep(r["title"])] if kind == WIDE else got
         except Exception as e:   # noqa: BLE001 — 한 매체가 막혀도 나머지는 읽는다
             failed.append(f"{name}: {type(e).__name__}")
     live = {r["url"] for r in feeds}
@@ -170,11 +190,24 @@ SAVE_WORDS = re.compile(r"리포트|보고서|백서|전망|조사|설문|분석
 NOISE_WORDS = re.compile(r"\[인사\]|\[부고\]|\[포토\]|\[게시판\]|\[프로필\]|인사이동|임원인사|부음|시상|수상|협약|MOU|맞손|기부|봉사|배당|기준일|인증 획득")
 
 
-MKT_WORDS = re.compile(r"마케팅|마케터|광고|브랜드|커머스|쇼핑|유통|소비|매장|리테일|편의점|백화점|마트|팝업|굿즈|구독|결제|크리에이터|인플루언서|트렌드|MZ|고객|"
+MKT_WORDS = re.compile(r"마케팅|마케터|광고|브랜드|커머스|쇼핑|유통|소비|매장|리테일|편의점|백화점|(?<!스)마트|팝업|굿즈|구독|결제|크리에이터|인플루언서|트렌드|MZ|고객|"
                        r"매출|판매|출시|가격|할인|프로모션|캠페인|협업|콜라보|이모티콘|캐릭터|앱|체류|이용자|회원|가입자")
 PLATFORM_WORDS = re.compile(r"카카오|카톡|네이버|쿠팡|배민|토스|유튜브|메타|인스타|틱톡|넷플릭스|무신사|올리브영|컬리|당근|구글|애플|아마존|오픈AI|챗GPT|SNS")
 # (낱말, 최대 수, 한 매체 최대) — 위 갈래일수록 먼저·많이. 한 매체 상한으로 디지털투데이처럼 많이 쓰는 곳이 목록을 덮지 않게.
 LANE_TIERS = (("광고·커머스·소비", MKT_WORDS, 45, 10), ("플랫폼", PLATFORM_WORDS, 15, 4), ("AI", None, 12, 3))
+
+
+# 종합지에서 남길 제목 — 유통·소비·플랫폼·크리에이터 이야기. 증시·정책·인사·지역 행정은 뺀다.
+WIDE_WORDS = re.compile(r"마케팅|마케터|광고|브랜드|커머스|쇼핑|유통|소비자|소비 |팝업|굿즈|구독|멤버십|적립|포인트|쿠폰|크리에이터|인플루언서|트렌드|MZ|2030|1020|Z세대|"
+                        r"편의점|(?<!스)마트|백화점|면세점|매장|프랜차이즈|디저트|신메뉴|간식|카페|커피|치킨|뷰티|화장품|패션|콜라보|협업|프로모션|캠페인|오픈런|품절|완판|"
+                        r"줄 ?섰|배송|택배|새벽배송|캐릭터|이모티콘|숏폼|밈|AI 에이전트|AI 비서|앱 이용자|재방문|선물세트")
+WIDE_DROP = re.compile(r"주가|증시|코스피|코스닥|목표가|상한가|특징주|배당|공시|실적 전망|기준금리|환율|국회|장관|도지사|시장 후보|구청|군청|시의회|지자체|"
+                       r"수출|관세|원전|방산|조선업|반도체|배터리|철강|수소|LNG|재건축|분양|아파트|보험료|대출|펀드|ETF")
+
+
+def wide_keep(title):
+    """종합지 제목을 남길까 — 유통·소비·플랫폼 말이 있거나 누구나 쓰는 서비스 이름이 있고, 증시·정책·중공업 말이 없을 때."""
+    return bool((WIDE_WORDS.search(title) or PLATFORM_WORDS.search(title)) and not WIDE_DROP.search(title) and not NOISE_WORDS.search(title))
 
 
 def lane_rows(rows, limit=None):
