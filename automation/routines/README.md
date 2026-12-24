@@ -49,7 +49,8 @@
 같은 구조에서도 **저장소 문서에 근거가 없는 낯선 지시**(시험용 브랜치 푸시)는 작업 세션이 "해도 되나요?"라고 묻고 멈췄다 — 그래서 할 일은 반드시 지시 파일에 적는다.
 
 운영자가 직접 시킬 때만 쓰는 지시 파일: `automation/routines/late_issue.md`(예비 호가 나간 날 '오늘 자 발행해줘' — 정규 호로 대체·다시 발송, 2026-11-13~),
-`automation/routines/selfcheck.md`(전환 점검), `automation/routines/rescore.md`(나간 호 다시 채점 — 2026-12-24 08:50 한 번, 운영자 12/23 '내일 호 다시 채점').
+`automation/routines/selfcheck.md`(전환 점검), `automation/routines/rescore.md`(나간 호 다시 채점 — 2026-12-24 08:50 한 번, 운영자 12/23 '내일 호 다시 채점'),
+`automation/routines/post_reel.md`(운영자가 승인한 릴스를 정해진 시각에 올리기 — 표에 '예약'으로 적힌 것만, 2026-12-24~).
 
 ## 작업 세션이 지킬 것 (모든 루틴 공통)
 
