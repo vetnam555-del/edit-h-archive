@@ -5801,7 +5801,7 @@ def t_news_clip():
     expect(nc.cover_at(base) == (0, 2.5, 0.7) and nc.cover_at({**base, "cover": None})[1] == 2.5 and any("표지" in x for x in nc.check_spec({**base, "cover": None})[1])
            and nc.check_spec({**base, "cover": {"seg": 2}})[0] and "<span class=a>얼마" not in nc.cover_html({**base, "title": "a<br><span class=a>얼마</span>"}), "릴스 표지(프로필 격자) 고르기가 어긋난다")
     import copy
-    for word, edit in (("fx", lambda d: d["segs"][0].pop("fx")), ("one·two·stack·wide", lambda d: d["segs"][0].update(frame="full")),
+    for word, edit in (("fx", lambda d: d["segs"][0].pop("fx")), ("one·two·stack·wide·film", lambda d: d["segs"][0].update(frame="full")),
                        ("겹쳐요", lambda d: d["segs"][0]["subs"][1].update(a=1.5)), ("0.3초", lambda d: d["segs"][0]["subs"].pop(0)),
                        ("13자", lambda d: d.update(title="한 줄이 너무 길어서 화면을 넘어가는 제목")), ("긴 줄표", lambda d: d["end"].update(small="올랐다 — 또")),
                        ("24자", lambda d: d.update(promo="가" * 25))):
@@ -5817,7 +5817,8 @@ def t_news_clip():
     # 원본 가로 70% 자리의 흰 막대가 'one' 화면 가운데로, 'two' 는 왼쪽 사람이 위·오른쪽 사람이 아래로 가는지 실제로 잘라 본다
     src = "color=c=black:s=1280x720:d=0.1:r=30,drawbox=x=876:y=0:w=40:h=720:color=white:t=fill"
     half = "color=c=black:s=1280x720:d=0.1:r=30,drawbox=x=640:y=0:w=640:h=720:color=white:t=fill"
-    for f, lav, probes in (("one", src, {(540, 800): True, (200, 800): False}), ("two", half, {(540, 200): False, (540, 900): True}), ("wide", src, {(756, 300): True, (300, 300): False})):
+    for f, lav, probes in (("one", src, {(540, 800): True, (200, 800): False}), ("two", half, {(540, 200): False, (540, 900): True}), ("wide", src, {(756, 300): True, (300, 300): False}),
+                           ("film", "color=c=black:s=640x480:d=0.1:r=30,drawbox=x=0:y=440:w=640:h=40:color=white:t=fill", {(540, 780): True, (540, 700): False})):
         w, h = nc.BOX[f]
         raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", lav, "-filter_complex", nc._shot({"frame": f, "fx": 0.7}, "0:v"), "-map", "[shot]",
                               "-frames:v", "1", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True).stdout
@@ -5832,7 +5833,7 @@ def t_news_clip():
         hit = nc.shot_changes(f, 0.5, 1.2)
         expect(len(hit) == 1 and 0.46 <= hit[0] <= 0.5, f"구간 안에서 화면이 바뀐 시각을 못 찾는다: {hit}")
         expect(nc.shot_changes(f, 0.1, 0.7) == [], "화면이 안 바뀐 구간을 바뀌었다고 한다")
-    return "원고 점검 7가지 · 한 사람 가운데·두 사람 위아래·전체 화면 · 화면 바뀜 찾기"
+    return "원고 점검 7가지 · 한 사람 가운데·두 사람 위아래·전체 화면·옛날 필름(4:3) · 화면 바뀜 찾기"
 
 
 def t_check_reel():

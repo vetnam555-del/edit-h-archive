@@ -13,6 +13,7 @@ spec.json:
   "title": "평균 자산 5.9억,<br><span class=a>우리 집은?</span>",
   "source": "국회 영상회의록 · 2026.12.3 기획재정위원회 · 편집 EDIT H",
   "promo": "…",                           # 안 쓰면 기본 문구(PROMO)
+  "mark": "출처 : KTV",                   # 그림 오른쪽 아래에 끝까지 띄우는 출처 — KTV 영상은 꼭(나누리 규칙: 화면 오른쪽 아래 5초 이상)
   "segs": [{"ss": 52.4, "du": 9.2,
             "frame": "one", "fx": 0.45,
             "subs": [{"who": "국가데이터처", "html": "가구 평균 자산<br><span class=a>5억 9,478만 원</span>", "a": 0, "z": 9.2}]}],
@@ -28,6 +29,7 @@ frame — 가로 영상을 세로 화면에 채우는 법. 말하는 사람이 �
           {"cx":0.36,"cy":0.23,"w":0.41,"h":540} : 원본에서 가운데(cx·cy)와 너비(w)는 0~1, h 는 화면에서 차지할 높이(px, 둘을 더해 900).
           "ss" 를 쓰면 그 칸의 그림만 같은 영상의 다른 시각에서 가져온다(같은 판을 가까이 찍은 장면 — 말하는 입이 보이는 칸에는 쓰지 않는다).
           "blur": [[x,y,w,h], …] 원본 기준 0~1 — 일반인의 이름·사진을 가린다.
+  "film"  옛날 4:3 영상(1950년대 광고·대한뉴스). 자르지 않고 화면 너비에 꽉 채운다. 화면이 스스로 자주 바뀌어도 된다.
   "wide"  자르면 안 되는 화면(여러 사람·자료). 원본 전체를 가운데 두고 둘레는 같은 영상을 흐리게 채운다. frame 을 안 쓰면 이것.
 
 구간 안에 끼우기(12/18~, 운영자 '영상 소스를 가져와서 풍부하게') — 말소리는 원본 그대로 이어지고 그림만 바뀐다
@@ -51,13 +53,14 @@ BG = "#0D0C0A"
 ACC = "#FF5233"
 # 배치(1080×1920) — 2026-12-24~ 꽉 찬 화면(운영자 12/23 '릴스도 고치기'). 그 전엔 가로 영상을 검정 바탕 가운데에 두어 화면의 38%만 썼다.
 TOP = 330                                   # 그림이 시작하는 y. 그 위는 같은 영상을 흐리게 깔고 제목을 얹는다(얼굴이 제목에 안 가리게)
-BOX = {"one": (1080, 1590), "two": (1080, 1080), "stack": (1080, 900), "wide": (1080, 608)}   # 그림 크기
-BOX_Y = {"one": TOP, "two": TOP, "stack": 510, "wide": 560}   # stack 은 하얀 판이 올 때가 많아 제목 아래에서 시작한다
-SUB_Y = {"one": 1310, "two": 1424, "stack": 1424, "wide": 1230}      # 자막 칸(높이 270) 위쪽 — 인스타 계정 줄(y≈1680) 위에서 끝난다
+BOX = {"one": (1080, 1590), "two": (1080, 1080), "stack": (1080, 900), "wide": (1080, 608), "film": (1080, 810)}   # 그림 크기
+BOX_Y = {"one": TOP, "two": TOP, "stack": 510, "wide": 560, "film": 530}   # stack 은 하얀 판이 올 때가 많아 제목 아래에서 시작한다
+SUB_Y = {"one": 1310, "two": 1424, "stack": 1424, "wide": 1230, "film": 1372}      # 자막 칸(높이 270) 위쪽 — 인스타 계정 줄(y≈1680) 위에서 끝난다
 CHIP_Y, TITLE_Y, SRC_Y = 214, 284, 466
 PROMO = "이런 소식, 아침 8시에 메일로 보내드려요"      # 첫 3초 — 끝까지 보는 사람이 적어(평균 시청 중간값 12초) 구독 안내를 앞에도 둔다
 PROMO_SEC = 3.0
 END_SEC = 2.5
+MARK_RIGHT = 150                            # 출처 표시의 오른쪽 여백 — 인스타 버튼 줄(오른쪽 120px)에 가리지 않게
 
 HEAD = ("<!DOCTYPE html><html><head><meta charset='utf-8'><style>"
         "@font-face{font-family:'Pretendard';font-weight:45 920;src:url('%s') format('woff2-variations');}"
@@ -128,7 +131,7 @@ def check_spec(spec, caption=""):
         if f == "one" and not (isinstance(sg.get("fx"), (int, float)) and 0 <= sg["fx"] <= 1):
             bad.append(f"{i}번 구간: frame 'one' 에는 fx(얼굴의 가로 자리 0~1)를 적어요 — 없으면 말하는 사람이 잘려요")
         elif f and f not in BOX:
-            bad.append(f"{i}번 구간: frame 은 one·two·stack·wide 중 하나예요(지금 {f})")
+            bad.append(f"{i}번 구간: frame 은 one·two·stack·wide·film 중 하나예요(지금 {f})")
         elif f == "stack":
             bx = sg.get("boxes") or []
             if len(bx) != 2 or sum(int(b.get("h", 0)) for b in bx) != BOX["stack"][1] or not all(0 < b.get("w", 0) <= 1 and 0 <= b.get("cx", -1) <= 1 and 0 <= b.get("cy", -1) <= 1 for b in bx):
@@ -254,13 +257,20 @@ def build(spec, out):
     for f in {frame_of(sg) for sg in spec["segs"]}:
         # 그늘이 끝나는 y · 그림 위쪽이 번지는 높이 · 위 그늘 진하기 · 아래 그늘이 시작하는 곳(자막 위로 몇 px)
         low, (clear, soft, dark, rise) = SUB_Y[f], ((BOX_Y[f] + 24, 24, .8, 90) if f == "stack" else (SRC_Y + 210, 150, .56, 260))
-        jobs.append((page(1920, f"<div style='position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,12,10,{dark + .06}) 0,rgba(13,12,10,{dark}) {SRC_Y + 36}px,"
-                                f"rgba(13,12,10,0) {clear}px,rgba(13,12,10,0) {low - rise}px,rgba(13,12,10,.8) {low + 30}px,rgba(13,12,10,.93) {low + 230}px,"
+        t1, b0, b1 = SRC_Y + 36, low - rise, low + 30
+        if f == "film":   # 옛 광고는 상표·글씨가 그림 맨 아래에 온다 — 그림에는 그늘을 얹지 않고 가장자리를 또렷하게
+            dark, t1, clear, b0, b1 = .8, BOX_Y[f], BOX_Y[f], BOX_Y[f] + BOX[f][1], BOX_Y[f] + BOX[f][1]
+        jobs.append((page(1920, f"<div style='position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,12,10,{dark + .06}) 0,rgba(13,12,10,{dark}) {t1}px,"
+                                f"rgba(13,12,10,0) {clear}px,rgba(13,12,10,0) {b0}px,rgba(13,12,10,.8) {b1}px,rgba(13,12,10,.93) {low + 230}px,"
                                 f"rgba(13,12,10,.95) 1920px)'></div>"), 1920, tmp / f"shade_{f}.png"))
         w, h = BOX[f]
-        jobs.append((page(h, "<div style='position:absolute;inset:0;background:linear-gradient(180deg,#000 0,#fff %dpx,#fff calc(100%% - 110px),#000 100%%)'></div>" % soft
+        jobs.append((page(h, "<div style='position:absolute;inset:0;background:#fff'></div>" if f == "film" else
+                          "<div style='position:absolute;inset:0;background:linear-gradient(180deg,#000 0,#fff %dpx,#fff calc(100%% - 110px),#000 100%%)'></div>" % soft
                           if f != "one" else "<div style='position:absolute;inset:0;background:linear-gradient(180deg,#000 0,#fff 150px)'></div>", "#000"),
                      h, tmp / f"mask_{f}.png"))
+    if spec.get("mark"):
+        jobs.append((page(44, f"<div style='position:absolute;right:{MARK_RIGHT}px;top:4px;font-weight:600;font-size:24px;line-height:1.3;color:#fff;"
+                              f"text-shadow:0 1px 4px #000,0 0 2px #000'>[{plain(spec['mark']).strip('[]')}]</div>"), 44, tmp / "mark.png"))
     subs = []
     for si, sg in enumerate(spec["segs"]):
         w, h = BOX[frame_of(sg)]
@@ -301,7 +311,7 @@ def build(spec, out):
         ss, du = float(sg["ss"]), float(sg["du"])
         pre = max(0.0, ss - 5)
         ff("-ss", f"{pre:.3f}", "-i", spec["src"], "-t", f"{du + 10:.3f}", "-c", "copy", str(tmp / f"win{si}.mp4"))
-        if frame_of(sg) == "wide":
+        if frame_of(sg) in ("wide", "film"):   # 자르지 않으니 화면이 바뀌어도 잘리는 사람이 없다
             continue
         for bi, b in enumerate(sg.get("boxes") or []):
             if b.get("ss") is not None:
@@ -373,6 +383,8 @@ def build(spec, out):
         for sj, a, z, p in subs:
             if sj == si:
                 put(p, SUB_Y[f], a, z)
+        if spec.get("mark"):
+            put(tmp / "mark.png", min(BOX_Y[f] + h, SUB_Y[f]) - 56)
         filt += (f";[{last}]format=yuv420p[vo];[0:a]atrim=start={st:.3f}:duration={du:.3f},asetpts=PTS-STARTPTS,"
                  + ("" if joined(si - 1, si) else "afade=t=in:st=0:d=0.05,")
                  + ("" if joined(si, si + 1) else f"afade=t=out:st={max(0, du - 0.2):.3f}:d={min(0.2, du):.3f},") + "aresample=48000[ao]")

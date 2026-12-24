@@ -20,6 +20,11 @@
     `ANTHROPIC_FEDERATION_RULE_ID`(fdrl_…)·`ANTHROPIC_ORGANIZATION_ID` 를 넣는다(서비스 계정·워크스페이스 ID 가 나오면 `ANTHROPIC_SERVICE_ACCOUNT_ID`·`ANTHROPIC_WORKSPACE_ID` 도).
 - [ ] **휴대폰에서 구독 신청 한 번 해 보기.** 구독자가 45일째 13명 그대로다 — 신청이 실제로 되는지부터. 환영 메일이 오면 정상.
 
+## 릴스 영상 소스 — KTV 나누리 가입 (2026-12-24 운영자 '영상소스 조금 더 넓혀야')
+
+- [ ] **(3분, 무료) 나누리 회원가입.** https://nanuri.ktv.go.kr → 로그인 → 회원가입. 본인인증이 있어 대표님만 할 수 있어요. 맥의 크롬에서 로그인해 두면 어사이드가 정부 행사 원본 영상을 내려받아 릴스에 쓸 수 있어요.
+  가입하지 않아도 지금 쓰는 미국 의회·국회 영상과 옛 광고 필름은 그대로 쓴다.
+
 ## 구독 페이지 — 두 가지만 (2026-12-23 운영자 '구독 페이지 고치기')
 
 - [ ] **(1분) 방문 수 재기 켜기.** https://www.goatcounter.com/signup 에서 무료로 가입하고(Code 칸에 예: `edith`), 들어가서 Settings → **Allow adding visitor counts on your website** 를 켠 뒤
