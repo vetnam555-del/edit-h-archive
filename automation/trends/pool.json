@@ -1,13 +1,1630 @@
 {
-"updated": "2026-12-24T15:05+09:00",
+"updated": "2026-12-24T20:30+09:00",
 "hours": 48,
 "feeds": [
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "글씨 쓰는 소리만 들었는데…챗GPT, 종이에 적힌 문장 알아냈다",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725303",
+"at": "2026-12-24T20:25:00+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "[바이오 브리프] SK바이오팜·한미사이언스·휴엠앤씨·알테오젠",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762249",
+"at": "2026-12-24T20:15:24+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "애플은 가성비, 메타는 AI…2026년 IT 업계를 달군 주역 6선",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725275",
+"at": "2026-12-24T20:05:00+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "에이티즈, 멜론 청취자 1년 새 3배 늘었다…올해 7582만회 재생",
+"url": "https://zdnet.co.kr/view/?no=20261224192452",
+"at": "2026-12-24T19:31:01+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "이케아 가구 조립도 이제 로봇이?…1년 안에 가능해진다",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725301",
+"at": "2026-12-24T19:30:00+09:00"
+},
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "성탄 주말 영하 16도 전국 강추위…충청·호남·제주 최대 30㎝ 넘는 폭설",
+"url": "https://www.etnews.com/20261224000166",
+"at": "2026-12-24T19:30:00+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "SK스토아, 패션 취급고 6.1% 증가…자체 브랜드 '헬렌카렌' 주문액 27%↑",
+"url": "https://zdnet.co.kr/view/?no=20261224192211",
+"at": "2026-12-24T19:26:01+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "네오팜 더마비, CJ온스타일서 피부장벽 관리 제품 '제로이치' 판매",
+"url": "https://zdnet.co.kr/view/?no=20261224192028",
+"at": "2026-12-24T19:20:28+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "세종문화회관 '더 미션: K' 통합 1위…'몬스터 헌터' 4위 [12월 23일 공연 예매순위]",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762241",
+"at": "2026-12-24T19:19:00+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "조석래 효성 명예회장 별세 2년여 만에…사망 경위 의혹 수면 위로",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682430",
+"at": "2026-12-24T19:16:31+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "미래에셋비전기업인수목적4호, 상장폐지에 따른 해산·청산 주요사항 안내",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725462",
+"at": "2026-12-24T19:14:03+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "육일씨엔에쓰 최대주주 커피스미스에프씨, 보유주식 전량 담보 제공… 담보권 실행 시 최대주주 구본승으로 변경",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725463",
+"at": "2026-12-24T19:14:01+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "휴젤 웰라쥬, 올리브영 손잡고 해리포터 협업 제품 출시",
+"url": "https://zdnet.co.kr/view/?no=20261224191232",
+"at": "2026-12-24T19:12:32+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "일성건설, 243억4985만원 규모 영등포신길 빗물펌프장 증설공사 계약 체결",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725457",
+"at": "2026-12-24T19:11:11+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "IPARK현대산업개발, 1조333억원 규모 잠실 스포츠·MICE 복합공간 건설공사 수주",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725461",
+"at": "2026-12-24T19:11:09+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "IPARK현대산업개발, 9002억원 규모 장암2구역 재개발정비사업 수주",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725460",
+"at": "2026-12-24T19:11:08+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "이스트엔드, 제1우선주 40만주 보통주 전환청구권 행사",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725455",
+"at": "2026-12-24T19:11:07+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "삼립, 자회사 에스피씨지에프에스에 288억원 채무보증 결정",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725459",
+"at": "2026-12-24T19:11:06+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "동부건설, 계열사 에코프라임마린퍼시픽에 290억원 금전대여 결정",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725456",
+"at": "2026-12-24T19:11:05+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "센트럴팜, 한국인삼공사 대상 유상증자…30억원 규모",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725452",
+"at": "2026-12-24T19:11:04+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "대동모빌리티, 서울회생법원에 회생절차 개시 신청",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725454",
+"at": "2026-12-24T19:11:03+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "GS건설, 안산성포지구 주상복합 현장서 중대재해 발생…사망자 1명",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725458",
+"at": "2026-12-24T19:11:02+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "롯데관광개발 김한준 대표이사, 소유 주식 수량 23만9203주 감소…소유 지분율 0.30%p 하락",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725453",
+"at": "2026-12-24T19:11:01+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "TBS FM, 크리스마스 캐럴 24시간 연속 방송",
+"url": "https://zdnet.co.kr/view/?no=20261224190405",
+"at": "2026-12-24T19:04:05+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "서태지 뜻밖의 근황 전했다…\"기억 잃어가는 부모님 돌보는 중\"",
+"url": "https://www.hankyung.com/article/2026122415007",
+"at": "2026-12-24T19:03:08+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "중앙일보, 다우·CJ 품으로...이석준·허흥범 대표 선임",
+"url": "https://zdnet.co.kr/view/?no=20261224190125",
+"at": "2026-12-24T19:01:25+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "OTT모아, 올해 최다 시청 중드 ‘옥점추·야구골두’ 메이킹 공개",
+"url": "https://zdnet.co.kr/view/?no=20261224185801",
+"at": "2026-12-24T18:58:01+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "[인사] 방송미디어통신위원회",
+"url": "https://zdnet.co.kr/view/?no=20261224185419",
+"at": "2026-12-24T18:54:19+09:00"
+},
+{
+"source": "투데이코리아",
+"kind": "유통·소비(종합지)",
+"title": "“한국 유물 힙하대”···K-컬처 확산세에 ‘국중박’ 마케팅 돌입한 유통업계",
+"url": "https://www.todaykorea.co.kr/news/articleView.html?idxno=410976",
+"at": "2026-12-24T18:50:00+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "\"AI와 테크예술이 만났다\"...'AICON SEOUL' 31일 개최",
+"url": "https://zdnet.co.kr/view/?no=20261224184337",
+"at": "2026-12-24T18:43:37+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "룽고·라인야후 2235억 소송…배영진 대표 증인 채택",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682429",
+"at": "2026-12-24T18:41:49+09:00"
+},
+{
+"source": "연합뉴스",
+"kind": "유통·소비(종합지)",
+"title": "동해 묵호항 선어판매장 화재 16일 만에 다시 문 연다",
+"url": "https://www.yna.co.kr/view/AKR20261224159800062",
+"at": "2026-12-24T18:35:28+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "[유통 브리프] SK스토아, 카카오스타일, 교원투어, 골든블루",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762248",
+"at": "2026-12-24T18:34:33+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "데이터라이즈, 챗GPT·클로드서 자사몰 데이터 분석하는 'MCP' 출시",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682425",
+"at": "2026-12-24T18:32:36+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "서한, 1838억2000만원 규모 대구 대명동 주상복합 신축공사 수주",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725449",
+"at": "2026-12-24T18:32:09+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "동부건설, 에스케이하이닉스 용인 Y2 345kV 변전소 건설공사 3213억원 수주",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725448",
+"at": "2026-12-24T18:32:08+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "아이윈, 8회차 전환사채 56억원 만기 전 취득",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725450",
+"at": "2026-12-24T18:32:07+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "벡트로보틱스, 사내이사에 주식매수선택권 10만주 부여",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725445",
+"at": "2026-12-24T18:32:06+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "모아데이타, 주권매매거래정지 기간 변경",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725451",
+"at": "2026-12-24T18:32:05+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "팸텍 10%이상주주 김재웅 대표이사, 소유 주식 수량 3만5009주 증가…소유 지분율 0.12%p 상승",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725447",
+"at": "2026-12-24T18:32:04+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "팸텍 10%이상주주 박정인 부사장, 소유 주식 수량 1만8000주 증가…소유 지분율 0.06%p 상승",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725446",
+"at": "2026-12-24T18:32:03+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "'경쟁사 방해 혐의' 대웅제약, 2심서 벌금 늘어 1억5000만원",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682366",
+"at": "2026-12-24T18:32:02+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "팸텍 10%이상주주 박태오 CMO, 소유 주식 수량 4만3106주 증가…소유 지분율 0.15%p 상승",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725444",
+"at": "2026-12-24T18:32:01+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "[금융 人事 키워드] NH농협생명 차기 대표에 백남성…31년 경력 ‘정통 농협맨’",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682356",
+"at": "2026-12-24T18:30:00+09:00"
+},
+{
+"source": "파이낸셜뉴스",
+"kind": "유통·소비(종합지)",
+"title": "쿠팡파이낸셜, 불법사금융 근절 캠페인 동참",
+"url": "https://www.fnnews.com/news/202612241829160260",
+"at": "2026-12-24T18:29:01+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "따뜻한 겨울에도 매출 47% 껑충…데이터라이즈가 본 재방문 공식",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682423",
+"at": "2026-12-24T18:24:04+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "[티맵 M&A] 골드만삭스 체제로…기존 IPO 약정 정리",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682422",
+"at": "2026-12-24T18:22:52+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "KISIA-KAMPA, 제조보안 생태계 구축 '맞손'",
+"url": "https://zdnet.co.kr/view/?no=20261224181232",
+"at": "2026-12-24T18:17:20+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "[인사] KB국민카드·KB신용정보",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762247",
+"at": "2026-12-24T18:12:30+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "[인사] KB금융지주",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762239",
+"at": "2026-12-24T18:12:08+09:00"
+},
+{
+"source": "투데이코리아",
+"kind": "유통·소비(종합지)",
+"title": "스타벅스, 해양경찰 창설 기념의 날 맞이 ‘마이 스타 커피’ 전달",
+"url": "https://www.todaykorea.co.kr/news/articleView.html?idxno=411013",
+"at": "2026-12-24T18:06:00+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "한국게임미디어협회, '타래:언바운드' 개발사 바운더리에 게임오브지스타 트로피 전달",
+"url": "https://zdnet.co.kr/view/?no=20261224180536",
+"at": "2026-12-24T18:05:42+09:00"
+},
+{
+"source": "식품외식경제",
+"kind": "식품·외식",
+"title": "뉴케어 올프로틴 크런치 단백질바 2종 출시",
+"url": "http://www.foodbank.co.kr/news/articleView.html?idxno=68993",
+"at": "2026-12-24T18:04:21+09:00"
+},
+{
+"source": "벤처스퀘어",
+"kind": "스타트업",
+"title": "MYSC, 나주 에너지 스타트업 8개사 육성…팁스 진입부터 해외 진출까지 지원",
+"url": "https://www.venturesquare.net/1140100/",
+"at": "2026-12-24T18:01:33+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "정부, 14차 석유최고가격 동결…1리터당 휘발유 1724원, 경유 1713원",
+"url": "https://zdnet.co.kr/view/?no=20261224160819",
+"at": "2026-12-24T18:00:04+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "[뉴보텍 새판짜기]① 오너 2세 등판…M&A, 자사주 활용 관건",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682371",
+"at": "2026-12-24T18:00:00+09:00"
+},
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "정부, 14차 석유 최고가격 동결…정유사 3분기 손실보전금 1조78억원",
+"url": "https://www.etnews.com/20261224000189",
+"at": "2026-12-24T18:00:00+09:00"
+},
+{
+"source": "조선비즈",
+"kind": "유통·소비(종합지)",
+"title": "롯데웰푸드 의성마늘햄, 2030 세대와 소통 마케팅 강화",
+"url": "https://biz.chosun.com/distribution/food/2026/12/24/I3PXA3TJUFDRFLYNBY4H2CDDNM/",
+"at": "2026-12-24T18:00:00+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "AI가 설계한 반도체 배치도 94.5%, 내구성 시험서 사람에 뒤처져",
+"url": "https://zdnet.co.kr/view/?no=20261224175942",
+"at": "2026-12-24T17:59:42+09:00"
+},
+{
+"source": "파이낸셜뉴스",
+"kind": "유통·소비(종합지)",
+"title": "롯데웰푸드 의성마늘햄 20주년...지역 상생 넘어 2030세대 공략",
+"url": "https://www.fnnews.com/news/202612241735232865",
+"at": "2026-12-24T17:57:56+09:00"
+},
+{
+"source": "벤처스퀘어",
+"kind": "스타트업",
+"title": "쿠팡, 전국 물류망 활용해 어린이 1,000여 명이 직접 고른 크리스마스 선물 배송",
+"url": "https://www.venturesquare.net/1140091/",
+"at": "2026-12-24T17:57:27+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "[티맵 M&A] 어펄마·이스트브릿지, 5년 만에 엑시트",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682420",
+"at": "2026-12-24T17:57:01+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "삼성물산, 삼성전자 평택캠퍼스 P5 마감공사 2조3154억원 규모 변경계약 체결",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725438",
+"at": "2026-12-24T17:56:08+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "육일씨엔에쓰, 종속회사 컴버스테크 주식 27억8776만원 규모 출자전환 취득",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725442",
+"at": "2026-12-24T17:56:07+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "에쓰씨엔지니어링, 13회차 전환사채 전환가액 977원으로 하향 조정",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725437",
+"at": "2026-12-24T17:56:06+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "이수페타시스, 결산 배당기준일 이사회서 결정…연말 주식 보유만으론 배당 못 받아",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725440",
+"at": "2026-12-24T17:56:05+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "벡트로보틱스, 임시주총서 사내이사 3명·독립이사 1명 선임 등 8개 안건 가결",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725443",
+"at": "2026-12-24T17:56:04+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "롯데관광개발, 최대주주 김기병 등 주식 23만9203주 감소…친인척 김한준 담보제공 영향",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725441",
+"at": "2026-12-24T17:56:03+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "대원강업, 최대주주 현대지에프홀딩스 등 주식 17만3500주 증가…현대지에프홀딩스 장내매수 영향",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725439",
+"at": "2026-12-24T17:56:01+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "고객센터 직원이 남긴 메모 1장…무명작가의 19년 뒤 '반전'",
+"url": "https://www.hankyung.com/article/2026122413881",
+"at": "2026-12-24T17:54:07+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "금호건설, 3690억4993만원 규모 잠실 스포츠·MICE 복합공간 공사 수주",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725436",
+"at": "2026-12-24T17:53:10+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "휴데이터스, 한진 대상 유상증자…8억원 규모",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725435",
+"at": "2026-12-24T17:53:09+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "호두나무, 정몽진 대상 유상증자…10억원 규모",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725431",
+"at": "2026-12-24T17:53:08+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "파인엠텍 측, 오르비텍 주식등 보유 비율 3.69%p 감소",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725433",
+"at": "2026-12-24T17:53:06+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "파인엠텍 측, 오르비텍 주식등 보유 비율 6.42%p 증가…전환사채 인수 따른 신규 보고",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725428",
+"at": "2026-12-24T17:53:05+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "지앤텍벤처투자 측, 엠비디 주식등 보유 비율 1.23%p 감소",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725434",
+"at": "2026-12-24T17:53:04+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "삼익악기, 주요주주 스페코 측 주식등 보유 비율 0.28%p 감소",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725432",
+"at": "2026-12-24T17:53:03+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "대원강업, 최대주주 현대지에프홀딩스 측 주식등 보유 비율 0.28%p 증가",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725429",
+"at": "2026-12-24T17:53:02+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "대원강업 사실상지배주주 현대지에프홀딩스, 소유 주식 수량 17만3500주 증가…소유 지분율 0.28%p 상승",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725430",
+"at": "2026-12-24T17:53:01+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "제환정 교수, 대한무용학회장 취임",
+"url": "https://www.hankyung.com/article/2026122414061",
+"at": "2026-12-24T17:52:08+09:00"
+},
+{
+"source": "벤처스퀘어",
+"kind": "스타트업",
+"title": "AI가 설명하고 손끝으로 차트 읽는다…닷 ‘닷비스타’, 마이크로소프트 포용성 부문 수상",
+"url": "https://www.venturesquare.net/1140083/",
+"at": "2026-12-24T17:51:25+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "영화금속, 10억원 규모 자기주식취득 신탁계약 만기 해지",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725426",
+"at": "2026-12-24T17:50:02+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "앱튼, 최대주주 에이프로젠 측 주식등 보유 비율 3.41%p 증가…전환사채 전환가액 조정 영향",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725427",
+"at": "2026-12-24T17:50:01+09:00"
+},
+{
+"source": "벤처스퀘어",
+"kind": "스타트업",
+"title": "[2026 연말특집] 100억원을 투자받고도 문을 닫았다…스타트업 투자 호황기가 남긴 청구서",
+"url": "https://www.venturesquare.net/1140005/",
+"at": "2026-12-24T17:48:35+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "금보원, '금융보안 수준 진단' 확대...프레임워크 고도화",
+"url": "https://zdnet.co.kr/view/?no=20261224174754",
+"at": "2026-12-24T17:47:54+09:00"
+},
+{
+"source": "매일경제",
+"kind": "유통·소비(종합지)",
+"title": "서울창조경제혁신센터, 풀무원과 ‘11개 스타트업 협업’ 성과 공유",
+"url": "https://www.mk.co.kr/news/business/12242564",
+"at": "2026-12-24T17:47:29+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "이재근의 'One KB'…7개 총괄 중 6명 겸직·은행 부서 20개 줄여",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682419",
+"at": "2026-12-24T17:44:32+09:00"
+},
+{
+"source": "아이뉴스24",
+"kind": "IT·플랫폼",
+"title": "이노그리드, 디지털 트윈용 GPU 인프라 수주⋯엔비디아 H200 공급",
+"url": "https://www.inews24.com/view/9991979",
+"at": "2026-12-24T17:42:57+09:00"
+},
+{
+"source": "아이뉴스24",
+"kind": "IT·플랫폼",
+"title": "구글 제미나이서 고객 관리·영업까지⋯세일즈포스, '제미나이포스' 공개",
+"url": "https://www.inews24.com/view/9991983",
+"at": "2026-12-24T17:42:39+09:00"
+},
+{
+"source": "연합뉴스",
+"kind": "유통·소비(종합지)",
+"title": "한국마사회 경마방송 KRBC, 유튜브 구독자 10만명 돌파",
+"url": "https://www.yna.co.kr/view/AKR20261224156800007",
+"at": "2026-12-24T17:39:04+09:00"
+},
+{
+"source": "한스경제",
+"kind": "유통·소비(종합지)",
+"title": "극장판 브레드이발소 성수-용산 대규모 팝업·F&B 콜라보 진행",
+"url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=898332",
+"at": "2026-12-24T17:38:41+09:00"
+},
+{
+"source": "한국경제",
+"kind": "유통·소비(종합지)",
+"title": "'센스있는 선물 없을까'…SNS서 안목 빌린다",
+"url": "https://www.hankyung.com/article/2026122413301",
+"at": "2026-12-24T17:37:25+09:00"
+},
+{
+"source": "한스경제",
+"kind": "유통·소비(종합지)",
+"title": "HD건설기계 합병 광고, 유튜브 웍스 어워즈 최종 후보",
+"url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=898130",
+"at": "2026-12-24T17:37:16+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "[인사] LS증권",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682406",
+"at": "2026-12-24T17:36:28+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "인베니아, LG디스플레이와 맺은 198억원 규모 디스플레이 장비 공급계약 해지",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725425",
+"at": "2026-12-24T17:35:05+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "에쓰씨엔지니어링, 제12회 전환사채 전환가액 1020원→977원 하향 조정",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725424",
+"at": "2026-12-24T17:35:04+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "한일홀딩스, 최대주주 허기호 등 주식 2200주 증가…임원 박지훈 장내매수 영향",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725423",
+"at": "2026-12-24T17:35:03+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "영화금속, 최대주주 삼신정밀 등 주식 4000주 증가…최준열·최원열 장내매수 영향",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725422",
+"at": "2026-12-24T17:35:01+09:00"
+},
+{
+"source": "테크M",
+"kind": "IT·플랫폼",
+"title": "리디, 일 거래액 59억원 달성...\"역대 최고치 경신\"",
+"url": "https://www.techm.kr/news/articleView.html?idxno=158691",
+"at": "2026-12-24T17:33:41+09:00"
+},
+{
+"source": "테크M",
+"kind": "IT·플랫폼",
+"title": "'생활 콘텐츠'부터 '문파 공성전'까지...카카오게임즈 '도깨비의세계' 진화 선언",
+"url": "https://www.techm.kr/news/articleView.html?idxno=158690",
+"at": "2026-12-24T17:32:44+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "DL이앤씨, 555억원 규모 자기주식취득 신탁계약 해지 결정",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725419",
+"at": "2026-12-24T17:32:08+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "한일홀딩스 박지훈 부사장, 소유 주식 수량 2200주 증가…소유 지분율 0.01%p 상승",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725420",
+"at": "2026-12-24T17:32:07+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "이녹스첨단소재, 최대주주 이녹스 측 주식등 보유 비율 0.38%p 증가",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725417",
+"at": "2026-12-24T17:32:06+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "이녹스첨단소재 10%이상주주 이녹스, 소유 주식 수량 1만4900주 증가…소유 지분율 0.08%p 상승",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725415",
+"at": "2026-12-24T17:32:05+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "윙스풋 10%이상주주 김영환, 소유 주식 수량 3만5491주 감소…소유 지분율 1.06%p 하락",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725421",
+"at": "2026-12-24T17:32:04+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "전남광주, 순천 공공산후조리원 9호점 개원",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762236",
+"at": "2026-12-24T17:30:37+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "현대건설, 토목 사업 손익 일시적 감소…GTX 보강비 변수",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682312",
+"at": "2026-12-24T17:30:00+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "전남광주, G20 정상회의 유치 총력…MICE 산업 정조준",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762234",
+"at": "2026-12-24T17:26:30+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "GC녹십자-JW중외, 병리검사 효율성·안정성 위해 ‘맞손’",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762242",
+"at": "2026-12-24T17:25:41+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "미트박스, AI 영업사원 서비스 확대…대화로 축산물 주문·결제",
+"url": "https://zdnet.co.kr/view/?no=20261224170554",
+"at": "2026-12-24T17:24:52+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "나주, 광역철도·고속도로 확충…전남광주 교통 허브 도약",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762230",
+"at": "2026-12-24T17:23:44+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "강진~광주고속도로 개통…관광버스 26대 강진행",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762225",
+"at": "2026-12-24T17:22:35+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "보성군, 190억원 투입해 K-말차 산업 키운다",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762224",
+"at": "2026-12-24T17:20:53+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "강진군, 전남광주 일자리 창출 평가 대상…22개 시군 중 1위",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762221",
+"at": "2026-12-24T17:19:40+09:00"
+},
+{
+"source": "한스경제",
+"kind": "유통·소비(종합지)",
+"title": "이나인페이, 외국인 전용 쇼핑몰 ‘톡마켓’으로 커머스 진출",
+"url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=898325",
+"at": "2026-12-24T17:19:00+09:00"
+},
+{
+"source": "한스경제",
+"kind": "유통·소비(종합지)",
+"title": "팝마트, SBS 가요대전 아티스트에 맞춤 크리스마스 선물",
+"url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=898323",
+"at": "2026-12-24T17:18:42+09:00"
+},
+{
+"source": "한스경제",
+"kind": "유통·소비(종합지)",
+"title": "넷플릭스, 크로스 2·언더독 등 연말 신작 라인업 공개",
+"url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=898322",
+"at": "2026-12-24T17:18:23+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "해남군, 축산기자재 물류센터 준공…농가 부담 완화",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762219",
+"at": "2026-12-24T17:18:21+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "[유미의 시선] 6000억 확보한 SK스퀘어, AI 반도체 소부장 사냥 본격화",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682407",
+"at": "2026-12-24T17:17:53+09:00"
+},
+{
+"source": "투데이코리아",
+"kind": "유통·소비(종합지)",
+"title": "CJ온스타일, 배달의민족 협업 콘텐츠 누적 117만뷰 돌파",
+"url": "https://www.todaykorea.co.kr/news/articleView.html?idxno=411015",
+"at": "2026-12-24T17:16:46+09:00"
+},
+{
+"source": "한국경제",
+"kind": "유통·소비(종합지)",
+"title": "'패딩 명가' 몽클레르도 안 팔린다…겨울 장사 꼬인 패션업계",
+"url": "https://www.hankyung.com/article/2026122411207",
+"at": "2026-12-24T17:15:37+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "단두대서 스러진 '패션 아이콘'의 귀환",
+"url": "https://www.hankyung.com/article/2026122412451",
+"at": "2026-12-24T17:11:15+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "KB금융, AI·디지털 중심 재편…2027년 대전환 시동",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762237",
+"at": "2026-12-24T17:10:12+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "뉴욕 메트 오페라의 마지막 밤…한국 테너 백석종이 빛낸다",
+"url": "https://www.hankyung.com/article/2026122412491",
+"at": "2026-12-24T17:09:56+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "무심코 흥얼거린 캐럴, 알고 보니 클래식",
+"url": "https://www.hankyung.com/article/2026122412471",
+"at": "2026-12-24T17:09:34+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "디즈니+ '재혼황후' 시청 1위",
+"url": "https://www.hankyung.com/article/2026122412461",
+"at": "2026-12-24T17:09:03+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "[인사] KB캐피탈",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762238",
+"at": "2026-12-24T17:07:12+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "늙지 않는 미모의 여인…7700만뷰 웹툰 '현혹' 뮤지컬로 만난다",
+"url": "https://www.hankyung.com/article/202612241058i",
+"at": "2026-12-24T17:06:38+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "국민 내비 티맵, 골드만삭스 품으로...6000억원에 경영권 인수",
+"url": "https://zdnet.co.kr/view/?no=20261224170634",
+"at": "2026-12-24T17:06:34+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "\"영하 16도 꽁꽁\"…성탄절 오후부터 올겨울 최강 한파",
+"url": "https://www.hankyung.com/article/2026122412247",
+"at": "2026-12-24T17:06:12+09:00"
+},
+{
+"source": "조선비즈",
+"kind": "유통·소비(종합지)",
+"title": "얼음이 더 팔린다… 포근한 날씨에 뒤집힌 편의점 겨울 장사 공식",
+"url": "https://biz.chosun.com/distribution/channel/2026/12/24/L75T6PLGGJEYLHT5QPVWPMQD2E/",
+"at": "2026-12-24T17:05:43+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "[인사] KB증권",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762233",
+"at": "2026-12-24T17:03:23+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "대원제약 ‘파도원’·일동제약 ‘큐라잔’, 동시 출격 채비",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762235",
+"at": "2026-12-24T17:03:12+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "[단독] 종근당 장녀, 손자회사 주식 청산…장남 지분 앞설 실탄 채우나",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682338",
+"at": "2026-12-24T17:02:36+09:00"
+},
+{
+"source": "아이뉴스24",
+"kind": "IT·플랫폼",
+"title": "'독자 AI'부터 '모두의 AI'까지⋯참여기업 몸값 '쑥'",
+"url": "https://www.inews24.com/view/9991974",
+"at": "2026-12-24T17:01:19+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "KB증권, 기업금융·대체금융 2그룹 체계 재편…핵심사업·미래 성장동력 강화",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762231",
+"at": "2026-12-24T17:00:52+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "리디, 하루 거래액 59억원 역대 최대…팬덤 소비 효과",
+"url": "https://zdnet.co.kr/view/?no=20261224170017",
+"at": "2026-12-24T17:00:17+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "[한국단자 줌인]④ 오너 2세 회사 인수 뒤 남겨둔 '상호출자 고리'",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682390",
+"at": "2026-12-24T17:00:00+09:00"
+},
+{
+"source": "투데이코리아",
+"kind": "유통·소비(종합지)",
+"title": "[유통家 크리스마스] 연말 디저트 ‘바삭함’부터 ‘부드러움’까지 잡은 스타벅스, 크리스마스 분위기 ‘풍성’",
+"url": "https://www.todaykorea.co.kr/news/articleView.html?idxno=410868",
+"at": "2026-12-24T17:00:00+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "배정효 ESS산업진흥회장 \"ESS 연계 재생에너지 입찰제 시행돼야\"",
+"url": "https://zdnet.co.kr/view/?no=20261224163716",
+"at": "2026-12-24T16:57:22+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "풍산, 신동·방산 아우르는 '수출통' 박근우 부사장 승진",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682410",
+"at": "2026-12-24T16:55:41+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "AI 투자 에이전트로 CES 2027 혁신상 받은 스키퍼랩스, 글로벌 시동 걸었다",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762213",
+"at": "2026-12-24T16:55:00+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "메쎄이상, 돈 잘 벌고도 관리종목 위기…LP 계약으로 한숨 돌려",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682402",
+"at": "2026-12-24T16:50:18+09:00"
+},
+{
+"source": "아이뉴스24",
+"kind": "IT·플랫폼",
+"title": "[단독] AI 에이전트 '피클', 서울 공덕에 첫 한국 사무실 연다",
+"url": "https://www.inews24.com/view/9991962",
+"at": "2026-12-24T16:49:38+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "KB손해보험, 조직개편·임원인사 단행…AX 실행력 강화",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762228",
+"at": "2026-12-24T16:46:56+09:00"
+},
+{
+"source": "아이뉴스24",
+"kind": "IT·플랫폼",
+"title": "코난테크놀로지, AI 동시통역 '링고엑스' 국방·안보 행사로 확대",
+"url": "https://www.inews24.com/view/9991959",
+"at": "2026-12-24T16:43:18+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "시큐아이, 노사문화 유공 국무총리 표창 수상",
+"url": "https://zdnet.co.kr/view/?no=20261224164231",
+"at": "2026-12-24T16:42:31+09:00"
+},
+{
+"source": "서울신문",
+"kind": "유통·소비(종합지)",
+"title": "담소소사골순대·육개장(담소순대·보쌈), 신메뉴 ‘얼큰순대국’ 직영점 사전 판매 진행",
+"url": "https://www.seoul.co.kr/news/newsView.php?id=20261224500238",
+"at": "2026-12-24T16:42:28+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "[인사] 동원그룹",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762229",
+"at": "2026-12-24T16:41:57+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "SK하이닉스, 강남 옛 르메르디앙호텔 부지 매입…서울 신사옥 건립 추진",
+"url": "https://zdnet.co.kr/view/?no=20261224163746",
+"at": "2026-12-24T16:40:45+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "박성순 동원로엑스 대표 사장 승진…“물류사업, 그룹 핵심 축 육성”",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762227",
+"at": "2026-12-24T16:38:06+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "[포토] 쿠팡 산타가 주는 크리스마스 선물",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762226",
+"at": "2026-12-24T16:37:15+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "무심코 흥얼거린 그 캐럴, 알고 보니 클래식 음악이었다",
+"url": "https://www.hankyung.com/article/202612240740i",
+"at": "2026-12-24T16:36:32+09:00"
+},
+{
+"source": "한스경제",
+"kind": "유통·소비(종합지)",
+"title": "카카오 VX, 캐나다 시장 확대… 리치먼드에 스크린골프 장비 31대 공급",
+"url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=898288",
+"at": "2026-12-24T16:36:18+09:00"
+},
+{
+"source": "아이뉴스24",
+"kind": "IT·플랫폼",
+"title": "골드만삭스, 티맵모빌리티 최대 주주로⋯6000억원에 경영권 인수",
+"url": "https://www.inews24.com/view/9991953",
+"at": "2026-12-24T16:35:57+09:00"
+},
+{
+"source": "아이뉴스24",
+"kind": "IT·플랫폼",
+"title": "피지컬 AI, 공장 투입 전 검증부터⋯설문 응답자 96.6% '사전 실증 필요'",
+"url": "https://www.inews24.com/view/9991952",
+"at": "2026-12-24T16:35:08+09:00"
+},
+{
+"source": "투데이코리아",
+"kind": "유통·소비(종합지)",
+"title": "교보생명, ‘사람 살리는 금융’ 릴레이 캠페인 동참",
+"url": "https://www.todaykorea.co.kr/news/articleView.html?idxno=411002",
+"at": "2026-12-24T16:34:41+09:00"
+},
+{
+"source": "투데이코리아",
+"kind": "유통·소비(종합지)",
+"title": "신세계면세점, 화해와 함께 ‘New Year, New You’ 전개",
+"url": "https://www.todaykorea.co.kr/news/articleView.html?idxno=411004",
+"at": "2026-12-24T16:33:48+09:00"
+},
+{
+"source": "한국경제",
+"kind": "유통·소비(종합지)",
+"title": "\"연말 기분 내려다간 외식비가\"…피자·치킨 반값에 '홈파티'",
+"url": "https://www.hankyung.com/article/202612241051g",
+"at": "2026-12-24T16:33:00+09:00"
+},
+{
+"source": "매일경제",
+"kind": "유통·소비(종합지)",
+"title": "“디저트도 아닌데 유행인가”…항공업계가 꽂혔다는 비행기 뭐길래",
+"url": "https://www.mk.co.kr/news/business/12242392",
+"at": "2026-12-24T16:32:43+09:00"
+},
+{
+"source": "조선비즈",
+"kind": "유통·소비(종합지)",
+"title": "무신사 스토어 강남·명동점 내년 1월 폐점… 신발·뷰티 전문점 늘린다",
+"url": "https://biz.chosun.com/distribution/fashion-beauty/2026/12/24/WPM7KC64GFCIZJNFI6DGJLDO2E/",
+"at": "2026-12-24T16:30:09+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "[거버넌스 리포트] LG, 자산 10조 비상장사 '견제 기능' 살펴보니",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682349",
+"at": "2026-12-24T16:30:00+09:00"
+},
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "“239년 만에 크리스마스 이브 선물”… 오늘 밤 슈퍼문 뜬다",
+"url": "https://www.etnews.com/20261224000183",
+"at": "2026-12-24T16:30:00+09:00"
+},
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "티맵모빌리티, 골드만삭스 품으로…6000억원에 경영권 인수",
+"url": "https://www.etnews.com/20261224000192",
+"at": "2026-12-24T16:29:56+09:00"
+},
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "코스피, 성탄 연휴 앞두고 0.4% 상승 마감…기관 1.6조원 순매수",
+"url": "https://www.etnews.com/20261224000191",
+"at": "2026-12-24T16:27:31+09:00"
+},
+{
+"source": "식품외식경제",
+"kind": "식품·외식",
+"title": "4000원도 60만원도 불티… 크리스마스 케이크 양극화 뚜렷",
+"url": "http://www.foodbank.co.kr/news/articleView.html?idxno=68992",
+"at": "2026-12-24T16:24:40+09:00"
+},
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "딜리버드코리아, 내년 역직구 시장 'AI 쇼핑·판매처 다변화' 주목",
+"url": "https://www.etnews.com/20261224000187",
+"at": "2026-12-24T16:23:40+09:00"
+},
+{
+"source": "아이뉴스24",
+"kind": "IT·플랫폼",
+"title": "SW 대체한다던 AI의 반전⋯서비스 넓히고 돈 버는 방식 바꾼다",
+"url": "https://www.inews24.com/view/9991908",
+"at": "2026-12-24T16:22:54+09:00"
+},
+{
+"source": "아이뉴스24",
+"kind": "IT·플랫폼",
+"title": "SOOP, 'Whiff 2026 SLL 윈터' 결승전 27일 개최…칸·너구리 맞붙는다",
+"url": "https://www.inews24.com/view/9991943",
+"at": "2026-12-24T16:22:02+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "골드만삭스 품에 안긴 티맵…6000억 빅딜로 '내비 해외 수주' 시동",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682397",
+"at": "2026-12-24T16:20:45+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "최태원, 이혼 소송 재산분할금 9440억 전액 지급 완료",
+"url": "https://zdnet.co.kr/view/?no=20261224152840",
+"at": "2026-12-24T16:18:10+09:00"
+},
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "최태원 SK 회장, 노소영에 재산분할금 9440억원 전액 지급…9년 소송 마무리",
+"url": "https://www.etnews.com/20261224000184",
+"at": "2026-12-24T16:16:07+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "솔리데오, 전자문서유통플랫폼 ‘PINO’ ISMS-P 인증 획득",
+"url": "https://zdnet.co.kr/view/?no=20261224161500",
+"at": "2026-12-24T16:15:00+09:00"
+},
+{
+"source": "테크M",
+"kind": "IT·플랫폼",
+"title": "티맵모빌리티, 새 최대주주 '골드만삭스'...글로벌 모빌리티 사업 확장 '속도'",
+"url": "https://www.techm.kr/news/articleView.html?idxno=158685",
+"at": "2026-12-24T16:14:55+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "은행연합회, 대출모집인 5만9000여명 개인정보 유출",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762182",
+"at": "2026-12-24T16:12:03+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "韓서 질타받는 모두의 AI, 해외선 주목?…美서 호평한 까닭",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682387",
+"at": "2026-12-24T16:07:45+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "무신사, 강남·명동 편집숍 철수…달라진 오프라인 투자 셈법",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682394",
+"at": "2026-12-24T16:06:10+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "[행동주의 표적 소비재]④ 교환가 3%만 할증…갈린 신세계푸드 주주 몫",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682395",
+"at": "2026-12-24T16:05:04+09:00"
+},
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "코스피 폭락은 남의 나라 일…아시아 증시서 '수수료 장사로 25조' 배불린 월가",
+"url": "https://www.etnews.com/20261224000180",
+"at": "2026-12-24T16:04:45+09:00"
+},
+{
+"source": "연합뉴스",
+"kind": "유통·소비(종합지)",
+"title": "[테크스냅] 카카오페이, 내년 2월 동대문시장에 앱 결제 도입",
+"url": "https://www.yna.co.kr/view/AKR20261224130300017",
+"at": "2026-12-24T16:04:00+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "[인사] 충남도",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762220",
+"at": "2026-12-24T16:03:46+09:00"
+},
+{
+"source": "뉴시스",
+"kind": "유통·소비(종합지)",
+"title": "BBQ, 日 성탄절 치킨 예약 23%↑…맘스터치·교촌도 열도 공략",
+"url": "https://www.newsis.com/view/NISX20261224_0003922175",
+"at": "2026-12-24T16:00:42+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "[금융사 해킹 쇼크] 점검·감사도 했는데…저축은행 개인정보 유출 반복 왜?",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682162",
+"at": "2026-12-24T16:00:00+09:00"
+},
+{
+"source": "투데이코리아",
+"kind": "유통·소비(종합지)",
+"title": "웅진씽크빅, 스마트올 키즈·초등·중학 맞춤형 쇼츠 광고 공개",
+"url": "https://www.todaykorea.co.kr/news/articleView.html?idxno=410985",
+"at": "2026-12-24T16:00:00+09:00"
+},
+{
+"source": "투데이코리아",
+"kind": "유통·소비(종합지)",
+"title": "[유통家 크리스마스] 파리바게뜨, 맛·비주얼 갖춘 홀리데이 케이크 선봬",
+"url": "https://www.todaykorea.co.kr/news/articleView.html?idxno=410875",
+"at": "2026-12-24T16:00:00+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "민주당 전남광주 의료공백 해소…초광역 의료망 제안",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762214",
+"at": "2026-12-24T15:59:25+09:00"
+},
+{
+"source": "연합뉴스",
+"kind": "유통·소비(종합지)",
+"title": "조폐공사, 국산 효소 제품에 'K-브랜드 국가인증상표' 첫 적용",
+"url": "https://www.yna.co.kr/view/AKR20261224128800063",
+"at": "2026-12-24T15:56:03+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "'OLED 기술 중국 유출' LG디스플레이 전 직원 징역 8년",
+"url": "https://zdnet.co.kr/view/?no=20261224154957",
+"at": "2026-12-24T15:54:56+09:00"
+},
+{
+"source": "식품외식경제",
+"kind": "식품·외식",
+"title": "동서식품, 장애아동과 함께하는 크리스마스 봉사활동",
+"url": "http://www.foodbank.co.kr/news/articleView.html?idxno=68990",
+"at": "2026-12-24T15:54:04+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "마비노기 영웅전, 10년 만에 새 마을 연다…신규 영웅 ‘카라’도 출격",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762215",
+"at": "2026-12-24T15:52:57+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "다이닝 아웃백의 따뜻한 한 끼 대접…온기 나눔은 ‘진행형’",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762216",
+"at": "2026-12-24T15:52:06+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "\"여권 사본으로 대포폰 개통 방치\"…알뜰폰 7곳, 4.8억 과징금 '철퇴'",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682392",
+"at": "2026-12-24T15:51:22+09:00"
+},
+{
+"source": "식품외식경제",
+"kind": "식품·외식",
+"title": "하이엔드 리조트 안토, 키즈 라운지 리뉴얼 오픈",
+"url": "http://www.foodbank.co.kr/news/articleView.html?idxno=68989",
+"at": "2026-12-24T15:50:07+09:00"
+},
+{
+"source": "싱크푸드",
+"kind": "식품·외식",
+"title": "식품산업協, 2027년 핵심 노동이슈 주제 ‘식품산업 미래 포럼’ 개최",
+"url": "https://www.thinkfood.co.kr/news/articleView.html?idxno=201983",
+"at": "2026-12-24T15:48:35+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "동신대, ‘트렌드 코리아 2027’ 조찬포럼 성료",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762211",
+"at": "2026-12-24T15:48:28+09:00"
+},
+{
+"source": "뉴시스",
+"kind": "유통·소비(종합지)",
+"title": "코레일 철도박물관, 내년 4월 문 닫는다…2030년 상반기 재개관",
+"url": "https://www.newsis.com/view/NISX20261224_0003923355",
+"at": "2026-12-24T15:47:49+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "광주대, 반도체안전·품질공학과 신설…인재 양성",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762212",
+"at": "2026-12-24T15:47:18+09:00"
+},
+{
+"source": "뉴시스",
+"kind": "유통·소비(종합지)",
+"title": "프랜차이즈 매장 3.3% 늘고 직원 7.1% 줄었다…\"키오스크·무인매장 영향\"",
+"url": "https://www.newsis.com/view/NISX20261224_0003922812",
+"at": "2026-12-24T15:44:07+09:00"
+},
+{
+"source": "식품외식경제",
+"kind": "식품·외식",
+"title": "하이트진로음료 ‘진로토닉워터’ 출시 50주년",
+"url": "http://www.foodbank.co.kr/news/articleView.html?idxno=68988",
+"at": "2026-12-24T15:43:53+09:00"
+},
+{
+"source": "벤처스퀘어",
+"kind": "스타트업",
+"title": "하이어다이버시티, 대학 외국인 유학생 관리에 AI 도입…입국부터 취업·정주까지 지원",
+"url": "https://www.venturesquare.net/1140071/",
+"at": "2026-12-24T15:43:06+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "'대통령 표창' 수상한 충남신보…김세용 이사장 \"성장 파트너로 든든한 버팀목 될 것\"",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762206",
+"at": "2026-12-24T15:42:26+09:00"
+},
+{
+"source": "벤처스퀘어",
+"kind": "스타트업",
+"title": "연봉 협상만 연 최대 4회…AI 마케팅 기업 NNT, 1년 새 고용 33.9% 늘려",
+"url": "https://www.venturesquare.net/1140060/",
+"at": "2026-12-24T15:41:08+09:00"
+},
+{
+"source": "싱크푸드",
+"kind": "식품·외식",
+"title": "[인사] 농림축산식품부",
+"url": "https://www.thinkfood.co.kr/news/articleView.html?idxno=201982",
+"at": "2026-12-24T15:41:04+09:00"
+},
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "“아픈 아들, 주 80시간 일하다 치료도 못 받아”…美 유족, 스페이스X에 소송",
+"url": "https://www.etnews.com/20261224000170",
+"at": "2026-12-24T15:38:59+09:00"
+},
+{
+"source": "벤처스퀘어",
+"kind": "스타트업",
+"title": "코드프레소·상명대, AI 활용 역량 평가부터 교육·채용까지 잇는다",
+"url": "https://www.venturesquare.net/1140054/",
+"at": "2026-12-24T15:38:45+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "누구와 언제 통화했나…경찰이 조회한 번호 29만개, 1년 새 30%↑",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682382",
+"at": "2026-12-24T15:38:08+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "AI 최고책임자 '기관장' 격상 가스안전공사, 가스안전 AI 성과 가시화",
+"url": "https://zdnet.co.kr/view/?no=20261224153758",
+"at": "2026-12-24T15:37:58+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "“모든 주말이 하이라이트로 가득할 필요는 없다” [메모하고 싶은 문장들]",
+"url": "https://www.econovill.com/news/articleView.html?idxno=760917",
+"at": "2026-12-24T15:37:17+09:00"
+},
+{
+"source": "아이뉴스24",
+"kind": "IT·플랫폼",
+"title": "삼성전자, HBM 출하량 이어 매출도 '1위' 전망⋯2년만에 '대변신'",
+"url": "https://www.inews24.com/view/9991921",
+"at": "2026-12-24T15:36:48+09:00"
+},
+{
+"source": "식품외식경제",
+"kind": "식품·외식",
+"title": "팀홀튼, 밴프 타운 성수에 ‘캐나다 미식’ 선봬",
+"url": "http://www.foodbank.co.kr/news/articleView.html?idxno=68987",
+"at": "2026-12-24T15:36:45+09:00"
+},
+{
+"source": "벤처스퀘어",
+"kind": "스타트업",
+"title": "수원 행궁동을 AI로 리브랜딩한다면…큐케이파트너스, 국립대 3곳 연합 프로젝트 운영",
+"url": "https://www.venturesquare.net/1139224/",
+"at": "2026-12-24T15:36:40+09:00"
+},
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "“살 빼려고 마운자로 맞는데 줄서는 뷔페”…무제한인데 양보다 질?",
+"url": "https://www.etnews.com/20261224000168",
+"at": "2026-12-24T15:35:08+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "LG엔솔, SK와 배터리 악연도 옛말…동박 거래 4.6배 '급증'",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682334",
+"at": "2026-12-24T15:30:00+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "노인 울린 '전광훈 알뜰폰'에 봐주기?...정부, 반쪽 제재 논란",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682370",
+"at": "2026-12-24T15:25:40+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "이나인페이, 외국인 전용 쇼핑몰 키운다…공모자금 50억 배정",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682383",
+"at": "2026-12-24T15:25:08+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "일동제약 P-CAB ‘파도프라잔’ 상업화 속도…대원제약과 협업 성과",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682379",
+"at": "2026-12-24T15:23:52+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "국가과학기술자에 대학교수 13명+삼성맨 3명+생명연 1명",
+"url": "https://zdnet.co.kr/view/?no=20261224152229",
+"at": "2026-12-24T15:22:29+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "오픈서베이 AI 합성소비자, 내년 식탁의 빈틈 찾았다",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762209",
+"at": "2026-12-24T15:22:08+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "디지털엑스, 실물자산 토큰 시장 금으로 문 연다",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762208",
+"at": "2026-12-24T15:21:32+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "쏘카, 15년 전 출발한 제주에서 자율주행 상용화 나선다",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762207",
+"at": "2026-12-24T15:20:47+09:00"
+},
+{
+"source": "식품외식경제",
+"kind": "식품·외식",
+"title": "남양유업, 대리점 상생회의 개최… 14년째 정례 소통",
+"url": "http://www.foodbank.co.kr/news/articleView.html?idxno=68986",
+"at": "2026-12-24T15:20:01+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "성호전자, 16회차 CB 전량 취득…1043만주 오버행 관리",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682377",
+"at": "2026-12-24T15:19:24+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "LIG D&A, 하루 새 3267억원 수주…12월 누적 1.1조원 돌파",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762205",
+"at": "2026-12-24T15:18:36+09:00"
+},
+{
+"source": "테크M",
+"kind": "IT·플랫폼",
+"title": "\"AI 허위정보, 절반도 못 가려낸다...출처 확인도 안해\"...2026 AI 세미나",
+"url": "https://www.techm.kr/news/articleView.html?idxno=158682",
+"at": "2026-12-24T15:14:42+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "무신사, 성수·홍대 중심 슈즈·뷰티·백&캡 전문매장 ‘승부수’",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762204",
+"at": "2026-12-24T15:12:50+09:00"
+},
+{
+"source": "연합뉴스",
+"kind": "유통·소비(종합지)",
+"title": "강릉 메타버스 체험관 방문객 10만명 돌파…신규 콘텐츠 도입",
+"url": "https://www.yna.co.kr/view/AKR20261224115300062",
+"at": "2026-12-24T15:12:00+09:00"
+},
+{
+"source": "한국경제",
+"kind": "유통·소비(종합지)",
+"title": "매장 늘리던 무신사가 달라졌다…강남·명동 편집숍 접는 이유 [권용훈의 트렌드워치]",
+"url": "https://www.hankyung.com/article/202612240950i",
+"at": "2026-12-24T15:11:46+09:00"
+},
+{
+"source": "아시아경제",
+"kind": "유통·소비(종합지)",
+"title": "SK, 희망2027나눔캠페인 성금 400억 기탁",
+"url": "https://view.asiae.co.kr/article/2026122415114521482",
+"at": "2026-12-24T15:11:45+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "\"삼성디스플레이, 4년 연속 차량 OLED 1위\"",
+"url": "https://zdnet.co.kr/view/?no=20261224144054",
+"at": "2026-12-24T15:10:55+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "“겨울철 위험, 체포하겠어!” 아일릿, 어린이 안전 지킴이 된다",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762203",
+"at": "2026-12-24T15:06:27+09:00"
+},
 {
 "source": "식품외식경제",
 "kind": "식품·외식",
 "title": "아워홈, ‘테이크’ 4호점 동대문에 오픈… 7개월 만에 4개점 개점",
 "url": "http://www.foodbank.co.kr/news/articleView.html?idxno=68984",
 "at": "2026-12-24T15:04:06+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "터틀날리지, 안현희 전 SC은행 리스크 관리 총괄 영입…중기 AX 공략",
+"url": "https://zdnet.co.kr/view/?no=20261224150236",
+"at": "2026-12-24T15:03:14+09:00"
 },
 {
 "source": "테크M",
@@ -31,10 +1648,24 @@
 "at": "2026-12-24T15:01:48+09:00"
 },
 {
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "李대통령 “공공기관 이전, 개별 이해관계 넘어 국가 균형발전 동참해야”",
+"url": "https://www.etnews.com/20261224000161",
+"at": "2026-12-24T15:01:43+09:00"
+},
+{
 "source": "모비인사이드",
 "kind": "광고·마케팅",
 "title": "[기묘한 커머스 이야기] 빈브라더스가 유사 파인다이닝을 만든 이유",
 "url": "https://www.mobiinside.co.kr/2026/12/24/specialty-coffee-seasonal-experience/",
+"at": "2026-12-24T15:00:00+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "연 4%대 예금 내건 저축은행…고금리의 딜레마",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682315",
 "at": "2026-12-24T15:00:00+09:00"
 },
 {
@@ -127,6 +1758,20 @@
 "title": "[단독] '모두의 AI' 3사 LLM 구성 확인해보니…국산 모델 100% 적용",
 "url": "https://www.inews24.com/view/9991871",
 "at": "2026-12-24T14:49:08+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "제환정 이화여대 교수, 제20대 대한무용학회장 취임",
+"url": "https://www.hankyung.com/article/202612240747i",
+"at": "2026-12-24T14:47:19+09:00"
+},
+{
+"source": "한국경제",
+"kind": "유통·소비(종합지)",
+"title": "김영준 쿠팡파이낸셜 대표, '사람 살리는 금융' 캠페인 동참",
+"url": "https://www.hankyung.com/article/202612240842g",
+"at": "2026-12-24T14:45:14+09:00"
 },
 {
 "source": "지디넷코리아",
@@ -283,6 +1928,13 @@
 "at": "2026-12-24T14:30:00+09:00"
 },
 {
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "[단독] JT친애저축은행 수장 교체…김태훈 채권관리본부이사 대표 내정",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682365",
+"at": "2026-12-24T14:30:00+09:00"
+},
+{
 "source": "이코노믹리뷰",
 "kind": "산업·유통",
 "title": "아모레 ‘비레디’, 육군 32사단에 1.3억 상당 제품 전달",
@@ -416,6 +2068,20 @@
 "at": "2026-12-24T14:06:42+09:00"
 },
 {
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "\"작은 선행이 전통으로\"…hy 열우물점, 3년째 연말 취약계층 지원",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682346",
+"at": "2026-12-24T14:05:42+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "ER PICKS 주요 경제 일정 : 2026년 12월 31일(목) ~ 2027년 1월 6일(수)",
+"url": "https://www.econovill.com/news/articleView.html?idxno=761931",
+"at": "2026-12-24T14:05:00+09:00"
+},
+{
 "source": "뉴시스",
 "kind": "유통·소비(종합지)",
 "title": "무신사, 강남·명동 편집숍 접는다…신발·뷰티로 중심 재편",
@@ -439,8 +2105,15 @@
 {
 "source": "테크M",
 "kind": "IT·플랫폼",
-"title": "[2026년 수첩을 덮으며] \"한국어보다 외국어가 더 들렸다\"...현장에서 본 유통 지각변동",
+"title": "[2026 수첩을 덮으며] \"한국어보다 외국어가 더 들렸다\"...현장에서 본 유통 지각변동",
 "url": "https://www.techm.kr/news/articleView.html?idxno=158593",
+"at": "2026-12-24T14:00:00+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "[디깅노트] 지투지바이오의 자금 계획에 빠진 한 가지",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682191",
 "at": "2026-12-24T14:00:00+09:00"
 },
 {
@@ -463,6 +2136,13 @@
 "title": "울주시설공단 SNS 서포터즈, 콘텐츠 121건 제작…목표 116% 달성",
 "url": "https://www.yna.co.kr/view/AKR20261224091700057",
 "at": "2026-12-24T13:56:12+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "\"방한객 3000만 시대, 지역에서 연다\"…관광공사, 지역관광 육성 총력",
+"url": "https://www.hankyung.com/article/202612240555g",
+"at": "2026-12-24T13:55:18+09:00"
 },
 {
 "source": "이코노믹리뷰",
@@ -526,6 +2206,20 @@
 "title": "포스코모빌리티솔루션, 포스코인터내셔널서 멕시코·폴란드 모터코아법인 지분 398억5000만원에 취득",
 "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725288",
 "at": "2026-12-24T13:50:01+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "신민아의 '재혼황후'에 세계가 열광…디즈니+ 역대급 흥행",
+"url": "https://www.hankyung.com/article/202612240543i",
+"at": "2026-12-24T13:49:15+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "'작년 흑자 3배' 날렸다…파리 오페라 극장 파업에 관객들 분통",
+"url": "https://www.hankyung.com/article/202612240552i",
+"at": "2026-12-24T13:47:22+09:00"
 },
 {
 "source": "디지털투데이",
@@ -1074,6 +2768,13 @@
 "at": "2026-12-24T11:48:55+09:00"
 },
 {
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "몽골에서 달리고 게르에서 쉰다…교원투어, 이색 런트립 출시",
+"url": "https://www.hankyung.com/article/202612240352g",
+"at": "2026-12-24T11:45:31+09:00"
+},
+{
 "source": "디지털투데이",
 "kind": "IT·유통",
 "title": "엔비디아, AI 칩 판매 대신 임대 추진…中 밀반입 차단 나선다",
@@ -1095,18 +2796,25 @@
 "at": "2026-12-24T11:41:02+09:00"
 },
 {
-"source": "식품외식경제",
-"kind": "식품·외식",
-"title": "사라져 가는 연말 특수…자영업 활성화 대책 시급",
-"url": "http://www.foodbank.co.kr/news/articleView.html?idxno=68980",
-"at": "2026-12-24T11:40:56+09:00"
-},
-{
 "source": "테크M",
 "kind": "IT·플랫폼",
 "title": "[테크M 이슈] 창업자 박관호 떠나는 위메이드...해외 자본으로 새 성장판 열린다",
 "url": "https://www.techm.kr/news/articleView.html?idxno=158672",
 "at": "2026-12-24T11:40:49+09:00"
+},
+{
+"source": "식품외식경제",
+"kind": "식품·외식",
+"title": "사라져 가는 연말 특수…자영업 활성화 대책 시급",
+"url": "http://www.foodbank.co.kr/news/articleView.html?idxno=68980",
+"at": "2026-12-24T11:40:00+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "우크라방송 13년 만에 빈필 신년음악회 거부",
+"url": "https://www.hankyung.com/article/202612238044i",
+"at": "2026-12-24T11:39:46+09:00"
 },
 {
 "source": "연합뉴스",
@@ -1142,6 +2850,13 @@
 "title": "최태원, 노소영에 재산분할금 9440억 확정…법정 갈등 마무리",
 "url": "https://zdnet.co.kr/view/?no=20261224105607",
 "at": "2026-12-24T11:34:27+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "주말 한파 닥친다…패딩판매 전주 대비 54%↑",
+"url": "https://www.hankyung.com/article/202612240422i",
+"at": "2026-12-24T11:33:31+09:00"
 },
 {
 "source": "아시아경제",
@@ -1254,6 +2969,13 @@
 "title": "ASML 코리아, 미래 이공계 인재 육성⋯과학·진로 교육 지원",
 "url": "https://www.inews24.com/view/9991767",
 "at": "2026-12-24T11:17:25+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "\"명품 보다 '이것'\"…영국 커플들의 연말 선물 [리사킴의 아뜰리에 노트]",
+"url": "https://www.hankyung.com/article/202612240276i",
+"at": "2026-12-24T11:16:02+09:00"
 },
 {
 "source": "이코노믹리뷰",
@@ -1452,6 +3174,13 @@
 "at": "2026-12-24T10:55:01+09:00"
 },
 {
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "크리스마스엔 롱패딩 챙기세요…오후부터 한파 몰아친다 [내일 날씨]",
+"url": "https://www.hankyung.com/article/202612240256i",
+"at": "2026-12-24T10:54:19+09:00"
+},
+{
 "source": "이코노믹리뷰",
 "kind": "산업·유통",
 "title": "스튜디오 톰보이, 성수에 첫 플래그십…잘파 소통 거점",
@@ -1545,7 +3274,7 @@
 {
 "source": "전자신문",
 "kind": "IT·유통",
-"title": "대법, “최태원, 노소영에 9440억원 현급 지급” 확정",
+"title": "대법, “최태원, 노소영에 9440억원 현금 지급” 확정",
 "url": "https://www.etnews.com/20261224000051",
 "at": "2026-12-24T10:33:03+09:00"
 },
@@ -1655,6 +3384,13 @@
 "at": "2026-12-24T10:19:17+09:00"
 },
 {
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "테너 백석종, 美메트 오페라의 마지막 밤 장식한다",
+"url": "https://www.hankyung.com/article/202612249833i",
+"at": "2026-12-24T10:18:17+09:00"
+},
+{
 "source": "연합뉴스",
 "kind": "유통·소비(종합지)",
 "title": "스마일게이트, 중화권 에피 어워즈서 e스포츠 마케팅 동상 2개",
@@ -1674,6 +3410,13 @@
 "title": "시큐브 '알그리핀 3.0', 윈도우-리눅스 보안기능확인서 획득",
 "url": "https://www.inews24.com/view/9991710",
 "at": "2026-12-24T10:15:57+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "\"구름도, 내 턱수염도 작품 된다\"…한국화가와 통한 英 작가",
+"url": "https://www.hankyung.com/article/202612237926i",
+"at": "2026-12-24T10:15:44+09:00"
 },
 {
 "source": "이코노믹리뷰",
@@ -1716,6 +3459,13 @@
 "title": "강태영 NH농협은행장 연임…임기 1년 연장",
 "url": "https://www.econovill.com/news/articleView.html?idxno=762145",
 "at": "2026-12-24T10:13:35+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "공포가 그들을 불렀다…신간",
+"url": "https://www.hankyung.com/article/202612249624i",
+"at": "2026-12-24T10:13:27+09:00"
 },
 {
 "source": "싱크푸드",
@@ -2173,6 +3923,13 @@
 "at": "2026-12-24T09:01:52+09:00"
 },
 {
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "방한 외국인 관광객 2115만명 몰렸다…관광 소비도 20조원 육박",
+"url": "https://www.hankyung.com/article/202612249650g",
+"at": "2026-12-24T09:00:23+09:00"
+},
+{
 "source": "모비인사이드",
 "kind": "광고·마케팅",
 "title": "[AI의 속마음, AI 시대, 디자인을 읽다] AI로 늘리고, AI로 다시 줄였다",
@@ -2353,6 +4110,13 @@
 "title": "해킹 자금 95%가 21분 만에 사라졌다…람다256이 제시한 AI 기반 가상자산 수사 전략",
 "url": "https://www.venturesquare.net/1139767/",
 "at": "2026-12-24T08:01:17+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "'생수 1위' CEO의 100일…라벨 뗀 병 뚜껑에 삼다수 이름 새긴 사연 [인터뷰]",
+"url": "https://www.hankyung.com/article/202612249466g",
+"at": "2026-12-24T08:00:02+09:00"
 },
 {
 "source": "더피알",
@@ -8093,1686 +9857,6 @@
 "title": "로봇이 학습할 데이터 기준 만든다…슈퍼브에이아이 차문수 CTO, 피지컬 AI 발전 유공 장관 표창",
 "url": "https://www.venturesquare.net/1139355/",
 "at": "2026-12-22T20:33:09+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "동남아 이어 아프리카 AI 인재 양성 나선다…엘리스그룹, 세네갈 AI 전환센터 구축 사업 수주",
-"url": "https://www.venturesquare.net/1139352/",
-"at": "2026-12-22T20:28:20+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "소스코드 해외 전송 없이 AI로 개발한다…CAST AI·KT, 국내 데이터센터 기반 코딩 에이전트 협력 추진",
-"url": "https://www.venturesquare.net/1139339/",
-"at": "2026-12-22T20:24:31+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "“8700만원, 연봉인줄 알았더니 보너스”…30세 연봉 1억4700만원 찍은 반도체 회사 정체",
-"url": "https://www.etnews.com/20261222000415",
-"at": "2026-12-22T20:10:00+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "中 하이곤, 3000W AI 가속기 공개…엔비디아 B300 넘기엔 역부족",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724535",
-"at": "2026-12-22T20:05:00+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "디티에스, 189억4960만원 규모 공랭식 열교환기 공급계약 체결",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724739",
-"at": "2026-12-22T20:02:02+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "디티에스, 150억1808만원 규모 LNG 복합화력 발전설비 공급계약 체결",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724738",
-"at": "2026-12-22T20:02:01+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "AI로 만든 작품, 창작의 주역은 누구인가…프롬, 기여자 중심 AI 콘텐츠 시상식 개최",
-"url": "https://www.venturesquare.net/1139345/",
-"at": "2026-12-22T19:59:27+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "IPARK현대산업개발, 대흥성원동진빌라 재건축조합에 1000억원 채무보증 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724737",
-"at": "2026-12-22T19:41:01+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "비싼 랜선 쓰면 인터넷 빨라질까?…이더넷 케이블 선택법",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724530",
-"at": "2026-12-22T19:35:00+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "대양금속 덮친 71억 가압류…제22회 CB까지 번진 분쟁",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682144",
-"at": "2026-12-22T19:27:03+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "HLB·생명과학 합병비율 26.5% 하락…주주 설득 카드 美 ‘리픽투’",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682149",
-"at": "2026-12-22T19:25:05+09:00"
-},
-{
-"source": "한국경제 라이프",
-"kind": "생활·문화",
-"title": "산타와 함께 북극한파 온다…성탄절 서울 영하 11도",
-"url": "https://www.hankyung.com/article/2026122263487",
-"at": "2026-12-22T19:20:01+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "[카드뉴스] 사라졌던 실시간 검색어, 왜 다시 올까요",
-"url": "https://zdnet.co.kr/view/?no=20261222093858",
-"at": "2026-12-22T19:18:31+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "류재철 LG전자 사장 \"피지컬 AI, 실제 현장서 작동해야\"",
-"url": "https://zdnet.co.kr/view/?no=20261222191323",
-"at": "2026-12-22T19:15:30+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "제이케이시냅스, 25억원 규모 제33회 전환사채 만기 전 전액 취득",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724731",
-"at": "2026-12-22T19:11:06+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "루켄테크놀러지스, 운영자금 50억원 규모 제3자배정 유상증자 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724735",
-"at": "2026-12-22T19:11:05+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "아이에이, 최대주주 디씨이 대상 60억원 규모 전환사채 발행 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724734",
-"at": "2026-12-22T19:11:04+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "삼부토건, 100억원 규모 제72회 사모 전환사채 발행 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724732",
-"at": "2026-12-22T19:11:03+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "삼부토건, 100억원 규모 사모 전환사채 발행 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724733",
-"at": "2026-12-22T19:11:02+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "중앙오션, 최대주주 씨오홀딩스투자조합으로 변경",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724736",
-"at": "2026-12-22T19:11:01+09:00"
-},
-{
-"source": "식품외식경제",
-"kind": "식품·외식",
-"title": "농식품부, 대한민국식품명인 ‘유과·청국장·비빔밥·쌀엿 분야’ 신규 지정",
-"url": "http://www.foodbank.co.kr/news/articleView.html?idxno=68963",
-"at": "2026-12-22T19:10:08+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "[부고] 성회용(에이팩트 이사회 의장) 장인상",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158617",
-"at": "2026-12-22T19:10:05+09:00"
-},
-{
-"source": "아이뉴스24",
-"kind": "IT·플랫폼",
-"title": "청소년 SNS '나이 속여 가입' 막는다…플랫폼 연령 확인 의무화 제언",
-"url": "https://www.inews24.com/view/9991017",
-"at": "2026-12-22T19:09:43+09:00"
-},
-{
-"source": "아이뉴스24",
-"kind": "IT·플랫폼",
-"title": "개보위, 내년 예산 1099억원⋯유출 예방체계 137% 증액",
-"url": "https://www.inews24.com/view/9991026",
-"at": "2026-12-22T19:08:24+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "에코프로비엠, 포항 양극재 공장 증설 2년 더 연기",
-"url": "https://zdnet.co.kr/view/?no=20261222182806",
-"at": "2026-12-22T19:00:34+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "박민우 현대차그룹 사장, 자동차기자협회 '2026 자동차인' 혁신상",
-"url": "https://zdnet.co.kr/view/?no=20261222182548",
-"at": "2026-12-22T19:00:02+09:00"
-},
-{
-"source": "투데이코리아",
-"kind": "유통·소비(종합지)",
-"title": "한국투자증권, ‘드림 셰르파 팝업 스토어’ 성료",
-"url": "https://www.todaykorea.co.kr/news/articleView.html?idxno=410828",
-"at": "2026-12-22T19:00:00+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "와이앤아처, 두 번째 스포츠 특화 펀드 결성…비디씨엑셀러레이터와 스포츠 스타트업 키운다",
-"url": "https://www.venturesquare.net/1139324/",
-"at": "2026-12-22T18:50:01+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "현대로템, 2137억원 규모 K1E2 전차 1차 양산 계약…2029년까지 공급",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761936",
-"at": "2026-12-22T18:47:36+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "반도체·AIDC·피지컬 AI…넘어야 할 장벽은 [현장+]",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682151",
-"at": "2026-12-22T18:45:42+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "시리즈벤처스, 투자기업 53개사 후속투자 3,595억 원 유치…구주 매각으로 원금 4배 이상 회수",
-"url": "https://www.venturesquare.net/1139321/",
-"at": "2026-12-22T18:44:45+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "한화에어로, 폴란드 천무 수출 계약액 805억원 증가",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761942",
-"at": "2026-12-22T18:43:55+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "산후 탈모부터 튼살·여성 건강까지…터리낙스 등 서울대 창업보육센터 협력기업 5곳 뭉쳤다",
-"url": "https://www.venturesquare.net/1139314/",
-"at": "2026-12-22T18:42:08+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "냉장고 속 재료로 세계 요리 1,000가지 찾는다…캐시로플렛폼, ‘위쿡 월드 레시피’ 출시",
-"url": "https://www.venturesquare.net/1139310/",
-"at": "2026-12-22T18:40:05+09:00"
-},
-{
-"source": "매드타임스",
-"kind": "광고·마케팅",
-"title": "한국옥외광고센터, 3년간의 옥외광고 효과지표 표준화 성과 공개",
-"url": "https://www.madtimes.co.kr/news/articleView.html?idxno=30162",
-"at": "2026-12-22T18:38:31+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "향기마케팅 기술로 생활용품 시장 넓히는 센트온…‘순백수’로 강소기업대상 5년 연속 수상",
-"url": "https://www.venturesquare.net/1139300/",
-"at": "2026-12-22T18:38:21+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "육일씨엔에쓰, 2027년 1월 29일 임시주주총회 소집 결의",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724730",
-"at": "2026-12-22T18:35:02+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "SNT에너지, 최대주주 SNT홀딩스 등 주식 3000주 증가…임원 신경인 장내매수 영향",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724729",
-"at": "2026-12-22T18:35:01+09:00"
-},
-{
-"source": "한국경제 라이프",
-"kind": "생활·문화",
-"title": "정부 내놓은 '대국민 인공지능'…오류만 467건 나왔다",
-"url": "https://www.hankyung.com/article/2026122258347",
-"at": "2026-12-22T18:33:59+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "기업교육 예산은 그대로, AI 교육은 늘린다…휴넷이 분석한 2027년 기업교육 트렌드",
-"url": "https://www.venturesquare.net/1139285/",
-"at": "2026-12-22T18:33:06+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "서울아레나, 275억5500만원 규모 복합문화시설 인테리어공사 자산 취득 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724721",
-"at": "2026-12-22T18:32:13+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "휴림에이텍, 제16회차 전환사채 100억원 만기 전 취득 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724717",
-"at": "2026-12-22T18:32:12+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "한화시스템, 51억8818만원 규모 자기주식 처분 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724718",
-"at": "2026-12-22T18:32:11+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "STX그린로지스, 제2회 전환사채 13억원 만기 전 취득 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724722",
-"at": "2026-12-22T18:32:10+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "에이케이플라자, 에이케이홀딩스로부터 애경케미칼 주식 530만주 담보 제공받아",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724720",
-"at": "2026-12-22T18:32:09+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "아이에이, 주주배정 유상증자 철회…사모 전환사채 발행 결의",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724728",
-"at": "2026-12-22T18:32:08+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "에이케이홀딩스, 자회사 에이케이아이에스에 302억6800만원 출자",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724719",
-"at": "2026-12-22T18:32:06+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "써니전자 사실상지배주주 케이엑스에셋, 소유 주식 수량 353만798주 증가…소유 지분율 9.95%p 상승",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724727",
-"at": "2026-12-22T18:32:05+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "써니전자 사실상지배주주 아이큐파트너스, 소유 주식 수량 111만3876주 감소…소유 지분율 3.14%p 하락",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724726",
-"at": "2026-12-22T18:32:04+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "써니전자 사실상지배주주 인벨로스, 소유 주식 수량 96만1974주 감소…소유 지분율 2.71%p 하락",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724724",
-"at": "2026-12-22T18:32:03+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "써니전자 사실상지배주주 피어벨류, 소유 주식 수량 105만4937주 감소…소유 지분율 2.97%p 하락",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724725",
-"at": "2026-12-22T18:32:02+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "써니전자 사실상지배주주 노스엔드, 소유 주식 수량 40만11주 감소…소유 지분율 1.13%p 하락",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724723",
-"at": "2026-12-22T18:32:01+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "스타트업 발굴부터 기술 검증·투자까지…더인벤션랩, 오픈이노베이션 사업 매출 86% 성장",
-"url": "https://www.venturesquare.net/1139292/",
-"at": "2026-12-22T18:31:07+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "[우버 韓 재공략]③ 해외선 로보택시 확대…국내선 아직",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682111",
-"at": "2026-12-22T18:28:43+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "[단독] 5300억 '독파모' 보안 지침은?…정예팀 \"정부 가이드 없어\"",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682139",
-"at": "2026-12-22T18:28:10+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "블록체인 지갑으로 커피 사고 환불까지…람다256, 신한카드와 ‘SOL토큰’ 결제 실증 완료",
-"url": "https://www.venturesquare.net/1139274/",
-"at": "2026-12-22T18:25:41+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "재개발·데이터센터가 살린 건설수주…민간 쏠림 심화",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761907",
-"at": "2026-12-22T18:25:00+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "농식품 수출 통계 분석부터 보고서 작성까지…베스핀글로벌, aT 대화형 AI ‘채티’ 고도화",
-"url": "https://www.venturesquare.net/1139275/",
-"at": "2026-12-22T18:19:47+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "[2027 경제정책] 정부, 내년 성장률 3.9% 전망… “반도체 호황, 내수 회복으로”",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761944",
-"at": "2026-12-22T18:18:51+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "더 싼 곳 두고 공식몰 고른 AI 비서…플래티어가 본 선택 기준",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682147",
-"at": "2026-12-22T18:16:41+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "제주 감귤부터 논산 딸기까지…삼쩜삼고향사랑기부, 전국 16개 지자체 답례품 한곳에",
-"url": "https://www.venturesquare.net/1139259/",
-"at": "2026-12-22T18:14:56+09:00"
-},
-{
-"source": "파이낸셜뉴스",
-"kind": "유통·소비(종합지)",
-"title": "진정성 있는 크리에이터, 브랜드로 키운다",
-"url": "https://www.fnnews.com/news/202612221810055422",
-"at": "2026-12-22T18:09:45+09:00"
-},
-{
-"source": "파이낸셜뉴스",
-"kind": "유통·소비(종합지)",
-"title": "쿠팡, 내년 사회공헌 의료·문화격차 해소에 집중",
-"url": "https://www.fnnews.com/news/202612221810044845",
-"at": "2026-12-22T18:09:43+09:00"
-},
-{
-"source": "파이낸셜뉴스",
-"kind": "유통·소비(종합지)",
-"title": "'호카'에 힘 싣는 이랜드… 내년 매장 20곳 이상 연다",
-"url": "https://www.fnnews.com/news/202612221810037448",
-"at": "2026-12-22T18:09:42+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "전화부터 식당 예약·쇼핑까지 대신하는 AI ‘피클’, 알토스벤처스 등에서 1,000억 원 투자 유치",
-"url": "https://www.venturesquare.net/1139258/",
-"at": "2026-12-22T18:08:04+09:00"
-},
-{
-"source": "서울신문",
-"kind": "유통·소비(종합지)",
-"title": "혜택 줄이고 적립 반토막… 유통업계 ‘멤버십 스킴플레이션’",
-"url": "https://www.seoul.co.kr/news/newsView.php?id=20261223032001",
-"at": "2026-12-22T18:05:24+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "파인테크닉스, 자기 전환사채 3억8500만원 재매각 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724716",
-"at": "2026-12-22T18:05:01+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "에스원, 삼성서울병원과 1116억2978만원 규모 건물 관리 위탁 계약 체결",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724710",
-"at": "2026-12-22T18:02:17+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "동부건설, 앰코테크놀로지코리아 광주사업장 증축공사 4446억3000만원 수주",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724712",
-"at": "2026-12-22T18:02:16+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "플래티어, 임직원 대상 자기주식 3만3500주 처분 완료",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724703",
-"at": "2026-12-22T18:02:15+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "이지메디컴, 3억350만원 규모 자기주식 처분 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724706",
-"at": "2026-12-22T18:02:14+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "유티아이, 15억6792만원 규모 자기주식 처분 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724704",
-"at": "2026-12-22T18:02:13+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "유티아이, 9875만원 규모 자기주식 처분 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724705",
-"at": "2026-12-22T18:02:12+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "AK홀딩스, 계열사 에이케이플라자 차입금에 345억8000만원 담보 제공",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724708",
-"at": "2026-12-22T18:02:11+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "도우인시스, 상호 글라코어로 변경",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724714",
-"at": "2026-12-22T18:02:10+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "대양금속, 제22회 사모 전환사채권 관련 71억원 규모 채권가압류 결정 수령",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724707",
-"at": "2026-12-22T18:02:09+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "DB손해보험, 이사회 의장 독립이사 중 선임·독립이사회 분기 1회 개최 의무화",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724711",
-"at": "2026-12-22T18:02:08+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "지씨지놈, 최대주주 녹십자 측 주식등 보유 비율 3.91%p 감소",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724701",
-"at": "2026-12-22T18:02:07+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "아이씨에이치, 에이치와이스마트에이아이 제1호투자조합과 공동경영 계약 체결",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724715",
-"at": "2026-12-22T18:02:05+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "SK디스커버리, 최대주주 최창원 등 주식 4만8361주 증가…친인척 최영근 장내매수 영향",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724709",
-"at": "2026-12-22T18:02:04+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "DB, 최대주주 김남호 등 주식 739만3000주 증가…친인척 김주원 시간외매매 영향",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724713",
-"at": "2026-12-22T18:02:03+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "DB, 최대주주 김남호 측 주식등 보유 비율 50.72% 유지",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724702",
-"at": "2026-12-22T18:02:02+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "DB 10%이상주주 김주원 부회장, 소유 주식 수량 740만주 증가…소유 지분율 3.68%p 상승",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724700",
-"at": "2026-12-22T18:02:01+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "스테이블코인으로 받은 급여, 비자카드로 쓴다…문페이, 기업용 카드 솔루션 출시",
-"url": "https://www.venturesquare.net/1139245/",
-"at": "2026-12-22T18:02:00+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "[리테일 코멘트] 박물관 넘어 일상의 소비로…유통가의 ‘K헤리티지’ 마케팅",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761893",
-"at": "2026-12-22T18:00:00+09:00"
-},
-{
-"source": "투데이코리아",
-"kind": "유통·소비(종합지)",
-"title": "내년 공적주택 21.8만호 공급 추진···2030년까지 119만호 목표",
-"url": "https://www.todaykorea.co.kr/news/articleView.html?idxno=410793",
-"at": "2026-12-22T18:00:00+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "\"교육 없는 청소년 SNS 차단은 어른들의 무책임\"",
-"url": "https://zdnet.co.kr/view/?no=20261222174354",
-"at": "2026-12-22T17:57:26+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "한화오션, '바다 위 LNG 공장' 재도전 길목서 압수수색…삼성重 도면 유출 의혹",
-"url": "https://zdnet.co.kr/view/?no=20261222174356",
-"at": "2026-12-22T17:55:39+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "LG CNS 주가 41% 뛸 때 국민연금은 보유량 43% 늘렸다",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682143",
-"at": "2026-12-22T17:55:01+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "발전사는 ‘병합’, LNG 구매는 ‘따로’…에너지 공기업 통합 실효성은?",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761938",
-"at": "2026-12-22T17:51:15+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "썸에이지, 종속회사 챔피언스튜디오에 게임 5종 IP 10억원 규모 판매",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724699",
-"at": "2026-12-22T17:50:01+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "피클 7300만달러, 국내선 '초고속' 세계선 '출발선'",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682137",
-"at": "2026-12-22T17:49:08+09:00"
-},
-{
-"source": "매일경제",
-"kind": "유통·소비(종합지)",
-"title": "이콜랩 “2030년 글로벌 데이터 사업부 매출 40억달러 목표”",
-"url": "https://www.mk.co.kr/news/business/12240641",
-"at": "2026-12-22T17:46:34+09:00"
-},
-{
-"source": "파이낸셜뉴스",
-"kind": "유통·소비(종합지)",
-"title": "이마트, 장기근속 직원에 권고사직 제안…사원·대리급 포함에 노조 반발",
-"url": "https://www.fnnews.com/news/202612221714205027",
-"at": "2026-12-22T17:45:25+09:00"
-},
-{
-"source": "한국경제 라이프",
-"kind": "생활·문화",
-"title": "뉴욕부터 베를린까지…2027년 세계 무대 수놓는 조성진·임윤찬",
-"url": "https://www.hankyung.com/article/2026122260291",
-"at": "2026-12-22T17:45:02+09:00"
-},
-{
-"source": "한국경제 라이프",
-"kind": "생활·문화",
-"title": "투자·배급까지 뛰어드는 극장들",
-"url": "https://www.hankyung.com/article/2026122260311",
-"at": "2026-12-22T17:44:27+09:00"
-},
-{
-"source": "한국경제 라이프",
-"kind": "생활·문화",
-"title": "'추상화의 샛별' 팸 에블린 첫 전시",
-"url": "https://www.hankyung.com/article/2026122260261",
-"at": "2026-12-22T17:44:08+09:00"
-},
-{
-"source": "한국경제 라이프",
-"kind": "생활·문화",
-"title": "바이올리니스트 한수진, 영국 ECO '협업 아티스트'",
-"url": "https://www.hankyung.com/article/2026122260271",
-"at": "2026-12-22T17:43:51+09:00"
-},
-{
-"source": "한국경제 라이프",
-"kind": "생활·문화",
-"title": "수요일 낮 10도까지 오른다…성탄절 지나면 아침 영하 15도",
-"url": "https://www.hankyung.com/article/2026122262237",
-"at": "2026-12-22T17:43:36+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "일본, 은행·증권 통합영업 허용 추진…금융 규제 33년 만에 손질",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761940",
-"at": "2026-12-22T17:43:03+09:00"
-},
-{
-"source": "아시아경제",
-"kind": "유통·소비(종합지)",
-"title": "AI 에이전트 개발사 피클, 약 1000억원 투자 유치",
-"url": "https://view.asiae.co.kr/article/2026122217403948908",
-"at": "2026-12-22T17:40:39+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "2027 편의점 ‘B.O.U.N.C.E’…CU “새 성장 모멘텀 선도”",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761939",
-"at": "2026-12-22T17:35:19+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "정태영 현대카드 부회장, 해킹 2주 만에 직접 사과…'보안 쇄신' 의지",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682124",
-"at": "2026-12-22T17:34:28+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "DB손해보험, 8149억8446만원 규모 자기주식 소각 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724696",
-"at": "2026-12-22T17:32:11+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "AK홀딩스, 자회사 에이케이아이에스 주식 302억6830만원어치 취득 결정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724695",
-"at": "2026-12-22T17:32:09+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "마음AI, 제10회 전환우선주 11만9352주 보통주 전환청구",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724698",
-"at": "2026-12-22T17:32:08+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "현대로템, 결산 배당기준일 이사회 결정일로 안내",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724694",
-"at": "2026-12-22T17:32:07+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "엠비디, 임시주총서 구보성 사내이사·이진구·이동우 기타비상무이사 재선임",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724697",
-"at": "2026-12-22T17:32:06+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "에코글로우, 주주 이노오토텍 측 주식등 보유 비율 8.72%p 증가",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724692",
-"at": "2026-12-22T17:32:05+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "넷마블 ‘칠대죄: 오리진’, 23일 방송서 새 영웅·지역 공개",
-"url": "https://zdnet.co.kr/view/?no=20261222173152",
-"at": "2026-12-22T17:31:52+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "[테크M 피플] 넥슨 '4조 시대' 핵심 주역 김정욱, 글로벌 총괄 중책...성장 거듭할 '넥슨 미래' 그린다",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158616",
-"at": "2026-12-22T17:31:28+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "개인정보 유출의 약한 고리 '수탁사'…정부가 직접 점검",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682138",
-"at": "2026-12-22T17:31:07+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "경제계, 내년 경제정책방향 환영…\"반도체 성장세 산업 전반 확산해야\"",
-"url": "https://zdnet.co.kr/view/?no=20261222173036",
-"at": "2026-12-22T17:30:36+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "인티그리트, 저전력 온디바이스 AI 모듈로 사족보행 로봇 상용화 박차",
-"url": "https://zdnet.co.kr/view/?no=20261222172543",
-"at": "2026-12-22T17:29:24+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "'한화' 간판값만 年 1643억, 계열사 브랜드 사용료 살펴보니",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682114",
-"at": "2026-12-22T17:27:46+09:00"
-},
-{
-"source": "아이뉴스24",
-"kind": "IT·플랫폼",
-"title": "\"유리에 구멍 뚫지 않는다\"⋯글라시온, 반도체 유리기판 판 흔든다",
-"url": "https://www.inews24.com/view/9991025",
-"at": "2026-12-22T17:22:30+09:00"
-},
-{
-"source": "벤처스퀘어",
-"kind": "스타트업",
-"title": "실적 부진에 투자금 조기상환 요구 제한하나…중기부, 벤처투자 불공정 계약 개선 추진",
-"url": "https://www.venturesquare.net/1139218/",
-"at": "2026-12-22T17:21:14+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "삼성전자 하반기 성과급 희비…메모리 100%, 가전 12.5%",
-"url": "https://www.etnews.com/20261222000425",
-"at": "2026-12-22T17:20:33+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "[ZD SW 투데이] NIA, 디지털포용법 시행 첫해 성과 점검",
-"url": "https://zdnet.co.kr/view/?no=20261222171939",
-"at": "2026-12-22T17:19:52+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "정태영 현대카드 부회장, 해킹 사고 공식 사과…“저희가 부족했다”",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761933",
-"at": "2026-12-22T17:19:50+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "[어바웃C] 한·일 넥슨 이끌 강대현, '재무통' 이승면 등판시킨 이유",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682132",
-"at": "2026-12-22T17:19:36+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "'뉴발란스→호카' 갈아 신는 이랜드…조이웍스는 법적 대응 지속",
-"url": "https://zdnet.co.kr/view/?no=20261222165521",
-"at": "2026-12-22T17:17:25+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "“눈길 제동력 잡아라” 타이어 3사 겨울 전쟁",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761932",
-"at": "2026-12-22T17:17:19+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "김도균 강원랜드 대표 “공공형 복합리조트 모델 고도화”",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761935",
-"at": "2026-12-22T17:15:47+09:00"
-},
-{
-"source": "식품외식경제",
-"kind": "식품·외식",
-"title": "선진FS, 가족친화인증 재인증 획득",
-"url": "http://www.foodbank.co.kr/news/articleView.html?idxno=68966",
-"at": "2026-12-22T17:14:59+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "[돋보기] ‘똑똑한 성장’ KT&G, 방경만 사장 연임 가능성 ‘주목’",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761934",
-"at": "2026-12-22T17:14:35+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "반도체는 적기 가동, AIDC는 국산화...3대 메가프로젝트 과제는",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158614",
-"at": "2026-12-22T17:14:01+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "코스닥 퇴출 '복합 요건' 전환…100조 시장안정프로그램 지속",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682131",
-"at": "2026-12-22T17:13:38+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "스틱인베스트먼트, 채진호 CIO 선임…곽동걸 대표파트너 승진",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682136",
-"at": "2026-12-22T17:13:18+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "넥슨코리아, 강대현 연임-이승면 발탁...'선택과 집중' 고삐",
-"url": "https://zdnet.co.kr/view/?no=20261222170930",
-"at": "2026-12-22T17:12:40+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "1000억원 규모 실탄 확보한 '피클'...AI 에이전트 대중화 넘어 글로벌 시장 정조준",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158611",
-"at": "2026-12-22T17:11:56+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "\"독파모 평가에 피지컬AI 항목 넣자\"...해외 빅테크 종속 우려",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158608",
-"at": "2026-12-22T17:08:28+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "서울 2000년 역사를 만나다…한성백제박물관 14년 만에 새 단장",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761920",
-"at": "2026-12-22T17:07:54+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "[테크M 이슈] 강대현 개발력에 이승면 재무·전략 더했다...넥슨, 경영 시너지로 글로벌 IP 확장 '승부수'",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158615",
-"at": "2026-12-22T17:07:52+09:00"
-},
-{
-"source": "조선비즈",
-"kind": "유통·소비(종합지)",
-"title": "이랜드, 내달 1일 호카 홈페이지 개설…내년 매장 20여개 연다",
-"url": "https://biz.chosun.com/distribution/channel/2026/12/22/FSFPU4VW7ZD5ZEQUGACIOCXKMM/",
-"at": "2026-12-22T17:06:28+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "최태원 회장, 김희영씨 공동 설립 재단에 20억 사재 출연",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682130",
-"at": "2026-12-22T17:05:42+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "포스코퓨처엠, LFP 양극재 첫 출하…배터리 3사 공급 본격화",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682133",
-"at": "2026-12-22T17:05:10+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "KT&G, 차기 사장 선임 착수…내년 2월 최종 후보 선정",
-"url": "https://zdnet.co.kr/view/?no=20261222165539",
-"at": "2026-12-22T17:03:01+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "전남광주교육청, 기획조정실 통합 ‘컨트롤타워’ 일원화",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761921",
-"at": "2026-12-22T17:02:40+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "국민은행서 36억 배임…'여신 심사·사후 관리' 도마",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682134",
-"at": "2026-12-22T17:01:59+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "조선대·한림대, 초광역 대학 협력체계 구축",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761923",
-"at": "2026-12-22T17:01:51+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "광주~화순·나주 철도 잇는다…2조8713억 교통망 확정",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761914",
-"at": "2026-12-22T17:01:14+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "[체험기] HP 하이퍼엑스 오멘 16, 가격ㆍ성능 “굿” VS 배터리 용량ㆍ무게 “글쎄”",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761903",
-"at": "2026-12-22T17:00:31+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "[타보고서] 왕복 100㎞ 달려도 기름값 '0'…뷰익 엘렉트라 E7",
-"url": "https://zdnet.co.kr/view/?no=20261222144003",
-"at": "2026-12-22T17:00:01+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "마이크론, HBM 발열 해결'SiC' 카드 꺼냈다",
-"url": "https://www.etnews.com/20261220000012",
-"at": "2026-12-22T17:00:00+09:00"
-},
-{
-"source": "투데이코리아",
-"kind": "유통·소비(종합지)",
-"title": "[아듀! 2026] 북미 찍고 동남아로···파리바게뜨, 글로벌 매장 출점 이어가",
-"url": "https://www.todaykorea.co.kr/news/articleView.html?idxno=408997",
-"at": "2026-12-22T17:00:00+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "AI 데이터센터로 돈 벌려면…한국 승부처는 '토큰 수출'",
-"url": "https://zdnet.co.kr/view/?no=20261222162832",
-"at": "2026-12-22T16:57:27+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "재계, 내년 경제정책방향 긍정 평가…규제·인력 여건 개선 주문",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761929",
-"at": "2026-12-22T16:56:28+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "국산 헬기 탑재 공대지미사일 ‘천검’, 국가연구개발 최우수 성과",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761930",
-"at": "2026-12-22T16:56:19+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "민관 해상풍력 강화委, 기후부에 3대분야 10개 우선과제 제안",
-"url": "https://zdnet.co.kr/view/?no=20261222165513",
-"at": "2026-12-22T16:55:13+09:00"
-},
-{
-"source": "조선비즈",
-"kind": "유통·소비(종합지)",
-"title": "김홍극號 이마트, 인력 재편 시동… 장기근속자 대상 권고사직 추진",
-"url": "https://biz.chosun.com/distribution/channel/2026/12/22/HBHWZKHJQZBUDBGJWNOP5Z3KMM/",
-"at": "2026-12-22T16:54:10+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "이마트 노조, 퇴직 제안에 \"임원부터 책임져라\"",
-"url": "https://zdnet.co.kr/view/?no=20261222163448",
-"at": "2026-12-22T16:53:39+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "K-AI 파트너십, 협력 성과 192건…풀스택 AI 수출 확대",
-"url": "https://zdnet.co.kr/view/?no=20261222164956",
-"at": "2026-12-22T16:50:36+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "최형두 의원 \"보안 투자 확대해 AI 산업 뒷받침해야\"",
-"url": "https://zdnet.co.kr/view/?no=20261222164204",
-"at": "2026-12-22T16:49:26+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "웍스피어, 송미선 대표 내정…AI 기반 채용 서비스 강화",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682127",
-"at": "2026-12-22T16:47:51+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "美 FTC “어린이 보호 부족했다”…로블록스·CEO 제소",
-"url": "https://www.etnews.com/20261222000411",
-"at": "2026-12-22T16:46:14+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "‘어벤져스 특수’ CJ CGV, 기술특별관 글로벌 흥행 예감",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761927",
-"at": "2026-12-22T16:45:50+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "SNS 자유롭게 쓸 나이…\"부모는 16세, 청소년은 13세\"",
-"url": "https://zdnet.co.kr/view/?no=20261222164450",
-"at": "2026-12-22T16:44:50+09:00"
-},
-{
-"source": "한국경제 라이프",
-"kind": "생활·문화",
-"title": "물과 중력에 맡긴 그림…'자연의 색 담은 화가' 김택상 별세",
-"url": "https://www.hankyung.com/article/202612225723i",
-"at": "2026-12-22T16:42:37+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "이효식 대전도시공사 사장 \"새 일감·사업기회 제공해 건설경기 부양에 나설 것\"",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761917",
-"at": "2026-12-22T16:40:41+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "[테크M 피플] 넥슨, '재무통' 이승면 전면 배치...강대현과 글로벌 성장 이끌 동반자로",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158613",
-"at": "2026-12-22T16:40:40+09:00"
-},
-{
-"source": "아이뉴스24",
-"kind": "IT·플랫폼",
-"title": "넥슨코리아, 강대현·이승면 공동대표 체제로 전환",
-"url": "https://www.inews24.com/view/9991006",
-"at": "2026-12-22T16:39:27+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "[명운 건 IP] 제우스 다음타자 日 애니 팬덤…컴투스 ‘도원암귀’ 승부수",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682044",
-"at": "2026-12-22T16:39:23+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "풍산, '방산' 매출 목표 2000억 낮춰도 불안…4Q 돌파구 불투명",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682125",
-"at": "2026-12-22T16:39:20+09:00"
-},
-{
-"source": "아시아경제",
-"kind": "유통·소비(종합지)",
-"title": "청소년 SNS 과의존 막으려면…\"19세 미만 무한스크롤·추천 알고리즘 차단해야\"",
-"url": "https://view.asiae.co.kr/article/2026122216205122693",
-"at": "2026-12-22T16:38:14+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "넥슨의 차기 투톱은 강대현·이승면...'글로벌원팀'으로 지속 성장 이끈다",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158612",
-"at": "2026-12-22T16:37:23+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "GS건설, 포스코이앤씨와 필리핀 라구냐호 호반도로 건설공사 공동 수주",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761926",
-"at": "2026-12-22T16:35:29+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "SKIET, 최대주주 찬성표가 이끈 합병안…주총 허들 넘은 함의",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682119",
-"at": "2026-12-22T16:34:47+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "넷마블 일곱 개의 대죄 오리진, 마신왕 후계자 멜리오다스로 연말 승부수",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761925",
-"at": "2026-12-22T16:32:21+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "넥슨코리아 강대현 겸임·이승면 발탁",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761924",
-"at": "2026-12-22T16:31:45+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "靑 “투자·정보·빅테크에 막힌 안보 협상…정상회담으로 물꼬 터”",
-"url": "https://www.etnews.com/20261222000405",
-"at": "2026-12-22T16:30:31+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "피클 7300만달러 투자 유치 \"AI 비서 신뢰 시험대 섰다\"",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761922",
-"at": "2026-12-22T16:30:16+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "\"올 개인정보 유출 신고 1508건\"...개보위, 기업·공공기관 CPO 40명과 간담회",
-"url": "https://zdnet.co.kr/view/?no=20261222153226",
-"at": "2026-12-22T16:30:02+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "원체인, 디지털 자산 수탁사 '헥스트러스트' 밸리데이터 합류",
-"url": "https://zdnet.co.kr/view/?no=20261222160801",
-"at": "2026-12-22T16:30:01+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "“AI 해커는 휴가 없다”…연말연시 보안 공백 비상",
-"url": "https://www.etnews.com/20261222000365",
-"at": "2026-12-22T16:30:00+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "청소기만큼 큰 '야옹'…기네스 세계 기록 세운 고양이",
-"url": "https://www.etnews.com/20261221000391",
-"at": "2026-12-22T16:30:00+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "카카오, DDP서 크리스마스·새해 이벤트…라이언·춘식이 깜짝 등장",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761910",
-"at": "2026-12-22T16:28:49+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "종투사 내년 모험자본 의무비율 20% 앞두고 '숨통'…금감원, 인정 범위 확대",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682116",
-"at": "2026-12-22T16:28:13+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "넷마블, RF 온라인 넥스트 겨울 대공세로 장기 흥행 굳힌다",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761918",
-"at": "2026-12-22T16:27:56+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "[네오위즈 리빌드]①PC·콘솔 집중 속 모바일 재편…파우게임즈 왜 뒀나",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682113",
-"at": "2026-12-22T16:26:53+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "한화생명, 국방홍보원·이브로드캐스팅과 맞손…장병 금융교육 확대",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761911",
-"at": "2026-12-22T16:23:58+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "매스로보틱스·AWS·엔비디아가 3기 모집하는 피지컬 AI 펠로우십 승부처는?",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761916",
-"at": "2026-12-22T16:23:51+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "한은 “금리 1%p 오르면 빚 많은 기업, 3년 뒤 유형자산 2.9% 감소”",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761891",
-"at": "2026-12-22T16:23:44+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "[딜 인사이드] 디아이동일, 美로봇기업에 230억 베팅…내달 생산 돌입",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682033",
-"at": "2026-12-22T16:22:55+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "넥슨재단 단풍잎 놀이터 대구 간다 수도권 밖 첫 조성",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761915",
-"at": "2026-12-22T16:22:47+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "역대급 실적에도 싸늘한 엔비디아의 연말",
-"url": "https://zdnet.co.kr/view/?no=20261222153118",
-"at": "2026-12-22T16:20:17+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "넥슨 ‘서든어택’, 최전방 장병 복합문화공간 ‘청춘어택’ 조성",
-"url": "https://zdnet.co.kr/view/?no=20261222160652",
-"at": "2026-12-22T16:20:01+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "하나증권, 하나증권V 출시 기념 경품 페스티벌 성료",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761898",
-"at": "2026-12-22T16:19:12+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "한국투자증권, MTS 잔고 화면 전면 개편",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761900",
-"at": "2026-12-22T16:19:03+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "6800명 떠난 은행권…AI 시대 달라진 인력 셈법",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761897",
-"at": "2026-12-22T16:18:54+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "우리금융, ‘우리찬스 금융교육’ 7기 수료식…자립준비청년 지원",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761902",
-"at": "2026-12-22T16:17:31+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "하나금융, 현업 직원이 AI 에이전트 만든다…통합 플랫폼 도입",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761909",
-"at": "2026-12-22T16:17:21+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "넥슨코리아, 강대현 대표 연임…이승면 신임 공동대표 내정",
-"url": "https://zdnet.co.kr/view/?no=20261222161646",
-"at": "2026-12-22T16:16:46+09:00"
-},
-{
-"source": "더피알",
-"kind": "광고·마케팅",
-"title": "반도체는 호황이라는데, 우리 집 살림은 왜 팍팍할까",
-"url": "https://www.the-pr.co.kr/news/articleView.html?idxno=63870",
-"at": "2026-12-22T16:16:33+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "11월 현대차 유럽 판매 19.9% 감소…기아는 9.9% 증가",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761908",
-"at": "2026-12-22T16:16:28+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "효성중공업, ISO 부패방지경영시스템 인증 획득",
-"url": "https://zdnet.co.kr/view/?no=20261222161131",
-"at": "2026-12-22T16:16:15+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "청담르엘 \"배달기사 처우 개선·집회, 배민·쿠팡이 해결해라\" 공문 보내",
-"url": "https://zdnet.co.kr/view/?no=20261222160357",
-"at": "2026-12-22T16:14:05+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "너도나도 ‘美 ESS’…상용 전고체 베일 벗는다",
-"url": "https://zdnet.co.kr/view/?no=20261221173246",
-"at": "2026-12-22T16:12:46+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "\"등본 떼줘\" 한마디면 발급…정부24 AI국민비서 서비스 확대",
-"url": "https://zdnet.co.kr/view/?no=20261222161102",
-"at": "2026-12-22T16:11:33+09:00"
-},
-{
-"source": "아이뉴스24",
-"kind": "IT·플랫폼",
-"title": "카카오 AI 비서 '하츠' 29일 비공개 시범 서비스 돌입",
-"url": "https://www.inews24.com/view/9990977",
-"at": "2026-12-22T16:10:54+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "中과 로봇 단품 경쟁 한계…韓 피지컬 AI 돌파구는 무인공장 수출",
-"url": "https://zdnet.co.kr/view/?no=20261222154127",
-"at": "2026-12-22T16:10:33+09:00"
-},
-{
-"source": "아이뉴스24",
-"kind": "IT·플랫폼",
-"title": "피클, 알토스 등서 누적 7300만달러 투자 유치",
-"url": "https://www.inews24.com/view/9990985",
-"at": "2026-12-22T16:10:32+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "SK브로드밴드 분할 인가…통신망 4조1700억원 투자·국내 재투자 조건",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682110",
-"at": "2026-12-22T16:09:02+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "'버드' 키우는 네이버…외부 서비스 API 연결 본격 추진",
-"url": "https://www.etnews.com/20261222000295",
-"at": "2026-12-22T16:09:00+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "\"적 대신 동맹\"…KT·LG유플, SKT와 달리 피클에 손 내민 이유",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682106",
-"at": "2026-12-22T16:06:46+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "AI 인프라 투자 느는데...\"데이터센터 장비 국산화율 약 10%\"",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158610",
-"at": "2026-12-22T16:05:57+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "전남광주, K-푸드산업진흥원 설립 밑그림 착수",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761901",
-"at": "2026-12-22T16:03:46+09:00"
-},
-{
-"source": "한국경제 라이프",
-"kind": "생활·문화",
-"title": "[단독] 루이비통, 국내 온라인몰서 '첫' 쇼룸 열었다",
-"url": "https://www.hankyung.com/article/202612225708i",
-"at": "2026-12-22T16:03:37+09:00"
-},
-{
-"source": "아이뉴스24",
-"kind": "IT·플랫폼",
-"title": "美 반도체 수출통제 강화⋯산업부, 국내 기업과 대응 전략 점검",
-"url": "https://www.inews24.com/view/9990970",
-"at": "2026-12-22T16:02:51+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "영풍 석포제련소 ‘위험성평가 경진대회’ 개최…우수 사례 공유",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761906",
-"at": "2026-12-22T16:02:37+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "돌봄에 가려진 꿈 응원한다…넥슨게임즈, 영케어러 지원 이어가",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761905",
-"at": "2026-12-22T16:01:25+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "그날의 유일한 달들…박진하 개인전 ‘Serene Moments’ 12월 23일 개막",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761853",
-"at": "2026-12-22T16:00:25+09:00"
-},
-{
-"source": "더피알",
-"kind": "광고·마케팅",
-"title": "검색 대신 대화로…정부24, AI 국민비서 시대 연다",
-"url": "https://www.the-pr.co.kr/news/articleView.html?idxno=63869",
-"at": "2026-12-22T16:00:00+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "오픈AI '에이다'·앤트로픽 '소넷 5.6'…속도조절 외치고 18종 출시 경쟁",
-"url": "https://www.etnews.com/20261222000343",
-"at": "2026-12-22T16:00:00+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "입원환자 AI 모니터링 4만병상 시대…새해 1.8兆 시장 열린다",
-"url": "https://www.etnews.com/20261222000313",
-"at": "2026-12-22T16:00:00+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "글로벌 공조 대형 M&A 가속화…AI 데이터센터 냉각 시장 '패권 경쟁'",
-"url": "https://www.etnews.com/20261222000306",
-"at": "2026-12-22T16:00:00+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "“기술 패권 속 연구안보 절실한데”…과학기술 국제협력 입법 공백 지속",
-"url": "https://www.etnews.com/20261222000148",
-"at": "2026-12-22T16:00:00+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "[한컴2030]③ 성장과 주주환원 사이…달라진 자본 배분",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682101",
-"at": "2026-12-22T15:58:23+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "롯데웰푸드, 평택 이어 천안도 투자비 증액…자금 여력은 개선",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682087",
-"at": "2026-12-22T15:55:40+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "13년간 아내에 약물 먹이고 온라인서 남성 구해 성폭행…英 전직 지방의원 종신형",
-"url": "https://www.etnews.com/20261222000388",
-"at": "2026-12-22T15:55:37+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "[한컴2030]② 매출 1조원 향한 승부수는 M&A",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682099",
-"at": "2026-12-22T15:52:52+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "전국 물류망이 지역사회 안전망으로…'착한기업' 쿠팡, 소상공인·지역 상생에 더 힘 싣는다",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158609",
-"at": "2026-12-22T15:48:19+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "[내 정보 27원] 털린 정보는 수천만건, 보상은 19건",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682105",
-"at": "2026-12-22T15:48:12+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "[삼성카드 밸류업]② 8년 묵힌 7.9% 자사주 소각 '주주환원' 시험대",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682108",
-"at": "2026-12-22T15:47:51+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "포스코퓨처엠, 국내 첫 LFP 양극재 대량 출하…북미 ESS 공략",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761892",
-"at": "2026-12-22T15:46:59+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "30년 전 시민이 찍은 5·18 증언영상 220건 기증",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761887",
-"at": "2026-12-22T15:46:35+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "나주 인공태양 1조4813억 사업 본격화…핵융합 거점 도약",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761889",
-"at": "2026-12-22T15:45:37+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "[한컴2030]① AI 앞세워 해외 매출 비중 50%까지 늘린다",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682098",
-"at": "2026-12-22T15:45:21+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "CJ대한통운, 물류 투자로 이익 반등 목표…배당은 순이익 연동",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682100",
-"at": "2026-12-22T15:42:17+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "주식 팔았는데 현금화가 안된다?…“연말 '28일' 꼭 확인하세요”",
-"url": "https://www.etnews.com/20261222000378",
-"at": "2026-12-22T15:37:20+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "뚜레쥬르 1위·투썸 2위…올해 크리스마스 케이크는 '곰'이 대세",
-"url": "https://www.etnews.com/20261222000305",
-"at": "2026-12-22T15:30:00+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "[테크M 리포트] HBM 왕좌 되찾고 영업익 500조 시대 연다…삼성전자, 2027년이 더 기대되는 이유",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158598",
-"at": "2026-12-22T15:25:18+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "[글로벌] 구글 '제미나이 헬륨', 클로드와 동급 평가에도 비용은 3분의 1",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158597",
-"at": "2026-12-22T15:24:37+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "LG \"이웃에게 따뜻한 손길 건네는 것도 기업의 역할\"",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158602",
-"at": "2026-12-22T15:23:31+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "KT·LG유플러스, AI 에이전트 '피클' 손 잡는다",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158599",
-"at": "2026-12-22T15:23:17+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "\"AI가 바꾸는 금융 일상\"...카카오페이, 'AI에이전트' 기술·결제 경쟁력 키운다",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158607",
-"at": "2026-12-22T15:15:31+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "컴투스플랫폼 게임 백엔드 서비스 '하이브 액실'..HTML5 정식 지원 '창작자 수익성 개선' 기여",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158606",
-"at": "2026-12-22T15:14:40+09:00"
-},
-{
-"source": "아이뉴스24",
-"kind": "IT·플랫폼",
-"title": "과기정통부, SKB 분할 조건부 인가…AI 인프라 기업 'SK호라이즌' 내년 2월 출범",
-"url": "https://www.inews24.com/view/9990935",
-"at": "2026-12-22T15:14:10+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "\"이번엔 식당 대 식당\"...넷플릭스 '흑백요리사3', 더 커진 요리 전쟁",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158605",
-"at": "2026-12-22T15:13:21+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "AI 장비 도입 넘어 성과까지…델의 차별화 '서비스' [테크체인저]",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682067",
-"at": "2026-12-22T15:06:28+09:00"
 }
 ]
 }
