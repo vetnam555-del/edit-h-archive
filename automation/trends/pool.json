@@ -1,13 +1,139 @@
 {
-"updated": "2026-12-24T23:53+09:00",
+"updated": "2026-12-25T02:19+09:00",
 "hours": 48,
 "feeds": [
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "미중, 반도체 갈등에도 무역휴전 6개월 연장 합의",
+"url": "https://www.bloter.net/news/articleView.html?idxno=682434",
+"at": "2026-12-25T01:00:23+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "‘어벤져스: 둠스데이’ 9일 만에 350만 돌파·올해 흥행 6위 [12월 24일 영화 박스오피스]",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762257",
+"at": "2026-12-25T00:14:29+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "‘어벤져스: 둠스데이’ 22일 연속 1위…‘극장판 짱구’ 3위로 상승 [12월 25일 영화 예매순위]",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762256",
+"at": "2026-12-25T00:04:23+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "당신은 좀 쉬어도 돼요…‘나’를 위한 힐링 여행지 4 [여행 PICK]",
+"url": "https://www.econovill.com/news/articleView.html?idxno=759092",
+"at": "2026-12-25T00:02:00+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "반토막 난 비트코인, 어쩌다 이 지경까지…2026년 덮친 4대 악재",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725314",
+"at": "2026-12-25T00:01:00+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "12월 25일 금요일 별자리 오늘의 운세 “Necessity Is the Mother of Invention”",
+"url": "https://www.econovill.com/news/articleView.html?idxno=761380",
+"at": "2026-12-25T00:01:00+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "[오늘의 운세] 12월 25일 띠별 운세",
+"url": "https://www.hankyung.com/article/2026121471867",
+"at": "2026-12-25T00:00:06+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "[오늘의 운세] 오늘 뭐 먹지?…12월 25일 띠별 추천 점심메뉴",
+"url": "https://www.hankyung.com/article/2026121471297",
+"at": "2026-12-25T00:00:05+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "[오늘의 운세] 2026년 12월 25일 별자리 운세",
+"url": "https://www.hankyung.com/article/2026121471497",
+"at": "2026-12-25T00:00:04+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "[오늘의 운세] 2026년 12월 25일 오행별 행운의 컬러",
+"url": "https://www.hankyung.com/article/2026121475277",
+"at": "2026-12-25T00:00:04+09:00"
+},
+{
+"source": "매드타임스",
+"kind": "광고·마케팅",
+"title": "[해외 크리에이티브] 크리스마스 준비는 AI에게… 메타, ‘뮤즈’ 옥외광고 선보여",
+"url": "https://www.madtimes.co.kr/news/articleView.html?idxno=30164",
+"at": "2026-12-25T00:00:00+09:00"
+},
+{
+"source": "매드타임스",
+"kind": "광고·마케팅",
+"title": "[해외 크리에이티브] 토요타 타코마와 함께 떠나는 사진 여행… 카넬라 미디어, 첫 브랜드 마이크로 시리즈 공개",
+"url": "https://www.madtimes.co.kr/news/articleView.html?idxno=30160",
+"at": "2026-12-25T00:00:00+09:00"
+},
+{
+"source": "매드타임스",
+"kind": "광고·마케팅",
+"title": "2027년 콘텐츠 마케팅, 새 콘텐츠를 만들기 전에 해야 할 일",
+"url": "https://www.madtimes.co.kr/news/articleView.html?idxno=30153",
+"at": "2026-12-25T00:00:00+09:00"
+},
+{
+"source": "매드타임스",
+"kind": "광고·마케팅",
+"title": "[해외 크리에이티브] 시트로엥 아미, 크리스마스에 사랑에 빠졌다",
+"url": "https://www.madtimes.co.kr/news/articleView.html?idxno=30140",
+"at": "2026-12-25T00:00:00+09:00"
+},
+{
+"source": "뉴시스",
+"kind": "유통·소비(종합지)",
+"title": "AI로 쿠팡 파트너스 열흘 돌려봤더니…1만3148원 벌고 '적자'",
+"url": "https://www.newsis.com/view/NISX20261221_0003917605",
+"at": "2026-12-25T00:00:00+09:00"
+},
+{
+"source": "뉴시스",
+"kind": "유통·소비(종합지)",
+"title": "\"하루 SNS 1시간 넘게 보나요\"…남의 삶 비교할수록 소비 늘어나는 이유",
+"url": "https://www.newsis.com/view/NISX20261224_0003922968",
+"at": "2026-12-25T00:00:00+09:00"
+},
+{
+"source": "한국경제",
+"kind": "유통·소비(종합지)",
+"title": "'케데헌'으로 돈 버는 법 알아낸 넷플릭스…디즈니식 돈벌이 나섰다",
+"url": "https://www.hankyung.com/article/202612241630i",
+"at": "2026-12-24T22:45:18+09:00"
+},
 {
 "source": "이코노믹리뷰",
 "kind": "산업·유통",
 "title": "연금복권 347회 당첨번호 ‘5조 3 2 9 7 8 6’…1등 2매·보너스 1매",
 "url": "https://www.econovill.com/news/articleView.html?idxno=762255",
 "at": "2026-12-24T22:43:12+09:00"
+},
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "산타 할아버지 '크리스마스이브 밤 11시'에 한국 지나간다?…올해도 시작되는 산타 추적 작전",
+"url": "https://www.etnews.com/20261224000165",
+"at": "2026-12-24T22:30:00+09:00"
 },
 {
 "source": "이코노믹리뷰",
@@ -50,6 +176,20 @@
 "title": "온도 파이낸스, 미즈호 계열 운용사와 일본 ETF 토큰화 검토",
 "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725465",
 "at": "2026-12-24T21:13:41+09:00"
+},
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "서태지 “은퇴 아닌 잠정 휴기…기억력 잃어가는 부모님 돌보는 중”",
+"url": "https://www.etnews.com/20261224000298",
+"at": "2026-12-24T21:12:26+09:00"
+},
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "“SKY 합격이 플랜B였다”…2500명이 쿨하게 등록 포기하고 선택한 곳은",
+"url": "https://www.etnews.com/20261224000288",
+"at": "2026-12-24T21:00:18+09:00"
 },
 {
 "source": "디지털투데이",
@@ -243,7 +383,7 @@
 {
 "source": "한국경제 라이프",
 "kind": "생활·문화",
-"title": "서태지 뜻밖의 근황 전했다…\"기억 잃어가는 부모님 돌보는 중\"",
+"title": "서태지, 뜻밖의 근황 전했다…\"기억 잃어가는 부모님 돌보는 중\"",
 "url": "https://www.hankyung.com/article/2026122415007",
 "at": "2026-12-24T19:03:08+09:00"
 },
@@ -922,7 +1062,7 @@
 {
 "source": "한국경제 라이프",
 "kind": "생활·문화",
-"title": "단두대서 스러진 '패션 아이콘'의 귀환",
+"title": "\"여자들 다 망쳐놓는다\" 비난에도…걸치는 족족 '인기 폭발'",
 "url": "https://www.hankyung.com/article/2026122412451",
 "at": "2026-12-24T17:11:15+09:00"
 },
@@ -9444,146 +9584,6 @@
 "title": "美 12월 소비심리 다시 위축…고물가·고용둔화·금리 부담 반영",
 "url": "https://www.bloter.net/news/articleView.html?idxno=682157",
 "at": "2026-12-23T02:30:35+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "\"인텔, 中서 대규모 AI 칩 구매 약정 확보\"…엔비디아 공백 공략하나",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682156",
-"at": "2026-12-23T01:28:15+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "'듄: 파트 3' 특별관 티켓 파워, '어벤져스: 둠스데이' 격차 좁혔다…67.9%p→38.3%p",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761960",
-"at": "2026-12-23T01:19:02+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "김혜윤, ‘굿파트너2’ 이어 ‘고딩형사’도 흥행?…김혜윤 무대인사 63회, 예매 23배 급증",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761958",
-"at": "2026-12-23T00:54:06+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "27위 → 6위, 예매 23배 급증한 1월 신작은? [12월 23일 영화 예매순위]",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761954",
-"at": "2026-12-23T00:19:53+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "파이어블록스 CEO \"비트코인, 양자 대응 놓고 두 체인으로 갈릴 수 있다\"",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724743",
-"at": "2026-12-23T00:15:00+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "'어벤져스: 둠스데이' 7일차 331억원…'임영웅' 35일차 40억원 [12월 22일 영화 박스오피스]",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761953",
-"at": "2026-12-23T00:11:52+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "\"양자컴퓨터보다 위험한 건 따로 있다\"…전 비트코인 코어 개발자의 경고",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724518",
-"at": "2026-12-23T00:03:00+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "12월 23일 수요일 별자리 오늘의 운세 “Strike While the Iron Is Hot”",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761377",
-"at": "2026-12-23T00:01:00+09:00"
-},
-{
-"source": "한국경제 라이프",
-"kind": "생활·문화",
-"title": "[속보] 기상청 \"충남 서천 동쪽서 규모 4.2 지진 발생\"",
-"url": "https://www.hankyung.com/article/2026122265067",
-"at": "2026-12-23T00:00:45+09:00"
-},
-{
-"source": "한국경제 라이프",
-"kind": "생활·문화",
-"title": "[오늘의 운세] 2026년 12월 23일 별자리 운세",
-"url": "https://www.hankyung.com/article/2026121471477",
-"at": "2026-12-23T00:00:06+09:00"
-},
-{
-"source": "한국경제 라이프",
-"kind": "생활·문화",
-"title": "[오늘의 운세] 2026년 12월 23일 오행별 행운의 컬러",
-"url": "https://www.hankyung.com/article/2026121475187",
-"at": "2026-12-23T00:00:06+09:00"
-},
-{
-"source": "한국경제 라이프",
-"kind": "생활·문화",
-"title": "[오늘의 운세] 오늘 뭐 먹지?…12월 23일 띠별 추천 점심메뉴",
-"url": "https://www.hankyung.com/article/2026121471247",
-"at": "2026-12-23T00:00:04+09:00"
-},
-{
-"source": "한국경제 라이프",
-"kind": "생활·문화",
-"title": "[오늘의 운세] 12월 23일 띠별 운세",
-"url": "https://www.hankyung.com/article/2026121471817",
-"at": "2026-12-23T00:00:03+09:00"
-},
-{
-"source": "매드타임스",
-"kind": "광고·마케팅",
-"title": "[인터뷰] “광고가 멋진 직업이라는 것을 보여주고 싶습니다” 이현성 사이드킥 대표",
-"url": "https://www.madtimes.co.kr/news/articleView.html?idxno=30161",
-"at": "2026-12-23T00:00:00+09:00"
-},
-{
-"source": "매드타임스",
-"kind": "광고·마케팅",
-"title": "[해외 크리에이티브] 코로나는 왜 새해에 매주 편지를 보낼까?",
-"url": "https://www.madtimes.co.kr/news/articleView.html?idxno=30142",
-"at": "2026-12-23T00:00:00+09:00"
-},
-{
-"source": "매드타임스",
-"kind": "광고·마케팅",
-"title": "CTV 광고 인벤토리, 제대로 분류되지 않으면 제값도 받지 못한다",
-"url": "https://www.madtimes.co.kr/news/articleView.html?idxno=30136",
-"at": "2026-12-23T00:00:00+09:00"
-},
-{
-"source": "매드타임스",
-"kind": "광고·마케팅",
-"title": "[해외 크리에이티브] 알크로, 흰 벽을 좋아하는 스웨덴 사람들에게 집을 마음껏 칠해보라고 했다",
-"url": "https://www.madtimes.co.kr/news/articleView.html?idxno=30131",
-"at": "2026-12-23T00:00:00+09:00"
-},
-{
-"source": "매드타임스",
-"kind": "광고·마케팅",
-"title": "[해외 크리에이티브] 이탈리아 사람들은 어떻게 크리스마스를 준비할까? 비라 모레티가 만난 사람들",
-"url": "https://www.madtimes.co.kr/news/articleView.html?idxno=30128",
-"at": "2026-12-23T00:00:00+09:00"
-},
-{
-"source": "매드타임스",
-"kind": "광고·마케팅",
-"title": "[해외 크리에이티브] 칠레 몰 마리나의 크리스마스에 모래사람이 찾아온 이유는?",
-"url": "https://www.madtimes.co.kr/news/articleView.html?idxno=30125",
-"at": "2026-12-23T00:00:00+09:00"
-},
-{
-"source": "매드타임스",
-"kind": "광고·마케팅",
-"title": "[해외 크리에이티브] “너 아직 그 좀비 드라마 안 봤어?” 카날플러스, 드라마를 놓치는 불안감을 공포영화로",
-"url": "https://www.madtimes.co.kr/news/articleView.html?idxno=30124",
-"at": "2026-12-23T00:00:00+09:00"
 }
 ]
 }
