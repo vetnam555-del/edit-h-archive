@@ -1,0 +1,167 @@
+{
+ "src": "https://archive.org/download/Designfo1956/Designfo1956.mp4",
+ "title": "70년 전 광고가<br><span class=a>반만 맞힌 부엌</span>",
+ "source": "Design for Dreaming(1956, GM) · 프렐린저 아카이브(퍼블릭 도메인) · 번역 EDIT H",
+ "segs": [
+  {
+   "ss": 286.25,
+   "du": 1.95,
+   "frame": "film",
+   "subs": [
+    {
+     "who": "1956년 GM 광고",
+     "html": "<span class=a>케이크</span> 다 됐다!",
+     "a": 0,
+     "z": 1.95
+    }
+   ]
+  },
+  {
+   "ss": 218.0,
+   "du": 4.88,
+   "frame": "film",
+   "cuts": [
+    {
+     "src": "https://archive.org/download/Designfo1956/Designfo1956.mp4",
+     "ss": 220.9,
+     "a": 1.4,
+     "z": 4.88
+    }
+   ],
+   "subs": [
+    {
+     "who": "1956년 GM 광고",
+     "html": "카드를 넣으면",
+     "a": 0,
+     "z": 1.4
+    },
+    {
+     "who": "1956년 GM 광고",
+     "html": "화면에 사진이<br>한 장 뜨는데요",
+     "a": 1.4,
+     "z": 2.82
+    },
+    {
+     "who": "1956년 GM 광고",
+     "html": "다 만들면<br><span class=a>이런 모습이래요</span>",
+     "a": 2.82,
+     "z": 4.88
+    }
+   ]
+  },
+  {
+   "ss": 233.6,
+   "du": 2.35,
+   "frame": "film",
+   "cuts": [
+    {
+     "src": "https://archive.org/download/Designfo1956/Designfo1956.mp4",
+     "ss": 236.5,
+     "a": 1.05,
+     "z": 2.35
+    }
+   ],
+   "subs": [
+    {
+     "who": "1956년 GM 광고",
+     "html": "나머지는 버튼만<br>누르면 되는 <span class=a>마법</span>",
+     "a": 0,
+     "z": 2.35
+    }
+   ]
+  },
+  {
+   "ss": 241.42,
+   "du": 7.0,
+   "frame": "film",
+   "subs": [
+    {
+     "who": "1956년 GM 광고",
+     "html": "온종일 불 앞에<br>묶여 있지 않아도 돼요",
+     "a": 0,
+     "z": 3.1
+    },
+    {
+     "who": "1956년 GM 광고",
+     "html": "타이머만 맞추고<br><span class=a>나가면 되거든요</span>",
+     "a": 3.1,
+     "z": 7.0
+    }
+   ]
+  },
+  {
+   "ss": 251.75,
+   "du": 10.3,
+   "frame": "film",
+   "cuts": [
+    {
+     "src": "https://archive.org/download/Designfo1956/Designfo1956.mp4",
+     "ss": 266.5,
+     "a": 7.8,
+     "z": 10.3
+    }
+   ],
+   "subs": [
+    {
+     "who": "1956년 GM 광고",
+     "html": "똑딱, 똑딱",
+     "a": 0,
+     "z": 2.7
+    },
+    {
+     "who": "1956년 GM 광고",
+     "html": "이제 온종일<br>놀아도 돼요",
+     "a": 2.7,
+     "z": 5.1
+    },
+    {
+     "who": "EDIT H",
+     "html": "그사이 부엌은<br><span class=a>혼자 케이크 굽는 중</span>",
+     "a": 5.1,
+     "z": 7.8
+    },
+    {
+     "who": "EDIT H",
+     "html": "골프까지 치고<br>돌아왔더니",
+     "a": 7.8,
+     "z": 10.3
+    }
+   ]
+  },
+  {
+   "ss": 292.8,
+   "du": 4.5,
+   "frame": "film",
+   "cuts": [
+    {
+     "src": "https://archive.org/download/Designfo1956/Designfo1956.mp4",
+     "ss": 299.5,
+     "a": 3.1,
+     "z": 4.5
+    }
+   ],
+   "subs": [
+    {
+     "who": "EDIT H",
+     "html": "크림 바르고<br>초까지 꽂혀 있고",
+     "a": 0,
+     "z": 2.1
+    },
+    {
+     "who": "EDIT H",
+     "html": "<span class=a>불도 저절로</span><br>켜져요",
+     "a": 2.1,
+     "z": 4.5
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "맞힌 건 화면<br>못 맞힌 건 케이크",
+  "small": "삼성의 2027년형 냉장고는 문에 달린 화면이<br>안에 든 재료로 요리를 추천해요.<br>케이크는 아직 직접 구워야 하고요."
+ },
+ "cover": {
+  "ss": 292.25,
+  "fx": 0.57
+ }
+}

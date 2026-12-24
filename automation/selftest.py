@@ -5800,6 +5800,8 @@ def t_news_clip():
     expect(nc.check_spec(base) == ([], []), f"멀쩡한 원고를 막는다: {nc.check_spec(base)}")
     expect(nc.cover_at(base) == (0, 2.5, 0.7) and nc.cover_at({**base, "cover": None})[1] == 2.5 and any("표지" in x for x in nc.check_spec({**base, "cover": None})[1])
            and nc.check_spec({**base, "cover": {"seg": 2}})[0] and "<span class=a>얼마" not in nc.cover_html({**base, "title": "a<br><span class=a>얼마</span>"}), "릴스 표지(프로필 격자) 고르기가 어긋난다")
+    film = {**base, "segs": [{**base["segs"][0], "frame": "film"}], "cover": {"ss": 9.5, "fx": 0.6}}   # 옛 광고 — 구간 밖의 장면도 표지로 쓸 수 있다
+    expect(nc.check_spec(film) == ([], []) and nc.cover_at(film) == (0, 9.5, 0.6) and "1090px" in nc.cover_html(film) and "1090px" not in nc.cover_html(base), "옛 영상(film) 표지가 어긋난다")
     import copy
     for word, edit in (("fx", lambda d: d["segs"][0].pop("fx")), ("one·two·stack·wide·film", lambda d: d["segs"][0].update(frame="full")),
                        ("겹쳐요", lambda d: d["segs"][0]["subs"][1].update(a=1.5)), ("0.3초", lambda d: d["segs"][0]["subs"].pop(0)),
