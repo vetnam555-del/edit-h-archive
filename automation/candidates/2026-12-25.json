@@ -1,0 +1,428 @@
+{
+ "date": "2026-12-25",
+ "made_at": "2026-12-25T07:09+09:00",
+ "top": [
+  {
+   "score": 10.5,
+   "tier": "플랫폼",
+   "title": "화이트 크리스마스는 어려워도…오늘 밤 슈퍼문 뜬다",
+   "outlets": 8,
+   "big": 11,
+   "save": false,
+   "sources": [
+    "국민일보",
+    "뉴시스",
+    "벤처스퀘어",
+    "아시아경제",
+    "전자신문",
+    "테크M"
+   ],
+   "urls": [
+    "https://www.venturesquare.net/1140091/",
+    "https://www.etnews.com/20261224000183",
+    "https://www.techm.kr/news/articleView.html?idxno=158675"
+   ],
+   "titles": [
+    "쿠팡, 전국 물류망 활용해 어린이 1,000여 명이 직접 고른 크리스마스 선물 배송",
+    "“239년 만에 크리스마스 이브 선물”… 오늘 밤 슈퍼문 뜬다",
+    "'스타배송' 경쟁력 높인 G마켓 \"이브에 주문해도 크리스마스에 도착\"",
+    "아이들이 직접 고른 크리스마스 선물...쿠팡·롯데면세점, 연말 나눔 '온기'"
+   ]
+  },
+  {
+   "score": 10.5,
+   "tier": "광고·커머스·소비",
+   "title": "롯데마트, 연말 홈파티 먹거리 할인…한우 스테이크 최대 40%↓",
+   "outlets": 4,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "아시아경제",
+    "연합뉴스",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.fnnews.com/news/202612240905433832",
+    "https://www.yna.co.kr/view/AKR20261223144400030",
+    "https://view.asiae.co.kr/article/2026122322332376874"
+   ],
+   "titles": [
+    "롯데마트, 연말 맞아 홈파티 먹거리 할인",
+    "대형마트·이커머스, 연말 홈파티 먹거리전…\"최대 50% 할인\"",
+    "롯데마트, 연말 홈파티 먹거리 할인…한우 스테이크 최대 40%↓",
+    "연말엔 집이 레스토랑…롯데마트, 스테이크·회 최대 40% 할인"
+   ]
+  },
+  {
+   "score": 10.5,
+   "tier": "플랫폼",
+   "title": "AI 비서 경쟁 속 순조로운 출발⋯네이버 '버드' 구글 앱마켓서 인기 1위",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "아이뉴스24",
+    "연합뉴스"
+   ],
+   "urls": [
+    "https://www.inews24.com/view/9991790",
+    "https://www.yna.co.kr/view/AKR20261224041700017"
+   ],
+   "titles": [
+    "AI 비서 경쟁 속 순조로운 출발⋯네이버 '버드' 구글 앱마켓서 인기 1위",
+    "네이버 AI비서 '버드', 구글 앱마켓 생산성 1위…출시 일주일만"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "플랫폼",
+   "title": "무신사 스토어 강남·명동점 내년 1월 폐점… 신발·뷰티 전문점 늘린다",
+   "outlets": 6,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "아시아경제",
+    "연합뉴스",
+    "조선비즈",
+    "지디넷코리아",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://biz.chosun.com/distribution/fashion-beauty/2026/12/24/WPM7KC64GFCIZJNFI6DGJLDO2E/",
+    "https://www.fnnews.com/news/202612241430521166",
+    "https://view.asiae.co.kr/article/2026122414363229692"
+   ],
+   "titles": [
+    "무신사 스토어 강남·명동점 내년 1월 폐점… 신발·뷰티 전문점 늘린다",
+    "무신사, 강남·명동 편집숍 닫고 신발·뷰티 매장 키운다",
+    "무신사, 강남·명동 편집숍 접는다…오프라인 전략 재편",
+    "무신사, 강남·명동 편집숍 정리…전문 매장 강화"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "플랫폼",
+   "title": "조원복 KCGI운용 대표, '사람 살리는 금융' 릴레이 동참…다음 주자 신영운용 엄준흠",
+   "outlets": 5,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "블로터",
+    "투데이코리아",
+    "파이낸셜뉴스",
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.fnnews.com/news/202612241829160260",
+    "https://www.todaykorea.co.kr/news/articleView.html?idxno=411002",
+    "https://www.hankyung.com/article/202612240842g"
+   ],
+   "titles": [
+    "쿠팡파이낸셜, 불법사금융 근절 캠페인 동참",
+    "교보생명, ‘사람 살리는 금융’ 릴레이 캠페인 동참",
+    "김영준 쿠팡파이낸셜 대표, '사람 살리는 금융' 캠페인 동참",
+    "김영준 쿠팡파이낸셜 대표, '사람 살리는 금융' 동참"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "플랫폼",
+   "title": "매장 늘리던 무신사가 달라졌다…강남·명동 편집숍 접는 이유 [권용훈의 트렌드워치]",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "블로터",
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.bloter.net/news/articleView.html?idxno=682394",
+    "https://www.hankyung.com/article/202612240950i"
+   ],
+   "titles": [
+    "무신사, 강남·명동 편집숍 철수…달라진 오프라인 투자 셈법",
+    "매장 늘리던 무신사가 달라졌다…강남·명동 편집숍 접는 이유 [권용훈의 트렌드워치]"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "옷 리뷰란에 족발 후기…고객실수가 낳은 CJ온스타일·배민 협업",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "연합뉴스",
+    "투데이코리아"
+   ],
+   "urls": [
+    "https://www.todaykorea.co.kr/news/articleView.html?idxno=411015",
+    "https://www.yna.co.kr/view/AKR20261224095400030"
+   ],
+   "titles": [
+    "CJ온스타일, 배달의민족 협업 콘텐츠 누적 117만뷰 돌파",
+    "옷 리뷰란에 족발 후기…고객실수가 낳은 CJ온스타일·배민 협업"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "한국마사회 경마방송 KRBC, 유튜브 구독자 10만명 돌파",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "연합뉴스",
+    "한스경제"
+   ],
+   "urls": [
+    "http://www.hansbiz.co.kr/news/articleView.html?idxno=898364",
+    "https://www.yna.co.kr/view/AKR20261224156800007"
+   ],
+   "titles": [
+    "한국마사회 경마방송 KRBC, 구독자 10만명 돌파",
+    "한국마사회 경마방송 KRBC, 유튜브 구독자 10만명 돌파"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "연봉 협상만 연 최대 4회…AI 마케팅 기업 NNT, 1년 새 고용 33.9% 늘려",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "벤처스퀘어"
+   ],
+   "urls": [
+    "https://www.venturesquare.net/1140060/"
+   ],
+   "titles": [
+    "연봉 협상만 연 최대 4회…AI 마케팅 기업 NNT, 1년 새 고용 33.9% 늘려"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "광고·커머스·소비",
+   "title": "SOOP, 계열사 광고 역량 한데 모은다…통합 마케팅 브랜드 '수피어' 출범",
+   "outlets": 4,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "아이뉴스24",
+    "연합뉴스",
+    "이코노믹리뷰",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261224134140",
+    "https://www.econovill.com/news/articleView.html?idxno=762170",
+    "https://www.inews24.com/view/9991693"
+   ],
+   "titles": [
+    "SOOP, 계열사 광고 역량 한데 모은다…통합 마케팅 브랜드 '수피어' 출범",
+    "SOOP, 계열사 역량 모아 통합 마케팅 브랜드 ‘SOOPHERE’ 출범",
+    "SOOP, 통합 마케팅 브랜드 '수피어' 론칭",
+    "SOOP, 유망 브랜드에 투자하고 성과 나눈다…'수피어' 출범"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "광고·커머스·소비",
+   "title": "유럽식 육가공품 인기 타고…노브랜드, 세스크멘슬 협업 식품 7종 선봬",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "더피알",
+    "연합뉴스",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.fnnews.com/news/202612240925163761",
+    "https://www.yna.co.kr/view/AKR20261223150900030",
+    "https://www.the-pr.co.kr/news/articleView.html?idxno=63889"
+   ],
+   "titles": [
+    "유럽식 육가공품 인기 타고…노브랜드, 세스크멘슬 협업 식품 7종 선봬",
+    "노브랜드, '세스크멘슬'과 협업…샤퀴테리 활용 식품 7종 출시",
+    "이마트 노브랜드, 유럽식 육가공품을 스낵·간편식으로…세스크멘슬과 협업"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "플랫폼",
+   "title": "[단독]공정위, 쿠팡 '조사방해' 제재 착수…자료 열람 막고 제출 지연 혐의",
+   "outlets": 2,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "뉴시스",
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.hankyung.com/article/2026122391791",
+    "https://www.newsis.com/view/NISX20261223_0003921978"
+   ],
+   "titles": [
+    "공정위, 쿠팡 '조사방해' 제재 착수",
+    "[단독]공정위, 쿠팡 '조사방해' 제재 착수…자료 열람 막고 제출 지연 혐의"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "플랫폼",
+   "title": "새마을금고, 고령자·장애인 금융 문턱 낮춘다…안심창구 전국 확대",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "연합뉴스",
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=762190",
+    "https://www.yna.co.kr/view/AKR20261224056600017"
+   ],
+   "titles": [
+    "새마을금고, 고령자·장애인 금융 문턱 낮춘다…안심창구 전국 확대",
+    "카카오, 대학생 502명과 장애인·고령자 돕는 AI 기술 개발"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "플랫폼",
+   "title": "네이버 AI비서 '버드', 구글 무료 앱 순위 1위…뮤즈·피클 제쳐",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "아시아경제"
+   ],
+   "urls": [
+    "https://view.asiae.co.kr/article/2026122411315617390"
+   ],
+   "titles": [
+    "네이버 AI비서 '버드', 구글 무료 앱 순위 1위…뮤즈·피클 제쳐"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "[금융사 해킹쇼크] 은행연합회 5만9000명 정보 유출…‘유관 기관 보안’ 사각지대",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "블로터",
+    "이코노믹리뷰",
+    "전자신문"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=762182",
+    "https://www.bloter.net/news/articleView.html?idxno=682162",
+    "https://www.bloter.net/news/articleView.html?idxno=682354"
+   ],
+   "titles": [
+    "은행연합회, 대출모집인 5만9000여명 개인정보 유출",
+    "[금융사 해킹 쇼크] 점검·감사도 했는데…저축은행 개인정보 유출 반복 왜?",
+    "[금융사 해킹쇼크] 은행연합회 5만9000명 정보 유출…‘유관 기관 보안’ 사각지대",
+    "은행연합회, 대출모집인 조회 시스템 침해…5만9000여명 개인정보 유출"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "[오늘의신상] 세븐일레븐, 하정우와 협업한 '마키키 와인' 신제품 2종 출시",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "아시아경제"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261224_0003922490",
+    "https://view.asiae.co.kr/article/2026122408224877245"
+   ],
+   "titles": [
+    "하정우 결혼식 답례품 와인, 전국 세븐일레븐 매장서 판매",
+    "[오늘의신상] 세븐일레븐, 하정우와 협업한 '마키키 와인' 신제품 2종 출시"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "거래액 2.6배 뛴 무신사 오프라인...성수·홍대와 '킥스·뷰티' 중심 재편",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "이코노믹리뷰",
+    "테크M"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=762204",
+    "https://www.techm.kr/news/articleView.html?idxno=158681"
+   ],
+   "titles": [
+    "무신사, 성수·홍대 중심 슈즈·뷰티·백&캡 전문매장 ‘승부수’",
+    "거래액 2.6배 뛴 무신사 오프라인...성수·홍대와 '킥스·뷰티' 중심 재편"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "[테크스냅] 카카오페이, 내년 2월 동대문시장에 앱 결제 도입",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "연합뉴스"
+   ],
+   "urls": [
+    "https://www.yna.co.kr/view/AKR20261224130300017"
+   ],
+   "titles": [
+    "[테크스냅] 카카오페이, 내년 2월 동대문시장에 앱 결제 도입"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "롯데월드 빌리고 스키여행 쏘고…통신 3사, 단골 잡기 경쟁",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261224102103"
+   ],
+   "titles": [
+    "롯데월드 빌리고 스키여행 쏘고…통신 3사, 단골 잡기 경쟁"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "매장 경쟁력 발굴도 'AI'로...네이버, 소상공인 마케팅 지원 영역 넓힌다",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "테크M"
+   ],
+   "urls": [
+    "https://www.techm.kr/news/articleView.html?idxno=158677"
+   ],
+   "titles": [
+    "매장 경쟁력 발굴도 'AI'로...네이버, 소상공인 마케팅 지원 영역 넓힌다"
+   ]
+  }
+ ]
+}

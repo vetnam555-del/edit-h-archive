@@ -1,0 +1,476 @@
+{
+ "fetched_at": "2026-12-25T07:07+09:00",
+ "failed": [],
+ "clusters": [
+  {
+   "section": "사회",
+   "count": 116,
+   "title": "강남세브란스·이대목동 결국 탈락…내년 진료비 달라진다",
+   "press": "SBS Biz",
+   "lede": "앞으로 3년간 중증질환 진료를 담당할 상급종합병원 47곳이 공개됐습니다. 강남세브란스병원과 이대목동병원이 탈락하는 등 대형병원들의 희비가 엇갈렸는데요. 우형준 기자, 어떤 병원들이 새롭게 지정됐습니까? [기자] 보건",
+   "url": "https://n.news.naver.com/mnews/article/374/0000551227",
+   "cluster": "https://news.naver.com/cluster/c_202612201100_00000703/section/102"
+  },
+  {
+   "section": "세계",
+   "count": 99,
+   "title": "트럼프 “시진핑과 사이 매우 좋다”…미중 무역휴전 6개월 더",
+   "press": "중앙일보",
+   "lede": "도널드 트럼프 미국 대통령이 중국과 무역휴전을 6개월 연장하기로 합의했다고 밝혔다. 최첨단 반도체는 미국이 확보하되 그보다 성능이 낮은 반도체는 해외에 판매하겠다는 방침도 거듭 강조했다. 트럼프 대통령은 23일(현지",
+   "url": "https://n.news.naver.com/mnews/article/025/0003574915",
+   "cluster": "https://news.naver.com/cluster/c_202612240610_00000018/section/104"
+  },
+  {
+   "section": "사회",
+   "count": 93,
+   "title": "대법, 尹 ‘명태균 무상 여론조사’ 혐의 무죄 확정",
+   "press": "조선비즈",
+   "lede": "명태균씨로부터 여론조사 결과를 무상으로 받아 정치자금법을 위반한 혐의로 재판에 넘겨진 윤석열 전 대통령에게 무죄가 확정됐다. 대법원은 윤 전 대통령 측이 부담할 조사 비용을 명씨가 대신 내기로 합의했다거나, 조사가",
+   "url": "https://n.news.naver.com/mnews/article/366/0001213843",
+   "cluster": "https://news.naver.com/cluster/c_202612231430_00000233/section/102"
+  },
+  {
+   "section": "사회",
+   "count": 88,
+   "title": "'5·18 발원지' 전남대 조희대 탄핵소추 규탄 결의…91% 찬성(종합)",
+   "press": "뉴스1",
+   "lede": "5·18민주화운동의 발원지인 전남대학교에서 조희대 대법원장 탄핵소추를 규탄하는 결의가 나왔다. 전남대에서 학생총회가 성사된 것은 2024년 12월 비상계엄 사태 직후 윤석열 당시 대통령의 퇴진",
+   "url": "https://n.news.naver.com/mnews/article/421/0009362780",
+   "cluster": "https://news.naver.com/cluster/c_202612210940_00000474/section/102"
+  },
+  {
+   "section": "경제",
+   "count": 86,
+   "title": "한은 “지방이전 가능성 들은바 없어”…정부 발표 반박",
+   "press": "문화일보",
+   "lede": "한국은행은 본점의 지방 이전 계획을 사전에 인지하고 있었다는 정부 측 설명에 사실이 아니라고 반박했다. 23일 한은 관계자는 “(지난해) 정부의 의견 조회에 대해 지방 이전이 부적절함을 밝혔고, 지방 이전 가능성과",
+   "url": "https://n.news.naver.com/mnews/article/021/0002842218",
+   "cluster": "https://news.naver.com/cluster/c_202612210950_00000003/section/101"
+  },
+  {
+   "section": "사회",
+   "count": 84,
+   "title": "“치사량 이상 약물 투여”…경찰, 효성 명예회장 사망 관련 서울대병원 강제수사[사사건건]",
+   "press": "세계일보",
+   "lede": "경찰이 고(故) 조석래 효성그룹 명예회장의 사망과 관련해 서울대병원 의료진을 살인 등의 혐의로 입건하고 강제수사에 나섰다. 조 명예회장이 사망한 지 2년9개월 만이다. 서울 서대문구 경찰청에 경찰청 깃발이 펄럭이고",
+   "url": "https://n.news.naver.com/mnews/article/022/0004185784",
+   "cluster": "https://news.naver.com/cluster/c_202612241420_00000012/section/102"
+  },
+  {
+   "section": "경제",
+   "count": 65,
+   "title": "강태영 NH농협은행장 1년 연임…역대 2번째 연임",
+   "press": "노컷뉴스",
+   "lede": "강태영 NH농협은행장이 사실상 연임에 성공했다. 농협은행은 지난 23일 농협금융지주 임원후보추천위원회(임추위)가 차기 은행장 최종 후보로 강태영 현 은행장을 추천했다고 24일 밝혔다. 강 행장은 1966년생으로 진주",
+   "url": "https://n.news.naver.com/mnews/article/079/0004223657",
+   "cluster": "https://news.naver.com/cluster/c_202612240940_00000002/section/101"
+  },
+  {
+   "section": "생활",
+   "count": 65,
+   "title": "“여보, 그냥 밖에 나가지 말까”…하루아침에 ‘체감 -20도’ 극한한파 온다",
+   "press": "서울경제",
+   "lede": "크리스마스를 기점으로 포근했던 겨울이 물러갈 예정이다. 성탄절이자 금요일인 25일 오후부터 북서쪽에서 찬 공기가 내려오면서 전국 대부분 지역의 기온이 큰 폭으로 떨어지겠다. 서울과 인천 등 수도권 주요 도시에서는 눈",
+   "url": "https://n.news.naver.com/mnews/article/011/0004696305",
+   "cluster": "https://news.naver.com/cluster/c_202612230900_00000158/section/103"
+  },
+  {
+   "section": "사회",
+   "count": 63,
+   "title": "‘내란 가담’ 김명수 1심 무죄…종합특검 4건 중 3건이 무죄",
+   "press": "중앙일보",
+   "lede": "12·3 비상계엄 당시 내란에 가담한 혐의로 기소된 김명수 전 합동참모본부(합참) 의장이 1심에서 무죄를 선고받았다. 서울중앙지법 형사합의37-2부(부장판사 오창섭·류창성·장성훈)는 24일 김 전 의장에 대해 “특검",
+   "url": "https://n.news.naver.com/mnews/article/025/0003575152",
+   "cluster": "https://news.naver.com/cluster/c_202612240510_00000052/section/102"
+  },
+  {
+   "section": "경제",
+   "count": 62,
+   "title": "KB證, 조직개편 단행…핵심사업 강화·AI 전환 가속한다",
+   "press": "뉴시스",
+   "lede": "KB증권은 중장기 성장전략의 실행력을 높이고 사업 부문별 전문성을 강화하기 위한 조직개편을 실시했다고 24일 밝혔다. 자산관리(WM) 부문에서는 대면 영업과 금융상품 공급 기능을 하나로 묶어 고객 자산 증대에 초점을",
+   "url": "https://n.news.naver.com/mnews/article/003/0014406106",
+   "cluster": "https://news.naver.com/cluster/c_202612232000_00000014/section/101"
+  },
+  {
+   "section": "사회",
+   "count": 59,
+   "title": "조희대 측 “재판관 기피 신청 잠정 보류…신속 절차 방해 우려”",
+   "press": "경기일보",
+   "lede": "조희대 대법원장 측이 헌법재판소 탄핵심판과 관련해 검토해 온 일부 재판관에 대한 기피 신청을 잠정 보류하기로 했다. 24일 조 대법원장 측 대리인단은 “헌법재판소에서 재판관의 회피 사유에 대해 심사숙고해 결정할 것으",
+   "url": "https://n.news.naver.com/mnews/article/666/0000138084",
+   "cluster": "https://news.naver.com/cluster/c_202612161500_00000032/section/102"
+  },
+  {
+   "section": "경제",
+   "count": 54,
+   "title": "메모리로 번 돈 다시 AI에 베팅…SK하이닉스, 13조4000억 펀드 출자",
+   "press": "중앙일보",
+   "lede": "SK하이닉스가 인공지능(AI)·반도체 분야에 투자하는 펀드에 100억 달러(약 13조4000억원)를 출자한다. AI 열풍이 이끈 메모리 반도체 초호황으로 벌어들인 자금을 다시 AI 산업에 투자해 추가 수익을 확보하겠",
+   "url": "https://n.news.naver.com/mnews/article/025/0003575078",
+   "cluster": "https://news.naver.com/cluster/c_202612240750_00000001/section/101"
+  },
+  {
+   "section": "경제",
+   "count": 50,
+   "title": "DL이앤씨, 안전·플랜트 강화…임원인사 단행",
+   "press": "비즈워치",
+   "lede": "DL이앤씨가 안전관리 체계를 강화하고 플랜트사업 경쟁력을 높이는 데 초점을 맞춘 임원인사를 단행했다. DL이앤씨는 강형구 안전감독원장(CSO)을 승진 발령하고 신규 임원 4명을 선임했다고 24일 밝혔다. 신규 임원은",
+   "url": "https://n.news.naver.com/mnews/article/648/0000053777",
+   "cluster": "https://news.naver.com/cluster/c_202612241040_00000010/section/101"
+  },
+  {
+   "section": "사회",
+   "count": 43,
+   "title": "박완수 지사, 청와대·국토부에 “공공기관 이전 전면 재검토해달라” 촉구",
+   "press": "매일경제",
+   "lede": "국토부 차관·정무수석 면담 이전기관 절반 수도권 인접지 “경남 홀대여론 대통령 전달을” 정부의 2차 공공기관 지방이전 계획을 놓고 경남에서 홀대론이 확산되자 박완수 경남도지사가 국토교통부와 청와대를 잇달아 찾아 이전",
+   "url": "https://n.news.naver.com/mnews/article/009/0005782378",
+   "cluster": "https://news.naver.com/cluster/c_202612211500_00000242/section/102"
+  },
+  {
+   "section": "사회",
+   "count": 35,
+   "title": "‘동백림 사건 재심’ 故윤이상 작곡가, 59년 만에 재심서 무죄",
+   "press": "중앙일보",
+   "lede": "‘동백림(동베를린) 간첩단 사건’에 연루돼 옥고를 치른 작곡가 고(故) 윤이상씨가 59년 만에 재심에서 무죄를 선고받았다. 서울고법 형사5부(부장 김용석)는 24일 오후 3시 국가보안법 위반 등 혐의로 기소된 윤씨의",
+   "url": "https://n.news.naver.com/mnews/article/025/0003575070",
+   "cluster": "https://news.naver.com/cluster/c_202612241550_00000024/section/102"
+  },
+  {
+   "section": "사회",
+   "count": 32,
+   "title": "서강대교에서 ‘국민명령서’ 고공 시위 50대 남성 구속",
+   "press": "경향신문",
+   "lede": "서강대교 남단 표지판에 올라 5시간 넘게 고공 농성을 벌인 50대 남성이 구속됐다. 서울남부지법 황중연 영장전담 부장판사는 24일 오전 10시30분 옥외광고물법 위반 등 혐의를 받는 50대 남성 전모씨에 대한 구속",
+   "url": "https://n.news.naver.com/mnews/article/032/0003491139",
+   "cluster": "https://news.naver.com/cluster/c_202612231920_00000093/section/102"
+  },
+  {
+   "section": "경제",
+   "count": 31,
+   "title": "작년 개인사업자 연체율 1.16%로 역대 최고…첫 1% 돌파",
+   "press": "파이낸셜뉴스",
+   "lede": "지난해 개인사업자 대출 연체율이 처음으로 1%를 넘어서며 사상 최고치를 기록했다. 평균 대출은 3년 연속 줄었지만 영세 사업자와 비은행권 대출을 중심으로 부실이 커졌다. 24일 국가데이터처가 발표한 '2025년 일자",
+   "url": "https://n.news.naver.com/mnews/article/014/0005624263",
+   "cluster": "https://news.naver.com/cluster/c_202612241210_00000005/section/101"
+  },
+  {
+   "section": "경제",
+   "count": 31,
+   "title": "지방이전 상호금융, 반대 투쟁 \"민간조합 자율성 침해\"",
+   "press": "SBS",
+   "lede": "▲ 24일 오전 서울 종로구 청와대 사랑채 분수대 앞에서 금융노조 관계자들이 정부의 협동조합 본사 지방 이전 추진을 규탄하는 기자회견을 열고 있다. 전국금융산업노동조합(금융노조)이 정부의 농협·수협·산림조합·새마을금",
+   "url": "https://n.news.naver.com/mnews/article/055/0001412876",
+   "cluster": "https://news.naver.com/cluster/c_202612231140_00000002/section/101"
+  },
+  {
+   "section": "세계",
+   "count": 30,
+   "title": "미중 갈등에 들썩인 희토류주…MP·USAR 급등",
+   "press": "머니투데이",
+   "lede": "미국과 중국 간 무역긴장이 다시 격화될 가능성에 23일(현지시간) 희토류 기업들의 주가가 급등했다. 이날 뉴욕증시에서는 MP머티리얼즈(MP) 주가가 약 6% 올랐고, USA레어어스(USAR)는 12% 상승했다. 중국",
+   "url": "https://n.news.naver.com/mnews/article/008/0005459870",
+   "cluster": "https://news.naver.com/cluster/c_202612230930_00000005/section/104"
+  },
+  {
+   "section": "IT",
+   "count": 29,
+   "title": "'국민 내비' 티맵모빌리티, 골드만삭스 품으로",
+   "press": "매일경제",
+   "lede": "6000억원에 경영권 매각 SK스퀘어는 2대 주주로 \"국내법으로 개인정보 관리\" 국내 1위 내비게이션 '티맵'이 24년 만에 SK그룹을 떠나 골드만삭스 품에 안긴다. 24일 티맵모빌리티는 최대주주인 SK스퀘어가 골드",
+   "url": "https://n.news.naver.com/mnews/article/009/0005782497",
+   "cluster": "https://news.naver.com/cluster/c_202612241600_00000433/section/105"
+  },
+  {
+   "section": "IT",
+   "count": 27,
+   "title": "첫 ‘리더급 국가과학기술자’ 17명 선정",
+   "press": "조선일보",
+   "lede": "학계 12명·산업계 3명·연구계 2명 年 1억씩 최대 5년 연구활동비 지급 3줄 요약 ㆍ전국 158명 신청해 학계·산업계·연구계 17명 선정 ㆍ특정 과제 얽매이지 않고 자율적 연구활동비 사용 ㆍ내년 차세대 신설해 장",
+   "url": "https://n.news.naver.com/mnews/article/023/0004017436",
+   "cluster": "https://news.naver.com/cluster/c_202612241210_00000001/section/105"
+  },
+  {
+   "section": "세계",
+   "count": 27,
+   "title": "외신도 韓대학생 ‘대법원장 탄핵 반대’ 시위 보도",
+   "press": "중앙일보",
+   "lede": "한국 대학생들이 조희대 대법원장 탄핵소추를 규탄하는 행동에 나선 데 대해 외신들도 대규모 집회 상황을 보도하는 등 관심을 보였다. 일본 공영방송 NHK는 24일 새벽 여의도 국회 앞에서 마무리된 대학생 시위를 보도하",
+   "url": "https://n.news.naver.com/mnews/article/025/0003575114",
+   "cluster": "https://news.naver.com/cluster/c_202612240900_00000007/section/104"
+  },
+  {
+   "section": "세계",
+   "count": 26,
+   "title": "트럼프 “미국 군사 보호 받으려면 미국 제품 사라”…노골적 동맹 압박",
+   "press": "KBS",
+   "lede": "도널드 트럼프 미국 대통령이 미국의 군사적 지원을 받는 국가들에 미국산 제품을 사라고 노골적으로 압박했습니다. 트럼프 대통령은 현지 시각 23일 미 플로리다주 개인 사저 마러라고에서 의회를 통과한 농업지원법안에 서명",
+   "url": "https://n.news.naver.com/mnews/article/056/0012319524",
+   "cluster": "https://news.naver.com/cluster/c_202612240900_00000057/section/104"
+  },
+  {
+   "section": "세계",
+   "count": 25,
+   "title": "스페이스X, 엔비디아 최대 고객 등극…내년 매출 3분의 1차지 [마켓무버]",
+   "press": "서울경제",
+   "lede": "스페이스X가 내년에 엔비디아 칩을 2500억 달러(약 334조 5000억 원)어치 사들일 것으로 전망됐다. 내년 엔비디아 예상 매출의 3분의 1에 달하는 대규모다. 뉴욕타임스(NYT)는 23일(현지 시간) 엔비디아",
+   "url": "https://n.news.naver.com/mnews/article/011/0004696411",
+   "cluster": "https://news.naver.com/cluster/c_202612240640_00000001/section/104"
+  },
+  {
+   "section": "사회",
+   "count": 23,
+   "title": "의대 증원에 SKY 수시 등록 포기 급증…3명 중 1명 떠났다",
+   "press": "뉴스1",
+   "lede": "2027학년도 대입 수시모집에서 서울대·연세대·고려대 합격자 3명 중 1명 이상이 등록을 포기한 것으로 나타났다. 등록 포기 인원은 2540명으로 최근 6년 새 가장 많았다. 24일 더 종로에 따르면 세 대학의 수시",
+   "url": "https://n.news.naver.com/mnews/article/421/0009364275",
+   "cluster": "https://news.naver.com/cluster/c_202612241600_00000039/section/102"
+  },
+  {
+   "section": "생활",
+   "count": 19,
+   "title": "외국인 관광객 ‘수도권 쏠림’ 깬다…관광공사, 2029년 5:5 목표",
+   "press": "한겨레",
+   "lede": "한국관광공사가 방한 외국인 관광객의 수도권 쏠림 현상을 개선할 방안을 발표했다. 현재 수도권과 비수도권 외국인 관광객 방문 비중은 7:3으로, 공사는 2029년까지 이 비중을 5:5로 맞출 계획이다. 박성혁 한국관광",
+   "url": "https://n.news.naver.com/mnews/article/028/0002838445",
+   "cluster": "https://news.naver.com/cluster/c_202612241200_00000417/section/103"
+  },
+  {
+   "section": "경제",
+   "count": 17,
+   "title": "지방 이전에 예보 팀장·SGI 부서장 단체 반대 성명",
+   "press": "YTN",
+   "lede": "예금보험공사와 서울보증보험 본사의 지방 이전이 결정되면서 팀장급 직원들과 부서장들이 단체 성명을 내며 반발하고 나섰습니다. 예금보험공사 팀장들은 오늘(24일) 성명을 내고 예보의 세종 이전 결정이 가져올 국가적 편익",
+   "url": "https://n.news.naver.com/mnews/article/052/0002451584",
+   "cluster": "https://news.naver.com/cluster/c_202612231120_00000012/section/101"
+  },
+  {
+   "section": "세계",
+   "count": 16,
+   "title": "한국이 먼저 AI 독립?… 미국은 \"경계해야\", 영국은 \"협력해야\"",
+   "press": "한국일보",
+   "lede": "한국의 전 국민 대상 무료 인공지능(AI) 서비스 개시를 계기로 국가 간 AI 패권 경쟁이 새 국면으로 접어드는 분위기다. 이윤을 창출하려면 성능 향상에만 매달리지 말고 자국산 보급률을 높일 필요가 있다는 주장이 제",
+   "url": "https://n.news.naver.com/mnews/article/469/0000973470",
+   "cluster": "https://news.naver.com/cluster/c_202612240830_00000020/section/104"
+  },
+  {
+   "section": "세계",
+   "count": 16,
+   "title": "대만, 전국민 'AI 보너스' 다음달 지급…1인당 40만원",
+   "press": "TV조선",
+   "lede": "인공지능(AI) 산업 호황으로 세수가 늘어난 대만이 1인당 1만 대만달러(약 40만원)의 현금을 다음 달부터 지급한다. 24일 자유시보와 연합보 등 대만 언론에 따르면 장둔한 대만 행정원 비서장은 전날 입법원(국회)",
+   "url": "https://n.news.naver.com/mnews/article/448/0000659544",
+   "cluster": "https://news.naver.com/cluster/c_202612231710_00000069/section/104"
+  },
+  {
+   "section": "생활",
+   "count": 15,
+   "title": "현존 최대 불감 ‘구례 천은사 금동불감’ 보물 지정 18년 만에 국보로 승격",
+   "press": "경향신문",
+   "lede": "현존하는 불감 가운데 가장 큰 ‘구례 천은사 금동불감’이 국보가 됐다. 2008년 보물로 지정된 지 18년 만이다. 국가유산청은 ‘구례 천은사 금동불감’을 국보로 승격하고, ‘달성 용연사 영산회상도’ 등 9건을 보물",
+   "url": "https://n.news.naver.com/mnews/article/032/0003491090",
+   "cluster": "https://news.naver.com/cluster/c_202612240910_00000009/section/103"
+  },
+  {
+   "section": "경제",
+   "count": 13,
+   "title": "재경부, 개인투자용 국채 내년 3조원 발행…1월 2800억원 규모",
+   "press": "아시아경제",
+   "lede": "재정경제부는 내년 개인투자용 국채 규모를 연간 3조원 발행한다고 24일 밝혔다. 다만 청약 수요와 시장 여건 등을 고려해 추가 발행도 검토할 계획이다. 내년 1월 발행 규모는 총 2800억원 규모로, 20년물의 만기",
+   "url": "https://n.news.naver.com/mnews/article/277/0005860662",
+   "cluster": "https://news.naver.com/cluster/c_202612241010_00000016/section/101"
+  },
+  {
+   "section": "경제",
+   "count": 12,
+   "title": "농협동인회 “농협의 주인은 농업인…정부, 농협중앙회 지방이전 즉각 철회하라”",
+   "press": "세계일보",
+   "lede": "“자율성 침해·2,000억 원 비용 부담·지역 갈등 우려”…법 개정 중단 및 실익 공개 촉구 전국금융산업노조 NH농협지부 조합원들이 23일 서울 종로구 청와대 분수대 앞에서 제2차 공공기관 지방이전 계획에 농협중앙회",
+   "url": "https://n.news.naver.com/mnews/article/022/0004185653",
+   "cluster": "https://news.naver.com/cluster/c_202612241500_00000078/section/101"
+  },
+  {
+   "section": "IT",
+   "count": 11,
+   "title": "화이트 크리스마스는 어려워도…오늘 밤 슈퍼문 뜬다",
+   "press": "국민일보",
+   "lede": "크리스마스이브인 24일 밤 올해 마지막 보름달인 슈퍼문이 뜬다. 지구와 약 9년 만에 가장 가까워지는 보름달이다. 다만 밤부터 전국이 흐려져 관측에는 구름이 변수가 될 전망이다. 한국천문연구원과 미국 항공우주국(NA",
+   "url": "https://n.news.naver.com/mnews/article/005/0001893240",
+   "cluster": "https://news.naver.com/cluster/c_202612240900_00000158/section/105"
+  },
+  {
+   "section": "IT",
+   "count": 10,
+   "title": "AI끼리 하루 수천만 건 떠들고 지시까지…인간은 감독조차 벅차다",
+   "press": "머니투데이",
+   "lede": "'클로드' 개발사인 미 인공지능(AI) 기업 앤트로픽에서 AI 에이전트들이 하루 수천만 건씩 대화하며 인간 연구자들보다 더 빠르게 협업 중인 걸로 나타났다. 앤트로픽의 연구개발(R&D) 업무도 절반가량 AI가 주도하",
+   "url": "https://n.news.naver.com/mnews/article/008/0005460030",
+   "cluster": "https://news.naver.com/cluster/c_202612230510_00000009/section/105"
+  },
+  {
+   "section": "IT",
+   "count": 10,
+   "title": "AI 이후 과학논문 “붕괴 위험”…존재 않는 참고문헌 인용 급증",
+   "press": "한겨레",
+   "lede": "생성형 인공지능(AI)인 대규모언어모델(LLM)이 등장한 뒤 과학 논문에서 현실에 존재하지도 않는 참고문헌을 인용하는 현상이 크게 늘었다는 연구 결과가 나왔다. 이런 ‘가짜’ 인용은 2025년 한 해에만 무려 12만",
+   "url": "https://n.news.naver.com/mnews/article/028/0002838324",
+   "cluster": "https://news.naver.com/cluster/c_202612240110_00000001/section/105"
+  },
+  {
+   "section": "생활",
+   "count": 7,
+   "title": "저마다의 소원에 담긴 모두의 행복…명동의 성탄 전야[르포]",
+   "press": "이데일리",
+   "lede": "“모두가 건강하길 기도합니다.” “하고픈 꿈이 꼭 이루어지길.” 크리스마스를 하루 앞둔 24일 서울 중구 명동성당 앞 대형 트리는 시민들의 소망으로 가득했다. 가족의 건강을 바라는 마음부터 취업을 앞둔 자녀를 향한",
+   "url": "https://n.news.naver.com/mnews/article/018/0006430726",
+   "cluster": "https://news.naver.com/cluster/c_202612241800_00000177/section/103"
+  },
+  {
+   "section": "세계",
+   "count": 6,
+   "title": "日 금리 일곱 번 올린 우에다…“내년 변수는 AI 붐”",
+   "press": "서울경제",
+   "lede": "일본은행(BOJ)이 2013년 물가 목표를 설정한 이후 처음으로 기조적 물가가 2% 목표에 대체로 부합하는 수준에 이르렀다고 지난 10월 판단했다. 금리 인상 속도도 1990년 이후 가장 빨랐다. 그 한 해를 매듭짓",
+   "url": "https://n.news.naver.com/mnews/article/011/0004696390",
+   "cluster": "https://news.naver.com/cluster/c_202612241650_00000157/section/104"
+  },
+  {
+   "section": "생활",
+   "count": 5,
+   "title": "아침에 삶은 달걀 vs 프라이 vs 오믈렛…몸에 어떤 변화가?",
+   "press": "코메디닷컴",
+   "lede": "아침에 달걀을 먹는 사람들이 많다. 간편한 달걀 프라이 대신에 삶은 달걀을 먹는 사람들이 늘고 있다. 아침은 바쁘기 때문에 전날 삶아 놓아야 하는 번거로움이 있다. 편의점에서 구입한 구운 달걀을 먹기도 한다. 양파나",
+   "url": "https://n.news.naver.com/mnews/article/296/0000109050",
+   "cluster": "https://news.naver.com/cluster/c_202612241910_00001723/section/103"
+  },
+  {
+   "section": "생활",
+   "count": 5,
+   "title": "12월 25일 (금요일) 68년생, 인위적인 변화는 악순환을 초래한다[재미로 보는 오늘의 운세]",
+   "press": "세계일보",
+   "lede": "96년생 금전문제가 발생하면 손실이 따른다. 84년생 권한 밖의 간섭을 절대 삼가라. 72년생 주변에서 거드니 직접 나서지 않는 것이 좋다. 60년생 방향에 따라 운신을 폭을 조정하라. 48년생 오픈게임에서 체력이",
+   "url": "https://n.news.naver.com/mnews/article/022/0004185769",
+   "cluster": "https://news.naver.com/cluster/c_202612230510_00000041/section/103"
+  },
+  {
+   "section": "생활",
+   "count": 5,
+   "title": "무거운 짐 반복 운반, 허리·어깨·무릎 근골격계질환 주의",
+   "press": "이데일리",
+   "lede": "크리스마스가 다가오면 무거운 선물 자루를 짊어진 산타클로스가 떠오른다. 수많은 집에 선물을 전달해야 하는 크리스마스는 산타에게 1년 중 가장 바쁜 시기다. 무거운 짐을 반복해서 운반하는 작업은 연말 배송 물량이 늘어",
+   "url": "https://n.news.naver.com/mnews/article/018/0006430677",
+   "cluster": "https://news.naver.com/cluster/c_202612241510_00000400/section/103"
+  },
+  {
+   "section": "생활",
+   "count": 4,
+   "title": "“멍 잘 든 이유, 비타민K 때문” 삼겹살에 ‘이것’ 곁들여라",
+   "press": "헬스조선",
+   "lede": "부엌에서 칼에 손가락을 베였다. 잠시 누르고 있으니, 피가 멎는다. 그렇다면 몸속 비타민 K는 충분한 걸까. 꼭 그렇지는 않다. 비타민 K가 부족하면 우리 몸이 장기적인 뼈·혈관 건강보다 당장의 생존에 필요한 혈액",
+   "url": "https://n.news.naver.com/mnews/article/346/0000120818",
+   "cluster": "https://news.naver.com/cluster/c_202612250610_00002311/section/103"
+  }
+ ],
+ "popular": [
+  {
+   "title": "조석래 효성 명예회장 별세 2년여 만에…사망 경위 의혹 수면 위로",
+   "url": "https://n.news.naver.com/article/293/0000095392",
+   "presses": [
+    "블로터 1위",
+    "조선비즈 4위",
+    "머니투데이 5위"
+   ]
+  },
+  {
+   "title": "국민 내비 '티맵', 골드만삭스 품으로…6000억원에 경영권 매각",
+   "url": "https://n.news.naver.com/article/138/0002253333",
+   "presses": [
+    "디지털데일리 1위",
+    "지디넷코리아 3위",
+    "전자신문 5위"
+   ]
+  },
+  {
+   "title": "최태원·노소영, 재산분할 9440억 확정…비자금 빼고 SK 넣고",
+   "url": "https://n.news.naver.com/article/648/0000053784",
+   "presses": [
+    "비즈워치 2위",
+    "지디넷코리아 2위",
+    "SBS Biz 4위"
+   ]
+  },
+  {
+   "title": "\"1인당 40만원씩 드립니다\"…전 국민에 보너스 쏜다는 이 나라",
+   "url": "https://n.news.naver.com/article/277/0005860868",
+   "presses": [
+    "아시아경제 1위",
+    "한국경제 5위"
+   ]
+  },
+  {
+   "title": "[단독] “비행기 도착하고 화물 찾기까지 23시간”...대한항공 터미널서 무슨 일이",
+   "url": "https://n.news.naver.com/article/009/0005782382",
+   "presses": [
+    "매일경제 1위",
+    "아시아경제 2위"
+   ]
+  },
+  {
+   "title": "김어준, ‘조희대 탄핵 규탄’ 대학생들에 “무슨 짓을 하는 거야…오냐오냐 다 들어줄 수 없다”",
+   "url": "https://n.news.naver.com/article/366/0001213944",
+   "presses": [
+    "조선비즈 1위",
+    "파이낸셜뉴스 3위"
+   ]
+  },
+  {
+   "title": "서태지 “은퇴 아닌 잠정 휴기…기억력 잃어가는 부모님 돌보는 중”",
+   "url": "https://n.news.naver.com/article/030/0003500673",
+   "presses": [
+    "전자신문 1위",
+    "한국경제 4위"
+   ]
+  },
+  {
+   "title": "\"10억 계좌 반토막 났는데도 월 배당 770만 원\"…93년생 파이어족의 '하락장 버티는 법'",
+   "url": "https://n.news.naver.com/article/014/0005624109",
+   "presses": [
+    "파이낸셜뉴스 2위",
+    "한국경제TV 5위"
+   ]
+  },
+  {
+   "title": "“SKY 합격이 플랜B였다”…2500명이 쿨하게 등록 포기하고 선택한 곳은",
+   "url": "https://n.news.naver.com/article/030/0003500664",
+   "presses": [
+    "전자신문 2위",
+    "한국경제 3위"
+   ]
+  },
+  {
+   "title": "[단독]147대 1 뚫고도 \"안 갑니다\"…지방 이전 '예보' 채용 미달",
+   "url": "https://n.news.naver.com/article/008/0005459958",
+   "presses": [
+    "머니투데이 2위",
+    "SBS Biz 3위"
+   ]
+  },
+  {
+   "title": "강남 엄마들 너도나도 입더니…'이수지 패딩'마저 찬바람 맞은 이유",
+   "url": "https://n.news.naver.com/article/277/0005860938",
+   "presses": [
+    "아시아경제 3위",
+    "파이낸셜뉴스 4위"
+   ]
+  },
+  {
+   "title": "채권자 직접 만난 이상민…이혜영 '40억 변제' 주장에 마지막 입장",
+   "url": "https://n.news.naver.com/article/215/0001277463",
+   "presses": [
+    "한국경제TV 3위",
+    "헤럴드경제 5위"
+   ]
+  }
+ ]
+}

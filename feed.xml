@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Thu, 24 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Fri, 25 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.181 매장 늘리던 무신사가, 강남·명동을 닫는다</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-25.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-25.html</guid>
+    <pubDate>Fri, 25 Dec 2026 08:00:00 +0900</pubDate>
+    <description>무신사 편집숍 재편, 구글 앱 1위 네이버 버드, 옷 리뷰란의 족발 후기, 하루 59억원 판 리디</description>
+  </item>
   <item>
     <title>VOL.180 한두 시간짜리 광고 세팅, 10분도 안 걸린대요</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-24.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-23.html</guid>
     <pubDate>Mon, 23 Nov 2026 08:00:00 +0900</pubDate>
     <description>18년 만의 증안펀드 준비·한전 152만명 유출·토스·카카오페이 주민증 확인·AI가 푼 리만 가설·중국산 테슬라 — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.151 112만원에 산 금 한 돈, 지금 팔면 58만원</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-11-22.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-22.html</guid>
-    <pubDate>Sun, 22 Nov 2026 08:00:00 +0900</pubDate>
-    <description>금값 37% 하락·GTA 6 첫날 5조원·중국 하늘길 1731만명·손정의 SK하이닉스 보도·tvN 채널 송출 갈등 — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>
