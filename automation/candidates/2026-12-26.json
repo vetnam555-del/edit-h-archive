@@ -1,0 +1,381 @@
+{
+ "date": "2026-12-26",
+ "made_at": "2026-12-26T07:07+09:00",
+ "top": [
+  {
+   "score": 13.0,
+   "tier": "플랫폼",
+   "title": "네이버클라우드, 공공기관용 서비스 해킹… 관리자 정보 일부 유출",
+   "outlets": 5,
+   "big": 26,
+   "save": false,
+   "sources": [
+    "디지털투데이",
+    "아시아경제",
+    "연합뉴스",
+    "조선비즈",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725483",
+    "https://zdnet.co.kr/view/?no=20261225210458",
+    "https://view.asiae.co.kr/article/2026122520032455661"
+   ],
+   "titles": [
+    "네이버클라우드, 공공기관용 서비스 해킹...긴급 보안 조치",
+    "네이버클라우드, 일부 고객사 관리자 연락처 유출…전 고객 긴급 보안 조치",
+    "네이버클라우드 공공기관용 서비스 해킹…관리자 이메일·전화번호 등 유출",
+    "네이버클라우드 공공기관용 서비스 해킹…관리자 정보 유출"
+   ]
+  },
+  {
+   "score": 12.5,
+   "tier": "플랫폼",
+   "title": "\"사생활 침해\"…네덜란드, 메타 AI 안경에 '판매 중단' 명령",
+   "outlets": 4,
+   "big": 49,
+   "save": false,
+   "sources": [
+    "MBN",
+    "서울신문",
+    "전자신문",
+    "한스경제"
+   ],
+   "urls": [
+    "http://www.hansbiz.co.kr/news/articleView.html?idxno=898421",
+    "https://www.etnews.com/20261225000022",
+    "https://www.seoul.co.kr/news/newsView.php?id=20261225500050"
+   ],
+   "titles": [
+    "메타 AI 안경, 네덜란드서 판매 금지…사생활 침해 우려 확산",
+    "네덜란드 법원, 메타 AI안경 판매 중단 명령…“사생활 침해 우려”",
+    "메타 AI 안경 네덜란드서 판매 중단 명령…개인정보 규제 움직임 강화되나",
+    "\"사생활 침해\"…네덜란드, 메타 AI 안경에 '판매 중단' 명령"
+   ]
+  },
+  {
+   "score": 10.5,
+   "tier": "플랫폼",
+   "title": "관세청 세관신고 웹 해킹…86만 명 개인정보 유출 추정",
+   "outlets": 2,
+   "big": 59,
+   "save": false,
+   "sources": [
+    "노컷뉴스",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261225215652",
+    "https://n.news.naver.com/mnews/article/079/0004224001"
+   ],
+   "titles": [
+    "관세청, 여행자 세관신고 웹 해킹…86만명 개인정보 유출",
+    "관세청 세관신고 웹 해킹…86만 명 개인정보 유출 추정"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "휴젤 웰라쥬, 올리브영 손잡고 해리포터 협업 제품 출시",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261224_0003923494",
+    "https://zdnet.co.kr/view/?no=20261224191232"
+   ],
+   "titles": [
+    "해리포터까지 불러온 올리브영…IP 협업 흥행 이어갈까",
+    "휴젤 웰라쥬, 올리브영 손잡고 해리포터 협업 제품 출시"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "메타, AI 에이전트 ‘뮤즈’와 나눈 대화에서 관심사 파악해 광고에 활용할 계획",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30171"
+   ],
+   "titles": [
+    "메타, AI 에이전트 ‘뮤즈’와 나눈 대화에서 관심사 파악해 광고에 활용할 계획"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "유튜브·소셜미디어, 도달률에서 스트리밍 앞서… 미디어 경쟁은 관심의 질로",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30165"
+   ],
+   "titles": [
+    "유튜브·소셜미디어, 도달률에서 스트리밍 앞서… 미디어 경쟁은 관심의 질로"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "트렌드포스 “내년 AI 서버 출하량 증가율 전망치 28∼29%로 하향 조정”",
+   "outlets": 1,
+   "big": 5,
+   "save": true,
+   "sources": [
+    "KBS"
+   ],
+   "urls": [
+    "https://n.news.naver.com/mnews/article/056/0012319876"
+   ],
+   "titles": [
+    "트렌드포스 “내년 AI 서버 출하량 증가율 전망치 28∼29%로 하향 조정”"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "새해 영어 공부 결심했다면…백화점 3사 이색 팝업 가볼까[위클리 쇼핑]",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "한국경제 라이프"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261224_0003923241",
+    "https://www.hankyung.com/article/2026122523141"
+   ],
+   "titles": [
+    "새해 영어 공부 결심했다면…백화점 3사 이색 팝업 가볼까[위클리 쇼핑]",
+    "백화점 팝업, 캐릭터가 패션 추월"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "AI로 게임 만드는 시대…게임업계, 마케팅 경쟁 심화",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "디지털투데이"
+   ],
+   "urls": [
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=723853"
+   ],
+   "titles": [
+    "AI로 게임 만드는 시대…게임업계, 마케팅 경쟁 심화"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "플랫폼",
+   "title": "네이버클라우드 공공기관용 서비스 정보 유출...관리자 이메일·전화번호 노출",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "테크M"
+   ],
+   "urls": [
+    "https://www.techm.kr/news/articleView.html?idxno=158692"
+   ],
+   "titles": [
+    "네이버클라우드 공공기관용 서비스 정보 유출...관리자 이메일·전화번호 노출"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "[미리 보는 CES 2027]①\"AI, 시연 끝내고 돈 벌러 간다\"…60주년 라스베이거스 달굴 관전 포인트",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "아시아경제",
+    "한스경제"
+   ],
+   "urls": [
+    "http://www.hansbiz.co.kr/news/articleView.html?idxno=898443",
+    "https://view.asiae.co.kr/article/2026121708051243797"
+   ],
+   "titles": [
+    "넷플릭스, ‘크로스 2’ 25일 공개… 관전 포인트 3가지",
+    "[미리 보는 CES 2027]①\"AI, 시연 끝내고 돈 벌러 간다\"…60주년 라스베이거스 달굴 관전 포인트"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "\"먹고 환불, 공짜로 받고 되팔고\"…세계로 번진 '거지 소비' [권용훈의 트렌드워치]",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.hankyung.com/article/202612239164i"
+   ],
+   "titles": [
+    "\"먹고 환불, 공짜로 받고 되팔고\"…세계로 번진 '거지 소비' [권용훈의 트렌드워치]"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "\"우리 남편 빌려드릴게요\"…당근에 올라온 글의 정체 [권용훈의 트렌드워치]",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.hankyung.com/article/202612252458i"
+   ],
+   "titles": [
+    "\"우리 남편 빌려드릴게요\"…당근에 올라온 글의 정체 [권용훈의 트렌드워치]"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "쇼핑·여행·로봇청소기까지…中 기업에 쌓이는 한국인 개인정보",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261223_0003920430"
+   ],
+   "titles": [
+    "쇼핑·여행·로봇청소기까지…中 기업에 쌓이는 한국인 개인정보"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "음식 넘어 뷰티·패션까지 '1시간컷'…배민, 퀵커머스 영역 확장",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "연합뉴스"
+   ],
+   "urls": [
+    "https://www.yna.co.kr/view/AKR20261225023400030"
+   ],
+   "titles": [
+    "음식 넘어 뷰티·패션까지 '1시간컷'…배민, 퀵커머스 영역 확장"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "챗GPT·클로드에 송금 부탁한다…헤일로, AI 에이전트 연동 송금 앱 내년 1월 출시 추진",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "벤처스퀘어"
+   ],
+   "urls": [
+    "https://www.venturesquare.net/1140142/"
+   ],
+   "titles": [
+    "챗GPT·클로드에 송금 부탁한다…헤일로, AI 에이전트 연동 송금 앱 내년 1월 출시 추진"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "최대 1시간 반복 송출 가능⋯네이버 쇼핑 방송 'AI 쇼호스트' 활용 기준 완화",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "아이뉴스24"
+   ],
+   "urls": [
+    "https://www.inews24.com/view/9992009"
+   ],
+   "titles": [
+    "최대 1시간 반복 송출 가능⋯네이버 쇼핑 방송 'AI 쇼호스트' 활용 기준 완화"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "플랫폼",
+   "title": "\"몰카 촬영 너무 쉽다”…네덜란드, 메타 AI글래스 판매금지",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "아이뉴스24",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://www.inews24.com/view/9992080",
+    "https://zdnet.co.kr/view/?no=20261225072141"
+   ],
+   "titles": [
+    "네덜란드, 메타 AI안경 판매금지",
+    "\"몰카 촬영 너무 쉽다”…네덜란드, 메타 AI글래스 판매금지"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "삼성·LG, 가전 구독 총비용 공개 압박…판매 전략 바뀌나",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "블로터",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261224170002",
+    "https://www.bloter.net/news/articleView.html?idxno=682424"
+   ],
+   "titles": [
+    "삼성·LG, CES서 차세대 AI 가전·TV 뽐낸다",
+    "삼성·LG, 가전 구독 총비용 공개 압박…판매 전략 바뀌나"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "AI로 업무는 빨라졌는데, 마케터의 일은 줄었을까?",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30154"
+   ],
+   "titles": [
+    "AI로 업무는 빨라졌는데, 마케터의 일은 줄었을까?"
+   ]
+  }
+ ]
+}

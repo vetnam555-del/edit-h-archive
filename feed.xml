@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Fri, 25 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Sat, 26 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.182 AI 만드는 회사가, 매장 진열 담당을 뽑는다</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-26.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-26.html</guid>
+    <pubDate>Sat, 26 Dec 2026 08:00:00 +0900</pubDate>
+    <description>오픈AI 첫 기기 채용 공고, 메타 AI 안경 판매 중단, 카드 한 장 3195만원, 결혼식 올린 AI 에이전트</description>
+  </item>
   <item>
     <title>VOL.181 매장 늘리던 무신사가, 강남·명동을 닫는다</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-25.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-24.html</guid>
     <pubDate>Tue, 24 Nov 2026 08:00:00 +0900</pubDate>
     <description>젠슨 황 복귀에 엔비디아 31%·60만원 크리스마스 케이크·네이버 배송에 1조원·삼성증권 8241명 유출·최태원 9440억원 — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.152 내 주식 계좌, 오늘 열어도 될까?</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-11-23.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-23.html</guid>
-    <pubDate>Mon, 23 Nov 2026 08:00:00 +0900</pubDate>
-    <description>18년 만의 증안펀드 준비·한전 152만명 유출·토스·카카오페이 주민증 확인·AI가 푼 리만 가설·중국산 테슬라 — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>
