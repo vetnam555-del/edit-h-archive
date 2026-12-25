@@ -1,12 +1,12 @@
 {
- "collected_at": "2026-12-25T21:32+09:00",
+ "collected_at": "2026-12-25T21:59+09:00",
  "days": 28,
  "metrics": {
   "profile_views": 126,
   "profile_links_taps": 0,
   "website_clicks": 4,
-  "views": 18192,
-  "reach": 13010,
+  "views": 18345,
+  "reach": 13105,
   "accounts_engaged": 115,
   "total_interactions": 250
  },
