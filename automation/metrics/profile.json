@@ -1,14 +1,14 @@
 {
- "collected_at": "2026-12-25T21:59+09:00",
+ "collected_at": "2026-12-25T23:13+09:00",
  "days": 28,
  "metrics": {
-  "profile_views": 126,
+  "profile_views": 127,
   "profile_links_taps": 0,
   "website_clicks": 4,
-  "views": 18345,
-  "reach": 13105,
-  "accounts_engaged": 115,
-  "total_interactions": 250
+  "views": 18424,
+  "reach": 13127,
+  "accounts_engaged": 116,
+  "total_interactions": 251
  },
  "errors": {},
  "name": "EDIT H | 마케터 실무·트렌드 뉴스레터",
@@ -17,14 +17,8 @@
  "profile_picture_url": true,
  "followers_count": 176,
  "follows_count": 353,
- "media_count": 206,
+ "media_count": 205,
  "recent": [
-  {
-   "at": "2026-12-25T11:52:09+0000",
-   "type": "REELS",
-   "permalink": "https://www.instagram.com/reel/DhXtlIOHH1q/",
-   "caption": "장부 밑에 신문을 숨기고 눈치 보는 이분, 1950년 영상이에요 📰"
-  },
   {
    "at": "2026-12-25T03:24:58+0000",
    "type": "REELS",
@@ -162,6 +156,12 @@
    "type": "REELS",
    "permalink": "https://www.instagram.com/reel/DgyxjtFz9sa/",
    "caption": "조국혁신당 의원이 청와대를 향해 던진 말 — 청문회 중 오간 문자 한 통 📱"
+  },
+  {
+   "at": "2026-12-10T23:23:07+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/DgyUut2BHal/",
+   "caption": "\"경찰 계급 몇 개 있나?\" — 행안부 장관 후보자 청문회에서 나온 장면 👮"
   }
  ]
 }

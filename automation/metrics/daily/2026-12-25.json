@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-25T21:59+09:00",
+ "collected_at": "2026-12-25T23:13+09:00",
  "issues": {
   "2026-12-25": {
    "title": "매장 늘리던 무신사가, 강남·명동을 닫는다",
@@ -337,7 +337,7 @@
  },
  "instagram": {
   "followers": 176,
-  "media": 206,
+  "media": 205,
   "insights": true,
   "posts": {
    "2026-12-12": {
@@ -572,10 +572,10 @@
    "2026-12-18-news9": {
     "likes": 1,
     "comments": 0,
-    "reach": 1818,
+    "reach": 1820,
     "saved": 1,
     "shares": 0,
-    "views": 851,
+    "views": 853,
     "avg_watch_s": 25.8,
     "seconds": 32.0,
     "at": "2026-12-18T08:31:49+09:00"
@@ -616,34 +616,27 @@
    "2026-12-24-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 132,
+    "reach": 133,
     "saved": 0,
     "shares": 0,
     "views": 157,
-    "avg_watch_s": 14.2,
+    "avg_watch_s": 14.4,
     "seconds": 33.5,
     "at": "2026-12-25T11:20:57+09:00"
    },
    "2026-12-25-news2": {
     "likes": 12,
     "comments": 0,
-    "reach": 2414,
-    "saved": 1,
+    "reach": 2444,
+    "saved": 2,
     "shares": 1,
-    "views": 3265,
-    "avg_watch_s": 16.8,
+    "views": 3341,
+    "avg_watch_s": 16.9,
     "seconds": 33.7,
     "at": "2026-12-25T12:25:06+09:00"
    },
    "2026-12-25-news3": {
-    "likes": 0,
-    "comments": 0,
-    "reach": 118,
-    "saved": 0,
-    "shares": 0,
-    "views": 127,
-    "avg_watch_s": 6.6,
-    "seconds": 34.6,
+    "error": "400 IGApiException (code 100): Unsupported get request. Object with ID '18120224462027967' does not exist, cannot be loaded due to missing permissions, or does ",
     "at": "2026-12-25T20:52:17+09:00"
    }
   },
@@ -651,13 +644,13 @@
    "days": 7,
    "reach": {
     "FOLLOWER": 49,
-    "NON_FOLLOWER": 5242
+    "NON_FOLLOWER": 5271
    },
    "follows_and_unfollows": {
     "FOLLOWER": 4,
     "NON_FOLLOWER": 1
    },
-   "accounts_engaged": 45
+   "accounts_engaged": 46
   }
  },
  "mail": null,
