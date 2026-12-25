@@ -76,14 +76,20 @@ jobs:
       - name: Install ffmpeg, PyNaCl and Pillow
         if: steps.what.outputs.skip != 'true'
         timeout-minutes: 20   # 2026-11-19 — apt 가 15~25분 멈춰 게시 3번이 멈춤(캐러셀 08:24 로 늦음). 멈추면 끊고 다시
+        env:
+          IN_ONLY: ${{ inputs.only }}
         run: |
           APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
-          for i in 1 2 3; do
-            timeout 300 sudo apt-get $APT update -qq && timeout 300 sudo apt-get $APT install -y -qq ffmpeg > /dev/null && break
-            echo "apt 시도 $i 실패/멈춤 — 다시"; sleep 10
-          done
-          # ffmpeg 는 릴스(영상)만 쓴다 — 못 깔아도 캐러셀·스토리·웹툰은 올린다(11/19 apt 미러 장애로 웹툰 게시가 막힘)
-          command -v ffmpeg >/dev/null || echo "::warning::ffmpeg 설치 실패 — 릴스 영상은 이번 실행에서 못 만듦(캐러셀·웹툰은 계속)"
+          if [ "$IN_ONLY" = "news" ]; then   # 뉴스 릴스는 다 만든 파일을 올리기만 한다(post_news) — 12/25 apt 가 또 11분 넘게 멈춰 건너뛴다
+            echo "뉴스 릴스 — ffmpeg 를 깔지 않음"
+          else
+            for i in 1 2 3; do
+              timeout 300 sudo apt-get $APT update -qq && timeout 300 sudo apt-get $APT install -y -qq ffmpeg > /dev/null && break
+              echo "apt 시도 $i 실패/멈춤 — 다시"; sleep 10
+            done
+            # ffmpeg 는 릴스(영상)만 쓴다 — 못 깔아도 캐러셀·스토리·웹툰은 올린다(11/19 apt 미러 장애로 웹툰 게시가 막힘)
+            command -v ffmpeg >/dev/null || echo "::warning::ffmpeg 설치 실패 — 릴스 영상은 이번 실행에서 못 만듦(캐러셀·웹툰은 계속)"
+          fi
           pip install -q pynacl pillow   # Pillow: 릴스 영상 위쪽의 음악 출처 글자(make_reel.py)
 
       - name: Post
