@@ -15,6 +15,7 @@ spec.json:
   "promo": "…",                           # 안 쓰면 기본 문구(PROMO)
   "mark": "출처 : KTV",                   # 그림 오른쪽 아래에 끝까지 띄우는 출처 — KTV 영상은 꼭(나누리 규칙: 화면 오른쪽 아래 5초 이상)
   "segs": [{"ss": 52.4, "du": 9.2,
+            "src": "https://…/other.mp4",   # 이 구간만 다른 영상에서(12/26~ — '일주일 전 청문회 → 오늘 브리핑'처럼 두 영상을 잇는다). 안 쓰면 맨 위 src
             "frame": "one", "fx": 0.45,
             "subs": [{"who": "국가데이터처", "html": "가구 평균 자산<br><span class=a>5억 9,478만 원</span>", "a": 0, "z": 9.2}]}],
   "end": {"big": "…", "small": "…"},
@@ -36,6 +37,7 @@ frame — 가로 영상을 세로 화면에 채우는 법. 말하는 사람이 �
 (소리를 끊거나 정지 화면을 넣으면 check_reel 이 막는다):
   "cuts":  [{"src": "https://…/broll.mp4", "ss": 3.0, "a": 4.0, "z": 7.5, "credit": "영상: Pexels · 작가명"}]
            a~z 동안 그림을 다른 영상(B-roll·CC BY 유튜브 등)으로 바꾼다. src 는 mp4 주소나 파일, ss 는 그 영상의 시작 초.
+           "fx"·"cy"(가운데 자리 0~1)·"w"(너비 0~1)를 쓰면 그 자리만 잘라 채운다 — 넓은 화면에서 사람 쪽만 당길 때(12/26~). 안 쓰면 한가운데.
   "cards": [{"html": "<span class=a>5억 9,478만</span><br>가구 평균 자산", "a": 10.0, "z": 12.5}]
            a~z 동안 그림 위에 숫자를 반투명으로 얹는다(밑 영상이 비쳐 움직임이 남는다). 3초 안쪽 권장.
 """
@@ -112,6 +114,20 @@ def frame_of(sg):
     return f if f in BOX else "wide"
 
 
+def _cut_crop(c, w, h):
+    """끼우는 그림(cuts)에서 쓸 자리 — fx·cy·w 를 적었을 때만. 화면 비율대로 자르고 원본 밖으로 나가지 않는다."""
+    if not any(k in c for k in ("fx", "cy", "w")):
+        return ""
+    cw = f"min(iw*{float(c.get('w', 1))},ih*{w}/{h})"
+    return (f"crop='{cw}':'{cw}*{h}/{w}':'min(max(iw*{float(c.get('fx', 0.5))}-ow/2,0),iw-ow)':"
+            f"'min(max(ih*{float(c.get('cy', 0.5))}-oh/2,0),ih-oh)',")
+
+
+def src_of(spec, sg):
+    """이 구간의 원본 — 구간에 src 를 적었으면 그것, 아니면 spec 의 src."""
+    return sg.get("src") or spec["src"]
+
+
 def _mark_y(f):
     return min(BOX_Y[f] + BOX[f][1], SUB_Y[f]) - 56
 
@@ -136,6 +152,8 @@ def check_spec(spec, caption=""):
     if len(spec.get("promo") or PROMO) > 24:
         bad.append(f"첫 3초 안내(promo)가 24자를 넘어요: {spec['promo']}")
     for i, sg in enumerate(segs, 1):
+        if not (sg.get("src") or spec.get("src")):
+            bad.append(f"{i}번 구간: 원본(src)이 없어요 — 맨 위나 구간에 적어요")
         f = sg.get("frame")
         if f == "one" and not (isinstance(sg.get("fx"), (int, float)) and 0 <= sg["fx"] <= 1):
             bad.append(f"{i}번 구간: frame 'one' 에는 fx(얼굴의 가로 자리 0~1)를 적어요 — 없으면 말하는 사람이 잘려요")
@@ -267,7 +285,7 @@ def make_cover(spec, tmp, out):
     # 옛 4:3 영상(film)을 세로로 가득 키우면 흐리고 물건이 잘린다 — 격자에 보이는 칸(y 240~1250)에만 크게 두고 제목은 그 아래 검정에 얹는다(12/24~)
     w, h, y = (1080, 1010, 240) if frame_of(spec["segs"][si]) == "film" else (1080, 1920, 0)
     # 구간 안 장면은 이미 받아 둔 조각에서, ss 로 적은 장면은 원본에서 읽는다
-    pic, cut = ((["-ss", f"{ss + at:.3f}", "-i", spec["src"]], 0.0) if "ss" in (spec.get("cover") or {})
+    pic, cut = ((["-ss", f"{ss + at:.3f}", "-i", src_of(spec, spec["segs"][si])], 0.0) if "ss" in (spec.get("cover") or {})
                 else (["-i", str(tmp / f"win{si}.mp4")], ss - max(0.0, ss - 5) + at))
     ff(*pic, "-i", str(tmp / "cover.png"), "-filter_complex",
        f"[0:v]trim=start={cut:.3f},setpts=PTS-STARTPTS,crop='min(iw,ih*{w}/{h})':ih:'min(max(iw*{fx}-ow/2,0),iw-ow)':0,"
@@ -283,6 +301,25 @@ def shot_changes(path, start, du):
                         f"trim=start={start:.3f}:duration={du:.3f},setpts=PTS-STARTPTS,scale=320:180,select='gte(scene,0.15)',metadata=print",
                         "-f", "null", "-"], capture_output=True, text=True).stderr
     return [int(float(x) * 1000) / 1000 for x in re.findall(r"pts_time:([0-9.]+)", r)]
+
+
+def source_gain(spec, tmp):
+    """영상이 둘 이상이면 말소리 크기를 맞춘다(12/26~ — 유럽의회 영상이 브리핑보다 6dB 작았다). 원본마다 한 값이라 이어지는 말은 끊기지 않는다."""
+    lv = {}
+    for si, sg in enumerate(spec["segs"]):
+        ss, du = float(sg["ss"]), float(sg["du"])
+        log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(tmp / f"win{si}.mp4"), "-vn", "-af",
+                              f"atrim=start={ss - max(0.0, ss - 5):.3f}:duration={du:.3f},ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+        m = re.findall(r"I:\s+(-?[\d.]+) LUFS", log)
+        if m and float(m[-1]) > -60:
+            lv.setdefault(src_of(spec, sg), []).append((du, float(m[-1])))
+    return level_up({k: sum(d * v for d, v in x) / sum(d for d, _ in x) for k, x in lv.items()})
+
+
+def level_up(mean):
+    """{원본: 음량} → {원본: 키울 dB}. 가장 큰 쪽에 맞추되 10dB 까지만, 1dB 안쪽 차이는 그대로."""
+    top = max(mean.values(), default=0)
+    return {k: round(min(10.0, top - v), 1) for k, v in mean.items() if top - v > 1}
 
 
 def build(spec, out):
@@ -357,13 +394,13 @@ def build(spec, out):
     for si, sg in enumerate(spec["segs"]):
         ss, du = float(sg["ss"]), float(sg["du"])
         pre = max(0.0, ss - 5)
-        ff("-ss", f"{pre:.3f}", "-i", spec["src"], "-t", f"{du + 10:.3f}", "-c", "copy", str(tmp / f"win{si}.mp4"))
+        ff("-ss", f"{pre:.3f}", "-i", src_of(spec, sg), "-t", f"{du + 10:.3f}", "-c", "copy", str(tmp / f"win{si}.mp4"))
         if frame_of(sg) in ("wide", "film"):   # 자르지 않으니 화면이 바뀌어도 잘리는 사람이 없다
             continue
         for bi, b in enumerate(sg.get("boxes") or []):
             if b.get("ss") is not None:
                 bp = max(0.0, float(b["ss"]) - 5)
-                ff("-ss", f"{bp:.3f}", "-i", spec["src"], "-t", f"{du + 10:.3f}", "-c", "copy", "-an", str(tmp / f"box{si}_{bi}.mp4"))
+                ff("-ss", f"{bp:.3f}", "-i", src_of(spec, sg), "-t", f"{du + 10:.3f}", "-c", "copy", "-an", str(tmp / f"box{si}_{bi}.mp4"))
                 mixed += [f"{si + 1}번 구간 {bi + 1}번 칸: {t}초에 화면이 바뀌어요 — ss 를 옮겨요" for t in shot_changes(tmp / f"box{si}_{bi}.mp4", float(b["ss"]) - bp, du)
                           if 0.04 < t < du - 0.04]
         for t in shot_changes(tmp / f"win{si}.mp4", ss - pre, du):
@@ -383,13 +420,14 @@ def build(spec, out):
     if hid:
         raise SystemExit("✗ 휴대폰에서 글자가 가려져요 — 고쳐서 다시:\n  " + "\n  ".join(hid))
     make_cover(spec, tmp, out)
+    louder = source_gain(spec, tmp)
 
     def joined(i, j):
         """원본에서 바로 이어지는 두 구간인가 — 그러면 소리를 줄였다 키우지 않는다."""
         if not 0 <= i < j < len(spec["segs"]):
             return False
         x, y = spec["segs"][i], spec["segs"][j]
-        return abs(float(x["ss"]) + float(x["du"]) - float(y["ss"])) < 0.05
+        return src_of(spec, x) == src_of(spec, y) and abs(float(x["ss"]) + float(x["du"]) - float(y["ss"])) < 0.05
 
     def one_seg(si):
         sg = spec["segs"][si]
@@ -412,7 +450,7 @@ def build(spec, out):
         for ci, c in enumerate(sg.get("cuts", [])):   # 그림만 바꾸기 — 소리는 [0:a] 그대로
             a, z = float(c["a"]), float(c["z"])
             ins += ["-ss", f"{float(c.get('ss', 0)):.3f}", "-t", f"{z - a + 0.5:.3f}", "-i", str(c["src"])]
-            filt += (f";[{i}:v]scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},setsar=1,fps=30,"
+            filt += (f";[{i}:v]{_cut_crop(c, w, h)}scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},setsar=1,fps=30,"
                      f"setpts=PTS-STARTPTS+{a:.3f}/TB[c{i}];[{last}][c{i}]overlay=0:0:enable='gte(t,{a})*lt(t,{z})':eof_action=pass[k{i}]")
             last, i = f"k{i}", i + 1
         # 둘레는 같은 영상을 흐리게 — 검은 빈칸 없이
@@ -441,7 +479,9 @@ def build(spec, out):
                 put(p, SUB_Y[f], a, z)
         if spec.get("mark"):
             put(tmp / "mark.png", _mark_y(f))
+        up = louder.get(src_of(spec, sg))
         filt += (f";[{last}]format=yuv420p[vo];[0:a]atrim=start={st:.3f}:duration={du:.3f},asetpts=PTS-STARTPTS,"
+                 + (f"volume={up}dB,alimiter=limit=0.95:level=0," if up else "")
                  + ("" if joined(si - 1, si) else "afade=t=in:st=0:d=0.05,")
                  + ("" if joined(si, si + 1) else f"afade=t=out:st={max(0, du - 0.2):.3f}:d={min(0.2, du):.3f},") + "aresample=48000[ao]")
         sp = tmp / f"seg_{si}.mkv"   # 소리는 끝까지 무손실로 — AAC 조각을 이으면 이음매마다 짧게 빈다

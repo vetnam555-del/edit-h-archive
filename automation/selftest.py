@@ -5805,7 +5805,7 @@ def t_story_plain():
 def t_news_clip():
     """뉴스 클립 릴스 꽉 찬 화면(2026-12-24~, 운영자 12/23 '릴스도 고치기') — 얼굴이 가운데 오게 자르기·두 사람 쌓기·원고 점검."""
     import news_clip as nc
-    base = {"title": "가격이 올랐다,<br>얼마나?", "source": "x", "end": {"big": "두 곳에서 확인", "small": "설명"},
+    base = {"src": "a.mp4", "title": "가격이 올랐다,<br>얼마나?", "source": "x", "end": {"big": "두 곳에서 확인", "small": "설명"},
             "segs": [{"ss": 0, "du": 5, "frame": "one", "fx": 0.7, "subs": [{"html": "하나", "a": 0, "z": 2}, {"html": "둘", "a": 2, "z": 5}]}]}
     base["cover"] = {"seg": 1, "at": 2.5}
     expect(nc.check_spec(base) == ([], []), f"멀쩡한 원고를 막는다: {nc.check_spec(base)}")
@@ -5817,9 +5817,16 @@ def t_news_clip():
     for word, edit in (("fx", lambda d: d["segs"][0].pop("fx")), ("one·two·stack·wide·film", lambda d: d["segs"][0].update(frame="full")),
                        ("겹쳐요", lambda d: d["segs"][0]["subs"][1].update(a=1.5)), ("0.3초", lambda d: d["segs"][0]["subs"].pop(0)),
                        ("13자", lambda d: d.update(title="한 줄이 너무 길어서 화면을 넘어가는 제목")), ("긴 줄표", lambda d: d["end"].update(small="올랐다 — 또")),
-                       ("24자", lambda d: d.update(promo="가" * 25))):
+                       ("24자", lambda d: d.update(promo="가" * 25)), ("원본(src)", lambda d: d.pop("src"))):
         bad = copy.deepcopy(base); edit(bad)
         expect(any(word in x for x in nc.check_spec(bad)[0]), f"릴스 원고 점검이 '{word}' 를 못 잡는다: {nc.check_spec(bad)}")
+    # 구간마다 다른 영상(12/26~) — 소리 크기를 맞추고, 끼우는 그림은 적은 자리를 당겨 채운다
+    own = {**{k: v for k, v in base.items() if k != "src"}, "segs": [{**base["segs"][0], "src": "b.mp4"}]}
+    expect(nc.check_spec(own) == ([], []) and nc.src_of(own, own["segs"][0]) == "b.mp4" and nc.src_of(base, base["segs"][0]) == "a.mp4", "구간에 적은 원본(src)을 쓰지 않는다")
+    expect(nc.level_up({"a": -18.0, "b": -24.5}) == {"b": 6.5} and nc.level_up({"a": -10, "b": -40}) == {"b": 10.0} and nc.level_up({"a": -18, "b": -18.6}) == {} and nc.level_up({}) == {}, "두 영상의 소리 크기 맞추기가 어긋난다")
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=black:s=1920x1080:d=0.1:r=30,drawbox=x=820:y=560:w=60:h=90:color=white:t=fill", "-vf",
+                          nc._cut_crop({"w": 0.235, "fx": 0.4427, "cy": 0.56}, 1080, 1534) + "scale=1080:1534", "-frames:v", "1", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True).stdout
+    expect(nc._cut_crop({"src": "x"}, 1080, 1534) == "" and len(raw) == 1080 * 1534 and raw[767 * 1080 + 540] > 128 and raw[767 * 1080 + 200] < 128 and raw[300 * 1080 + 540] < 128, "끼우는 그림(cuts)에서 고른 자리가 가운데 오지 않는다")
     st = {"frame": "stack", "boxes": [{"cx": .4, "cy": .3, "w": .4, "h": 500, "blur": [[.1, .1, .2, .1]]}, {"cx": .7, "cy": .5, "w": .3, "h": 360}]}
     expect(nc.check_spec({**base, "segs": [{**base["segs"][0], **st}]})[0] == [] and nc.check_spec({**base, "segs": [{**base["segs"][0], "frame": "stack"}]})[0], "두 곳 쌓기(stack) 원고 점검이 어긋난다")
     raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30:d=0.1", "-filter_complex", nc._shot(st, "0:v"), "-map", "[shot]",
@@ -5854,7 +5861,47 @@ def t_news_clip():
         hit = nc.shot_changes(f, 0.5, 1.2)
         expect(len(hit) == 1 and 0.46 <= hit[0] <= 0.5, f"구간 안에서 화면이 바뀐 시각을 못 찾는다: {hit}")
         expect(nc.shot_changes(f, 0.1, 0.7) == [], "화면이 안 바뀐 구간을 바뀌었다고 한다")
-    return "원고 점검 7가지 · 한 사람 가운데·두 사람 위아래·전체 화면·옛날 필름(4:3) · 화면 바뀜 찾기"
+    return "원고 점검 8가지 · 구간별 원본·소리 맞추기 · 한 사람 가운데·두 사람 위아래·전체 화면·옛날 필름(4:3) · 화면 바뀜 찾기"
+
+
+def t_find_clips():
+    """릴스 영상 찾기(12/26~, 운영자 12/25 '영상 소스범위를 완전 넓혀서') — 조건이 걸린 영상을 빼는지, 날짜·주소를 맞게 읽는지. 인터넷은 쓰지 않는다."""
+    import find_clips as fc
+    from datetime import date
+    files = [{"type": "H264_480", "language": "INT", "url": "https://v/480p.mp4?latest=1"}, {"type": "H264_1080", "language": "EN", "url": "https://v/1080p-eng.mp4"},
+             {"type": "H264_1080", "language": "INT", "url": "https://v/1080p-qaa.mp4?latest=2"}]
+    mine = {"year": 2026, "holders": [{"language": "DE", "content": "Europäische Union"}, {"language": "EN", "content": "European Union"}], "scopes": []}
+    item = lambda ref, **k: {"reference": ref, "titles": [{"language": "EN", "content": "<p>Midday press briefing from 17/12/2026</p>"}], "summaries": [{"language": "EN", "content": "TikTok &amp;amp; fine"}],
+                             "personalities": [{"title": "Paula Pinho"}], "copyright": mine, "startDateTime": "2026-12-17T11:23:00.000Z", "duration": 519.36, "isDownloadable": True, "embargo": " ", "solrVideoFiles": files, **k}
+    rows, cut = fc.eu_parse({"items": [item("I-1"), item("I-2", copyright={**mine, "scopes": [{"value": [{"content": "Non-commercial use"}]}]}),
+                                       item("I-3", copyright={**mine, "holders": [{"content": "ANDCO A/S"}]}), item("I-4", isDownloadable=False), item("I-5", embargo="2027-01-01")]})
+    expect([r["id"] for r in rows] == ["eu:I-1"] and cut == 4, f"조건이 걸린 유럽연합 영상을 못 뺀다: {[r['id'] for r in rows]}, {cut}")
+    expect(rows[0]["file"] == "https://v/1080p-qaa.mp4" and rows[0]["len"] == "8:39" and rows[0]["title"].startswith("TikTok & fine") and "© European Union, 2026, CC BY 4.0(I-1)" in rows[0]["credit"],
+           f"원래 목소리 파일이나 출처 문구가 어긋난다: {rows[0]}")
+    today = date(2026, 12, 26)
+    for text, want in (("12/16/26", "2026-12-16"), ("09.24.2026", "2026-09-24"), ("Tuesday, December 15", "2026-12-15"), ("11-10-2026", "2026-11-10"), ("January 14", "2026-01-14"), ("없음", "")):
+        expect(fc.us_date(text, today=today) == want, f"미국식 날짜 '{text}' 를 {fc.us_date(text, today=today)} 로 읽는다")
+    page = ('<h3><a href="/committee-activity/hearings/roblox-and-online-gaming">Roblox and Online Gaming: Digital Playgrounds</a></h3><time>11/17/26</time>'
+            '<h3><a href="/committee-activity/hearings/executive-business-meeting-1">Executive Business Meeting</a></h3><time>11/12/26</time>'
+            '<h3><a href="https://www.judiciary.senate.gov/committee-activity/hearings/hiding-in-plain-sight">TIME CHANGE: Hiding in Plain Sight</a></h3><time>11/10/26</time>')
+    got = fc.senate_parse(page, "법사위", True, today)
+    expect([(g["date"], g["title"]) for g in got] == [("2026-11-17", "Roblox and Online Gaming: Digital Playgrounds (법사위)"), ("2026-11-10", "Hiding in Plain Sight (법사위)")], f"청문회 목록을 잘못 읽는다: {got}")
+    one = '<iframe src="https://www.senate.gov/isvp/?auto_play=false&amp;comm=judiciary&amp;poster=x.png&amp;filename=judiciary111726p&amp;stt=0"></iframe>'
+    expect(fc.isvp(one).endswith("/2036788/judiciary/judiciary111726p/master.m3u8") and fc.isvp("<p>없음</p>") == "" and fc.isvp(one.replace("judiciary111726p", "../x")) == "", "청문회 영상 주소가 어긋난다")
+    sure = fc.senate_sure({**got[0], "date": "2026-11-18", "credit": "영상(2026-11-18, x)"}, one, today)
+    expect(sure["date"] == "2026-11-17" and "2026-11-17" in sure["credit"], f"영상 파일 이름으로 날짜를 바로잡지 않는다: {sure}")
+    rows, cut = fc.archive_parse({"response": {"docs": [{"identifier": "a", "title": "Ad", "year": 1950, "licenseurl": "http://creativecommons.org/licenses/publicdomain/"},
+                                                        {"identifier": "b", "title": "Trailer", "licenseurl": "https://creativecommons.org/licenses/by-nc/4.0/"}]}})
+    expect([r["id"] for r in rows] == ["archive:a"] and cut == 1 and rows[0]["cond"] == "퍼블릭 도메인", "비상업 조건의 옛 필름을 못 뺀다")
+    film = lambda lic: {"title": "File:x.webm", "videoinfo": [{"url": "u", "height": 1080, "extmetadata": {"LicenseShortName": {"value": lic}, "Artist": {"value": "<b>A</b>"}}}]}
+    rows, cut = fc.commons_parse({"query": {"pages": {"1": film("CC BY 4.0"), "2": film("CC BY-SA 4.0"), "3": film("CC0")}}})
+    expect([r["cond"] for r in rows] == ["CC BY 4.0", "CC0"] and cut == 1, f"동일조건(BY-SA) 영상을 못 뺀다: {rows}")
+    vtt = "WEBVTT\n\n00:00:01.000 --> 00:00:03.000 line:0\nHELLO THERE\n\n00:00:03.000 --> 00:00:05.500\nHELLO THERE\nGENERAL\n\n"
+    expect(fc.vtt_lines(vtt) == [(1.0, "HELLO THERE"), (3.0, "GENERAL")], f"굴러가는 자막을 되풀이해 센다: {fc.vtt_lines(vtt)}")
+    links = dict(fc.by_hand("TikTok", "틱톡"))
+    expect(any("%ED%8B%B1%ED%86%A1" in u for u in links.values()) and not any(h in " ".join([fc.EU_API, *[u for u, _ in fc.SENATE.values()]]) for h in ("youtube", "nanuri", "gongu", "voakorea", "coverr")),
+           "자동 검색을 막은 곳을 두드리거나 한국어 링크가 깨졌다")
+    return "유럽연합 조건·원래 목소리 · 청문회 날짜·주소 · 옛 필름·위키미디어 조건 · 자막 되풀이"
 
 
 def t_check_reel():
@@ -5919,6 +5966,7 @@ def main():
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
     check("뉴스 클립 릴스 — 꽉 찬 화면·첫 3초 안내(12/24~)", t_news_clip)
+    check("릴스 영상 찾기 — 조건 걸린 영상 빼기·청문회 날짜(12/26~)", t_find_clips)
     check("세로 스토리 검수 — 크기·글자 자리(12/23~)", t_story_plain)
     check("게시 직전 공개 영상이 새 버전인지(12/11~)", t_wait_public_size)
     check("메일 양식 B(12/04~)", t_mail_b)
