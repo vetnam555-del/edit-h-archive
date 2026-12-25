@@ -5826,7 +5826,7 @@ def t_news_clip():
                           "-frames:v", "1", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True)
     expect(len(raw.stdout) == 1080 * 860, f"stack 화면 크기가 1080×860 이 아니다: {raw.stderr.decode()[-200:]}")
     # 인스타 화면이 덮는 자리(12/25 운영자 캡처) — 첫 3초 안내 띠가 '릴스 · 친구' 메뉴에 가렸었다. 그림도 자막도 서로 겹치지 않아야 한다
-    expect(nc.SAFE_TOP >= 245 and nc.CHIP_Y >= nc.SAFE_TOP and nc.TITLE_Y >= nc.CHIP_Y + 64 and nc.SRC_Y >= nc.TITLE_Y + 180, "위쪽 안내 띠·제목이 인스타 메뉴에 가리거나 서로 겹친다")
+    expect(nc.SAFE_TOP >= 1920 * .14 and nc.CHIP_Y >= nc.SAFE_TOP and nc.TITLE_Y >= nc.CHIP_Y + 64 and nc.SRC_Y >= nc.TITLE_Y + 180, "위쪽 안내 띠·제목이 인스타 메뉴에 가리거나 서로 겹친다")
     expect(all(nc.BOX_Y[f] >= nc.SRC_Y + 40 and nc.SUB_Y[f] >= nc.BOX_Y[f] + nc.BOX[f][1] for f in ("film", "wide", "stack"))
            and all(nc.BOX_Y[f] + nc.BOX[f][1] <= 1920 for f in nc.BOX) and 1080 - nc.MARK_RIGHT <= nc.BTN_X, "그림·출처·자막 자리가 겹치거나 출처 표시가 버튼에 가린다")
     expect(nc.covered("띠", (290, 0, 790, 58), 214) and not nc.covered("띠", (290, 0, 790, 58), nc.CHIP_Y), "메뉴에 가린 띠를 못 잡거나 멀쩡한 띠를 막는다")
