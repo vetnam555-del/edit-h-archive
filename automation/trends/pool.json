@@ -1,7 +1,84 @@
 {
-"updated": "2026-12-25T20:34+09:00",
+"updated": "2026-12-25T23:49+09:00",
 "hours": 48,
 "feeds": [
+{
+"source": "벤처스퀘어",
+"kind": "스타트업",
+"title": "발열부터 방전 소리까지 감지…하이크비전, AI 데이터센터 화재 예방 솔루션 공개",
+"url": "https://www.venturesquare.net/1140156/",
+"at": "2026-12-25T23:20:58+09:00"
+},
+{
+"source": "벤처스퀘어",
+"kind": "스타트업",
+"title": "위밋모빌리티, 백신·의약품 개별 포장까지 온도 추적…AI 물류 운영체제로 사업 확장",
+"url": "https://www.venturesquare.net/1140157/",
+"at": "2026-12-25T23:17:45+09:00"
+},
+{
+"source": "벤처스퀘어",
+"kind": "스타트업",
+"title": "챗GPT·클로드에 송금 부탁한다…헤일로, AI 에이전트 연동 송금 앱 내년 1월 출시 추진",
+"url": "https://www.venturesquare.net/1140142/",
+"at": "2026-12-25T23:11:47+09:00"
+},
+{
+"source": "디지털투데이",
+"kind": "IT·유통",
+"title": "네이버클라우드, 공공기관용 서비스 해킹...긴급 보안 조치",
+"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725483",
+"at": "2026-12-25T22:19:36+09:00"
+},
+{
+"source": "한스경제",
+"kind": "유통·소비(종합지)",
+"title": "넷플릭스, ‘크로스 2’ 25일 공개… 관전 포인트 3가지",
+"url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=898443",
+"at": "2026-12-25T22:13:50+09:00"
+},
+{
+"source": "한스경제",
+"kind": "유통·소비(종합지)",
+"title": "넷플릭스, ‘천천히 강렬하게’ 파트3 공개… 제작진 일문일답",
+"url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=898442",
+"at": "2026-12-25T22:13:32+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "관세청, 여행자 세관신고 웹 해킹…86만명 개인정보 유출",
+"url": "https://zdnet.co.kr/view/?no=20261225215652",
+"at": "2026-12-25T22:07:55+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "5대 손보사 사이버보험료 45.2% 증가…기업 자체 피해까지 보장범위 확대",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762274",
+"at": "2026-12-25T21:52:12+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "NHN이어 네이버클라우드까지...금융권 CSP 안전성평가 실효성 논란",
+"url": "https://zdnet.co.kr/view/?no=20261225205751",
+"at": "2026-12-25T21:12:30+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "네이버클라우드, 일부 고객사 관리자 연락처 유출…전 고객 긴급 보안 조치",
+"url": "https://zdnet.co.kr/view/?no=20261225210458",
+"at": "2026-12-25T21:12:23+09:00"
+},
+{
+"source": "테크M",
+"kind": "IT·플랫폼",
+"title": "네이버클라우드 공공기관용 서비스 정보 유출...관리자 이메일·전화번호 노출",
+"url": "https://www.techm.kr/news/articleView.html?idxno=158692",
+"at": "2026-12-25T20:42:56+09:00"
+},
 {
 "source": "아시아경제",
 "kind": "유통·소비(종합지)",
@@ -29,6 +106,13 @@
 "title": "비트코인 5만달러 고지 재탈환…지캐시 10.46% 급등",
 "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725482",
 "at": "2026-12-25T18:50:15+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "성탄절 전국 성당·교회서 미사와 예배…소외된 이웃에 위로와 희망",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762272",
+"at": "2026-12-25T18:40:00+09:00"
 },
 {
 "source": "지디넷코리아",
@@ -85,6 +169,20 @@
 "title": "\"우리 아이 첫 폰 뭐쓰지?\"…통신 3사, 신학기 수요 잡기 경쟁 가열",
 "url": "https://www.bloter.net/news/articleView.html?idxno=682267",
 "at": "2026-12-25T17:00:00+09:00"
+},
+{
+"source": "한스경제",
+"kind": "유통·소비(종합지)",
+"title": "메타 AI 안경, 네덜란드서 판매 금지…사생활 침해 우려 확산",
+"url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=898421",
+"at": "2026-12-25T16:24:41+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "교황 레오 14세, 성탄 메시지서 평화 촉구·AI 위험성 경고",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762271",
+"at": "2026-12-25T16:10:00+09:00"
 },
 {
 "source": "블로터",
@@ -5895,181 +5993,6 @@
 "title": "[해외 크리에이티브] 플로이드의 여행 가방이 11세 소녀의 댄스 소품이 되다",
 "url": "https://www.madtimes.co.kr/news/articleView.html?idxno=30132",
 "at": "2026-12-24T00:00:00+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "[방은주의 쿼바디스] 韓 보안기업 872곳 총 매출 7.7조...美 팔로알토 1곳보다 적어",
-"url": "https://zdnet.co.kr/view/?no=20261223234504",
-"at": "2026-12-23T23:45:04+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "아마존 프라임, 타사 스트리밍 구독 재판매 수익 쏠쏠하네",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725142",
-"at": "2026-12-23T23:26:35+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "방미통위, 지역민방 8곳에 과징금 4억원…제주방송 고발",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725099",
-"at": "2026-12-23T23:21:28+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "방미심위 \"공공기관 아니다\"…세종 이전 대상 제외 요청",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725137",
-"at": "2026-12-23T23:19:53+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "코그니션, AI 코딩 에이전트 '데빈' 아이폰·아이패드 앱 출시",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725141",
-"at": "2026-12-23T23:16:36+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "트렐릭스 보안 장비서 '치명적' 취약점 발견...제로데이 공격에 노출",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725140",
-"at": "2026-12-23T23:11:47+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "AI 탈모 신약, 모발 늘었다는데…개발사 주가, 왜 33% 급락했나? [김진오의 처방전 없는 이야기]",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762105",
-"at": "2026-12-23T23:08:54+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "데이터 보안 기업 바로니스, 63억달러에 프루프포인트에 매각 안건 승인",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725139",
-"at": "2026-12-23T23:05:55+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "월가가 꼽은 2027년 최대 위험은 'AI 사이버 공격'",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725138",
-"at": "2026-12-23T22:59:25+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "산타 옷 입고 공원서 아이들에게 사탕 나눠주며 접근…“성범죄자였다”",
-"url": "https://www.etnews.com/20261223000495",
-"at": "2026-12-23T22:50:00+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "2차 공공기관 지방이전…“수도권 옛 청사, LH 재원·시차 관건”",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762103",
-"at": "2026-12-23T22:19:54+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "AhP-테크의 양자 컴퓨팅 클라우드 플랫폼, 중대한 돌파구 달성",
-"url": "https://zdnet.co.kr/view/?no=20261223221003",
-"at": "2026-12-23T22:10:03+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "국민연금공단, ‘노령연금 자동지급 서비스’ 시범사업 성료",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762102",
-"at": "2026-12-23T21:38:22+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "한수원, 체코 두코바니 신규원전 보조기기 입찰 개시",
-"url": "https://zdnet.co.kr/view/?no=20261223213054",
-"at": "2026-12-23T21:30:54+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "“공공건설 모범거래 안전한 건설의 시작”…도공, 공정 건설계약 앞장",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762101",
-"at": "2026-12-23T21:22:27+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "[인사] 한국에너지공단",
-"url": "https://zdnet.co.kr/view/?no=20261223212042",
-"at": "2026-12-23T21:20:42+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "FP 마켓츠, 주요 미국 주식 CFD 10종의 거래 시간 연장",
-"url": "https://zdnet.co.kr/view/?no=20261223211004",
-"at": "2026-12-23T21:10:04+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "이호성 행장 지주행…하나금융 '3총괄'에 담긴 함영주의 승부수",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682297",
-"at": "2026-12-23T21:05:33+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "TS, 철도운영기관과 ‘철도사고 재발 방지’ 등 논의…“현장 중심 안전관리 강조”",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762100",
-"at": "2026-12-23T21:03:54+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "양자 공포에 휘청인 암호화폐…추가 하락 가능성은?",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724963",
-"at": "2026-12-23T21:02:00+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "대덕특구 기자단 홍보대상에 ETRI·KIMM 수상",
-"url": "https://zdnet.co.kr/view/?no=20261223205555",
-"at": "2026-12-23T20:55:55+09:00"
-},
-{
-"source": "매드타임스",
-"kind": "광고·마케팅",
-"title": "오픈AI, ‘챗GPT 포 마케팅’ 출시… 캠페인 기획부터 성과 분석까지 한곳에서",
-"url": "https://www.madtimes.co.kr/news/articleView.html?idxno=30169",
-"at": "2026-12-23T20:55:33+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "하나금융, AI·디지털금융 추진체계 재편…은행 AI디지털혁신단 신설",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725134",
-"at": "2026-12-23T20:39:30+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "NH농협금융 차기 회장에 이세훈 금감원 수석부원장 내정",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725136",
-"at": "2026-12-23T20:37:43+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "5만원짜리 사는데 수수료가 15만원?…“성심당 케이크 뭔데” 대만도 관심",
-"url": "https://www.etnews.com/20261223000494",
-"at": "2026-12-23T20:37:12+09:00"
 }
 ]
 }
