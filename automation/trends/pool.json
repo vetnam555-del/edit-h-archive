@@ -1,7 +1,14 @@
 {
-"updated": "2026-12-26T02:15+09:00",
+"updated": "2026-12-26T04:20+09:00",
 "hours": 48,
 "feeds": [
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "영화보다 낫다 vs 돈벌이용 리메이크…드라마 ‘해리 포터’ 해외 평가는?",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762281",
+"at": "2026-12-26T02:57:03+09:00"
+},
 {
 "source": "이코노믹리뷰",
 "kind": "산업·유통",
@@ -6098,13 +6105,6 @@
 "title": "신한금융, 조직개편 단행…자본시장·정보보호 역량 강화",
 "url": "https://www.econovill.com/news/articleView.html?idxno=762092",
 "at": "2026-12-24T04:53:00+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "한국나노기술원, 국산 '8인치 에피소재' GaN 전력반도체로 제작·검증",
-"url": "https://www.etnews.com/20261220000088",
-"at": "2026-12-24T04:00:00+09:00"
 }
 ]
 }
