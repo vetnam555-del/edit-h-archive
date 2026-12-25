@@ -68,7 +68,7 @@ def _plain_body(msg):
 
 def email_votes(poll, issue_title, imap=None):
     """{보낸 주소: 표}. 투표 버튼 메일(제목에 표)과 뉴스레터에 A/B 로 답장한 메일(본문 첫 줄)을 센다."""
-    user, pw = os.environ.get("SMTP_USER", ""), os.environ.get("SMTP_PASSWORD", "")
+    user, pw = os.environ.get("SMTP_USER", ""), "".join(os.environ.get("SMTP_PASSWORD", "").split())
     if imap is None:
         if not user or not pw:
             print("  메일: SMTP_USER·SMTP_PASSWORD 가 없어 건너뜀")
@@ -186,7 +186,7 @@ def rate_of(subject, day):
 
 def email_ratings(days, imap=None):
     """{날짜: {보낸 주소: 'good'/'meh'}} — 한 사람 한 표(마지막 표). 주소는 세는 동안 메모리에서만 쓴다."""
-    user, pw = os.environ.get("SMTP_USER", ""), os.environ.get("SMTP_PASSWORD", "")
+    user, pw = os.environ.get("SMTP_USER", ""), "".join(os.environ.get("SMTP_PASSWORD", "").split())
     if imap is None:
         if not user or not pw:
             print("  평가: SMTP_USER·SMTP_PASSWORD 가 없어 건너뜀")

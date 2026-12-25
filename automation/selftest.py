@@ -498,6 +498,17 @@ def t_compare_anjang():
     return "같은 소식 판정(숫자·실적 말만 겹침 7건 막음) · fallback 호 안장 칸 안내 줄"
 
 
+def t_mail_password():
+    """구글이 보여 주는 앱 비밀번호는 'abcd efgh …'처럼 빈칸(줄바꿈 없는 것까지)이 섞여 복사된다 — 메일에 로그인하는 모든 곳이 빈칸을 빼고 쓴다(2026-12-25)."""
+    import re as _re
+    raw = [f"{f.name}:{n}" for f in sorted((ROOT / "automation").rglob("*.py")) if f.name != "selftest.py"
+           for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1)
+           if _re.search(r"""environ(\.get\(|\[)\s*['"]SMTP_PASSWORD""", line) and ".split()" not in line]
+    expect(not raw, f"앱 비밀번호의 빈칸을 빼지 않고 쓰는 곳: {raw}")
+    expect("".join("abcd\u00a0efgh ijkl\u2009mnop\n".split()) == "abcdefghijklmnop", "빈칸 빼기가 어긋난다")
+    return "앱 비밀번호 빈칸"
+
+
 def t_send_time():
     """발송 시각 이력 — ~10/15 08:00 · 10/16~11/13 08:30 · 2026-11-14~ 08:00(11/13 운영자 '발행은 8시로 변경해줘').
     지난 호를 다시 빌드해도 그 호의 시각 그대로(Codex 리뷰). 발송 시각에 딸린 것(예비 호 기한·Codex 대체·안장 기다림·예비 예약)이 함께 움직였는지도 본다."""
@@ -5809,11 +5820,19 @@ def t_news_clip():
                        ("24자", lambda d: d.update(promo="가" * 25))):
         bad = copy.deepcopy(base); edit(bad)
         expect(any(word in x for x in nc.check_spec(bad)[0]), f"릴스 원고 점검이 '{word}' 를 못 잡는다: {nc.check_spec(bad)}")
-    st = {"frame": "stack", "boxes": [{"cx": .4, "cy": .3, "w": .4, "h": 540, "blur": [[.1, .1, .2, .1]]}, {"cx": .7, "cy": .5, "w": .3, "h": 360}]}
+    st = {"frame": "stack", "boxes": [{"cx": .4, "cy": .3, "w": .4, "h": 500, "blur": [[.1, .1, .2, .1]]}, {"cx": .7, "cy": .5, "w": .3, "h": 360}]}
     expect(nc.check_spec({**base, "segs": [{**base["segs"][0], **st}]})[0] == [] and nc.check_spec({**base, "segs": [{**base["segs"][0], "frame": "stack"}]})[0], "두 곳 쌓기(stack) 원고 점검이 어긋난다")
     raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30:d=0.1", "-filter_complex", nc._shot(st, "0:v"), "-map", "[shot]",
                           "-frames:v", "1", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True)
-    expect(len(raw.stdout) == 1080 * 900, f"stack 화면 크기가 1080×900 이 아니다: {raw.stderr.decode()[-200:]}")
+    expect(len(raw.stdout) == 1080 * 860, f"stack 화면 크기가 1080×860 이 아니다: {raw.stderr.decode()[-200:]}")
+    # 인스타 화면이 덮는 자리(12/25 운영자 캡처) — 첫 3초 안내 띠가 '릴스 · 친구' 메뉴에 가렸었다. 그림도 자막도 서로 겹치지 않아야 한다
+    expect(nc.SAFE_TOP >= 245 and nc.CHIP_Y >= nc.SAFE_TOP and nc.TITLE_Y >= nc.CHIP_Y + 64 and nc.SRC_Y >= nc.TITLE_Y + 180, "위쪽 안내 띠·제목이 인스타 메뉴에 가리거나 서로 겹친다")
+    expect(all(nc.BOX_Y[f] >= nc.SRC_Y + 40 and nc.SUB_Y[f] >= nc.BOX_Y[f] + nc.BOX[f][1] for f in ("film", "wide", "stack"))
+           and all(nc.BOX_Y[f] + nc.BOX[f][1] <= 1920 for f in nc.BOX) and 1080 - nc.MARK_RIGHT <= nc.BTN_X, "그림·출처·자막 자리가 겹치거나 출처 표시가 버튼에 가린다")
+    expect(nc.covered("띠", (290, 0, 790, 58), 214) and not nc.covered("띠", (290, 0, 790, 58), nc.CHIP_Y), "메뉴에 가린 띠를 못 잡거나 멀쩡한 띠를 막는다")
+    expect(any("버튼" in x for x in nc.covered("자막", (150, 6, 930, 200), 1414)) and any("계정 줄" in x for x in nc.covered("자막", (300, 6, 700, 200), 1520))
+           and any("좌우" in x for x in nc.covered("제목", (30, 6, 1050, 180), 328)) and any("넘쳐" in x for x in nc.covered("자막", (300, 6, 700, 269), 1310, 270))
+           and nc.covered("자막", None, 0) == [] and nc.covered("자막", (191, 6, 869, 213), 1414, 270) == [], "가림 검사(버튼·계정 줄·좌우·넘침)가 어긋난다")
     expect(any("원본 전체" in x for x in nc.check_spec({**base, "segs": [{**base["segs"][0], "frame": None}]})[1]), "frame 을 안 쓴 구간을 알리지 않는다")
     expect("매일" not in nc.PROMO and len(nc.PROMO) <= 24 and all(nc.SUB_Y[f] + 270 <= 1700 for f in nc.BOX), "첫 3초 안내 문구나 자막 자리가 이상하다")
     # 원본 가로 70% 자리의 흰 막대가 'one' 화면 가운데로, 'two' 는 왼쪽 사람이 위·오른쪽 사람이 아래로 가는지 실제로 잘라 본다
@@ -5886,6 +5905,7 @@ def main():
     check("카드 '그래서 나는?' 이어짐(11/04~)", t_card_takeaway_link)
     check("카드 '그래서 나는?' 제목 소식 맞춤·이어 읽기(11/06~)", t_card_takeaway_topic)
     check("발송 시각 이력(08:00 → 08:30 → 08:00)과 딸린 시각", t_send_time)
+    check("메일 앱 비밀번호의 빈칸 빼기(12/25~)", t_mail_password)
     check("짧게 읽는 소식 점검", t_brief_check)
     check("새 호 막는 점검(짧은 소식 개수·H PICK 중복)", t_strict_content)
     check("월요일 투표 쉼(2026-10-19~)", t_poll_paused)

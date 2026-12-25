@@ -1,0 +1,206 @@
+{
+ "src": "https://archive.org/download/OfficeEt1950/OfficeEt1950.mp4",
+ "title": "76년 전 회사에도<br><span class=a>월급 루팡</span>이 있었다",
+ "source": "Office Etiquette(1950) · 프렐린저 아카이브(퍼블릭 도메인) · 번역 EDIT H",
+ "segs": [
+  {
+   "ss": 480.45,
+   "du": 5.85,
+   "frame": "film",
+   "cuts": [
+    {
+     "src": "https://archive.org/download/OfficeEt1950/OfficeEt1950.mp4",
+     "ss": 492.45,
+     "a": 0,
+     "z": 1.95
+    },
+    {
+     "src": "https://archive.org/download/OfficeEt1950/OfficeEt1950.mp4",
+     "ss": 485.6,
+     "a": 1.95,
+     "z": 4.15
+    },
+    {
+     "src": "https://archive.org/download/OfficeEt1950/OfficeEt1950.mp4",
+     "ss": 489.25,
+     "a": 4.15,
+     "z": 5.85
+    }
+   ],
+   "subs": [
+    {
+     "who": "1번 · 장부 밑 신문형",
+     "q": 1,
+     "html": "“제일 중요한 건 역시”",
+     "a": 0,
+     "z": 2.45
+    },
+    {
+     "who": "1번 · 장부 밑 신문형",
+     "q": 1,
+     "html": "“<span class=a>근무 시간에</span><br>일을 하는 거였어요”",
+     "a": 2.45,
+     "z": 5.85
+    }
+   ]
+  },
+  {
+   "ss": 456.55,
+   "du": 4.4,
+   "frame": "film",
+   "cuts": [
+    {
+     "src": "https://archive.org/download/OfficeEt1950/OfficeEt1950.mp4",
+     "ss": 473.2,
+     "a": 2.3,
+     "z": 4.4
+    }
+   ],
+   "subs": [
+    {
+     "who": "2번 · 몰래 간식형",
+     "q": 1,
+     "html": "서랍에서 간식<br>꺼내 먹고",
+     "a": 0,
+     "z": 2.3
+    },
+    {
+     "who": "2번 · 몰래 간식형",
+     "q": 1,
+     "html": "<span class=a>그 손으로</span><br>서류 넘기기",
+     "a": 2.3,
+     "z": 4.4
+    }
+   ]
+  },
+  {
+   "ss": 503.2,
+   "du": 2.5,
+   "frame": "film",
+   "subs": [
+    {
+     "who": "3번 · 타자기 연애편지형",
+     "q": 1,
+     "html": "“어젯밤에 헤어졌는데<br>벌써 보고 싶어, 자기야”",
+     "a": 0,
+     "z": 2.5
+    }
+   ]
+  },
+  {
+   "ss": 508.55,
+   "du": 4.2,
+   "frame": "film",
+   "cuts": [
+    {
+     "src": "https://archive.org/download/OfficeEt1950/OfficeEt1950.mp4",
+     "ss": 532.65,
+     "a": 2.75,
+     "z": 4.2
+    }
+   ],
+   "subs": [
+    {
+     "who": "3번 · 타자기 연애편지형",
+     "q": 1,
+     "html": "“편지를 써 봐야<br><span class=a>일은 안 끝나더라고요</span>”",
+     "a": 0,
+     "z": 4.2
+    }
+   ]
+  },
+  {
+   "ss": 539.0,
+   "du": 2.45,
+   "frame": "film",
+   "subs": [
+    {
+     "who": "4번 · 업무 중 수다형",
+     "q": 1,
+     "html": "“거기서<br>누굴 만났게?”",
+     "a": 0,
+     "z": 2.45
+    }
+   ]
+  },
+  {
+   "ss": 547.8,
+   "du": 2.45,
+   "frame": "film",
+   "subs": [
+    {
+     "who": "4번 · 업무 중 수다형",
+     "q": 1,
+     "html": "“어찌나 화가 나던지<br><span class=a>뺨을 때릴 뻔했어</span>”",
+     "a": 0,
+     "z": 2.45
+    }
+   ]
+  },
+  {
+   "ss": 571.62,
+   "du": 4.3,
+   "frame": "film",
+   "cuts": [
+    {
+     "src": "https://archive.org/download/OfficeEt1950/OfficeEt1950.mp4",
+     "ss": 581.3,
+     "a": 2.3,
+     "z": 4.3
+    }
+   ],
+   "subs": [
+    {
+     "who": "5번 · 퇴근 준비형",
+     "q": 1,
+     "html": "“<span class=a>퇴근 시간까지</span><br>일하라는 뜻이에요”",
+     "a": 0,
+     "z": 4.3
+    }
+   ]
+  },
+  {
+   "ss": 608.1,
+   "du": 2.4,
+   "frame": "film",
+   "subs": [
+    {
+     "who": "번외 · 시치미형",
+     "q": 1,
+     "html": "기다리는 사이<br>남의 서류 들추기",
+     "a": 0,
+     "z": 2.4
+    }
+   ]
+  },
+  {
+   "ss": 615.05,
+   "du": 3.5,
+   "frame": "film",
+   "subs": [
+    {
+     "who": "번외 · 시치미형",
+     "q": 1,
+     "html": "“지미, 그러면<br>안 되는 거 알잖아”",
+     "a": 0,
+     "z": 2.0
+    },
+    {
+     "who": "번외 · 시치미형",
+     "q": 1,
+     "html": "“<span class=a>뭐가?</span>”",
+     "a": 2.0,
+     "z": 3.5
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "우리 회사엔<br>몇 번이 있나요?",
+  "small": "바쁜 척하면서 딴짓하는 걸<br>요즘은 ‘태스크 마스킹’이라고 불러요."
+ },
+ "cover": {
+  "ss": 486.35,
+  "fx": 0.4
+ }
+}

@@ -284,7 +284,7 @@ def main():
     ap.add_argument("--since", help="YYYY-MM-DD — 처음 한 번 이 날짜 뒤 알림까지 거슬러 반영(기본: 기준점만 잡음)")
     args = ap.parse_args()
     cfg = load_config()
-    user, pw = os.environ.get("SMTP_USER", ""), os.environ.get("SMTP_PASSWORD", "")
+    user, pw = os.environ.get("SMTP_USER", ""), "".join(os.environ.get("SMTP_PASSWORD", "").split())
     if not user or not pw:
         notice("SMTP_USER·SMTP_PASSWORD 가 없어 건너뜁니다")
         return 0

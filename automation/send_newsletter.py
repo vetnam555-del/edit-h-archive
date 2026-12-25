@@ -102,7 +102,7 @@ def check():
     notice(msg)
     ok = bool(to_list)
 
-    user, password = os.environ.get("SMTP_USER", ""), os.environ.get("SMTP_PASSWORD", "")
+    user, password = os.environ.get("SMTP_USER", ""), "".join(os.environ.get("SMTP_PASSWORD", "").split())
     if not user or not password:
         notice("SMTP_USER / SMTP_PASSWORD Secret 이 없습니다")
         return 1
@@ -280,7 +280,9 @@ def main():
     if args.dry_run:
         print(f"[dry-run] VOL.{issue['vol']} '{issue['title']}' → {len(to_list)}명")
         return 0
-    if not user or not os.environ.get("SMTP_PASSWORD"):
+    # 구글이 보여 주는 앱 비밀번호는 'abcd efgh …'처럼 (줄바꿈 없는) 빈칸이 섞여 복사된다 — 빼지 않으면 로그인에서 멈춘다(2026-12-25)
+    password = "".join(os.environ.get("SMTP_PASSWORD", "").split())
+    if not user or not password:
         notice("SMTP_USER / SMTP_PASSWORD Secret 이 없습니다 — 발송하지 못했습니다")
         return 1
 
@@ -288,7 +290,7 @@ def main():
     port = int(os.environ.get("SMTP_PORT") or 465)
     sent, failed = 0, []
     with smtplib.SMTP_SSL(host, port, context=ssl.create_default_context()) as smtp:
-        smtp.login(user, os.environ["SMTP_PASSWORD"])
+        smtp.login(user, password)
         for addr in to_list:
             try:
                 msg = build_message(issue, page, addr, cfg, sender)

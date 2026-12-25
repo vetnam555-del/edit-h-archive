@@ -263,7 +263,7 @@ def email_reel(key, folder, ffmpeg):
     import smtplib
     import ssl
     from email.message import EmailMessage
-    user, pw = os.environ.get("SMTP_USER", ""), os.environ.get("SMTP_PASSWORD", "")
+    user, pw = os.environ.get("SMTP_USER", ""), "".join(os.environ.get("SMTP_PASSWORD", "").split())
     if not user or not pw:
         raise IGError("SMTP_USER·SMTP_PASSWORD 가 없어 릴스 영상을 메일로 보낼 수 없습니다")
     out, track = build_reel(key, folder, ffmpeg)

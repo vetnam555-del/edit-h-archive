@@ -26,7 +26,7 @@ frame — 가로 영상을 세로 화면에 채우는 법. 말하는 사람이 �
   "one"   한 사람이 말하는 화면. fx = 원본에서 그 사람 얼굴의 가로 자리(왼쪽 끝 0 ~ 오른쪽 끝 1). frames.jpg 를 보고 적는다.
   "two"   좌우로 나뉜 화면(질의자 | 답변자). 두 사람을 위아래로 쌓는다. fy = 위에서 얼마나 내려서 자를지(기본 0.02).
   "stack" 한 화면의 두 곳을 골라 위아래로 쌓는다(예: 위 = 들고 있는 판, 아래 = 읽는 사람). boxes 두 개 —
-          {"cx":0.36,"cy":0.23,"w":0.41,"h":540} : 원본에서 가운데(cx·cy)와 너비(w)는 0~1, h 는 화면에서 차지할 높이(px, 둘을 더해 900).
+          {"cx":0.36,"cy":0.23,"w":0.41,"h":500} : 원본에서 가운데(cx·cy)와 너비(w)는 0~1, h 는 화면에서 차지할 높이(px, 둘을 더해 860).
           "ss" 를 쓰면 그 칸의 그림만 같은 영상의 다른 시각에서 가져온다(같은 판을 가까이 찍은 장면 — 말하는 입이 보이는 칸에는 쓰지 않는다).
           "blur": [[x,y,w,h], …] 원본 기준 0~1 — 일반인의 이름·사진을 가린다.
   "film"  옛날 4:3 영상(1950년대 광고·대한뉴스). 자르지 않고 화면 너비에 꽉 채운다. 화면이 스스로 자주 바뀌어도 된다.
@@ -52,15 +52,19 @@ FONT = "file://" + os.environ.get("EDITH_CLIP_FONT", "/root/.cache/edit-h-fonts/
 BG = "#0D0C0A"
 ACC = "#FF5233"
 # 배치(1080×1920) — 2026-12-24~ 꽉 찬 화면(운영자 12/23 '릴스도 고치기'). 그 전엔 가로 영상을 검정 바탕 가운데에 두어 화면의 38%만 썼다.
-TOP = 330                                   # 그림이 시작하는 y. 그 위는 같은 영상을 흐리게 깔고 제목을 얹는다(얼굴이 제목에 안 가리게)
-BOX = {"one": (1080, 1590), "two": (1080, 1080), "stack": (1080, 900), "wide": (1080, 608), "film": (1080, 810)}   # 그림 크기
-BOX_Y = {"one": TOP, "two": TOP, "stack": 510, "wide": 560, "film": 530}   # stack 은 하얀 판이 올 때가 많아 제목 아래에서 시작한다
-SUB_Y = {"one": 1310, "two": 1424, "stack": 1424, "wide": 1230, "film": 1372}      # 자막 칸(높이 270) 위쪽 — 인스타 계정 줄(y≈1680) 위에서 끝난다
-CHIP_Y, TITLE_Y, SRC_Y = 214, 284, 466
+# 인스타가 덮는 자리 — 2026-12-25 운영자 아이폰 캡처에서 잰 값(영상 좌표). 위: '릴스 · 친구' 메뉴 y 187~238 · 오른쪽: 버튼 x 910~997, y 1189부터 ·
+# 아래: 계정 줄 y 1730부터 · 좌우: 휴대폰에서 51px 씩 잘린다. 글자는 모두 이 안에 — build() 가 만들기 전에 재서 벗어나면 멈춘다(covered)
+SAFE_TOP, SAFE_BOTTOM, SAFE_X, BTN_X, BTN_Y = 250, 1700, 60, 900, 1180
+TOP = 374                                   # 그림이 시작하는 y. 그 위는 같은 영상을 흐리게 깔고 제목을 얹는다(얼굴이 제목에 안 가리게)
+BOX = {"one": (1080, 1546), "two": (1080, 1040), "stack": (1080, 860), "wide": (1080, 608), "film": (1080, 810)}   # 그림 크기
+BOX_Y = {"one": TOP, "two": TOP, "stack": 554, "wide": 604, "film": 574}   # stack 은 하얀 판이 올 때가 많아 제목 아래에서 시작한다
+SUB_Y = {"one": 1310, "two": 1428, "stack": 1428, "wide": 1252, "film": 1414}      # 자막 칸(높이 270) 위쪽 — 인스타 계정 줄 위에서 끝난다
+CHIP_Y, TITLE_Y, SRC_Y = 258, 328, 510      # 12/25 까지는 214·284·466 — 첫 3초 안내 띠가 '릴스 · 친구' 메뉴에 가렸다(운영자 '릴스 위에 가리는것같아')
 PROMO = "이런 소식, 아침 8시에 메일로 보내드려요"      # 첫 3초 — 끝까지 보는 사람이 적어(평균 시청 중간값 12초) 구독 안내를 앞에도 둔다
 PROMO_SEC = 3.0
+CARD_Y = 604                                # 숫자(cards) 칸(높이 620) 위쪽
 END_SEC = 2.5
-MARK_RIGHT = 150                            # 출처 표시의 오른쪽 여백 — 인스타 버튼 줄(오른쪽 120px)에 가리지 않게
+MARK_RIGHT = 190                            # 출처 표시의 오른쪽 여백 — 인스타 버튼 줄(x 910부터)에 가리지 않게
 
 HEAD = ("<!DOCTYPE html><html><head><meta charset='utf-8'><style>"
         "@font-face{font-family:'Pretendard';font-weight:45 920;src:url('%s') format('woff2-variations');}"
@@ -105,6 +109,10 @@ await b.close();})();"""
 def frame_of(sg):
     f = sg.get("frame") or "wide"
     return f if f in BOX else "wide"
+
+
+def _mark_y(f):
+    return min(BOX_Y[f] + BOX[f][1], SUB_Y[f]) - 56
 
 
 def plain(html):
@@ -170,6 +178,34 @@ def _gift(day):
     except Exception as e:  # noqa: BLE001 — 선물 줄이 없어도 릴스는 나가야 한다
         print(f"  (선물 줄 생략: {type(e).__name__})")
         return ""
+
+
+def ink(png, w=1080):
+    """투명 PNG 에서 글자·띠가 실제로 찍힌 자리 (왼쪽, 위, 오른쪽, 아래). 옅은 그림자는 뺀다. 비었으면 None."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(png), "-vf", "alphaextract,format=gray", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+    raw = raw.translate(bytes(0 if v < 200 else 1 for v in range(256)))
+    rows = [(y, raw[y * w:(y + 1) * w]) for y in range(len(raw) // w)]
+    rows = [(y, r) for y, r in rows if 1 in r]
+    return (min(r.index(1) for _, r in rows), rows[0][0], max(r.rindex(1) for _, r in rows), rows[-1][0]) if rows else None
+
+
+def covered(name, box, y, tall=None):
+    """그 글자가 인스타 화면에 가려지는 곳들. box 는 ink() 값, y 는 얹는 자리, tall 은 글자 칸 높이(넘치면 잘린다)."""
+    if not box:
+        return []
+    x0, y0, x1, y1 = box[0], box[1] + y, box[2], box[3] + y
+    out = []
+    if y0 < SAFE_TOP:
+        out.append(f"{name}: 위쪽 '릴스 · 친구' 메뉴에 가려요({SAFE_TOP - y0}px 내려야 해요)")
+    if y1 > SAFE_BOTTOM:
+        out.append(f"{name}: 아래 계정 줄에 가려요({y1 - SAFE_BOTTOM}px 올리거나 줄을 줄여요)")
+    if x1 > BTN_X and y1 > BTN_Y:
+        out.append(f"{name}: 오른쪽 하트·댓글 버튼에 가려요({x1 - BTN_X}px) — 줄을 나누거나 줄여요")
+    if x0 < SAFE_X or x1 > 1080 - SAFE_X:
+        out.append(f"{name}: 휴대폰에서 좌우가 잘려요 — 줄을 나누거나 줄여요")
+    if tall and box[3] >= tall - 1:
+        out.append(f"{name}: 글자가 칸을 넘쳐 잘려요 — 줄을 줄여요")
+    return out
 
 
 def _shot(sg, src, other=None):
@@ -336,6 +372,15 @@ def build(spec, out):
     if mixed:
         raise SystemExit("✗ 자른 자리에 다른 화면이 들어와 말하는 사람이 잘려요 — 구간을 나눠서 다시(말소리는 이어져요):\n  " + "\n  ".join(mixed))
     render(jobs, tmp)
+    # 글자가 인스타 메뉴·버튼·계정 줄에 가리면 영상을 만들기 전에 멈춘다(12/25 — 미리보기에 위쪽 메뉴가 없어 사람 눈이 놓쳤다)
+    hid = [("첫 3초 안내", tmp / "chip.png", CHIP_Y, None), ("제목", tmp / "top.png", TITLE_Y, 190), ("출처", tmp / "src.png", SRC_Y, None)]
+    for si, _, _, p in subs:
+        hid.append((f"{si + 1}번 구간 자막 {int(p.stem.split('_')[2]) + 1}", p, SUB_Y[frame_of(spec["segs"][si])], 270))
+    if spec.get("mark"):
+        hid += [("출처 표시(mark)", tmp / "mark.png", y, None) for y in {_mark_y(frame_of(sg)) for sg in spec["segs"]}]
+    hid = [x for name, png, y, tall in hid for x in covered(name, ink(png), y, tall)]
+    if hid:
+        raise SystemExit("✗ 휴대폰에서 글자가 가려져요 — 고쳐서 다시:\n  " + "\n  ".join(hid))
     make_cover(spec, tmp, out)
 
     def joined(i, j):
@@ -386,7 +431,7 @@ def build(spec, out):
         if t0 < PROMO_SEC:
             put(tmp / "chip.png", CHIP_Y, 0, round(PROMO_SEC - t0, 3))
         for ci, c in enumerate(sg.get("cards", [])):  # 숫자 — 반투명이라 밑 영상 움직임이 남는다
-            put(tmp / f"cd_{si}_{ci}.png", 560, c["a"], c["z"])
+            put(tmp / f"cd_{si}_{ci}.png", CARD_Y, c["a"], c["z"])
         for ci, c in enumerate(sg.get("cuts", [])):
             if c.get("credit"):
                 put(tmp / f"cr_{si}_{ci}.png", SRC_Y + 32, c["a"], c["z"])
@@ -394,7 +439,7 @@ def build(spec, out):
             if sj == si:
                 put(p, SUB_Y[f], a, z)
         if spec.get("mark"):
-            put(tmp / "mark.png", min(BOX_Y[f] + h, SUB_Y[f]) - 56)
+            put(tmp / "mark.png", _mark_y(f))
         filt += (f";[{last}]format=yuv420p[vo];[0:a]atrim=start={st:.3f}:duration={du:.3f},asetpts=PTS-STARTPTS,"
                  + ("" if joined(si - 1, si) else "afade=t=in:st=0:d=0.05,")
                  + ("" if joined(si, si + 1) else f"afade=t=out:st={max(0, du - 0.2):.3f}:d={min(0.2, du):.3f},") + "aresample=48000[ao]")
@@ -421,12 +466,21 @@ def build(spec, out):
 
 
 def _phone_ui(png):
-    """인스타 화면 흉내(920×2000) — 12/07 실제 아이폰 캡처에서 잰 자리: 오른쪽 버튼 줄과 아래 계정·캡션 줄. 글자가 가려지는지 보는 용도."""
-    dots = "".join(f"<div style='position:absolute;right:26px;top:{1170 + 122 * n}px;width:58px;height:58px;border:5px solid #fff;border-radius:50%;opacity:.9'></div>" for n in range(4))
-    body = (f"<div style='position:absolute;inset:0;width:920px'><div style='position:absolute;left:40px;top:92px;font-weight:800;font-size:46px'>릴스</div>{dots}"
-            "<div style='position:absolute;left:36px;top:1606px;font-weight:700;font-size:34px'>edit.h.kr <span style='border:2px solid #fff;border-radius:10px;padding:4px 14px;font-size:28px;margin-left:12px'>팔로우</span></div>"
-            "<div style='position:absolute;left:36px;top:1680px;font-size:32px;opacity:.9'>캡션 첫 줄이 여기에 보여요…</div>"
-            "<div style='position:absolute;left:0;top:1824px;width:920px;height:176px;background:#000'></div></div>")
+    """인스타 화면 흉내(920×2000) — 2026-12-25 운영자 아이폰 캡처에서 잰 자리: 위쪽 '릴스 · 친구' 메뉴, 오른쪽 버튼, 아래 계정·캡션·댓글 칸.
+    그 전 것(12/07)에는 위쪽 메뉴가 없어 안내 띠가 가리는 걸 놓쳤다."""
+    ring = "position:absolute;border:5px solid #fff;border-radius:50%"
+    icons = "".join(f"<div style='{ring};left:824px;top:{y}px;width:52px;height:52px'></div>" for y in (1166, 1275, 1383, 1497, 1604))
+    faces = "".join(f"<div style='position:absolute;left:{x}px;top:176px;width:46px;height:46px;border-radius:50%;background:{c}'></div>" for x, c in ((520, "#b98"), (556, "#97a"), (592, "#8ab")))
+    body = (f"<div style='position:absolute;inset:0;width:920px'>"
+            f"<div style='position:absolute;left:78px;top:182px;width:28px;height:28px;border:solid #fff;border-width:0 0 5px 5px;transform:rotate(45deg)'></div>"
+            f"<div style='position:absolute;left:284px;top:166px;font-weight:700;font-size:50px;line-height:1.3'>릴스</div>"
+            f"<div style='position:absolute;left:416px;top:166px;font-weight:700;font-size:50px;line-height:1.3;color:rgba(255,255,255,.6)'>친구</div>{faces}{icons}"
+            "<div style='position:absolute;left:826px;top:1716px;width:46px;height:26px;border:solid #fff;border-width:5px 0'></div>"
+            f"<div style='position:absolute;left:37px;top:1613px;width:82px;height:82px;border-radius:50%;background:{ACC}'></div>"
+            "<div style='position:absolute;left:137px;top:1630px;font-weight:700;font-size:36px'>edit.h.kr</div>"
+            "<div style='position:absolute;left:36px;top:1718px;font-size:33px'>캡션 첫 줄이 여기에 보여요…</div>"
+            "<div style='position:absolute;left:0;top:1807px;width:920px;height:193px;background:#0a1014'></div>"
+            "<div style='position:absolute;left:36px;top:1830px;width:850px;height:106px;border:2px solid #333;border-radius:53px;padding:28px 44px;font-size:36px'>댓글 추가…</div></div>")
     render([(page(2000, body), 2000, png)], png.parent)
 
 
@@ -442,7 +496,7 @@ def previews(reel, dur, out, phone_ui=None, times=None):
         ph = out / f"_ph_{t}.png"
         ff("-ss", str(t), "-i", str(reel), "-frames:v", "1", str(fr))
         ff("-f", "lavfi", "-i", "color=c=black:s=920x2000", "-i", str(fr), "-i", str(ui), "-frames:v", "1",
-           "-filter_complex", "[1:v]scale=1016:1807,crop=920:1807:48:0[v];[0:v][v]overlay=0:17[a];[a][2:v]overlay=0:0,scale=360:-1", str(ph))
+           "-filter_complex", "[1:v]scale=1020:1812,crop=920:1810:50:2[v];[0:v][v]overlay=0:0[a];[a][2:v]overlay=0:0,scale=460:-1", str(ph))
         phs.append(ph)
     pv = out / "phone_preview.png"
     n = len(phs)

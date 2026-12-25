@@ -66,7 +66,7 @@ HEADLINE = {"issue": "오늘 호 미발행", "send": "메일 미발송", "send_p
 
 
 def send_mail(subject, body, dry=False):
-    user, pw = os.environ.get("SMTP_USER", ""), os.environ.get("SMTP_PASSWORD", "")
+    user, pw = os.environ.get("SMTP_USER", ""), "".join(os.environ.get("SMTP_PASSWORD", "").split())
     print(f"── {subject}\n{body}")
     if dry:
         print("(dry-run — 보내지 않음)")

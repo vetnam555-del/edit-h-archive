@@ -409,7 +409,7 @@ def _signup_ref(imap, mid):
 
 def mailbox(days, titles):
     """{'replies': {날짜: n}, 'signups': n, 'unsubs': n} — 최근 DAYS 일. 주소는 세기만 한다."""
-    user, pw = os.environ.get("SMTP_USER", ""), os.environ.get("SMTP_PASSWORD", "")
+    user, pw = os.environ.get("SMTP_USER", ""), "".join(os.environ.get("SMTP_PASSWORD", "").split())
     if not user or not pw:
         print("  메일: SMTP_USER·SMTP_PASSWORD 가 없어 건너뜀")
         return None
