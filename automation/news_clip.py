@@ -254,19 +254,21 @@ def _shot(sg, src, other=None):
     return f"[{src}]scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}[shot]"
 
 
-def last_week(key, root=None):
-    """이 릴스(키 2026-12-26-news2) 앞 7일 동안 만든 뉴스 릴스 [(키, 제목)]. 만들기 전에 눈으로 견준다 — 같은 사람·행사·이야기면 고르지 않는다.
+def last_week(key, root=None, posted=None):
+    """이 릴스(키 2026-12-26-news2) 앞 7일부터 예약된 것까지 뉴스 릴스 [(키, 제목, 올렸나)]. 만들기 전에 눈으로 견준다 — 같은 사람·행사·이야기면 고르지 않는다.
     낱말 겹침으로는 못 가린다(12/26 — '인스타는 마약이야'와 '무한 스크롤에 과징금'이 겹친 말 4개로 다른 편들과 비슷했다)."""
     from datetime import date, timedelta
     m = re.match(r"(\d{4})-(\d\d)-(\d\d)", key)
     if not m:
         return []
     day = date(*map(int, m.groups()))
-    out = []
-    for f in sorted((Path(root) if root else Path(__file__).resolve().parents[1] / "instagram").glob("*-news*/spec.json")):
+    out, repo = [], Path(__file__).resolve().parents[1]
+    posted = Path(posted) if posted else repo / "automation" / "ig_posted"
+    for f in sorted((Path(root) if root else repo / "instagram").glob("*-news*/spec.json")):
         d = re.match(r"(\d{4})-(\d\d)-(\d\d)", f.parent.name)
-        if f.parent.name != key and d and day - timedelta(days=7) <= date(*map(int, d.groups())) <= day:
-            out.append((f.parent.name, plain(json.loads(f.read_text(encoding="utf-8")).get("title"))))
+        if f.parent.name != key and d and day - timedelta(days=7) <= date(*map(int, d.groups())):   # 뒤 날짜 = 승인받고 예약된 것
+            out.append((f.parent.name, plain(json.loads(f.read_text(encoding="utf-8")).get("title")),
+                        "올림" if (posted / f"{f.parent.name}.json").exists() else "아직 안 올림"))
     return out
 
 
@@ -574,7 +576,7 @@ if __name__ == "__main__":
         print("  ·", t)
     past = last_week(out.name)
     if past:   # 운영자 12/08 '젠슨 황 건과 중복이어서 재미없다' · 12/26 '이미 올라갔지 않아?'(다른 행사인데 같은 이야기였다)
-        print("  · 지난 7일 릴스 — 사람·행사뿐 아니라 이야기까지 같은 편이 있으면 다른 소재로:\n" + "\n".join(f"      {k}  {t}" for k, t in past))
+        print("  · 지난 7일과 예약된 릴스 — 사람·행사뿐 아니라 이야기까지 같은 편이 있으면 다른 소재로:\n" + "\n".join(f"      {k}  {t}  ({st})" for k, t, st in past))
     if bad:
         print("✗ 원고 점검 — 고쳐서 다시:\n  " + "\n  ".join(bad))
         sys.exit(1)

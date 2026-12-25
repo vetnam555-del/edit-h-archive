@@ -103,7 +103,7 @@ python3 automation/find_clips.py words <상원 청문회 페이지> --find "scar
 - ~~한국 정부 브리핑~~ **영상 허락을 받기 전까지 쓰지 않는다(위 '쓸 수 있는 영상' ★)**. 아래는 허락을 받았을 때의 방법: (대한민국 정책브리핑 `korea.kr/briefing/policyBriefingList.do`) — 페이지에 `공공누리 제1유형`(텍스트만) 표시와 `mvod-ebriefvod.hscdn.com/…720P….mp4` 직접 주소, 그리고 **말한 그대로의 속기 전문**이 있다. 자막 문장은 속기 전문으로, 시간은 음성 인식(faster-whisper small, `python3.13` — 12/08 운영자 설치 허락)의 낱말 시각으로 맞춘다.
 - 만들기: 구간·자막·끝 화면을 `spec.json` 에 적고 `python3.13 automation/news_clip.py spec.json OUT` → `news_reel.mp4` + `phone_preview.png`. 만든 뒤 음성 인식으로 다시 들어 **자막과 말이 같은 때 나오는지** 확인한다(앞 구간 꼬리말이 섞이면 시작을 0.05~0.1초 늦춘다).
 - 숫자는 브리핑 원문 + 기사 2곳. 기사로 확인 못 한 품목 숫자는 캡션에 '브리핑 질의응답에서 담당자는 …라고 했다'처럼 말한 사람을 밝힌다.
-- 올리기: `instagram/{날짜}-news{n}/`(news_reel.mp4·caption.txt·spec.json) 커밋 → 게시 시각에 `post-instagram.yml` only=news.
+- 올리기: `instagram/{날짜}-news{n}/`(news_reel.mp4·caption.txt·spec.json) 커밋 → 게시 시각에 `post-instagram.yml` only=news. **내가 만들지 않았는데 `ig_posted/` 에 기록이 없는 릴스는 올리지 않는다** — 운영자 승인을 기다리거나 예약된 것이다(예약표 `automation/routines/post_reel.md`).
 
 ## 다음 소재 후보 — 실제 인물이 맞붙는 장면 (12/26 `find_clips.py` 로 찾음, 쓰면 지운다)
 - 로블록스 청문회(미국 상원 법사위 11/17) — 5,569초 '희소성 마케팅', 1,390초 피해자 증언. `https://www.judiciary.senate.gov/committee-activity/hearings/roblox-and-online-gaming-digital-playgrounds-endangering-americas-children`
