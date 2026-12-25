@@ -1,24 +1,48 @@
 {
- "collected_at": "2026-12-25T04:01+09:00",
+ "collected_at": "2026-12-25T21:32+09:00",
  "days": 28,
  "metrics": {
-  "profile_views": 131,
+  "profile_views": 126,
   "profile_links_taps": 0,
   "website_clicks": 4,
-  "views": 14993,
-  "reach": 10415,
-  "accounts_engaged": 94,
-  "total_interactions": 229
+  "views": 18192,
+  "reach": 13010,
+  "accounts_engaged": 115,
+  "total_interactions": 250
  },
  "errors": {},
  "name": "EDIT H | 마케터 실무·트렌드 뉴스레터",
  "biography": "현직 퍼포먼스 마케터가 고른 소식 10가지\n숫자는 기사 두 곳에서 확인해요\n아침 8시, 무료 메일로 받아 보세요\n🎁 구독하면 연말정산 카드 계산기 ↓",
  "website": "https://litt.ly/edit.h",
  "profile_picture_url": true,
- "followers_count": 174,
+ "followers_count": 176,
  "follows_count": 353,
- "media_count": 204,
+ "media_count": 206,
  "recent": [
+  {
+   "at": "2026-12-25T11:52:09+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/DhXtlIOHH1q/",
+   "caption": "장부 밑에 신문을 숨기고 눈치 보는 이분, 1950년 영상이에요 📰"
+  },
+  {
+   "at": "2026-12-25T03:24:58+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/DhWzjCgBKMQ/",
+   "caption": "잘 붙는다는 말 대신 달걀을 들어 올렸어요 🥚"
+  },
+  {
+   "at": "2026-12-25T02:20:51+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/DhWsOlxt-kP/",
+   "caption": "크리스마스 케이크 아직 안 샀다면 이 부엌이 부러울 거예요 🎂"
+  },
+  {
+   "at": "2026-12-24T23:01:13+0000",
+   "type": "FEED",
+   "permalink": "https://www.instagram.com/p/DhWVZ6kHOku/",
+   "caption": "무신사가 강남·명동 편집숍을 1월에 닫는대요. 거래액은 1년 새 161%나 늘었는데요."
+  },
   {
    "at": "2026-12-24T02:30:01+0000",
    "type": "FEED",
@@ -138,30 +162,6 @@
    "type": "REELS",
    "permalink": "https://www.instagram.com/reel/DgyxjtFz9sa/",
    "caption": "조국혁신당 의원이 청와대를 향해 던진 말 — 청문회 중 오간 문자 한 통 📱"
-  },
-  {
-   "at": "2026-12-10T23:23:07+0000",
-   "type": "REELS",
-   "permalink": "https://www.instagram.com/reel/DgyUut2BHal/",
-   "caption": "\"경찰 계급 몇 개 있나?\" — 행안부 장관 후보자 청문회에서 나온 장면 👮"
-  },
-  {
-   "at": "2026-12-10T23:01:24+0000",
-   "type": "FEED",
-   "permalink": "https://www.instagram.com/p/DgyST3QkarY/",
-   "caption": "쿠팡으로 새벽배송 받던 사람이라면 오늘 소식 꼭 봐요 📦"
-  },
-  {
-   "at": "2026-12-10T09:37:15+0000",
-   "type": "FEED",
-   "permalink": "https://www.instagram.com/p/Dgw2SM-G-WW/",
-   "caption": "롯데온에서 회원 714만 명의 개인정보가 빠져나갔어요 🔓"
-  },
-  {
-   "at": "2026-12-10T08:32:44+0000",
-   "type": "REELS",
-   "permalink": "https://www.instagram.com/reel/Dgwu0eXKrXr/",
-   "caption": "\"메타, 사기 광고로 1년에 160억 달러\" — 美 상원 청문회에서 나온 말 🚨"
   }
  ]
 }

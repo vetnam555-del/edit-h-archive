@@ -1,0 +1,869 @@
+{
+ "collected_at": "2026-12-25T21:31+09:00",
+ "issues": {
+  "2026-12-25": {
+   "title": "매장 늘리던 무신사가, 강남·명동을 닫는다",
+   "format": 3,
+   "main": 10,
+   "pick_tag": "오프라인 매장",
+   "title_style": "서술형",
+   "cover": "그림(AI)",
+   "weekday": "금",
+   "poll": false,
+   "source_mode": "fallback",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null,
+   "src": {
+    "main": 10,
+    "primary": 0,
+    "pick_primary": false,
+    "outlets": 13,
+    "wire": 26,
+    "solo": 0
+   },
+   "big": [
+    0,
+    17,
+    false
+   ]
+  },
+  "2026-12-24": {
+   "title": "한두 시간짜리 광고 세팅, 10분도 안 걸린대요",
+   "format": 3,
+   "main": 10,
+   "pick_tag": "AI 도구",
+   "title_style": "숫자형",
+   "cover": "그림(AI)",
+   "weekday": "목",
+   "poll": false,
+   "source_mode": "fallback",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null,
+   "src": {
+    "main": 10,
+    "primary": 2,
+    "pick_primary": true,
+    "outlets": 26,
+    "wire": 19,
+    "solo": 0
+   },
+   "big": [
+    1,
+    21,
+    false
+   ]
+  },
+  "2026-12-23": {
+   "title": "외국인 4000만 건 계산한 편의점, 얼마나 남았을까?",
+   "format": 3,
+   "main": 10,
+   "pick_tag": "H의 장부",
+   "title_style": "질문형",
+   "cover": "그림(AI)",
+   "weekday": "수",
+   "poll": false,
+   "source_mode": "anjang",
+   "audience": "전체",
+   "series": "H의 장부",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null,
+   "src": {
+    "main": 10,
+    "primary": 3,
+    "pick_primary": true,
+    "outlets": 21,
+    "wire": 17,
+    "solo": 0
+   },
+   "big": [
+    2,
+    25,
+    false
+   ]
+  },
+  "2026-12-21": {
+   "title": "놓쳤다면, 다시 볼 만한 5가지",
+   "format": 2,
+   "main": 5,
+   "pick_tag": "석유 최고가격",
+   "title_style": "숫자형",
+   "cover": "사진",
+   "weekday": "월",
+   "poll": false,
+   "source_mode": "rewind",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null
+  },
+  "2026-12-20": {
+   "title": "놓쳤다면, 다시 볼 만한 5가지",
+   "format": 2,
+   "main": 5,
+   "pick_tag": "대학생 AI 구독",
+   "title_style": "숫자형",
+   "cover": "사진",
+   "weekday": "일",
+   "poll": false,
+   "source_mode": "rewind",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null
+  },
+  "2026-12-19": {
+   "title": "선물하기 큰손, 받는 사람이 나였다",
+   "format": 3,
+   "main": 10,
+   "pick_tag": "선물하기",
+   "title_style": "서술형",
+   "cover": "그림(AI)",
+   "weekday": "토",
+   "poll": false,
+   "source_mode": "fallback",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null,
+   "src": {
+    "main": 10,
+    "primary": 0,
+    "pick_primary": false,
+    "outlets": 13,
+    "wire": 0,
+    "solo": 0
+   },
+   "big": [
+    1,
+    16,
+    false
+   ]
+  },
+  "2026-12-18": {
+   "title": "다들 온라인에서 사는데, 백화점 한 곳이 4조?",
+   "format": 3,
+   "main": 10,
+   "pick_tag": "백화점",
+   "title_style": "질문형",
+   "cover": "사진",
+   "weekday": "금",
+   "poll": false,
+   "source_mode": "anjang",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null,
+   "src": {
+    "main": 10,
+    "primary": 0,
+    "pick_primary": false,
+    "outlets": 17,
+    "wire": 0,
+    "solo": 0
+   },
+   "big": [
+    1,
+    15,
+    false
+   ]
+  },
+  "2026-12-17": {
+   "title": "태권도 학원비도, 연말정산에 들어간다",
+   "format": 3,
+   "main": 10,
+   "pick_tag": "연말정산",
+   "title_style": "서술형",
+   "cover": "그림(AI)",
+   "weekday": "목",
+   "poll": false,
+   "source_mode": "anjang",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null,
+   "src": {
+    "main": 10,
+    "primary": 1,
+    "pick_primary": true,
+    "outlets": 17,
+    "wire": 25,
+    "solo": 0
+   },
+   "big": [
+    4,
+    26,
+    false
+   ]
+  },
+  "2026-12-15": {
+   "title": "KTX 예매, 카톡은 되고 전화는 아직",
+   "format": 3,
+   "main": 10,
+   "pick_tag": "모두의 AI",
+   "title_style": "서술형",
+   "cover": "그림(AI)",
+   "weekday": "화",
+   "poll": false,
+   "source_mode": "fallback",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null,
+   "src": {
+    "main": 10,
+    "primary": 3,
+    "pick_primary": true,
+    "outlets": 24,
+    "wire": 16,
+    "solo": 0
+   },
+   "big": [
+    7,
+    27,
+    false
+   ]
+  },
+  "2026-12-14": {
+   "title": "놓쳤다면, 다시 볼 만한 5가지",
+   "format": 2,
+   "main": 5,
+   "pick_tag": "창고형 마트",
+   "title_style": "숫자형",
+   "cover": "그림(AI)",
+   "weekday": "월",
+   "poll": false,
+   "source_mode": "rewind",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null
+  },
+  "2026-12-13": {
+   "title": "택배비 4천 원 냈는데, 270만 원 결제됐다",
+   "format": 3,
+   "main": 10,
+   "pick_tag": "스미싱 주의",
+   "title_style": "숫자형",
+   "cover": "그림(AI)",
+   "weekday": "일",
+   "poll": false,
+   "source_mode": "fallback",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null,
+   "src": {
+    "main": 10,
+    "primary": 0,
+    "pick_primary": false,
+    "outlets": 20,
+    "wire": 18,
+    "solo": 0
+   },
+   "big": [
+    3,
+    11,
+    false
+   ]
+  },
+  "2026-12-12": {
+   "title": "기름값 상한, 리터당 60원 또 내렸다",
+   "format": 3,
+   "main": 10,
+   "pick_tag": "석유 최고가격",
+   "title_style": "숫자형",
+   "cover": "그림(AI)",
+   "weekday": "토",
+   "poll": false,
+   "source_mode": "fallback",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null,
+   "src": {
+    "main": 10,
+    "primary": 2,
+    "pick_primary": true,
+    "outlets": 24,
+    "wire": 18,
+    "solo": 0
+   },
+   "big": [
+    4,
+    17,
+    false
+   ]
+  }
+ },
+ "instagram": {
+  "followers": 176,
+  "media": 206,
+  "insights": true,
+  "posts": {
+   "2026-12-12": {
+    "likes": 1,
+    "comments": 0,
+    "reach": 8,
+    "saved": 0,
+    "shares": 0,
+    "views": 23,
+    "profile_visits": 0,
+    "follows": 0
+   },
+   "2026-12-13": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 8,
+    "saved": 0,
+    "shares": 0,
+    "views": 18,
+    "profile_visits": 0,
+    "follows": 0,
+    "story": {
+     "reach": 8,
+     "views": 10,
+     "replies": 0,
+     "frames": [
+      8,
+      7,
+      6,
+      6,
+      6
+     ]
+    }
+   },
+   "2026-12-14": {
+    "error": "400 IGApiException (code 100): Unsupported get request. Object with ID '18219639817360539' does not exist, cannot be loaded due to missing permissions, or does ",
+    "extra_error": "400 IGApiException (code 100): Unsupported get request. Object with ID '18219639817360539' does not exist, cannot be loaded due to missing permissions, or does ",
+    "story": {
+     "reach": 12,
+     "views": 13,
+     "replies": 0,
+     "frames": [
+      12,
+      12,
+      11,
+      11
+     ]
+    }
+   },
+   "2026-12-17": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 5,
+    "saved": 0,
+    "shares": 0,
+    "views": 21,
+    "profile_visits": 0,
+    "follows": 0,
+    "story": {
+     "reach": 12,
+     "views": 15,
+     "replies": 0,
+     "frames": [
+      12,
+      11,
+      10,
+      10,
+      9
+     ]
+    }
+   },
+   "2026-12-18": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 16,
+    "saved": 0,
+    "shares": 0,
+    "views": 47,
+    "profile_visits": 0,
+    "follows": 0,
+    "story": {
+     "reach": 12,
+     "views": 18,
+     "replies": 0,
+     "frames": [
+      12,
+      10,
+      10,
+      9,
+      9
+     ]
+    }
+   },
+   "2026-12-19": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 10,
+    "saved": 0,
+    "shares": 0,
+    "views": 30,
+    "profile_visits": 0,
+    "follows": 0,
+    "story": {
+     "reach": 18,
+     "views": 20,
+     "replies": 0,
+     "frames": [
+      18,
+      15,
+      15,
+      13,
+      13
+     ]
+    }
+   },
+   "2026-12-20": {
+    "error": "400 IGApiException (code 100): Unsupported get request. Object with ID '18105768494423898' does not exist, cannot be loaded due to missing permissions, or does ",
+    "extra_error": "400 IGApiException (code 100): Unsupported get request. Object with ID '18105768494423898' does not exist, cannot be loaded due to missing permissions, or does ",
+    "story": {
+     "reach": 10,
+     "views": 12,
+     "replies": 0,
+     "frames": [
+      10,
+      9,
+      10,
+      10
+     ]
+    }
+   },
+   "2026-12-21": {
+    "error": "400 IGApiException (code 100): Unsupported get request. Object with ID '18042358961853852' does not exist, cannot be loaded due to missing permissions, or does ",
+    "extra_error": "400 IGApiException (code 100): Unsupported get request. Object with ID '18042358961853852' does not exist, cannot be loaded due to missing permissions, or does ",
+    "story": {
+     "reach": 13,
+     "views": 17,
+     "replies": 0,
+     "frames": [
+      13,
+      13,
+      12,
+      11
+     ]
+    }
+   },
+   "2026-12-23": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 7,
+    "saved": 0,
+    "shares": 0,
+    "views": 17,
+    "profile_visits": 0,
+    "follows": 0,
+    "story": {
+     "reach": 17,
+     "views": 17,
+     "replies": 0,
+     "frames": [
+      17,
+      16,
+      14,
+      13,
+      12
+     ]
+    }
+   },
+   "2026-12-24": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 74,
+    "saved": 0,
+    "shares": 2,
+    "views": 119,
+    "profile_visits": 0,
+    "follows": 0
+   },
+   "2026-12-25": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 6,
+    "saved": 0,
+    "shares": 0,
+    "views": 9,
+    "profile_visits": 0,
+    "follows": 0
+   }
+  },
+  "evening": {
+   "2026-12-12-evening": {
+    "error": "400 IGApiException (code 100): Unsupported get request. Object with ID '18103807202084236' does not exist, cannot be loaded due to missing permissions, or does ",
+    "at": "2026-12-12T21:53:36+09:00"
+   },
+   "2026-12-13-evening": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 10,
+    "saved": 0,
+    "shares": 0,
+    "views": 38,
+    "at": "2026-12-13T18:28:04+09:00"
+   },
+   "2026-12-17-evening": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 14,
+    "saved": 0,
+    "shares": 0,
+    "views": 32,
+    "at": "2026-12-17T18:37:57+09:00"
+   },
+   "2026-12-19-evening": {
+    "likes": 1,
+    "comments": 0,
+    "reach": 17,
+    "saved": 0,
+    "shares": 1,
+    "views": 50,
+    "at": "2026-12-19T18:34:20+09:00"
+   },
+   "2026-12-23-evening": {
+    "likes": 2,
+    "comments": 0,
+    "reach": 74,
+    "saved": 0,
+    "shares": 1,
+    "views": 115,
+    "at": "2026-12-23T18:36:44+09:00"
+   }
+  },
+  "news_reels": {
+   "2026-12-18-news9": {
+    "likes": 1,
+    "comments": 0,
+    "reach": 1818,
+    "saved": 1,
+    "shares": 0,
+    "views": 851,
+    "avg_watch_s": 25.8,
+    "seconds": 32.0,
+    "at": "2026-12-18T08:31:49+09:00"
+   },
+   "2026-12-19-news1": {
+    "likes": 14,
+    "comments": 0,
+    "reach": 2518,
+    "saved": 4,
+    "shares": 3,
+    "views": 2956,
+    "avg_watch_s": 13.9,
+    "seconds": 28.6,
+    "at": "2026-12-19T08:59:33+09:00"
+   },
+   "2026-12-23-news1": {
+    "likes": 1,
+    "comments": 0,
+    "reach": 1200,
+    "saved": 0,
+    "shares": 0,
+    "views": 1444,
+    "avg_watch_s": 13.6,
+    "seconds": 37.5,
+    "at": "2026-12-23T16:35:15+09:00"
+   },
+   "2026-12-23-news2": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 142,
+    "saved": 0,
+    "shares": 0,
+    "views": 152,
+    "avg_watch_s": 6.9,
+    "seconds": 39.3,
+    "at": "2026-12-23T17:10:02+09:00"
+   },
+   "2026-12-24-news2": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 132,
+    "saved": 0,
+    "shares": 0,
+    "views": 156,
+    "avg_watch_s": 14.2,
+    "seconds": 33.5,
+    "at": "2026-12-25T11:20:57+09:00"
+   },
+   "2026-12-25-news2": {
+    "likes": 12,
+    "comments": 0,
+    "reach": 2385,
+    "saved": 1,
+    "shares": 1,
+    "views": 3232,
+    "avg_watch_s": 16.8,
+    "seconds": 33.7,
+    "at": "2026-12-25T12:25:06+09:00"
+   },
+   "2026-12-25-news3": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 1,
+    "saved": 0,
+    "shares": 0,
+    "views": 118,
+    "avg_watch_s": 21.3,
+    "seconds": 34.6,
+    "at": "2026-12-25T20:52:17+09:00"
+   }
+  },
+  "account": {
+   "days": 7,
+   "reach": {
+    "FOLLOWER": 49,
+    "NON_FOLLOWER": 5140
+   },
+   "follows_and_unfollows": {
+    "FOLLOWER": 4,
+    "NON_FOLLOWER": 1
+   },
+   "accounts_engaged": 45
+  }
+ },
+ "mail": null,
+ "failed": [
+  "mail"
+ ],
+ "failed_why": {
+  "mail": "error"
+ },
+ "subscribers": {
+  "listed": 14,
+  "sending": 13,
+  "excluded": 1
+ },
+ "visits": null,
+ "polls": {
+  "2026-09-28": 0,
+  "2026-10-05": 0,
+  "2026-10-12": 0
+ },
+ "ratings": {
+  "2026-11-22": {
+   "date": "2026-11-22",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-11-29T11:17:46+09:00"
+  },
+  "2026-11-23": {
+   "date": "2026-11-23",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-11-30T11:45:48+09:00"
+  },
+  "2026-11-24": {
+   "date": "2026-11-24",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-01T18:59:13+09:00"
+  },
+  "2026-11-25": {
+   "date": "2026-11-25",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-01T18:59:13+09:00"
+  },
+  "2026-11-26": {
+   "date": "2026-11-26",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-03T01:52:21+09:00"
+  },
+  "2026-11-27": {
+   "date": "2026-11-27",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-04T19:41:49+09:00"
+  },
+  "2026-11-28": {
+   "date": "2026-11-28",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-05T11:56:45+09:00"
+  },
+  "2026-11-29": {
+   "date": "2026-11-29",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-06T11:26:48+09:00"
+  },
+  "2026-12-01": {
+   "date": "2026-12-01",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-08T16:09:35+09:00"
+  },
+  "2026-12-02": {
+   "date": "2026-12-02",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-09T14:55:43+09:00"
+  },
+  "2026-12-03": {
+   "date": "2026-12-03",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-10T18:47:16+09:00"
+  },
+  "2026-12-04": {
+   "date": "2026-12-04",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-11T19:57:33+09:00"
+  },
+  "2026-12-05": {
+   "date": "2026-12-05",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-12T20:14:48+09:00"
+  },
+  "2026-12-06": {
+   "date": "2026-12-06",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-13T18:10:13+09:00"
+  },
+  "2026-12-07": {
+   "date": "2026-12-07",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-14T18:33:30+09:00"
+  },
+  "2026-12-08": {
+   "date": "2026-12-08",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-14T18:33:30+09:00"
+  },
+  "2026-12-09": {
+   "date": "2026-12-09",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-16T18:31:32+09:00"
+  },
+  "2026-12-10": {
+   "date": "2026-12-10",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-17T10:49:52+09:00"
+  },
+  "2026-12-11": {
+   "date": "2026-12-11",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-18T09:47:06+09:00"
+  },
+  "2026-12-12": {
+   "date": "2026-12-12",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-19T09:41:20+09:00"
+  },
+  "2026-12-13": {
+   "date": "2026-12-13",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-20T08:55:53+09:00"
+  },
+  "2026-12-14": {
+   "date": "2026-12-14",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-21T09:30:50+09:00"
+  },
+  "2026-12-15": {
+   "date": "2026-12-15",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-22T11:44:56+09:00"
+  },
+  "2026-12-17": {
+   "date": "2026-12-17",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-24T10:35:07+09:00"
+  },
+  "2026-12-18": {
+   "date": "2026-12-18",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-25T10:28:25+09:00"
+  },
+  "2026-12-19": {
+   "date": "2026-12-19",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-25T10:28:25+09:00"
+  },
+  "2026-12-20": {
+   "date": "2026-12-20",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-25T10:28:25+09:00"
+  },
+  "2026-12-21": {
+   "date": "2026-12-21",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-25T10:28:25+09:00"
+  },
+  "2026-12-23": {
+   "date": "2026-12-23",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-25T10:28:25+09:00"
+  },
+  "2026-12-24": {
+   "date": "2026-12-24",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-25T10:28:25+09:00"
+  },
+  "2026-12-25": {
+   "date": "2026-12-25",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-25T10:28:25+09:00"
+  }
+ }
+}
