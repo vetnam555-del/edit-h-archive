@@ -1,0 +1,220 @@
+{
+ "src": "https://www-senate-gov-msl3archive.akamaized.net/commerce/commerce041018_1/master.m3u8",
+ "title": "저커버그가 7초간<br><span class=a>말문 막힌 질문</span>",
+ "source": "미국 상원 공식 영상 · 2018.4.10 상무·법사위원회 합동 청문회 · 번역 EDIT H",
+ "promo": "2018년 미국 상원 청문회, 실제 장면",
+ "segs": [
+  {
+   "ss": 7666.708,
+   "du": 4.35,
+   "frame": "one",
+   "fx": 0.5,
+   "subs": [
+    {
+     "who": "딕 더빈 상원의원",
+     "html": "저커버그 씨, 어젯밤<br>묵은 <span class=a>호텔 이름</span>,",
+     "a": 0.0,
+     "z": 3.1,
+     "q": true
+    },
+    {
+     "who": "딕 더빈 상원의원",
+     "html": "우리한테 알려 줘도<br>괜찮겠어요?",
+     "a": 3.1,
+     "z": 4.35,
+     "q": true
+    }
+   ],
+   "cuts": [
+    {
+     "src": "https://www-senate-gov-msl3archive.akamaized.net/commerce/commerce041018_1/master.m3u8",
+     "ss": 7661.858,
+     "a": 0,
+     "z": 2.2,
+     "fx": 0.53,
+     "w": 1
+    }
+   ]
+  },
+  {
+   "ss": 7671.058,
+   "du": 3.8667,
+   "frame": "one",
+   "fx": 0.47,
+   "subs": [
+    {
+     "who": "딕 더빈 상원의원",
+     "html": "우리한테 알려 줘도<br>괜찮겠어요?",
+     "a": 0.0,
+     "z": 0.55,
+     "q": true
+    },
+    {
+     "who": "EDIT H",
+     "html": "<span class=a style='font-size:76px;line-height:1.1'>1초</span>…",
+     "a": 0.55,
+     "z": 1.5
+    },
+    {
+     "who": "EDIT H",
+     "html": "<span class=a style='font-size:84px;line-height:1.1'>2초</span>…",
+     "a": 1.5,
+     "z": 2.5
+    },
+    {
+     "who": "EDIT H",
+     "html": "<span class=a style='font-size:92px;line-height:1.1'>3초</span>…",
+     "a": 2.5,
+     "z": 3.5
+    },
+    {
+     "who": "EDIT H",
+     "html": "<span class=a style='font-size:100px;line-height:1.1'>4초</span>…",
+     "a": 3.5,
+     "z": 3.867
+    }
+   ]
+  },
+  {
+   "ss": 7674.925,
+   "du": 5.8666,
+   "frame": "one",
+   "fx": 0.5,
+   "subs": [
+    {
+     "who": "EDIT H",
+     "html": "<span class=a style='font-size:100px;line-height:1.1'>4초</span>…",
+     "a": 0.0,
+     "z": 0.633
+    },
+    {
+     "who": "EDIT H",
+     "html": "<span class=a style='font-size:108px;line-height:1.1'>5초</span>…",
+     "a": 0.633,
+     "z": 1.633
+    },
+    {
+     "who": "EDIT H",
+     "html": "<span class=a style='font-size:116px;line-height:1.1'>6초</span>…",
+     "a": 1.633,
+     "z": 2.633
+    },
+    {
+     "who": "EDIT H",
+     "html": "<span class=a style='font-size:124px;line-height:1.1'>7초</span>…",
+     "a": 2.633,
+     "z": 3.183
+    },
+    {
+     "who": "마크 저커버그",
+     "html": "음… 어… <span class=a>아니요</span>",
+     "a": 3.183,
+     "z": 4.683
+    },
+    {
+     "who": "EDIT H",
+     "html": "청문회장에<br>웃음이 터졌어요",
+     "a": 4.683,
+     "z": 5.867
+    }
+   ]
+  },
+  {
+   "ss": 7680.791,
+   "du": 7.2,
+   "frame": "one",
+   "fx": 0.49,
+   "subs": [
+    {
+     "who": "EDIT H",
+     "html": "청문회장에<br>웃음이 터졌어요",
+     "a": 0.0,
+     "z": 0.167
+    },
+    {
+     "who": "딕 더빈 상원의원",
+     "html": "이번 주에 누군가에게<br>메시지를 보냈다면",
+     "a": 0.167,
+     "z": 2.167,
+     "q": true
+    },
+    {
+     "who": "딕 더빈 상원의원",
+     "html": "그 <span class=a>사람들 이름</span>은<br>알려 줄 수 있어요?",
+     "a": 2.167,
+     "z": 6.617,
+     "q": true
+    },
+    {
+     "who": "마크 저커버그",
+     "html": "의원님, <span class=a>아니요</span>",
+     "a": 6.617,
+     "z": 7.2
+    }
+   ]
+  },
+  {
+   "ss": 7687.991,
+   "du": 4.6,
+   "frame": "one",
+   "fx": 0.5,
+   "subs": [
+    {
+     "who": "마크 저커버그",
+     "html": "의원님, <span class=a>아니요</span>",
+     "a": 0.0,
+     "z": 0.367
+    },
+    {
+     "who": "마크 저커버그",
+     "html": "여기서 공개적으로<br>말하진 않을 것 같네요",
+     "a": 0.367,
+     "z": 3.017
+    },
+    {
+     "who": "딕 더빈 상원의원",
+     "html": "어쩌면 오늘 이야기가<br>전부 그거예요",
+     "a": 3.017,
+     "z": 4.6
+    }
+   ]
+  },
+  {
+   "ss": 7692.591,
+   "du": 0.7167,
+   "frame": "one",
+   "fx": 0.5,
+   "subs": [
+    {
+     "who": "딕 더빈 상원의원",
+     "html": "어쩌면 오늘 이야기가<br>전부 그거예요",
+     "a": 0.0,
+     "z": 0.717
+    }
+   ]
+  },
+  {
+   "ss": 7695.008,
+   "du": 1.6,
+   "frame": "one",
+   "fx": 0.5,
+   "subs": [
+    {
+     "who": "딕 더빈 상원의원",
+     "html": "<span class=a>당신의 사생활</span>을<br>지킬 권리요",
+     "a": 0.0,
+     "z": 1.6
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "그가 불려 나온 이유는<br>8,700만 명 정보 유출",
+  "small": "페이스북 이용자 정보가 분석 회사로 넘어간 일이에요.<br>저커버그는 이날 “제 실수였다”고 사과했어요."
+ },
+ "cover": {
+  "seg": 3,
+  "ss": 7680.258,
+  "fx": 0.5
+ }
+}
