@@ -5873,8 +5873,9 @@ def t_news_clip():
         for k in ("2026-12-18-news1", "2026-12-19-news1", "2026-12-23-news2", "2026-12-26-news2", "2026-12-27-news1"):
             (Path(tmp) / k).mkdir(); (Path(tmp) / k / "spec.json").write_text(json.dumps({"title": f"제목<br><span class=a>{k[5:10]}</span>"}), encoding="utf-8")
         (Path(tmp) / "2026-12-23-news2.json").write_text("{}", encoding="utf-8")   # 올린 기록
+        (Path(tmp) / "2026-12-19-news1" / "spec.json").write_text(json.dumps({"title": "제목<br>12-19", "hold": "운영자가 안 올리기로 함"}), encoding="utf-8")
         got = nc.last_week("2026-12-26-news2", tmp, tmp)
-        expect(got == [("2026-12-19-news1", "제목 12-19", "아직 안 올림"), ("2026-12-23-news2", "제목 12-23", "올림"), ("2026-12-27-news1", "제목 12-27", "아직 안 올림")] and nc.last_week("x", tmp) == [], f"지난 7일·예약된 릴스를 잘못 고른다: {got}")
+        expect(got == [("2026-12-19-news1", "제목 12-19", "안 올리기로 함"), ("2026-12-23-news2", "제목 12-23", "올림"), ("2026-12-27-news1", "제목 12-27", "아직 안 올림")] and nc.last_week("x", tmp) == [], f"지난 7일·예약된 릴스를 잘못 고른다: {got}")
     # 구간 안에서 카메라가 바뀌면 그 시각을 알아내는지(12/23 시험 영상에서 5.3초에 두 사람 화면으로 바뀌며 둘 다 잘렸다)
     with tempfile.TemporaryDirectory() as tmp:
         f = Path(tmp) / "cut.mp4"

@@ -295,8 +295,9 @@ def last_week(key, root=None, posted=None):
     for f in sorted((Path(root) if root else repo / "instagram").glob("*-news*/spec.json")):
         d = re.match(r"(\d{4})-(\d\d)-(\d\d)", f.parent.name)
         if f.parent.name != key and d and day - timedelta(days=7) <= date(*map(int, d.groups())):   # 뒤 날짜 = 승인받고 예약된 것
-            out.append((f.parent.name, plain(json.loads(f.read_text(encoding="utf-8")).get("title")),
-                        "올림" if (posted / f"{f.parent.name}.json").exists() else "아직 안 올림"))
+            x = json.loads(f.read_text(encoding="utf-8"))
+            out.append((f.parent.name, plain(x.get("title")),   # hold: 운영자가 안 올리기로 한 편(까닭 한 줄) — 예약으로 잘못 알고 올리지 않게
+                        "올림" if (posted / f"{f.parent.name}.json").exists() else "안 올리기로 함" if x.get("hold") else "아직 안 올림"))
     return out
 
 
