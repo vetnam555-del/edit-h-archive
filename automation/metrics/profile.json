@@ -1,24 +1,36 @@
 {
- "collected_at": "2026-12-26T03:53+09:00",
+ "collected_at": "2026-12-26T11:15+09:00",
  "days": 28,
  "metrics": {
   "profile_views": 128,
   "profile_links_taps": 0,
   "website_clicks": 4,
-  "views": 18575,
-  "reach": 13193,
-  "accounts_engaged": 116,
-  "total_interactions": 251
+  "views": 18718,
+  "reach": 13293,
+  "accounts_engaged": 119,
+  "total_interactions": 256
  },
  "errors": {},
  "name": "EDIT H | 마케터 실무·트렌드 뉴스레터",
  "biography": "현직 퍼포먼스 마케터가 고른 소식 10가지\n숫자는 기사 두 곳에서 확인해요\n아침 8시, 무료 메일로 받아 보세요\n🎁 구독하면 연말정산 카드 계산기 ↓",
  "website": "https://litt.ly/edit.h",
  "profile_picture_url": true,
- "followers_count": 176,
- "follows_count": 353,
- "media_count": 204,
+ "followers_count": 177,
+ "follows_count": 354,
+ "media_count": 206,
  "recent": [
+  {
+   "at": "2026-12-26T01:54:57+0000",
+   "type": "FEED",
+   "permalink": "https://www.instagram.com/p/DhZOFRMjMe8/",
+   "caption": "12월 넷째 주, 이 다섯 가지는 알고 넘어가요"
+  },
+  {
+   "at": "2026-12-25T23:01:18+0000",
+   "type": "FEED",
+   "permalink": "https://www.instagram.com/p/DhY6NZ1mdql/",
+   "caption": "오픈AI가 첫 AI 기기를 팔 매장 진열 담당을 찾는대요. 연봉이 최대 5억6000만원이고요."
+  },
   {
    "at": "2026-12-25T14:16:00+0000",
    "type": "REELS",
@@ -150,18 +162,6 @@
    "type": "FEED",
    "permalink": "https://www.instagram.com/p/Dg1M2QMDAlr/",
    "caption": "바빴던 한 주, 이 다섯 개만 기억해요 🗓️ 12월 둘째 주 WEEKLY EDIT"
-  },
-  {
-   "at": "2026-12-11T03:34:45+0000",
-   "type": "REELS",
-   "permalink": "https://www.instagram.com/reel/DgyxjtFz9sa/",
-   "caption": "조국혁신당 의원이 청와대를 향해 던진 말 — 청문회 중 오간 문자 한 통 📱"
-  },
-  {
-   "at": "2026-12-10T23:23:07+0000",
-   "type": "REELS",
-   "permalink": "https://www.instagram.com/reel/DgyUut2BHal/",
-   "caption": "\"경찰 계급 몇 개 있나?\" — 행안부 장관 후보자 청문회에서 나온 장면 👮"
   }
  ]
 }

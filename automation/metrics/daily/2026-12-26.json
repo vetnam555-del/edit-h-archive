@@ -1,6 +1,37 @@
 {
- "collected_at": "2026-12-26T03:53+09:00",
+ "collected_at": "2026-12-26T11:14+09:00",
  "issues": {
+  "2026-12-26": {
+   "title": "AI 만드는 회사가, 매장 진열 담당을 뽑는다",
+   "format": 3,
+   "main": 10,
+   "pick_tag": "AI 기업 채용",
+   "title_style": "서술형",
+   "cover": "그림(AI)",
+   "weekday": "토",
+   "poll": false,
+   "source_mode": "fallback",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null,
+   "src": {
+    "main": 10,
+    "primary": 0,
+    "pick_primary": false,
+    "outlets": 15,
+    "wire": 10,
+    "solo": 0
+   },
+   "big": [
+    4,
+    12,
+    false
+   ]
+  },
   "2026-12-25": {
    "title": "매장 늘리던 무신사가, 강남·명동을 닫는다",
    "format": 3,
@@ -305,17 +336,17 @@
   }
  },
  "instagram": {
-  "followers": 176,
-  "media": 204,
+  "followers": 177,
+  "media": 206,
   "insights": true,
   "posts": {
    "2026-12-13": {
     "likes": 0,
     "comments": 0,
-    "reach": 8,
+    "reach": 9,
     "saved": 0,
     "shares": 0,
-    "views": 18,
+    "views": 22,
     "profile_visits": 0,
     "follows": 0,
     "story": {
@@ -371,10 +402,10 @@
    "2026-12-18": {
     "likes": 0,
     "comments": 0,
-    "reach": 16,
+    "reach": 17,
     "saved": 0,
     "shares": 0,
-    "views": 47,
+    "views": 50,
     "profile_visits": 0,
     "follows": 0,
     "story": {
@@ -474,7 +505,17 @@
     "reach": 8,
     "saved": 0,
     "shares": 0,
-    "views": 11,
+    "views": 14,
+    "profile_visits": 0,
+    "follows": 0
+   },
+   "2026-12-26": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 3,
+    "saved": 0,
+    "shares": 0,
+    "views": 3,
     "profile_visits": 0,
     "follows": 0
    }
@@ -483,19 +524,19 @@
    "2026-12-13-evening": {
     "likes": 0,
     "comments": 0,
-    "reach": 10,
+    "reach": 11,
     "saved": 0,
     "shares": 0,
-    "views": 38,
+    "views": 41,
     "at": "2026-12-13T18:28:04+09:00"
    },
    "2026-12-17-evening": {
     "likes": 0,
     "comments": 0,
-    "reach": 14,
+    "reach": 15,
     "saved": 0,
     "shares": 0,
-    "views": 32,
+    "views": 33,
     "at": "2026-12-17T18:37:57+09:00"
    },
    "2026-12-19-evening": {
@@ -524,7 +565,7 @@
     "reach": 1820,
     "saved": 1,
     "shares": 0,
-    "views": 853,
+    "views": 855,
     "avg_watch_s": 25.8,
     "seconds": 32.0,
     "at": "2026-12-18T08:31:49+09:00"
@@ -532,10 +573,10 @@
    "2026-12-19-news1": {
     "likes": 14,
     "comments": 0,
-    "reach": 2518,
+    "reach": 2521,
     "saved": 4,
     "shares": 3,
-    "views": 2957,
+    "views": 2959,
     "avg_watch_s": 13.9,
     "seconds": 28.6,
     "at": "2026-12-19T08:59:33+09:00"
@@ -543,11 +584,11 @@
    "2026-12-23-news1": {
     "likes": 1,
     "comments": 0,
-    "reach": 1200,
+    "reach": 1203,
     "saved": 0,
     "shares": 0,
-    "views": 1444,
-    "avg_watch_s": 13.6,
+    "views": 1446,
+    "avg_watch_s": 13.5,
     "seconds": 37.5,
     "at": "2026-12-23T16:35:15+09:00"
    },
@@ -565,21 +606,21 @@
    "2026-12-24-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 133,
+    "reach": 135,
     "saved": 0,
     "shares": 0,
-    "views": 157,
-    "avg_watch_s": 14.4,
+    "views": 159,
+    "avg_watch_s": 14.3,
     "seconds": 33.5,
     "at": "2026-12-25T11:20:57+09:00"
    },
    "2026-12-25-news2": {
-    "likes": 12,
+    "likes": 14,
     "comments": 0,
-    "reach": 2577,
-    "saved": 2,
+    "reach": 2663,
+    "saved": 3,
     "shares": 1,
-    "views": 3473,
+    "views": 3595,
     "avg_watch_s": 16.9,
     "seconds": 33.7,
     "at": "2026-12-25T12:25:06+09:00"
@@ -591,11 +632,11 @@
    "2026-12-25-news3b": {
     "likes": 0,
     "comments": 0,
-    "reach": 2,
+    "reach": 4,
     "saved": 0,
     "shares": 0,
-    "views": 3,
-    "avg_watch_s": 18.5,
+    "views": 7,
+    "avg_watch_s": 11.7,
     "seconds": 34.6,
     "at": "2026-12-25T23:16:09+09:00"
    }
@@ -603,22 +644,34 @@
   "account": {
    "days": 7,
    "reach": {
-    "FOLLOWER": 49,
-    "NON_FOLLOWER": 5343
+    "FOLLOWER": 50,
+    "NON_FOLLOWER": 5452
    },
    "follows_and_unfollows": {
     "FOLLOWER": 7,
     "NON_FOLLOWER": 2
    },
-   "accounts_engaged": 46
+   "accounts_engaged": 49
   }
  },
- "mail": null,
- "failed": [
-  "mail"
- ],
- "failed_why": {
-  "mail": "error"
+ "mail": {
+  "replies": {
+   "2026-12-13": 0,
+   "2026-12-14": 0,
+   "2026-12-15": 0,
+   "2026-12-17": 0,
+   "2026-12-18": 0,
+   "2026-12-19": 0,
+   "2026-12-20": 0,
+   "2026-12-21": 0,
+   "2026-12-23": 0,
+   "2026-12-24": 0,
+   "2026-12-25": 0,
+   "2026-12-26": 0
+  },
+  "signups_14d": 0,
+  "unsubs_14d": 0,
+  "signup_refs_14d": {}
  },
  "subscribers": {
   "listed": 14,
