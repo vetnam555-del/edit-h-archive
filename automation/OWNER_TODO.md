@@ -9,13 +9,6 @@
 > 경쟁 매체 비교는 토큰 없이 도는 웹 추적기(`automation/competitors_web.py`, 매주 일요일)가 맡는다.
 > **2026-11-12: '매일 새 세션' 전환을 마쳤다**(운영자 결정) — 루틴 보고는 이제 그날 새로 뜬 'EDIT H …' 대화에 남고, 꼭 알릴 일은 휴대폰 알림으로 온다(`automation/routines/README.md`).
 
-## ★★ 급함 — 메일 비밀번호 다시 넣기 (2026-12-25, 2분)
-
-- [ ] 구글 비밀번호를 바꾸면 메일 발송용 '앱 비밀번호'도 함께 취소된다(구글 도움말). 12/25 11:26부터 발송·구독 반영·알림 메일이 모두 로그인에 실패한다 — **넣기 전에는 아침 메일이 나가지 않는다.**
-  1. https://myaccount.google.com/apppasswords 에서 새 앱 비밀번호(16자리)를 만든다.
-  2. https://github.com/vetnam555-del/edit-h-archive/settings/secrets/actions → `SMTP_PASSWORD` 옆 연필 → 붙여 넣고 Update secret(채팅에는 붙여 넣지 않는다). 띄어쓰기가 섞여도 된다(12/25~ 프로그램이 뺀다).
-  3. 확인: Actions → 'Send EDIT H newsletter' → Run workflow → `check_only` 켜기(메일은 보내지 않고 로그인만 본다). 되면 이 칸을 지운다. 밀린 구독 신청·수신 거부는 다음 매시간 실행이 저절로 반영한다.
-
 ## ★ 먼저 — 토큰이 떨어진 날에도 발행되게: Claude API 로그인 넣기 (2026-12-23)
 
 - [ ] **API 키를 GitHub 에 넣기(1분).** Claude Console → API keys 에서 키를 만들고, GitHub 저장소 → Settings → Secrets and variables → Actions →
