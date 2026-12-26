@@ -5827,6 +5827,22 @@ def t_news_clip():
     raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=black:s=1920x1080:d=0.1:r=30,drawbox=x=820:y=560:w=60:h=90:color=white:t=fill", "-vf",
                           nc._cut_crop({"w": 0.235, "fx": 0.4427, "cy": 0.56}, 1080, 1534) + "scale=1080:1534", "-frames:v", "1", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True).stdout
     expect(nc._cut_crop({"src": "x"}, 1080, 1534) == "" and len(raw) == 1080 * 1534 and raw[767 * 1080 + 540] > 128 and raw[767 * 1080 + 200] < 128 and raw[300 * 1080 + 540] < 128, "끼우는 그림(cuts)에서 고른 자리가 가운데 오지 않는다")
+    # 따라가기(fx2)·느린 다시보기(slow)·녹음 목소리(snd)·소리 키우는 한도(lift) — 12/26 누텔라 편
+    move = "color=c=black:s=1920x1080:d=1:r=10[b];color=c=white:s=80x120:d=1:r=10[w];[b][w]overlay=x='1304-768*t/0.9':y=480"   # 흰 물건이 가로 0.70 → 0.30 으로 간다
+    def follow(vf, n):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-filter_complex", f"{move},{vf}scale=108:154[o]", "-map", "[o]", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True).stdout
+        return [raw[i * 108 * 154 + 77 * 108 + 54] > 128 for i in (0, n // 2, n - 1)] if len(raw) == n * 108 * 154 else len(raw)
+    near = {"fx": 0.7, "fx2": 0.3, "w": 0.2, "cy": 0.5}
+    expect(follow(nc._cut_crop(near, 1080, 1534, 0.9), 10) == [True] * 3 and follow(nc._cut_crop({**near, "fx2": 0.7}, 1080, 1534, 0.9), 10) == [True, False, False], "움직이는 물건을 따라가지 못한다(fx2)")
+    one = subprocess.run(["ffmpeg", "-v", "error", "-filter_complex", f"{move}[v];" + nc._shot({"frame": "one", "du": 0.9, **near}, "v"), "-map", "[shot]", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True).stdout
+    expect(len(one) == 10 * 1080 * 1534 and one[767 * 1080 + 540] > 128 and one[9 * 1080 * 1534 + 767 * 1080 + 540] > 128, "한 사람 화면(one)에서 고른 자리(w·cy·fx2)를 따라가지 못한다")
+    n = len(subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=160x120:r=30:d=0.5", "-vf", nc._slow(0.5) + "fps=30", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True).stdout) // (160 * 120)
+    expect(nc._slow(1) == "" and 27 <= n <= 31, f"느린 다시보기가 두 배로 늘어나지 않는다({n}장)")
+    pod = {**base["segs"][0], "snd": {"src": "p.mp3", "ss": 812.5}}
+    expect(nc.snd_of(base, pod) == ("p.mp3", 812.5) and nc.snd_of(base, base["segs"][0]) == ("a.mp4", 0.0) and nc.check_spec({**base, "segs": [pod]}) == ([], []), "녹음 목소리(snd)를 잘못 고른다")
+    expect(any("snd" in x for x in nc.check_spec({**base, "segs": [{**pod, "snd": {"src": "p.mp3"}}]})[0])
+           and any("slow" in x for x in nc.check_spec({**base, "segs": [{**pod, "cuts": [{"src": "b.mp4", "a": 0, "z": 1, "slow": 0.1}]}]})[0]), "시작 초가 없는 녹음이나 너무 느린 다시보기를 못 잡는다")
+    expect(nc.level_up({"a": -14, "b": -40}, 28) == {"b": 26} and nc.level_up({"a": -14, "b": -40}) == {"b": 10.0}, "소리 키우는 한도(lift)가 어긋난다")
     st = {"frame": "stack", "boxes": [{"cx": .4, "cy": .3, "w": .4, "h": 500, "blur": [[.1, .1, .2, .1]]}, {"cx": .7, "cy": .5, "w": .3, "h": 360}]}
     expect(nc.check_spec({**base, "segs": [{**base["segs"][0], **st}]})[0] == [] and nc.check_spec({**base, "segs": [{**base["segs"][0], "frame": "stack"}]})[0], "두 곳 쌓기(stack) 원고 점검이 어긋난다")
     raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30:d=0.1", "-filter_complex", nc._shot(st, "0:v"), "-map", "[shot]",
@@ -5867,7 +5883,7 @@ def t_news_clip():
         hit = nc.shot_changes(f, 0.5, 1.2)
         expect(len(hit) == 1 and 0.46 <= hit[0] <= 0.5, f"구간 안에서 화면이 바뀐 시각을 못 찾는다: {hit}")
         expect(nc.shot_changes(f, 0.1, 0.7) == [], "화면이 안 바뀐 구간을 바뀌었다고 한다")
-    return "원고 점검 8가지 · 구간별 원본·소리 맞추기 · 한 사람 가운데·두 사람 위아래·전체 화면·옛날 필름(4:3) · 화면 바뀜 찾기"
+    return "원고 점검 10가지 · 구간별 원본·소리 맞추기 · 따라가기·느린 다시보기·녹음 목소리 · 한 사람 가운데·두 사람 위아래·전체 화면·옛날 필름(4:3) · 화면 바뀜 찾기"
 
 
 def t_find_clips():
@@ -5911,7 +5927,7 @@ def t_find_clips():
 
 
 def t_check_reel():
-    """릴스 검수(check_reel) — 움직이는 영상은 통과, 정지 사진+천천히 확대·멈춤·소리 끊김은 막는다(운영자 12/10)."""
+    """릴스 검수(check_reel) — 움직이는 영상은 통과, 정지 사진+천천히 확대·멈춤·화면 빈틈·소리 끊김은 막는다(운영자 12/10)."""
     import check_reel
     out = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -5930,13 +5946,18 @@ def t_check_reel():
         # 소리가 2초 끊긴 영상
         subprocess.run(lav + ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=8", *tone, "-af", "volume=0.3,volume=enable='between(t,2,4.5)':volume=0",
                               *enc, "-t", "8", str(t / "gap.mp4")], check=True)
+        # 원본이 모자라 0.6초 동안 그림이 없는 영상(12/26 누텔라 편 초안)
+        subprocess.run(lav + ["-i", str(t / "ok.mp4"), "-vf", "select='not(between(t,2,2.6))'", "-fps_mode", "passthrough", "-c:v", "libx264", "-c:a", "copy", str(t / "hole.mp4")], check=True)
+        expect(check_reel.frame_gaps(str(t / "ok.mp4")) == [], "멀쩡한 영상에서 빈틈을 찾는다")
+        d, p = check_reel.check(str(t / "hole.mp4"), end=0.5)
+        expect(any("화면 빈틈 2.0~2.6초" in x for x in p), f"그림이 없는 곳을 못 잡는다: {p}")
         d, p = check_reel.check(str(t / "ok.mp4"), end=0.5)
         expect(not [x for x in p if "음량" not in x], f"움직이는 영상을 막는다: {p}")
         d, p = check_reel.check(str(t / "still.mp4"), end=0.5)
         expect(any("정지 사진" in x or "화면 멈춤" in x for x in p), f"정지 사진+확대를 못 잡는다: {p}")
         d, p = check_reel.check(str(t / "gap.mp4"), end=0.5)
         expect(any("소리 끊김" in x for x in p), f"소리 끊김을 못 잡는다: {p}")
-        out.append("움직임 통과 · 정지 사진 막음 · 소리 끊김 막음")
+        out.append("움직임 통과 · 정지 사진 막음 · 소리 끊김 막음 · 화면 빈틈 막음")
     return " · ".join(out)
 
 

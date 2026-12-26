@@ -1,0 +1,256 @@
+{
+ "title": "광고비 0원으로<br><span class=a>달까지 간 누텔라</span>",
+ "source": "NASA 생중계 2026.4.6 · 기자회견 4.16 · 팟캐스트 10.9 · 번역·편집 EDIT H",
+ "promo": "2026.4.6 나사 생중계 실제 화면",
+ "segs": [
+  {
+   "src": "https://archive.org/download/2026-04-06T16-56-52Z/2026-04-06T16-56-52Z_NASA%27s%20Artemis%20II%20Live%20Mission%20Coverage%20%28Official%20Broadcast%29.mp4",
+   "ss": 3377.8,
+   "du": 4.5,
+   "frame": "one",
+   "w": 0.187,
+   "cy": 0.356,
+   "fx": 0.4,
+   "fx2": 0.282,
+   "subs": [
+    {
+     "who": "나사 생중계 해설",
+     "html": "두 우주비행사가<br>먼저 촬영을 맡습니다",
+     "a": 0,
+     "z": 2.2
+    },
+    {
+     "who": "EDIT H",
+     "html": "해설은 계속되는데<br><span class=a>누텔라</span>가 지나가요",
+     "a": 2.2,
+     "z": 4.5
+    }
+   ],
+   "snd": {
+    "src": "https://archive.org/download/2026-04-06T16-56-52Z/2026-04-06T16-56-52Z_NASA%27s%20Artemis%20II%20Live%20Mission%20Coverage%20%28Official%20Broadcast%29.mp4",
+    "ss": 3377.2
+   },
+   "out": 0.35
+  },
+  {
+   "src": "https://archive.org/download/2026-04-06T16-56-52Z/2026-04-06T16-56-52Z_NASA%27s%20Artemis%20II%20Live%20Mission%20Coverage%20%28Official%20Broadcast%29.mp4",
+   "ss": 3376.0,
+   "du": 7.62,
+   "frame": "one",
+   "w": 0.187,
+   "cy": 0.356,
+   "fx": 0.3906,
+   "fx2": 0.2552,
+   "snd": {
+    "src": "https://images-assets.nasa.gov/audio/Ep440_To_the_Moon_and_Back_Again/Ep440_To_the_Moon_and_Back_Again~128k.mp3",
+    "ss": 812.5
+   },
+   "cuts": [
+    {
+     "src": "https://archive.org/download/2026-04-06T16-56-52Z/2026-04-06T16-56-52Z_NASA%27s%20Artemis%20II%20Live%20Mission%20Coverage%20%28Official%20Broadcast%29.mp4",
+     "ss": 3377.75,
+     "a": 0,
+     "z": 5.6,
+     "slow": 0.39,
+     "w": 0.14,
+     "cy": 0.312,
+     "fx": 0.414,
+     "fx2": 0.3021
+    },
+    {
+     "src": "https://images-assets.nasa.gov/video/art002m1501061829_Artemis_II_Crew_Discusses_Historic_Moon_Mission_at_Post-Flight_News_Conference_250416/art002m1501061829_Artemis_II_Crew_Discusses_Historic_Moon_Mission_at_Post-Flight_News_Conference_250416~orig.mp4",
+     "ss": 252.55,
+     "a": 5.6,
+     "z": 7.62,
+     "slow": 0.29,
+     "w": 0.3,
+     "cy": 0.405,
+     "fx": 0.53,
+     "credit": "화면은 2026.4.16 기자회견 · 목소리는 10.9 팟캐스트"
+    }
+   ],
+   "subs": [
+    {
+     "who": "나사 팟캐스트 진행자",
+     "html": "헤이즐넛 스프레드가<br>둥둥 떠다녔잖아요",
+     "a": 0,
+     "z": 3.5
+    },
+    {
+     "who": "리드 와이즈먼 선장",
+     "html": "<span class=a>누텔라</span>라고 말하면<br>안 되는 거예요?",
+     "a": 3.7,
+     "z": 5.6
+    },
+    {
+     "html": "(웃음)",
+     "a": 5.6,
+     "z": 7.62
+    }
+   ]
+  },
+  {
+   "src": "https://archive.org/download/2026-04-06T16-56-52Z/2026-04-06T16-56-52Z_NASA%27s%20Artemis%20II%20Live%20Mission%20Coverage%20%28Official%20Broadcast%29.mp4",
+   "ss": 3376.0,
+   "du": 8.9,
+   "frame": "one",
+   "w": 0.187,
+   "cy": 0.356,
+   "fx": 0.3906,
+   "fx2": 0.2552,
+   "snd": {
+    "src": "https://images-assets.nasa.gov/audio/Ep440_To_the_Moon_and_Back_Again/Ep440_To_the_Moon_and_Back_Again~128k.mp3",
+    "ss": 820.62
+   },
+   "cuts": [
+    {
+     "src": "https://images-assets.nasa.gov/video/art002m1501061829_Artemis_II_Crew_Discusses_Historic_Moon_Mission_at_Post-Flight_News_Conference_250416/art002m1501061829_Artemis_II_Crew_Discusses_Historic_Moon_Mission_at_Post-Flight_News_Conference_250416~orig.mp4",
+     "ss": 16.74,
+     "a": 0,
+     "z": 1.0,
+     "slow": 0.72,
+     "w": 0.396,
+     "cy": 0.5,
+     "fx": 0.62,
+     "credit": "2026.4.1 발사"
+    },
+    {
+     "src": "https://images-assets.nasa.gov/video/art002m1501061829_Artemis_II_Crew_Discusses_Historic_Moon_Mission_at_Post-Flight_News_Conference_250416/art002m1501061829_Artemis_II_Crew_Discusses_Historic_Moon_Mission_at_Post-Flight_News_Conference_250416~orig.mp4",
+     "ss": 122.0,
+     "a": 1.0,
+     "z": 2.7,
+     "w": 0.396,
+     "cy": 0.5,
+     "fx": 0.45,
+     "credit": "2026.4.16 기자회견"
+    },
+    {
+     "src": "https://images-assets.nasa.gov/video/art002m1501061829_Artemis_II_Crew_Discusses_Historic_Moon_Mission_at_Post-Flight_News_Conference_250416/art002m1501061829_Artemis_II_Crew_Discusses_Historic_Moon_Mission_at_Post-Flight_News_Conference_250416~orig.mp4",
+     "ss": 2871.0,
+     "a": 2.7,
+     "z": 5.25,
+     "w": 0.125,
+     "cy": 0.9,
+     "fx": 0.8,
+     "fx2": 0.79,
+     "credit": "2026.4.16 기자회견 · 물병을 확대한 화면"
+    },
+    {
+     "src": "https://archive.org/download/2026-04-06T16-56-52Z/2026-04-06T16-56-52Z_NASA%27s%20Artemis%20II%20Live%20Mission%20Coverage%20%28Official%20Broadcast%29.mp4",
+     "ss": 3379.2,
+     "a": 5.25,
+     "z": 8.9,
+     "slow": 0.5,
+     "w": 0.125,
+     "cy": 0.2957,
+     "fx": 0.3125,
+     "fx2": 0.2734,
+     "credit": "나사는 협찬설을 부인했어요"
+    }
+   ],
+   "subs": [
+    {
+     "who": "리드 와이즈먼 선장",
+     "html": "네, 저희가 가져갔죠",
+     "a": 0,
+     "z": 1.0
+    },
+    {
+     "who": "리드 와이즈먼 선장",
+     "html": "제가 이래서<br>나사를 좋아해요",
+     "a": 1.0,
+     "z": 2.7
+    },
+    {
+     "who": "리드 와이즈먼 선장",
+     "html": "기자회견 물병은<br><span class=a>상표까지</span> 떼거든요",
+     "a": 2.7,
+     "z": 5.25
+    },
+    {
+     "who": "리드 와이즈먼 선장",
+     "html": "그런데 누텔라 상표는<br><span class=a>아무도 안 뗐더라고요</span>",
+     "a": 5.25,
+     "z": 8.9
+    }
+   ],
+   "out": 0.08
+  },
+  {
+   "src": "https://archive.org/download/2026-04-06T16-56-52Z/2026-04-06T16-56-52Z_NASA%27s%20Artemis%20II%20Live%20Mission%20Coverage%20%28Official%20Broadcast%29.mp4",
+   "ss": 3647.55,
+   "du": 3.95,
+   "frame": "one",
+   "fx": 0.265,
+   "cuts": [
+    {
+     "src": "https://images-assets.nasa.gov/video/art002m1501061829_Artemis_II_Crew_Discusses_Historic_Moon_Mission_at_Post-Flight_News_Conference_250416/art002m1501061829_Artemis_II_Crew_Discusses_Historic_Moon_Mission_at_Post-Flight_News_Conference_250416~orig.mp4",
+     "ss": 73.1,
+     "a": 2.1,
+     "z": 3.95,
+     "w": 0.396,
+     "cy": 0.5,
+     "fx": 0.66,
+     "credit": "아르테미스 2호에서 본 지구"
+    }
+   ],
+   "subs": [
+    {
+     "who": "약 4분 뒤 관제 센터 · 인류 최장 거리 신기록",
+     "html": "오늘 여러분은 온 인류를 위해<br>그 경계를 넘어서고 있습니다",
+     "a": 0.1,
+     "z": 3.6
+    }
+   ],
+   "w": 0.22,
+   "cy": 0.735
+  },
+  {
+   "src": "https://archive.org/download/2026-04-06T16-56-52Z/2026-04-06T16-56-52Z_NASA%27s%20Artemis%20II%20Live%20Mission%20Coverage%20%28Official%20Broadcast%29.mp4",
+   "ss": 3383.15,
+   "du": 2.4,
+   "snd": {
+    "src": "https://archive.org/download/2026-04-06T16-56-52Z/2026-04-06T16-56-52Z_NASA%27s%20Artemis%20II%20Live%20Mission%20Coverage%20%28Official%20Broadcast%29.mp4",
+    "ss": 3651.5
+   },
+   "frame": "one",
+   "w": 0.095,
+   "cy": 0.277,
+   "fx": 0.229,
+   "fx2": 0.211,
+   "cuts": [
+    {
+     "src": "https://archive.org/download/2026-04-06T16-56-52Z/2026-04-06T16-56-52Z_NASA%27s%20Artemis%20II%20Live%20Mission%20Coverage%20%28Official%20Broadcast%29.mp4",
+     "ss": 3383.15,
+     "a": 0,
+     "z": 2.4,
+     "slow": 0.76,
+     "w": 0.095,
+     "cy": 0.277,
+     "fx": 0.229,
+     "fx2": 0.211
+    }
+   ],
+   "subs": [
+    {
+     "who": "관제 센터가 우주선에",
+     "html": "인테그리티호,<br>이제 말씀하세요",
+     "a": 0.1,
+     "z": 2.4
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "누텔라도<br><span class=a>신기록</span>이래요",
+  "small": "“역사상 가장 멀리 여행한 스프레드라 영광”<br>약 4시간 뒤 누텔라 공식 계정"
+ },
+ "cover": {
+  "seg": 1,
+  "at": 1.85,
+  "w": 0.105,
+  "cy": 0.342,
+  "fx": 0.3021
+ },
+ "lift": 28
+}

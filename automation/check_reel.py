@@ -11,6 +11,8 @@
   ③' 정지 사진 + 천천히 확대 — 확대를 되돌려 맞춰 봐도 화면이 거의 안 변하는 구간이 2.5초 넘게 없다
      (12/10 연준 편 질문 구간이 이랬는데 ③ 은 통과했다. 영상 창 1080×900 을 2fps 로 보고, 0.996~1.012배 확대를 맞춘 뒤
       8×8 칸 중 가장 많이 변한 칸의 차이가 7 아래인 게 5번 이어지면 실패 — 실제 영상은 입·손이 움직여 8 위로 올라간다. numpy 필요)
+  ③" 화면 빈틈 — 그림이 아예 없이 소리만 가는 곳이 0.15초 넘게 없다(앞 장면이 그대로 남아 멈춰 보인다).
+     ③ 은 그려진 화면끼리만 견줘 이걸 못 본다(12/26 누텔라 편 초안 — 원본 조각이 짧아 0.4~0.9초씩 세 군데)
   ④ 검은 화면 — 0.5초 넘는 곳이 없다
   ⑤ 소리 끊김 — 끝 화면 말고 2초 넘게 조용한 곳이 없다(말·음악이 끊긴 곳)
   ⑥ 소리 크기 — 통합 음량 -20~-10 LUFS(인스타 기준 -14 안팎)
@@ -80,6 +82,8 @@ def check(path, end=2.5):
         d = durs[i] if i < len(durs) else dur - s
         if s < body_end - 0.2:
             probs.append(f"화면 멈춤 {s:.1f}~{s + d:.1f}초({d:.1f}초) — 정지 화면·자르기 문제")
+    for s, e in frame_gaps(path):
+        probs.append(f"화면 빈틈 {s:.1f}~{e:.1f}초({e - s:.1f}초) — 원본 조각이 짧아 그림이 없어요. 더 길게 받거나 구간 ss 를 앞당겨요")
     # ③' 정지 사진 + 천천히 확대
     runs = zoomed_still_runs(path, body_end)
     if runs is None:
@@ -107,6 +111,13 @@ def check(path, end=2.5):
             if not -20 <= lufs <= -10:
                 probs.append(f"음량 {lufs:.1f} LUFS — -20~-10 이어야 해요(인스타 -14 안팎)")
     return dur, probs
+
+
+def frame_gaps(path, most=0.15):
+    """영상 트랙에서 화면 사이가 most 초 넘게 벌어진 곳 [(시작, 끝)]. 화면을 풀지 않고 시각만 읽어 금방 끝난다."""
+    out = _run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts_time", "-of", "csv=p=0", path]).stdout
+    ts = sorted(float(x.strip(",")) for x in out.split() if x.strip(",") not in ("", "N/A"))
+    return [(x, y) for x, y in zip(ts, ts[1:]) if y - x > most]
 
 
 def zoomed_still_runs(path, body_end, thr=7.0, need=5):

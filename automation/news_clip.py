@@ -38,6 +38,14 @@ frame — 가로 영상을 세로 화면에 채우는 법. 말하는 사람이 �
   "cuts":  [{"src": "https://…/broll.mp4", "ss": 3.0, "a": 4.0, "z": 7.5, "credit": "영상: Pexels · 작가명"}]
            a~z 동안 그림을 다른 영상(B-roll·CC BY 유튜브 등)으로 바꾼다. src 는 mp4 주소나 파일, ss 는 그 영상의 시작 초.
            "fx"·"cy"(가운데 자리 0~1)·"w"(너비 0~1)를 쓰면 그 자리만 잘라 채운다 — 넓은 화면에서 사람 쪽만 당길 때(12/26~). 안 쓰면 한가운데.
+           "fx2" 를 더 쓰면 그 시간 동안 fx 에서 fx2 로 천천히 따라간다(움직이는 물건·걷는 사람). "slow": 0.5 는 절반 속도로 다시보기(0.25~1).
+           fx2·w·cy 는 frame "one" 구간과 cover 에도 쓴다(cover 에는 fx2 없이).
+  "snd":   {"src": "https://…/podcast.mp3", "ss": 812.35}
+           이 구간의 말소리만 다른 원본에서(12/26~ — 팟캐스트처럼 얼굴 영상이 없는 녹음). 그림은 그 말이 가리키는 장면을 cuts 로 깐다.
+           다른 날 말하는 얼굴을 길게 깔면 그 자리에서 한 말처럼 보인다 — 입을 다문 장면만 짧게, credit 에 언제 찍은 화면인지 적는다.
+           같은 영상에서도 쓴다 — 소리는 문장 첫머리부터, 그림은 주인공이 화면에 들어온 순간부터 시작하고 싶을 때(얼굴이 안 보이는 해설만).
+  "out":   0.08  구간 끝에서 소리를 줄이는 시간(기본 0.2초) — 끝말 바로 뒤에 다음 사람 말이 붙어 있을 때 짧게.
+  맨 위 "lift": 26  영상이 둘 이상일 때 작은 소리를 키우는 한도(dB, 기본 10). 잡음이 없는 방송끼리 크기 차이가 클 때만 — 만들 때 남은 차이를 알려 준다.
   "cards": [{"html": "<span class=a>5억 9,478만</span><br>가구 평균 자산", "a": 10.0, "z": 12.5}]
            a~z 동안 그림 위에 숫자를 반투명으로 얹는다(밑 영상이 비쳐 움직임이 남는다). 3초 안쪽 권장.
 """
@@ -114,18 +122,31 @@ def frame_of(sg):
     return f if f in BOX else "wide"
 
 
-def _cut_crop(c, w, h):
-    """끼우는 그림(cuts)에서 쓸 자리 — fx·cy·w 를 적었을 때만. 화면 비율대로 자르고 원본 밖으로 나가지 않는다."""
+def _cut_crop(c, w, h, du=0):
+    """고른 자리만 자르기 — fx·cy·w 를 적었을 때만. 화면 비율대로 자르고 원본 밖으로 나가지 않는다.
+    fx2 를 적으면 du 초 동안 fx 에서 fx2 로 따라간다(exact: 색 해상도 때문에 두 칸씩 튀지 않게)."""
     if not any(k in c for k in ("fx", "cy", "w")):
         return ""
-    cw = f"min(iw*{float(c.get('w', 1))},ih*{w}/{h})"
-    return (f"crop='{cw}':'{cw}*{h}/{w}':'min(max(iw*{float(c.get('fx', 0.5))}-ow/2,0),iw-ow)':"
-            f"'min(max(ih*{float(c.get('cy', 0.5))}-oh/2,0),ih-oh)',")
+    cw, fx = f"min(iw*{float(c.get('w', 1))},ih*{w}/{h})", f"{float(c.get('fx', 0.5))}"
+    if "fx2" in c and du:
+        fx = f"({fx}+{float(c['fx2']) - float(fx):.5f}*min(t/{float(du):.3f},1))"
+    return (f"crop='{cw}':'{cw}*{h}/{w}':'min(max(iw*{fx}-ow/2,0),iw-ow)':"
+            f"'min(max(ih*{float(c.get('cy', 0.5))}-oh/2,0),ih-oh)':exact=1,")
+
+
+def _slow(rate):
+    """느린 다시보기 — 움직임을 읽어 사이 장면을 만든다. 앞뒤를 섞으면(blend) 돌아가는 상표 글씨가 두 겹으로 보였다(12/26 누텔라 편)."""
+    return f"setpts=(PTS-STARTPTS)/{rate},minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1," if rate < 1 else ""
 
 
 def src_of(spec, sg):
     """이 구간의 원본 — 구간에 src 를 적었으면 그것, 아니면 spec 의 src."""
     return sg.get("src") or spec["src"]
+
+
+def snd_of(spec, sg):
+    """이 구간의 말소리 (원본, 시작 초) — snd 를 적었으면 그 녹음, 아니면 그림과 같은 원본."""
+    return (sg["snd"]["src"], float(sg["snd"]["ss"])) if sg.get("snd") else (src_of(spec, sg), float(sg["ss"]))
 
 
 def _mark_y(f):
@@ -165,6 +186,11 @@ def check_spec(spec, caption=""):
                 bad.append(f"{i}번 구간: stack 에는 boxes 두 개(cx·cy·w 는 0~1, h 는 더해서 {BOX['stack'][1]})가 필요해요")
         elif not f:
             tip.append(f"{i}번 구간에 frame 이 없어 원본 전체(wide)로 넣어요 — 한 사람이 말하면 one + fx, 좌우로 나뉜 화면이면 two")
+        if sg.get("snd") is not None and not (isinstance(sg["snd"], dict) and sg["snd"].get("src") and isinstance(sg["snd"].get("ss"), (int, float))):
+            bad.append(f"{i}번 구간: snd 에는 src(녹음 주소)와 ss(시작 초)를 적어요")
+        for c in sg.get("cuts") or []:
+            if not 0.25 <= float(c.get("slow", 1)) <= 1:
+                bad.append(f"{i}번 구간: 다시보기 속도(slow)는 0.25~1 사이예요 — 더 느리면 멈춘 화면처럼 보여요")
         subs = sorted(sg.get("subs") or [], key=lambda x: x["a"])
         for x, y in zip(subs, subs[1:]):
             if y["a"] < x["z"] - 0.01:
@@ -232,6 +258,8 @@ def _shot(sg, src, other=None):
     f = frame_of(sg)
     w, h = BOX[f]
     sharp = "unsharp=5:5:0.5:5:5:0"          # 720p 원본을 키우면 흐려져 살짝만 또렷하게
+    if f == "one" and any(k in sg for k in ("w", "cy", "fx2")):
+        return f"[{src}]{_cut_crop(sg, w, h, float(sg.get('du', 0)))}scale={w}:{h}:flags=lanczos,{sharp},setsar=1[shot]"
     if f == "one":
         fx = float(sg["fx"])
         return (f"[{src}]crop='min(iw,ih*{w}/{h})':ih:'min(max(iw*{fx}-ow/2,0),iw-ow)':0,scale={w}:{h}:flags=lanczos,{sharp}[shot]")
@@ -302,11 +330,14 @@ def make_cover(spec, tmp, out):
     render([(cover_html(spec), 1920, tmp / "cover.png")], tmp)
     # 옛 4:3 영상(film)을 세로로 가득 키우면 흐리고 물건이 잘린다 — 격자에 보이는 칸(y 240~1250)에만 크게 두고 제목은 그 아래 검정에 얹는다(12/24~)
     w, h, y = (1080, 1010, 240) if frame_of(spec["segs"][si]) == "film" else (1080, 1920, 0)
+    c = spec.get("cover") or {}              # w·cy 를 적으면 그 자리만 당겨서(작은 물건이 주인공일 때)
+    near = _cut_crop({"fx": fx, "w": c.get("w", 1), "cy": c.get("cy", 0.5)}, w, h) if "w" in c or "cy" in c else ""
+    whole = f"crop='min(iw,ih*{w}/{h})':ih:'min(max(iw*{fx}-ow/2,0),iw-ow)':0,"
     # 구간 안 장면은 이미 받아 둔 조각에서, ss 로 적은 장면은 원본에서 읽는다
     pic, cut = ((["-ss", f"{ss + at:.3f}", "-i", src_of(spec, spec["segs"][si])], 0.0) if "ss" in (spec.get("cover") or {})
                 else (["-i", str(tmp / f"win{si}.mp4")], ss - max(0.0, ss - 5) + at))
     ff(*pic, "-i", str(tmp / "cover.png"), "-filter_complex",
-       f"[0:v]trim=start={cut:.3f},setpts=PTS-STARTPTS,crop='min(iw,ih*{w}/{h})':ih:'min(max(iw*{fx}-ow/2,0),iw-ow)':0,"
+       f"[0:v]trim=start={cut:.3f},setpts=PTS-STARTPTS,{near or whole}"
        f"scale={w}:{h}:flags=lanczos,unsharp=5:5:0.5:5:5:0,setsar=1,pad=1080:1920:0:{y}:color=0x0D0C0A[v];[v][1:v]overlay=0:0:format=rgb,format=rgb24[o]",
        "-map", "[o]", "-frames:v", "1", "-pix_fmt", "yuvj420p", "-q:v", "2", str(out / "reel_cover.jpg"))
     return out / "reel_cover.jpg"
@@ -325,19 +356,24 @@ def source_gain(spec, tmp):
     """영상이 둘 이상이면 말소리 크기를 맞춘다(12/26~ — 유럽의회 영상이 브리핑보다 6dB 작았다). 원본마다 한 값이라 이어지는 말은 끊기지 않는다."""
     lv = {}
     for si, sg in enumerate(spec["segs"]):
-        ss, du = float(sg["ss"]), float(sg["du"])
-        log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(tmp / f"win{si}.mp4"), "-vn", "-af",
+        (key, ss), du = snd_of(spec, sg), float(sg["du"])
+        log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(tmp / (f"snd{si}.wav" if sg.get("snd") else f"win{si}.mp4")), "-vn", "-af",
                               f"atrim=start={ss - max(0.0, ss - 5):.3f}:duration={du:.3f},ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
         m = re.findall(r"I:\s+(-?[\d.]+) LUFS", log)
         if m and float(m[-1]) > -60:
-            lv.setdefault(src_of(spec, sg), []).append((du, float(m[-1])))
-    return level_up({k: sum(d * v for d, v in x) / sum(d for d, _ in x) for k, x in lv.items()})
+            lv.setdefault(key, []).append((du, float(m[-1])))
+    mean, lift = {k: sum(d * v for d, v in x) / sum(d for d, _ in x) for k, x in lv.items()}, float(spec.get("lift", 10))
+    up, top = level_up(mean, lift), max(mean.values(), default=0)
+    for k, v in mean.items():
+        if top - v - up.get(k, 0) > 3:
+            print(f"  · ⚠ 소리가 {top - v - up.get(k, 0):.0f}dB 작은 영상이 남아요 — 잡음을 들어 보고 lift 를 {top - v:.0f} 으로: {k[-60:]}")
+    return up
 
 
-def level_up(mean):
-    """{원본: 음량} → {원본: 키울 dB}. 가장 큰 쪽에 맞추되 10dB 까지만, 1dB 안쪽 차이는 그대로."""
+def level_up(mean, lift=10.0):
+    """{원본: 음량} → {원본: 키울 dB}. 가장 큰 쪽에 맞추되 lift(기본 10dB)까지만, 1dB 안쪽 차이는 그대로."""
     top = max(mean.values(), default=0)
-    return {k: round(min(10.0, top - v), 1) for k, v in mean.items() if top - v > 1}
+    return {k: round(min(lift, top - v), 1) for k, v in mean.items() if top - v > 1}
 
 
 def build(spec, out):
@@ -413,6 +449,9 @@ def build(spec, out):
         ss, du = float(sg["ss"]), float(sg["du"])
         pre = max(0.0, ss - 5)
         ff("-ss", f"{pre:.3f}", "-i", src_of(spec, sg), "-t", f"{du + 10:.3f}", "-c", "copy", str(tmp / f"win{si}.mp4"))
+        if sg.get("snd"):
+            ap, a0 = snd_of(spec, sg)
+            ff("-ss", f"{max(0.0, a0 - 5):.3f}", "-i", ap, "-t", f"{du + 10:.3f}", "-vn", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(tmp / f"snd{si}.wav"))
         if frame_of(sg) in ("wide", "film"):   # 자르지 않으니 화면이 바뀌어도 잘리는 사람이 없다
             continue
         for bi, b in enumerate(sg.get("boxes") or []):
@@ -444,8 +483,8 @@ def build(spec, out):
         """원본에서 바로 이어지는 두 구간인가 — 그러면 소리를 줄였다 키우지 않는다."""
         if not 0 <= i < j < len(spec["segs"]):
             return False
-        x, y = spec["segs"][i], spec["segs"][j]
-        return src_of(spec, x) == src_of(spec, y) and abs(float(x["ss"]) + float(x["du"]) - float(y["ss"])) < 0.05
+        (x, a), (y, b) = snd_of(spec, spec["segs"][i]), snd_of(spec, spec["segs"][j])
+        return x == y and abs(a + float(spec["segs"][i]["du"]) - b) < 0.05
 
     def one_seg(si):
         sg = spec["segs"][si]
@@ -463,12 +502,18 @@ def build(spec, out):
                 ins += ["-i", str(tmp / f"box{si}_{bi}.mp4")]
                 filt += f"[{i}:v]trim=start={bs:.3f}:duration={du:.3f},setpts=PTS-STARTPTS,fps=30[x{bi}];"
                 other[bi], i = f"x{bi}", i + 1
+        voice, vs = "0:a", st                  # 말소리 — 녹음(snd)을 적었으면 그것, 아니면 그림과 같은 원본
+        if sg.get("snd"):
+            ins += ["-i", str(tmp / f"snd{si}.wav")]
+            voice, vs, i = f"{i}:a", min(5.0, snd_of(spec, sg)[1]), i + 1
         filt += _shot(sg, "v", other)
         last = "shot"
         for ci, c in enumerate(sg.get("cuts", [])):   # 그림만 바꾸기 — 소리는 [0:a] 그대로
-            a, z = float(c["a"]), float(c["z"])
-            ins += ["-ss", f"{float(c.get('ss', 0)):.3f}", "-t", f"{z - a + 0.5:.3f}", "-i", str(c["src"])]
-            filt += (f";[{i}:v]{_cut_crop(c, w, h)}scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},setsar=1,fps=30,"
+            a, z, rate = float(c["a"]), float(c["z"]), float(c.get("slow", 1))
+            ins += ["-ss", f"{float(c.get('ss', 0)):.3f}", "-t", f"{(z - a) * rate + 0.5:.3f}", "-i", str(c["src"])]
+            near, slow = _cut_crop(c, w, h, (z - a) * rate), _slow(rate)   # 자른 자리는 화면보다 작아 먼저 늦추는 게 빠르다
+            filt += (f";[{i}:v]setpts=PTS-STARTPTS,{near}{slow if near else ''}scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},"
+                     f"{'' if near else slow}setsar=1,fps=30,"
                      f"setpts=PTS-STARTPTS+{a:.3f}/TB[c{i}];[{last}][c{i}]overlay=0:0:enable='gte(t,{a})*lt(t,{z})':eof_action=pass[k{i}]")
             last, i = f"k{i}", i + 1
         # 둘레는 같은 영상을 흐리게 — 검은 빈칸 없이
@@ -497,11 +542,11 @@ def build(spec, out):
                 put(p, SUB_Y[f], a, z)
         if spec.get("mark"):
             put(tmp / "mark.png", _mark_y(f))
-        up = louder.get(src_of(spec, sg))
-        filt += (f";[{last}]format=yuv420p[vo];[0:a]atrim=start={st:.3f}:duration={du:.3f},asetpts=PTS-STARTPTS,"
+        up, gone = louder.get(snd_of(spec, sg)[0]), float(sg.get("out", 0.2))
+        filt += (f";[{last}]format=yuv420p[vo];[{voice}]atrim=start={vs:.3f}:duration={du:.3f},asetpts=PTS-STARTPTS,"
                  + (f"volume={up}dB,alimiter=limit=0.95:level=0," if up else "")
                  + ("" if joined(si - 1, si) else "afade=t=in:st=0:d=0.05,")
-                 + ("" if joined(si, si + 1) else f"afade=t=out:st={max(0, du - 0.2):.3f}:d={min(0.2, du):.3f},") + "aresample=48000[ao]")
+                 + ("" if joined(si, si + 1) else f"afade=t=out:st={max(0, du - gone):.3f}:d={min(gone, du):.3f},") + "aresample=48000[ao]")
         sp = tmp / f"seg_{si}.mkv"   # 소리는 끝까지 무손실로 — AAC 조각을 이으면 이음매마다 짧게 빈다
         ff(*ins, "-filter_complex", filt, "-map", "[vo]", "-map", "[ao]", "-t", f"{du:.3f}", "-r", "30",
            "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(sp))
