@@ -223,6 +223,20 @@ def _rewind_picks(date, on=None):
     return out
 
 
+# 2026-12-13~ 빌드는 카드 사진이 모두 힉스필드 장면이어야 한다(build_issue.stop_if_not_higgsfield, 운영자 12/12 '기본이미지 쓰니까 너무 구려보이잖아').
+# 예비 호가 그 전 호의 실사·목록 사진 카드를 다시 고르면 빌드가 exit 6 으로 멈춰 그날 메일이 아예 안 나갔다(12/16 예비 호 열 번 실패).
+# 이 날짜 호부터는 힉스필드 사진 카드만 고른다(사진을 새로 만들지는 않는다 — 예비 호는 지켜보는 사람 없는 자동 실행).
+HF_PHOTOS_FROM = "2026-12-13"
+HF_CREDIT = "Higgsfield"
+
+
+def _hf_ok(spec, date):
+    """date 호에 다시 실어도 힉스필드 사진 규칙을 지키는 카드인가."""
+    if str(date) < HF_PHOTOS_FROM:
+        return True
+    return bool(spec.get("photo")) and not spec.get("photo_auto") and HF_CREDIT in str(spec.get("credit") or "")
+
+
 def pool(date):
     """[(이야기, 카드 스펙, 원고 날짜, 형식2 H PICK 여부, 원고)] — 오늘 이전 POOL_DAYS 일 안, 예비 호는 빼고."""
     today = parse_date(date)
@@ -238,7 +252,7 @@ def pool(date):
         # 오늘 날짜로 다시 실으면 막히는 지난 카드(11/03 ① '담보대출 금리'·③ '63억$'·11/05 ② '다우 급등 → 오피넷')는 고르지 않는다 —
         # 골랐다간 예비 호 빌드(content.prepare)까지 멈춰 그날 메일이 아예 안 나간다
         specs = {int(ci["no"]): ci for ci in (c.get("cards") or {}).get("issues") or []
-                 if not content.card_rule_problems(ci, date)}
+                 if not content.card_rule_problems(ci, date) and _hf_ok(ci, date)}
         items = c["items"] if fmt2 else [it for sec in c.get("sections") or [] for it in sec.get("items") or []]
         if fmt2 and len(items) == content.FORMAT3_ITEMS:
             # 형식 3 호(12/03~) — 할 일(takeaway)이 있는 소식만 남아 있다. 예비 호는 형식 2 규칙(카드·소식마다 결론 한 줄)으로 빌드되므로
@@ -378,6 +392,7 @@ def cover_photo(date, titles, on=None):
     import fetch_photo
     # 최근 사용은 실제로 내는 날(on) 기준 — 지난 날짜를 늦게 낼 때 그 사이 쓴 표지도 센다(Codex 리뷰)
     cands = fetch_photo.library(on or date, " ".join(titles + ["돈 소비 경제"]), skip=date)
+    cands = [c for c in cands or [] if _hf_ok(c, date)]   # 12/13~ 힉스필드 사진만(build_issue 가 막는다)
     if not cands or not cands[0]["score"]:
         return None
     c = cands[0]
@@ -418,6 +433,10 @@ def build(date):
     titles = [plain_title(top[4]["title"])] + [plain_title(s[0]["title"]) for s in items]
     cover = {"title": "놓쳤다면,\n다시 볼 만한 ==5가지==", "keyword": "다시보기"}
     photo = cover_photo(date, titles, on)
+    if not photo and str(date) >= HF_PHOTOS_FROM and _hf_ok(spec, date):
+        # 맞는 힉스필드 표지가 목록에 없으면 H PICK 카드의 힉스필드 장면을 표지로(실사·목록 사진으로 바꾸면 빌드가 멈춘다)
+        photo = {k: spec[k] for k in ("photo", "credit", "focus") if spec.get(k)}
+        print(f"  예비 호 표지 사진: H PICK 카드 장면 {photo['photo']}")
     if photo:
         cover.update(photo)
     return {
