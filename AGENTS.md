@@ -128,6 +128,7 @@ Claude 가 하는 일은 **매일 07:05 제작 · 08:20 점검, 토 10:47 WEEKLY
 | `automation/RUNBOOK_REEL.md` | 07:45 AI 릴스·5가지 웹툰 절차 |
 | `automation/learnings.md` | 지금 원칙·가설·시스템 개선 요청·회고 기록 |
 | `automation/references.md` | 지금 시험 중인 실험(판정일)·조사·다음 실험 후보 |
+| `automation/reference_notes.md` | 다른 계정에서 빌릴 점(카드·글·릴스·신뢰)과 운영자가 정할 후보. 규칙이 아니라 재료 |
 | `automation/CHANGELOG.md` | 날마다 무엇을 바꿨나(최신이 위) |
 | `automation/OWNER_TODO.md` | 운영자만 할 수 있는 일 |
 | `automation/owner_feedback.md` | 운영자가 되풀이한 불만(재미·가독성·릴스…)과 휴대폰 화면 점검 점수 — 일요일 주간 루틴이 위에서부터 고친다 |

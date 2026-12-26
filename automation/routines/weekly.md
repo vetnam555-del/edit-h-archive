@@ -17,6 +17,7 @@
 5. 실패: `ls automation/alerts | tail -7` 의 이번 주 파일 · `gh api "repos/vetnam555-del/edit-h-archive/actions/runs?status=failure&per_page=15" --jq '.workflow_runs[]|"\(.created_at) \(.name)"'`
 6. 고칠 거리: `awk '/^## 시스템 개선 요청/,/^## 회고 기록/' automation/learnings.md | cut -c1-300` · `grep -n '열림' automation/owner_feedback.md | cut -c1-300`
 7. 시험 중인 실험: `awk '/^## 지금 시험 중/,/^\*\*조사 요약/' automation/references.md | cut -c1-500 | head -40`(판정일이 지난 줄만 자세히 연다)
+   판정이 끝나 자리가 난 실험이 있으면 `awk '/^## 5\./,/^## 6\./' automation/reference_notes.md` 의 후보에서 하나를 골라 리포트 '운영자 결정이 필요한 것'에 올린다(정해지기 전엔 시작하지 않는다).
 8. 경쟁사: `sed -n 1,45p automation/competitors/web/summary.md | cut -c1-260`
 9. 화면: 이번 주 호 하나를 골라 카드 9장을 3×3 한 장으로 붙여 Read(글자 넘침·엉뚱한 사진·같은 숫자 되풀이).
 
