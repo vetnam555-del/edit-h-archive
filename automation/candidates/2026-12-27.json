@@ -1,0 +1,360 @@
+{
+ "date": "2026-12-27",
+ "made_at": "2026-12-27T07:06+09:00",
+ "top": [
+  {
+   "score": 11.0,
+   "tier": "플랫폼",
+   "title": "네이버클라우드, 일부 고객사 관리자 연락처 유출…전 고객 긴급 보안 조치",
+   "outlets": 4,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "디지털투데이",
+    "아시아경제",
+    "연합뉴스",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725483",
+    "https://zdnet.co.kr/view/?no=20261225210458",
+    "https://view.asiae.co.kr/article/2026122520032455661"
+   ],
+   "titles": [
+    "네이버클라우드, 공공기관용 서비스 해킹...긴급 보안 조치",
+    "네이버클라우드, 일부 고객사 관리자 연락처 유출…전 고객 긴급 보안 조치",
+    "네이버클라우드 공공기관용 서비스 해킹…관리자 이메일·전화번호 등 유출",
+    "네이버클라우드 공공기관용 서비스 해킹…관리자 정보 유출"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "\"소포장 대폭 강화\" 롯데백화점, 설 선물세트 사전 예약",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261224_0003923729"
+   ],
+   "titles": [
+    "\"소포장 대폭 강화\" 롯데백화점, 설 선물세트 사전 예약"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "2027년 SEO, 검색 순위만으로는 부족하다… 검색 성과 측정부터 AI 에이전트 대응, 브랜드 평판 관리, 실시간 데이터 연동까지",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30172"
+   ],
+   "titles": [
+    "2027년 SEO, 검색 순위만으로는 부족하다… 검색 성과 측정부터 AI 에이전트 대응, 브랜드 평판 관리, 실시간 데이터 연동까지"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "토스트 굽기 '알바생 이순채' 효과…이삭토스트 매출 71.5% 급증",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "연합뉴스"
+   ],
+   "urls": [
+    "https://www.yna.co.kr/view/AKR20261226039900030"
+   ],
+   "titles": [
+    "토스트 굽기 '알바생 이순채' 효과…이삭토스트 매출 71.5% 급증"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "백화점 3사, 내일부터 설 선물 사전예약…\"최대 60% 할인\"",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "연합뉴스"
+   ],
+   "urls": [
+    "https://www.yna.co.kr/view/AKR20261225025800030"
+   ],
+   "titles": [
+    "백화점 3사, 내일부터 설 선물 사전예약…\"최대 60% 할인\""
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "소비자는 왜 브랜드에 답하지 않을까… 2027년 마케팅을 위한 일곱 가지 원칙",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30170"
+   ],
+   "titles": [
+    "소비자는 왜 브랜드에 답하지 않을까… 2027년 마케팅을 위한 일곱 가지 원칙"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "술 가져오는 손님 '대환영'…진짜 노리는 건 따로 있었다 [권용훈의 트렌드워치]",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.hankyung.com/article/202612262914i"
+   ],
+   "titles": [
+    "술 가져오는 손님 '대환영'…진짜 노리는 건 따로 있었다 [권용훈의 트렌드워치]"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "통합 대한항공, 중복 스케줄 줄이고 노선 늘려…소비자 선택권 확대",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "한스경제"
+   ],
+   "urls": [
+    "http://www.hansbiz.co.kr/news/articleView.html?idxno=898484"
+   ],
+   "titles": [
+    "통합 대한항공, 중복 스케줄 줄이고 노선 늘려…소비자 선택권 확대"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "음식 넘어 뷰티·패션까지 '1시간컷'…배민, 퀵커머스 영역 확장",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "연합뉴스",
+    "전자신문"
+   ],
+   "urls": [
+    "https://www.etnews.com/20261226000009",
+    "https://www.yna.co.kr/view/AKR20261225023400030"
+   ],
+   "titles": [
+    "배민, 퀵커머스 카테고리 화장품·패션까지 확대…성장폭↑",
+    "음식 넘어 뷰티·패션까지 '1시간컷'…배민, 퀵커머스 영역 확장"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "AI 에이전트는 왜 '결혼식' 올렸나…오픈AI 내부 보고서로 본 실상",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "디지털투데이"
+   ],
+   "urls": [
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725495"
+   ],
+   "titles": [
+    "AI 에이전트는 왜 '결혼식' 올렸나…오픈AI 내부 보고서로 본 실상"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "[유통 브리프] 롯데홈쇼핑, 11번가, 한진, 젝시믹스",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=762297"
+   ],
+   "titles": [
+    "[유통 브리프] 롯데홈쇼핑, 11번가, 한진, 젝시믹스"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "메타, AI 에이전트 ‘뮤즈’와 나눈 대화에서 관심사 파악해 광고에 활용할 계획",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30171"
+   ],
+   "titles": [
+    "메타, AI 에이전트 ‘뮤즈’와 나눈 대화에서 관심사 파악해 광고에 활용할 계획"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "삼남매 참변·해상 기름 유출…전남광주 우울한 성탄절",
+   "outlets": 1,
+   "big": 41,
+   "save": false,
+   "sources": [
+    "연합뉴스"
+   ],
+   "urls": [
+    "https://n.news.naver.com/mnews/article/001/0016520764"
+   ],
+   "titles": [
+    "삼남매 참변·해상 기름 유출…전남광주 우울한 성탄절"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "샘스클럽, 매장 내 상품 체험형 광고 확대… 페이스북·인스타그램에서도 리타기팅",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30192"
+   ],
+   "titles": [
+    "샘스클럽, 매장 내 상품 체험형 광고 확대… 페이스북·인스타그램에서도 리타기팅"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "유튜브·소셜미디어, 도달률에서 스트리밍 앞서… 미디어 경쟁은 관심의 질로",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30165"
+   ],
+   "titles": [
+    "유튜브·소셜미디어, 도달률에서 스트리밍 앞서… 미디어 경쟁은 관심의 질로"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "밤 9시면 캐리어 끄는 한국인들이…中 동네 마트서 진풍경",
+   "outlets": 2,
+   "big": 10,
+   "save": false,
+   "sources": [
+    "많이 본 한국경제",
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.hankyung.com/article/202612251904i",
+    "https://n.news.naver.com/article/015/0005370004"
+   ],
+   "titles": [
+    "밤 9시면 캐리어 끄는 한국인들이…中 동네 마트서 진풍경",
+    "밤 9시면 캐리어 끄는 한국인들이…中 동네 마트서 진풍경"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "IAB 테크랩, AI 에이전트 간 광고 거래 표준 ‘오픈프로포절 1.0’ 공개",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30186"
+   ],
+   "titles": [
+    "IAB 테크랩, AI 에이전트 간 광고 거래 표준 ‘오픈프로포절 1.0’ 공개"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "KB국민카드, AI 마케팅 시스템 내재화 '초개인화 금융' 속도",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "블로터"
+   ],
+   "urls": [
+    "https://www.bloter.net/news/articleView.html?idxno=682271"
+   ],
+   "titles": [
+    "KB국민카드, AI 마케팅 시스템 내재화 '초개인화 금융' 속도"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "플랫폼",
+   "title": "“5000원에 이 정도?”…‘품절대란’ 다이소 패딩조끼 입어보니[득템기]",
+   "outlets": 1,
+   "big": 10,
+   "save": false,
+   "sources": [
+    "많이 본 이데일리"
+   ],
+   "urls": [
+    "https://n.news.naver.com/article/018/0006430983"
+   ],
+   "titles": [
+    "“5000원에 이 정도?”…‘품절대란’ 다이소 패딩조끼 입어보니[득템기]"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "고객의 안목에 돈 거는 유통가…'큐레이터'가 바꾼 판매 공식",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "블로터"
+   ],
+   "urls": [
+    "https://www.bloter.net/news/articleView.html?idxno=682409"
+   ],
+   "titles": [
+    "고객의 안목에 돈 거는 유통가…'큐레이터'가 바꾼 판매 공식"
+   ]
+  }
+ ]
+}
