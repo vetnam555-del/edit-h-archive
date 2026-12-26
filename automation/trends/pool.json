@@ -1,7 +1,77 @@
 {
-"updated": "2026-12-27T03:07+09:00",
+"updated": "2026-12-27T07:00+09:00",
 "hours": 48,
 "feeds": [
+{
+"source": "연합뉴스",
+"kind": "유통·소비(종합지)",
+"title": "토스트 굽기 '알바생 이순채' 효과…이삭토스트 매출 71.5% 급증",
+"url": "https://www.yna.co.kr/view/AKR20261226039900030",
+"at": "2026-12-27T06:31:00+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "'신병 더 무비' vs '정가네' 부산·대구서 무대인사 맞대결",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762311",
+"at": "2026-12-27T06:06:00+09:00"
+},
+{
+"source": "한국경제",
+"kind": "유통·소비(종합지)",
+"title": "헬스장 대신 병원으로…'마운자로 돌풍'에 흔들리는 다이어트 산업 [권용훈의 트렌드워치]",
+"url": "https://www.hankyung.com/article/202612249815i",
+"at": "2026-12-27T06:00:03+09:00"
+},
+{
+"source": "연합뉴스",
+"kind": "유통·소비(종합지)",
+"title": "백화점 3사, 내일부터 설 선물 사전예약…\"최대 60% 할인\"",
+"url": "https://www.yna.co.kr/view/AKR20261225025800030",
+"at": "2026-12-27T06:00:01+09:00"
+},
+{
+"source": "전자신문",
+"kind": "IT·유통",
+"title": "“4평짜리 방에 16명 가둔 채 길렀다”…'美 공포의 집' 엄마, 수감 중 아이 또 출산",
+"url": "https://www.etnews.com/20261224000153",
+"at": "2026-12-27T06:00:00+09:00"
+},
+{
+"source": "뉴시스",
+"kind": "유통·소비(종합지)",
+"title": "\"소포장 대폭 강화\" 롯데백화점, 설 선물세트 사전 예약",
+"url": "https://www.newsis.com/view/NISX20261224_0003923729",
+"at": "2026-12-27T06:00:00+09:00"
+},
+{
+"source": "파이낸셜뉴스",
+"kind": "유통·소비(종합지)",
+"title": "한우부터 F1 관람까지…백화점 3사, 설 선물세트 사전예약 돌입",
+"url": "https://www.fnnews.com/news/202612262038356970",
+"at": "2026-12-27T06:00:00+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "12월 27일 일요일 띠별 오늘의 운세 ‘과유불급(過猶不及)’",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762269",
+"at": "2026-12-27T05:01:00+09:00"
+},
+{
+"source": "테크M",
+"kind": "IT·플랫폼",
+"title": "스트리머에 돈 더 쓰는 SOOP…최영우 \"내년 콘텐츠 제작 지원금 25% 확대\"",
+"url": "https://www.techm.kr/news/articleView.html?idxno=158695",
+"at": "2026-12-27T04:41:08+09:00"
+},
+{
+"source": "테크M",
+"kind": "IT·플랫폼",
+"title": "10년 전 접었던 로봇의 꿈 다시 꺼낸 서수길…SOOP, 피지컬 AI로 방송 혁신 나선다",
+"url": "https://www.techm.kr/news/articleView.html?idxno=158694",
+"at": "2026-12-27T04:37:47+09:00"
+},
 {
 "source": "이코노믹리뷰",
 "kind": "산업·유통",
@@ -2255,153 +2325,6 @@
 "title": "2026년 솔라나 결산…혹독한 시장 속에서도 더 빨라졌다",
 "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725473",
 "at": "2026-12-25T07:05:52+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "日정부, NTT도코모 5G SA 통신장애에 행정지도",
-"url": "https://zdnet.co.kr/view/?no=20261225064415",
-"at": "2026-12-25T07:00:01+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "[디깅노트] LG CNS·NHN이 던진 침해사고 과징금 감경의 숙제",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682055",
-"at": "2026-12-25T07:00:00+09:00"
-},
-{
-"source": "아이뉴스24",
-"kind": "IT·플랫폼",
-"title": "5년 롱런 '블루 아카이브'…서브컬처 IP 영향력 전방위 확대",
-"url": "https://www.inews24.com/view/9991662",
-"at": "2026-12-25T07:00:00+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "[​리딩뱅크에서 리딩플랫폼으로, ​1등 금융 기준 다시 세운다②] 3천만 고객 AI 입히는 KB…금융 플랫폼 주도권 노린다",
-"url": "https://www.econovill.com/news/articleView.html?idxno=760877",
-"at": "2026-12-25T07:00:00+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "[​리딩뱅크에서 리딩플랫폼으로, ​1등 금융 기준 다시 세운다①] ‘이재근 시대’ 개막…KB금융 새 성장 전략은?",
-"url": "https://www.econovill.com/news/articleView.html?idxno=760871",
-"at": "2026-12-25T07:00:00+09:00"
-},
-{
-"source": "테크M",
-"kind": "IT·플랫폼",
-"title": "배우도 대사도 없는데 320만뷰...13년째 크리스마스 장작 태우는 넷플릭스",
-"url": "https://www.techm.kr/news/articleView.html?idxno=158674",
-"at": "2026-12-25T07:00:00+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "모델S·X 접은 테슬라, 2027년 승부수 사이버캡·모델Y 확대",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725472",
-"at": "2026-12-25T06:54:29+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "비트코인, 미·중 무역 합의 연장에 4만8000달러 돌파",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725471",
-"at": "2026-12-25T06:50:03+09:00"
-},
-{
-"source": "아이뉴스24",
-"kind": "IT·플랫폼",
-"title": "[IT돋보기] 출범 6년 만에 사업 구조 재편하는 카카오엔터테인먼트",
-"url": "https://www.inews24.com/view/9992045",
-"at": "2026-12-25T06:49:17+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "보안 업계, AI 모의 해킹 스타트업 M&A 활발...테너블도 노비 인수 임박",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725469",
-"at": "2026-12-25T06:29:02+09:00"
-},
-{
-"source": "연합뉴스",
-"kind": "유통·소비(종합지)",
-"title": "'버터떡 10일·두쫀쿠 17일'…올해 디저트 유행 수명 짧았다",
-"url": "https://www.yna.co.kr/view/AKR20261224149600030",
-"at": "2026-12-25T06:20:00+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "비트코인 '4만8575달러'…소소한 크리스마스 랠리",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725468",
-"at": "2026-12-25T06:14:52+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "트럼프, 첨단 AI칩 수출통제법 서명 예고…中 보복 경고",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682435",
-"at": "2026-12-25T06:11:06+09:00"
-},
-{
-"source": "디지털투데이",
-"kind": "IT·유통",
-"title": "수츠케버 SSI, 미국·유럽서 AI 서비스 상표 잇따라 출원...상용화 준비하",
-"url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725467",
-"at": "2026-12-25T06:10:19+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "“10억 계좌 반토막 났어도 월 배당 770만원”…퇴사 후 93년생 배당 파이어족이 살아남는 법",
-"url": "https://www.etnews.com/20261224000304",
-"at": "2026-12-25T06:00:00+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "초음파 검사도 로봇이?…몸 위 움직이며 장기 살핀다",
-"url": "https://www.etnews.com/20261223000476",
-"at": "2026-12-25T06:00:00+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "[트렌드+] 유통가, 연말 할인 대전 열고 막판 스퍼트",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762222",
-"at": "2026-12-25T06:00:00+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "12월 25일 금요일 띠별 오늘의 운세 ‘적선여경(積善餘慶)’",
-"url": "https://www.econovill.com/news/articleView.html?idxno=761391",
-"at": "2026-12-25T05:01:00+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "[인사] 공정거래위원회",
-"url": "https://zdnet.co.kr/view/?no=20261225044415",
-"at": "2026-12-25T04:44:15+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "[인사] 기후에너지환경부",
-"url": "https://zdnet.co.kr/view/?no=20261225044022",
-"at": "2026-12-25T04:40:22+09:00"
-},
-{
-"source": "전자신문",
-"kind": "IT·유통",
-"title": "반도체 가동 전 하천부터 점검…경기도, 용인 클러스터 상시 환경관리",
-"url": "https://www.etnews.com/20261225000006",
-"at": "2026-12-25T03:31:52+09:00"
 }
 ]
 }
