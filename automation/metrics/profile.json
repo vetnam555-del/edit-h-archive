@@ -1,14 +1,14 @@
 {
- "collected_at": "2026-12-26T21:31+09:00",
+ "collected_at": "2026-12-27T02:46+09:00",
  "days": 28,
  "metrics": {
-  "profile_views": 128,
+  "profile_views": 129,
   "profile_links_taps": 0,
   "website_clicks": 4,
-  "views": 18916,
-  "reach": 13375,
-  "accounts_engaged": 122,
-  "total_interactions": 258
+  "views": 20393,
+  "reach": 14615,
+  "accounts_engaged": 127,
+  "total_interactions": 264
  },
  "errors": {},
  "name": "EDIT H | 마케터 실무·트렌드 뉴스레터",
@@ -17,8 +17,14 @@
  "profile_picture_url": true,
  "followers_count": 178,
  "follows_count": 354,
- "media_count": 206,
+ "media_count": 207,
  "recent": [
+  {
+   "at": "2026-12-26T13:13:01+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/DhablLxh6--/",
+   "caption": "\"어젯밤 묵은 호텔 이름, 알려 줄래요?\" 이 질문 하나에 저커버그가 7초 동안 굳었어요 😅"
+  },
   {
    "at": "2026-12-26T01:54:57+0000",
    "type": "FEED",
@@ -156,12 +162,6 @@
    "type": "FEED",
    "permalink": "https://www.instagram.com/p/Dg1Uq4uFuK5/",
    "caption": "차로 출퇴근하는 사람이라면 오늘 기름값 소식 봐요 ⛽"
-  },
-  {
-   "at": "2026-12-12T02:11:30+0000",
-   "type": "FEED",
-   "permalink": "https://www.instagram.com/p/Dg1M2QMDAlr/",
-   "caption": "바빴던 한 주, 이 다섯 개만 기억해요 🗓️ 12월 둘째 주 WEEKLY EDIT"
   }
  ]
 }
