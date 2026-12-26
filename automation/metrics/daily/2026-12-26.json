@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-26T11:14+09:00",
+ "collected_at": "2026-12-26T21:30+09:00",
  "issues": {
   "2026-12-26": {
    "title": "AI 만드는 회사가, 매장 진열 담당을 뽑는다",
@@ -336,7 +336,7 @@
   }
  },
  "instagram": {
-  "followers": 177,
+  "followers": 178,
   "media": 206,
   "insights": true,
   "posts": {
@@ -380,10 +380,10 @@
    "2026-12-17": {
     "likes": 0,
     "comments": 0,
-    "reach": 5,
+    "reach": 6,
     "saved": 0,
     "shares": 0,
-    "views": 21,
+    "views": 28,
     "profile_visits": 0,
     "follows": 0,
     "story": {
@@ -424,10 +424,10 @@
    "2026-12-19": {
     "likes": 0,
     "comments": 0,
-    "reach": 10,
+    "reach": 11,
     "saved": 0,
     "shares": 0,
-    "views": 30,
+    "views": 31,
     "profile_visits": 0,
     "follows": 0,
     "story": {
@@ -492,30 +492,30 @@
    "2026-12-24": {
     "likes": 0,
     "comments": 0,
-    "reach": 74,
+    "reach": 75,
     "saved": 0,
     "shares": 2,
-    "views": 119,
+    "views": 121,
     "profile_visits": 0,
     "follows": 0
    },
    "2026-12-25": {
     "likes": 0,
     "comments": 0,
-    "reach": 8,
+    "reach": 9,
     "saved": 0,
     "shares": 0,
-    "views": 14,
+    "views": 16,
     "profile_visits": 0,
     "follows": 0
    },
    "2026-12-26": {
     "likes": 0,
     "comments": 0,
-    "reach": 3,
+    "reach": 8,
     "saved": 0,
     "shares": 0,
-    "views": 3,
+    "views": 14,
     "profile_visits": 0,
     "follows": 0
    }
@@ -542,19 +542,19 @@
    "2026-12-19-evening": {
     "likes": 1,
     "comments": 0,
-    "reach": 17,
+    "reach": 18,
     "saved": 0,
     "shares": 1,
-    "views": 50,
+    "views": 51,
     "at": "2026-12-19T18:34:20+09:00"
    },
    "2026-12-23-evening": {
     "likes": 2,
     "comments": 0,
-    "reach": 74,
+    "reach": 75,
     "saved": 0,
     "shares": 1,
-    "views": 115,
+    "views": 116,
     "at": "2026-12-23T18:36:44+09:00"
    }
   },
@@ -562,21 +562,21 @@
    "2026-12-18-news9": {
     "likes": 1,
     "comments": 0,
-    "reach": 1820,
+    "reach": 1823,
     "saved": 1,
     "shares": 0,
-    "views": 855,
-    "avg_watch_s": 25.8,
+    "views": 859,
+    "avg_watch_s": 25.7,
     "seconds": 32.0,
     "at": "2026-12-18T08:31:49+09:00"
    },
    "2026-12-19-news1": {
     "likes": 14,
     "comments": 0,
-    "reach": 2521,
+    "reach": 2525,
     "saved": 4,
     "shares": 3,
-    "views": 2959,
+    "views": 2962,
     "avg_watch_s": 13.9,
     "seconds": 28.6,
     "at": "2026-12-19T08:59:33+09:00"
@@ -595,10 +595,10 @@
    "2026-12-23-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 142,
+    "reach": 143,
     "saved": 0,
     "shares": 0,
-    "views": 152,
+    "views": 153,
     "avg_watch_s": 6.9,
     "seconds": 39.3,
     "at": "2026-12-23T17:10:02+09:00"
@@ -609,19 +609,19 @@
     "reach": 135,
     "saved": 0,
     "shares": 0,
-    "views": 159,
+    "views": 160,
     "avg_watch_s": 14.3,
     "seconds": 33.5,
     "at": "2026-12-25T11:20:57+09:00"
    },
    "2026-12-25-news2": {
-    "likes": 14,
+    "likes": 17,
     "comments": 0,
-    "reach": 2663,
+    "reach": 2768,
     "saved": 3,
     "shares": 1,
-    "views": 3595,
-    "avg_watch_s": 16.9,
+    "views": 3753,
+    "avg_watch_s": 17.0,
     "seconds": 33.7,
     "at": "2026-12-25T12:25:06+09:00"
    },
@@ -632,11 +632,11 @@
    "2026-12-25-news3b": {
     "likes": 0,
     "comments": 0,
-    "reach": 4,
+    "reach": 5,
     "saved": 0,
     "shares": 0,
-    "views": 7,
-    "avg_watch_s": 11.7,
+    "views": 9,
+    "avg_watch_s": 10.8,
     "seconds": 34.6,
     "at": "2026-12-25T23:16:09+09:00"
    }
@@ -644,14 +644,14 @@
   "account": {
    "days": 7,
    "reach": {
-    "FOLLOWER": 50,
-    "NON_FOLLOWER": 5452
+    "FOLLOWER": 45,
+    "NON_FOLLOWER": 4684
    },
    "follows_and_unfollows": {
-    "FOLLOWER": 7,
+    "FOLLOWER": 6,
     "NON_FOLLOWER": 2
    },
-   "accounts_engaged": 49
+   "accounts_engaged": 44
   }
  },
  "mail": {
