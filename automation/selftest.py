@@ -2825,6 +2825,7 @@ def t_sync_flow():
                     ("시계가 하루 느린 기기로 다시 구독", (gone, [form(sub, 30, clock=-86400)]), [False, True]),
                     ("시각이 안 적힌 같은 해지까지 반영한 뒤 늦게 온 재구독", (gone + [form(unsub, 0, late=60, logged=None)], [form(sub, 30, late=120)]), [False, True]),
                     ("한꺼번에 온 해지·재구독·시각이 안 적힌 같은 해지", (gone + back + [form(unsub, 0, late=60, logged=None)],), [True]),
+                    ("시각이 안 적힌 겹친 알림을 건너뛴 뒤, 그 알림이 오기 전에 낸 새 해지", (gone, back, [form(unsub, 0, late=60, logged=None)], [form(unsub, 45, late=30)]), [False, True, True, False]),
                     ("해지보다 먼저 냈지만 늦게 온, 시각이 안 적힌 구독", ([form(unsub, 30)], [form(sub, 0, late=60, logged=None)]), [False, False]),
                     ("해지보다 먼저 냈지만 늦게 온, 한국 시각으로 적힌 구독", ([form(unsub, 30)], [form(sub, 0, late=60, logged=9)]), [False, False]),
                     ("시계가 하루 빠른 기기의 시각 없는 구독 뒤 답장으로 해지", ([form(sub, 0, clock=86400, logged=None)], [talks(30)]), [True, False]),
