@@ -1,0 +1,371 @@
+{
+ "date": "2026-12-28",
+ "made_at": "2026-12-28T07:07+09:00",
+ "top": [
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "롯데하이마트 \"갑작스러운 한파에 난방가전 매출 34% 증가\"",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "연합뉴스"
+   ],
+   "urls": [
+    "https://www.yna.co.kr/view/AKR20261227017000030",
+    "https://www.newsis.com/view/NISX20261224_0003923545"
+   ],
+   "titles": [
+    "롯데하이마트 \"갑작스러운 한파에 난방가전 매출 34% 증가\"",
+    "쌀쌀해진 날씨에 난방가전 수요↑…롯데하이마트, 할인 행사"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "에이전트·커머스로 맞붙는 네이버·카카오…청소년 SNS 규제도 탄력",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261224160524"
+   ],
+   "titles": [
+    "에이전트·커머스로 맞붙는 네이버·카카오…청소년 SNS 규제도 탄력"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "광고·커머스·소비",
+   "title": "[2026 유통·바이오 결산 Top10] ‘산 넘어 산’ 홈플러스…파산 고비 넘고 정상화 언제",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=761837"
+   ],
+   "titles": [
+    "[2026 유통·바이오 결산 Top10] ‘산 넘어 산’ 홈플러스…파산 고비 넘고 정상화 언제"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "광고·커머스·소비",
+   "title": "하이브리드차 값 뛰는데 전기차는 할인 경쟁… 전기차 판매 75.6% 급증",
+   "outlets": 1,
+   "big": 15,
+   "save": false,
+   "sources": [
+    "조선비즈"
+   ],
+   "urls": [
+    "https://n.news.naver.com/mnews/article/366/0001214116"
+   ],
+   "titles": [
+    "하이브리드차 값 뛰는데 전기차는 할인 경쟁… 전기차 판매 75.6% 급증"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "“5000원짜리 도시락 찾아줘”⋯ 유통업계 잇단 AI 플랫폼 연동",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "국민일보",
+    "뉴시스",
+    "연합뉴스"
+   ],
+   "urls": [
+    "https://www.kmib.co.kr/article/20261227501214",
+    "https://www.newsis.com/view/NISX20261227_0003924558",
+    "https://www.yna.co.kr/view/AKR20261227012000030"
+   ],
+   "titles": [
+    "“5000원짜리 도시락 찾아줘”⋯ 유통업계 잇단 AI 플랫폼 연동",
+    "\"머랭롤 있는 CU 찾아줘\"…CU, 챗GPT·클로드와 쇼핑 연동",
+    "CU, 챗GPT·클로드 등 AI 연동…상품 추천부터 재고 조회까지"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "대한항공, 통합 원년 국내외 브랜드 평가 순위 잇따라 상승",
+   "outlets": 2,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "연합뉴스",
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.hankyung.com/article/2026122740901",
+    "https://www.yna.co.kr/view/AKR20261223162900003"
+   ],
+   "titles": [
+    "대한항공, 통합 원년 국내외 브랜드 순위 상승",
+    "대한항공, 통합 원년 국내외 브랜드 평가 순위 잇따라 상승"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "롯데백화점 부산본점 앞에서 '코리아그랜드세일' 이동형 팝업",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "연합뉴스",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.fnnews.com/news/202612271904204755",
+    "https://www.fnnews.com/news/202612270824438054",
+    "https://www.yna.co.kr/view/AKR20261224090600051"
+   ],
+   "titles": [
+    "서면에 '이동형 팝업'상륙… 외국인 관광객 잡는다",
+    "롯데백화점 부산본점 앞에서 '코리아그랜드세일' 이동형 팝업",
+    "롯데백화점 부산본점 앞에 코리아 그랜드세일 이동형 팝업"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "영하권 떨어지자 수요 급증… 롯데하이마트, 난방 가전 매출 34% 증가",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "조선비즈"
+   ],
+   "urls": [
+    "https://biz.chosun.com/distribution/channel/2026/12/27/CYD6X5CJQJDYFK6HXTA4QY6JXA/"
+   ],
+   "titles": [
+    "영하권 떨어지자 수요 급증… 롯데하이마트, 난방 가전 매출 34% 증가"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "유니클로·탑텐 효율화 vs 무신사 외형 성장...달라진 패션 SPA 경쟁",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.fnnews.com/news/202612271834415263",
+    "https://www.fnnews.com/news/202612271224114941"
+   ],
+   "titles": [
+    "매장 효율화 vs 출점 확대… SPA 브랜드 엇갈린 전략",
+    "유니클로·탑텐 효율화 vs 무신사 외형 성장...달라진 패션 SPA 경쟁"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "아이들 입더니 '초대박'…매출 70% 폭등한 '5000원 핫템' [트렌드+]",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "한국경제 라이프"
+   ],
+   "urls": [
+    "https://www.hankyung.com/article/202612273952i"
+   ],
+   "titles": [
+    "아이들 입더니 '초대박'…매출 70% 폭등한 '5000원 핫템' [트렌드+]"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "플랫폼",
+   "title": "이스라엘 경쟁당국 압박에...메타, 왓츠앱 ‘인스팅트’ 차단 철회",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "디지털투데이"
+   ],
+   "urls": [
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725519"
+   ],
+   "titles": [
+    "이스라엘 경쟁당국 압박에...메타, 왓츠앱 ‘인스팅트’ 차단 철회"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "하나금융, 발달장애인 일자리 창출 ‘갤러리 카페’ 오픈",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "서울신문",
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.seoul.co.kr/news/newsView.php?id=20261228031006",
+    "https://www.hankyung.com/article/2026122741421"
+   ],
+   "titles": [
+    "하나금융, 발달장애인 일자리 창출 ‘갤러리 카페’ 오픈",
+    "하나금융, 발달장애인 지원 카페 열어"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "\"소포장 대폭 강화\" 롯데백화점, 설 선물세트 사전 예약",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261224_0003923729"
+   ],
+   "titles": [
+    "\"소포장 대폭 강화\" 롯데백화점, 설 선물세트 사전 예약"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "2027년 SEO, 검색 순위만으로는 부족하다… 검색 성과 측정부터 AI 에이전트 대응, 브랜드 평판 관리, 실시간 데이터 연동까지",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30172"
+   ],
+   "titles": [
+    "2027년 SEO, 검색 순위만으로는 부족하다… 검색 성과 측정부터 AI 에이전트 대응, 브랜드 평판 관리, 실시간 데이터 연동까지"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "AI로 통하는 CU…다양한 접점에서 고객과 만난다",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=762328"
+   ],
+   "titles": [
+    "AI로 통하는 CU…다양한 접점에서 고객과 만난다"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "[2026 유통·바이오 결산 Top10] ‘구멍 뚫린’ 이커머스, 식품업계 희망퇴직 ‘러시’",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=761845"
+   ],
+   "titles": [
+    "[2026 유통·바이오 결산 Top10] ‘구멍 뚫린’ 이커머스, 식품업계 희망퇴직 ‘러시’"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "[2026 유통·바이오 결산 Top10] ‘재도약’ 나선 상미당, ‘거침없는’ K푸드",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=761838"
+   ],
+   "titles": [
+    "[2026 유통·바이오 결산 Top10] ‘재도약’ 나선 상미당, ‘거침없는’ K푸드"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "[2026 유통·바이오 결산 Top10] 외국인 몰리는 ‘K백화점’, 토종 ‘비만신약’ 등장",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=761852"
+   ],
+   "titles": [
+    "[2026 유통·바이오 결산 Top10] 외국인 몰리는 ‘K백화점’, 토종 ‘비만신약’ 등장"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "알리, 비브랜드 상품 '실물 검증' 의무화…C커머스 '저가 공식' 벗을까",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "전자신문"
+   ],
+   "urls": [
+    "https://www.etnews.com/20261223000383"
+   ],
+   "titles": [
+    "알리, 비브랜드 상품 '실물 검증' 의무화…C커머스 '저가 공식' 벗을까"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "\"양치하면 색이 변한다\"…LG생활건강, 해리포터 협업 에디션 출시",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "연합뉴스"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261227_0003924613",
+    "https://www.yna.co.kr/view/AKR20261227018800030"
+   ],
+   "titles": [
+    "\"양치하면 색이 변한다\"…LG생활건강, 해리포터 협업 에디션 출시",
+    "LG생활건강, 비욘드·유시몰 '해리포터' 협업 한정판 출시"
+   ]
+  }
+ ]
+}
