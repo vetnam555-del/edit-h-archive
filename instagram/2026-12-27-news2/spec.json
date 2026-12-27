@@ -1,0 +1,161 @@
+{
+ "src": "https://www-senate-gov-media-srs.akamaized.net/hls/live/2036788/judiciary/judiciary051623/master.m3u8",
+ "title": "챗GPT 대표가<br><span class=a>지금 후회하는 것</span>",
+ "source": "미국 상원 공식 영상 · 2023.5.16 법사위원회 청문회 · 번역 EDIT H",
+ "promo": "2023년 미국 상원 청문회, 실제 장면",
+ "segs": [
+  {
+   "ss": 7115.333,
+   "du": 2.4333,
+   "frame": "one",
+   "fx": 0.55,
+   "w": 0.335,
+   "cy": 0.48,
+   "subs": [
+    {
+     "who": "존 케네디 상원의원",
+     "html": "돈 <span class=a>많이</span> 버시죠?",
+     "a": 0.0,
+     "z": 1.65,
+     "q": true
+    },
+    {
+     "who": "샘 올트먼",
+     "html": "음… 아니요",
+     "a": 1.65,
+     "z": 2.433
+    }
+   ]
+  },
+  {
+   "ss": 7117.767,
+   "du": 3.6,
+   "frame": "one",
+   "fx": 0.478,
+   "w": 0.335,
+   "cy": 0.45,
+   "subs": [
+    {
+     "who": "샘 올트먼",
+     "html": "건강보험 들 만큼만<br>받아요",
+     "a": 0.0,
+     "z": 1.617
+    },
+    {
+     "who": "샘 올트먼",
+     "html": "오픈AI <span class=a>지분은 없어요</span>",
+     "a": 1.617,
+     "z": 2.917
+    },
+    {
+     "who": "존 케네디 상원의원",
+     "html": "정말요?",
+     "a": 2.917,
+     "z": 3.6,
+     "q": true
+    }
+   ]
+  },
+  {
+   "ss": 7121.367,
+   "du": 14.1667,
+   "frame": "one",
+   "fx": 0.425,
+   "subs": [
+    {
+     "who": "존 케네디 상원의원",
+     "html": "흥미롭네요",
+     "a": 0.0,
+     "z": 1.167,
+     "q": true
+    },
+    {
+     "who": "존 케네디 상원의원",
+     "html": "<span class=a>변호사</span>가<br>필요하겠네요",
+     "a": 1.167,
+     "z": 2.517,
+     "q": true
+    },
+    {
+     "who": "샘 올트먼",
+     "html": "뭐가 필요하다고요?",
+     "a": 2.517,
+     "z": 3.617
+    },
+    {
+     "who": "존 케네디 상원의원",
+     "html": "<span class=a>변호사나 에이전트</span>요<br><span style='font-size:38px;font-weight:600;letter-spacing:-0.02em'>(연봉 협상 대신해 줄 사람)</span>",
+     "a": 3.617,
+     "z": 5.217,
+     "q": true
+    },
+    {
+     "who": "샘 올트먼",
+     "html": "좋아서 하는<br>일이에요",
+     "a": 5.217,
+     "z": 7.417
+    },
+    {
+     "who": "EDIT H",
+     "html": "그리고<br><span class=a>3년 6개월 뒤</span>",
+     "a": 7.617,
+     "z": 9.167
+    },
+    {
+     "who": "EDIT H",
+     "html": "지분 받으라고 했던<br>공동 창업자 그렉 옆에서",
+     "a": 9.167,
+     "z": 11.417
+    },
+    {
+     "who": "샘 올트먼 · 2026년 11월",
+     "html": "“그렉 말을<br><span class=a>들을걸 그랬어요</span>”",
+     "a": 11.417,
+     "z": 14.167
+    }
+   ],
+   "cuts": [
+    {
+     "src": "https://www-senate-gov-media-srs.akamaized.net/hls/live/2036788/judiciary/judiciary051623/master.m3u8",
+     "ss": 7121.367,
+     "a": 0.0,
+     "z": 1.1667,
+     "fx": 0.55
+    },
+    {
+     "src": "https://www-senate-gov-media-srs.akamaized.net/hls/live/2036788/judiciary/judiciary051623/master.m3u8",
+     "ss": 7122.533,
+     "a": 1.1667,
+     "z": 5.2167,
+     "fx": 0.55,
+     "w": 0.31,
+     "cy": 0.485
+    },
+    {
+     "src": "https://www-senate-gov-media-srs.akamaized.net/hls/live/2036788/judiciary/judiciary051623/master.m3u8",
+     "ss": 7126.583,
+     "a": 5.2167,
+     "z": 7.2167,
+     "fx": 0.55
+    },
+    {
+     "src": "https://www-senate-gov-media-srs.akamaized.net/hls/live/2036788/judiciary/judiciary051623/master.m3u8",
+     "ss": 7128.583,
+     "a": 7.2167,
+     "z": 8.7667,
+     "fx": 0.55,
+     "fx2": 0.425
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "그렉의 지분은<br>약 40조 원",
+  "small": "지난 5월 재판에서 나온 금액이에요(약 300억 달러).<br>올트먼이 직접 가진 오픈AI 지분은 지금도 없어요."
+ },
+ "cover": {
+  "seg": 2,
+  "ss": 7120.633,
+  "fx": 0.478
+ }
+}

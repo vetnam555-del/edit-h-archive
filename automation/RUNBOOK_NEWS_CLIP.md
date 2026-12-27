@@ -112,8 +112,8 @@ python3 automation/find_clips.py words <상원 청문회 페이지> --find "scar
 - 올리기: `instagram/{날짜}-news{n}/`(news_reel.mp4·caption.txt·spec.json) 커밋 → 게시 시각에 `post-instagram.yml` only=news. **내가 만들지 않았는데 `ig_posted/` 에 기록이 없는 릴스는 올리지 않는다** — 운영자 승인을 기다리거나 예약된 것이다(예약표 `automation/routines/post_reel.md`).
 
 ## 다음 소재 후보 — 실제 인물이 맞붙는 장면 (12/26 `find_clips.py` 로 찾음, 쓰면 지운다)
-- **이미 크게 터진 청문회 명장면**(몇 년 지난 것도 된다 — 화면·캡션에 연도를 적는다): 샘 올트먼 '지분은 없어요' → '변호사가 필요하겠네요'(2023.5.16 법사위, 720p·공식 자막 없음 `https://www.judiciary.senate.gov/committee-activity/hearings/oversight-of-ai-rules-for-artificial-intelligence`) ·
-  같은 날 저커버그의 '의원님, 저희는 광고를 합니다'(2018.4.10, 원본 5,510초 — 저커버그 편은 1/2 뒤에). 아직 안 찾은 것: '핀스타를 없애겠다고 약속하라'(2021 상무위), '싱가포르 사람입니다'(2024.1 법사위).
+- **이미 크게 터진 청문회 명장면**(몇 년 지난 것도 된다 — 화면·캡션에 연도를 적는다): 스타벅스 창업자 하워드 슐츠 '억만장자라고 부르지 마세요 … 네, 수십억 달러 있어요. 제가 번 거예요'(2023.3.29 보건위, 720p·공식 자막 없음, 자리는 아직 안 찾음 `https://www.help.senate.gov/hearings/no-company-is-above-the-law-the-need-to-end-illegal-union-busting-at-starbucks`) ·
+  저커버그의 '의원님, 저희는 광고를 합니다'(2018.4.10, 원본 5,510초 — 저커버그 편은 1/2 뒤에). 아직 안 찾은 것: '핀스타를 없애겠다고 약속하라'(2021 상무위), '싱가포르 사람입니다'(2024.1 법사위).
 - 로블록스 청문회(미국 상원 법사위 11/17) — 5,569초 '희소성 마케팅', 1,390초 피해자 증언. `https://www.judiciary.senate.gov/committee-activity/hearings/roblox-and-online-gaming-digital-playgrounds-endangering-americas-children`
 - 디지털 광고가 스파이웨어 통로가 됐다는 유럽의회 토론 `eu:I-299201`(12/17, 61분) · 메타와 AI 에이전트 질의 `eu:I-299838`(12/22, 3분) · 쉬인 임원 유럽의회 청문 `eu:I-283797`(1/27, 5분)
 - 구글 애드센스 사건 의견 `eu:I-297271`(11/12) · 전국 AI 감시 카메라 회사 Flock 청문회(미국 상원 법사위 9/23)
@@ -140,6 +140,7 @@ python3 automation/find_clips.py words <상원 청문회 페이지> --find "scar
   - 한 화면에 볼 것이 두 곳일 때(들고 있는 판 + 읽는 사람) → `"stack"` + `boxes` 두 개(`news_clip.py` 머리말). 견본 `instagram/2026-12-23-news1/spec.json`. 일반인의 이름·사진은 `blur` 로 가린다.
   - 옛날 4:3 영상(광고 필름·대한뉴스) → `"film"`. 자르지 않고 화면 너비에 꽉 채운다. 사람이 크게 나오는 대목은 `"one"` 으로 섞으면 덜 답답하다.
   - 두 영상을 잇고 싶으면(일주일 전 청문회 → 오늘 발표) 구간에 `"src"` 를 따로 적는다. 소리 크기는 도구가 맞춘다(견본 `instagram/2026-12-30-news2/spec.json`).
+  - **얼굴을 당겨 찍을 때**(`w` 0.3 안팎)는 `cy` 를 0.45~0.49 로 적는다 — 0.37 은 이름표가 입을 가렸다(12/27 올트먼 편). 말하다 몸을 기울이면 `cuts` 를 이어(멈춤 → `fx`·`fx2` 로 따라가기 → 멈춤) 얼굴을 가운데 둔다.
   - **작은 물건이 주인공이면**(떠다니는 병, 들고 있는 제품) `w`·`cy` 로 당기고 `fx2` 로 따라간다. 같은 장면을 한 번 더 보여 줄 때는 `cuts` 의 `"slow": 0.5`(느린 다시보기).
   - **얼굴 영상이 없는 녹음**(팟캐스트)은 `"snd"` 로 목소리만 넣고 그 말이 가리키는 장면을 `cuts` 로 깐다. 말한 사람 얼굴은 입을 다문 장면만 짧게, `credit` 에 '화면은 ○월 ○일'. 견본 `instagram/2026-12-26-news3/spec.json`.
   - **마무리도 장면으로** — 끝 화면의 한마디(`end.big`)가 마지막 장면의 대답이 되게 잇는다(누텔라 편: 관제 센터 "인테그리티호, 이제 말씀하세요" → 병이 상표를 보인다 → '누텔라도 신기록이래요'). 말이 끝난 뒤 빈 소리는 0.5초까지만 검수를 통과한다.
