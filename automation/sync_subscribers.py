@@ -3,6 +3,7 @@
 
 subscribe.html·unsubscribe.html 은 Formspree 로 보내고, Formspree 는 폼 주인 메일로
 '[EDIT H] 신규 구독 신청' / '[EDIT H] 수신 거부 신청' 알림을 보낸다(Reply-To = 신청한 주소).
+뉴스레터에 '수신 거부'라고만 답장해도 명단에서 뺀다(2026-12-28~) — Formspree 가 스팸으로 본 신청은 알림 없이 사라져서 폼 말고 길이 하나 더 있어야 한다.
 sync-subscribers.yml 이 오늘 호를 올린 직후와 다른 작업이 끝날 때마다 이 알림을 읽어 목록을 고치고, 새 구독자에게 환영 메일을 보낸다.
 
 안전장치(목록은 공개 저장소에 둘 수 없어 Secret 에만 있고, Secret 은 되읽을 수 없다):
@@ -22,6 +23,7 @@ import argparse
 import email
 import email.header
 import email.utils
+import html
 import imaplib
 import json
 import os
@@ -73,6 +75,31 @@ def submitted_address(msg, me):
     return None
 
 
+_REPLY = re.compile(r"^\s*(re|답장|회신)\s*:", re.I)
+_ASK = r"(요|해요|합니다|할게요|할래요|하고싶어요|하겠습니다|해주세요|해주십시오|신청(해요|합니다|이요)?|바랍니다|부탁(해요|드려요|드립니다|드릴게요)?)?"
+_STOP = re.compile(rf"(edith)?(뉴스레터|이메일|메일)?[을를]?(이제)?수신거부{_ASK}"
+                   rf"|(edith|뉴스레터|이메일|메일)+[을를]?(이제)?((구독취소|구독해지|해지){_ASK}|그만(받을게요|받을래요|받고싶어요|보내주세요))|unsubscribe", re.I)
+
+
+def reply_stop(msg, me):
+    """뉴스레터에 온 답장의 첫마디가 '수신 거부'면 보낸 사람 주소, 아니면 None.
+    호마다 독자에게 질문을 하므로 '구독 취소!'처럼 다른 서비스 이야기일 수 있는 말은 받지 않는다. '수신거부 버튼이 안 보여요'도 사람이 읽는다."""
+    a = email.utils.parseaddr(msg.get("From", ""))[1].lower()
+    parts = {p.get_content_type(): p for p in reversed(list(msg.walk())) if p.get_content_maintype() == "text"}
+    part = parts.get("text/plain") or parts.get("text/html")
+    if not a or a == me or a.endswith(_SKIP_DOMAINS) or part is None:
+        return None
+    body = (part.get_payload(decode=True) or b"").decode(part.get_content_charset() or "utf-8", errors="replace")
+    if part.get_content_type() == "text/html":
+        body = re.sub(r"(?is)<(style|script|title)\b.*?</\1>", "", body)
+        body = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"(?i)<(br|/?p|/?div|/?li|/?tr)\b[^>]*>", "\n", body)))
+    for said in re.split(r"[.!?~\n\r]+", body):
+        said = re.sub(r"[\s,^…·'\"“”‘’()\u200b]+|안녕하세요", "", said)
+        if said:
+            return a if _STOP.fullmatch(said) else None
+    return None
+
+
 def _subject(msg):
     return str(email.header.make_header(email.header.decode_header(msg.get("Subject", ""))))
 
@@ -101,14 +128,16 @@ def read_events(imap, me, state, since=None):
             continue
         subject = _subject(email.message_from_bytes(got[0][1]))
         kind = "sub" if SUB_SUBJECT in subject else "unsub" if UNSUB_SUBJECT in subject else None
-        if not kind or re.match(r"^\s*(re|fwd?|답장|전달)\s*:", subject, re.I):
+        reply = bool(_REPLY.match(subject))
+        if not reply and (not kind or re.match(r"^\s*(fwd?|전달)\s*:", subject, re.I)):
             continue
         typ, got = imap.uid("FETCH", str(uid), "(BODY.PEEK[])")
         if typ != "OK" or not got or not isinstance(got[0], tuple):
             continue
-        a = submitted_address(email.message_from_bytes(got[0][1]), me)
+        msg = email.message_from_bytes(got[0][1])
+        a = reply_stop(msg, me) if reply else submitted_address(msg, me)
         if a:
-            events.append((uid, kind, a))
+            events.append((uid, "unsub" if reply else kind, a))
     return events, {"uidvalidity": uidvalidity, "last_uid": max([last, max_uid] + uids)}
 
 
@@ -212,7 +241,6 @@ def _no_dash(text):
 def welcome_message(sender, to_addr, cfg, now=None, first=None):
     """새 구독자 환영 메일(텍스트 + HTML). 첫 호가 언제 오는지, 먼저 읽어볼 지난 호 3개, 인스타, 스팸함 방지 부탁.
     first(바로 보내는 최근 호)가 있으면 '이어서 보내드렸어요'로 알린다."""
-    import html
     import urllib.parse
     from send_newsletter import plain_refs
     site = cfg["site_url"]

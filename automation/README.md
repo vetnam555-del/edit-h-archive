@@ -243,6 +243,8 @@ GitHub 예약(cron)은 아침(05~09시)엔 0~3시간, 낮·저녁엔 3~6시간 �
 subscribe.html·unsubscribe.html 은 Formspree 로 보내고, Formspree 가 폼 주인 메일로 알림을 보낸다. `sync-subscribers.yml`(오늘 호를 푸시한 직후 + 다른 작업이 끝날 때마다 + 예비로 매시간·07:10)이
 그 알림을 Gmail IMAP 으로 읽어(기존 SMTP 앱 비밀번호, 읽기 전용) Secret `SUBSCRIBERS` 에 더하고 빼며, 새 구독자에게 환영 메일을 보낸다.
 - **Formspree 알림이 SMTP_USER 와 같은 Gmail 로 와야** 한다(Formspree 대시보드 → 폼 → Settings → 알림 받는 이메일).
+- 신청에는 한 문장과 보낸 시각(`message`)이 같이 간다. 같은 주소가 같은 내용을 다시 보내면 Formspree 가 '접수'라고 답하고 알림은 보내지 않는다(2026-12-28 시험).
+- 뉴스레터에 '수신 거부'라고 답장해도 빠진다(`sync_subscribers.reply_stop`). 다른 말이 섞인 답장은 건드리지 않는다.
 - 바꾸기 전 값은 `SUBSCRIBERS_BACKUP` 에 남는다. 되돌리려면 그 값을 `SUBSCRIBERS` 에 붙여넣는다(Secret 은 되읽을 수 없어 이렇게 둔다).
 - 수신 거부가 아닌 기존 항목이 사라지거나 지금 목록이 비어 있으면 쓰지 않는다. 기존 항목은 적힌 그대로('이름 <주소>') 둔다.
 - 첫 실행은 지금 시점을 기준점으로만 잡는다. 밀린 신청을 한 번에 반영하려면 Run workflow 에서 `since` 날짜를 넣고 `dry_run` 을 끈다.
