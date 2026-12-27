@@ -52,6 +52,8 @@
 - E32(메일 깊이, ~12/10): 구독자 13명·평가 버튼 0으로 **판정 불가 → 유지**(되돌릴 근거 없음, 운영자 지적 '얇다'는 그 뒤 없음).
 
 **조사 요약**
+- (12/27 주간) 12월 릴스 순위 변경은 확인된 것 없음. 다만 12/2 부터 Meta 가 표시 없는 사실적 AI 콘텐츠(경우에 따라 올린 계정까지)를 추천에서 뺄 수 있다는 정리가 있다(2차 출처, Meta 원문 미확인) — 우리 카드 사진은 AI 그림이라 'AI 정보' 표시를 계속 켠다. https://keywordseverywhere.com/news/instagram-algorithm-updates/ · 4월 '원본 우선'(재게시·모음 계정 불리) https://techcrunch.com/?p=2697938
+- (12/27 주간) 이번 주 경쟁 3곳(뉴닉·어피티·고구마팜 계열)이 함께 다룬 '이삭토스트 알바생 영상' — 우리도 12/27 H PICK. 앞선 기사들은 12월 초 일매출 27%↑·조회 2,386만~3,400만으로 시점마다 숫자가 달라, 숫자 기준일을 꼭 붙여야 한다. https://inews24.com/view/2036965 · https://www.wikitree.co.kr/articles/1184025
 - Instagram 대표 아담 모세리: 비팔로워 도달의 가장 큰 신호는 '보내기(DM 공유)', 캐러셀은 참여(저장·댓글)에 강하다 — https://uppbeat.io/blog/creator-news/whats-working-on-instagram-right-now-carousels-and-sends-says-adam-mosseri (2026)
 - 2026 알고리즘 정리(시청 시간·보내기·좋아요 순, 작은 계정은 릴스가 비팔로워 노출 통로) — https://buffer.com/library/instagram-algorithm/ (2026-12-13 확인)
 - 우리 숫자와 맞다: 공유 42가 붙은 12/11 news1 만 1,679 조회.
