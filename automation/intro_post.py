@@ -5,7 +5,7 @@
 고정은 API 로 못 해서 운영자가 앱에서 한다. 선물이 바뀌면(config.gift) GIFT 문장을 고쳐 다시 만든다.
 
   python3 automation/intro_post.py [--out 폴더]     instagram/{KEY}/ 에 ig/01~05 · caption.txt · alt_text.json
-올리기: post-instagram.yml mode=post key={KEY} only=carousel
+올리기: post-instagram.yml mode=post key={KEY} only=carousel. 새 KEY 로 다시 만들면 automation/special/{KEY}.json 에 사진 출처를 먼저 적는다(edith/ai_photos.py)
 """
 import argparse
 import json

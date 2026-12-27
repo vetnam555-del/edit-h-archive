@@ -6105,9 +6105,12 @@ def t_card_ai_label():
     """카드 AI 표시(2026-12-27~, 지금은 꺼 둠) — 켠 날부터 AI 사진이 든 카드 묶음에만 붙는다. 인스타가 거절하면 표시 없이 올리지 않고 그 카드만 보류해 사람에게 넘긴다."""
     import alert
     import collect_metrics
+    import day_status
     import evening_plain
     import post_instagram as pi
     from edith import ai_photos
+    known = {k: ai_photos.uses_ai_photos(k)[0] for k in ("2026-12-02-trend", "2026-12-03-intro", "2026-12-23-intro", "2026-12-07", "2026-12-18", "2026-12-11-evening", "2026-12-17-evening")}
+    expect(list(known.values()) == [None] * 3 + [False] * 4, f"지난 게시물: 원고 없는 셋은 판정 불가, 실제 사진만 쓴 넷은 없음이어야 한다: {known}")
     on = {"card_ai_label_from": "2026-12-28"}
     tmp, saved = Path(tempfile.mkdtemp()), {k: getattr(pi, k) for k in ("ROOT", "INSTAGRAM_DIR", "LOG_DIR", "Graph", "load_config", "maintain_token", "wait_public", "publish")}
     saved_src = {k: getattr(ai_photos, k) for k in ("ROOT", "AUTOMATION", "CONTENT_DIR")}
@@ -6146,12 +6149,26 @@ def t_card_ai_label():
         for day, photo in (("2027-01-02", "a.jpg"), ("2027-01-09", "b.jpg")):
             (tmp / "automation" / "recap" / f"{day}.json").write_text(json.dumps({"rows": [{"issue": "2026-12-28", "photo": photo}]}), encoding="utf-8")
         want = {"2026-12-28": True, "2026-12-29": False, "2026-12-27": False, "2026-12-28-v2": True, "2026-12-29-v2": False, "2026-12-28-evening": True, "2026-12-29-evening": False,
-                "2026-12-30-evening": True, "2026-12-31-evening": False, "2027-01-01-evening": True, "2027-01-02-recap": True, "2027-01-09-recap": False, "2026-12-28-intro": False}
+                "2026-12-30-evening": True, "2026-12-31-evening": False, "2027-01-01-evening": True, "2027-01-02-recap": True, "2027-01-09-recap": False, "2026-12-28-evening-v2": True,
+                "2027-01-03-intro": True, "2027-01-04-intro": False, "2027-01-05-intro": None, "2027-01-06-intro": None, "2027-01-07-intro": None,
+                "2027-01-08-evening": True, "2027-01-10-evening": None}   # 원고가 있어야 할 게시물에서 빠졌을 때도 출처를 적으면 풀린다
+        special = tmp / "automation" / "special"
+        special.mkdir()
+        for k, v in (("2027-01-03-intro", {"ai_photos": True, "sources": ["표지 = AI 생성"]}), ("2027-01-04-intro", {"ai_photos": False, "sources": ["2번 = 뉴스레터 화면"]}),
+                     ("2027-01-06-intro", {"ai_photos": True, "sources": [" "]}), ("2027-01-07-intro", {"sources": ["표지 = AI 생성"]}),   # 05 는 기록 없음, 06·07 은 덜 적음
+                     ("2027-01-08-evening", {"ai_photos": True, "sources": ["표지 = AI 생성"]})):
+            (special / f"{k}.json").write_text(json.dumps(v), encoding="utf-8")
+
+        def ask(c, k):
+            try:
+                return pi.card_ai_label(c, k)
+            except pi.SourceUnknown:
+                return None
         with contextlib.redirect_stdout(io.StringIO()) as said:
-            got = {k: pi.card_ai_label(on, k) for k in want}
-            off = [pi.card_ai_label(c, "2026-12-28") for c in ({"card_ai_label_from": ""}, {})]
-        expect(got == want and off == [False, False], f"라벨을 붙일 게시물: {[k for k in want if got[k] != want[k]]} {off}")
-        expect("앱에서 직접 켜야" in said.getvalue(), "원고를 못 찾아 라벨을 못 붙인 게시물을 말하지 않는다")
+            got = {k: ask(on, k) for k in want}
+            off = [ask(c, k) for c in ({"card_ai_label_from": ""}, {}) for k in ("2026-12-28", "2027-01-03-intro", "2027-01-05-intro")]
+        expect(got == want and off == [False, False, None] * 2, f"라벨을 붙일 게시물(None = 판정 불가): {[(k, got[k]) for k in want if got[k] != want[k]]} {off}")
+        expect("AI 사진 1장 · 실제 사진 2장" in said.getvalue(), "라벨을 붙인 까닭을 실행 기록에 남기지 않는다")
         asks = [any("ai_photos" in x for x in evening_plain.check({"date": day, **v})) for day, v in (("2026-12-28", {}), ("2026-12-28", {"ai_photos": False}), ("2026-12-23", {}))]
         expect(asks == [True, False, False], f"저녁 게시 원고에 AI 사진이 있는지 묻지 않는다: {asks}")
         folder = tmp / "2026-12-28"
@@ -6179,7 +6196,7 @@ def t_card_ai_label():
         pi.load_config = lambda: {"site_url": "https://x", "send_time_kst": "08:00", "instagram": {**on, "reel": False, "comic": False}}
         pi.maintain_token, os.environ["IG_ACCESS_TOKEN"] = (lambda t: t), "t"
 
-        def run(answer, *more):
+        def run(answer, *more, key="2026-12-28"):
             sent = []
 
             class Api:
@@ -6196,27 +6213,39 @@ def t_card_ai_label():
 
                 def wait_ready(self, *a, **k):
                     return None
-            pi.Graph, sys.argv, end = Api, ["post_instagram.py", "--key", "2026-12-28", "--only", "carousel", *more], ""
+            pi.Graph, sys.argv, end = Api, ["post_instagram.py", "--key", key, "--only", "carousel", *more], ""
             with contextlib.redirect_stdout(io.StringIO()):
                 try:
                     pi.main()
                 except SystemExit as e:
                     end = str(e.code)
-            return end, sent, pi.load_log("2026-12-28")
-        no, ask = "400 OAuthException (code 100): Invalid parameter is_ai_generated", ["장", "장", "라벨"]
+            return end, sent, pi.load_log(key)
+        no, ask_label = "400 OAuthException (code 100): Invalid parameter is_ai_generated", ["장", "장", "라벨"]
         end, sent, log = run(no, "--dry-run")
-        expect("보류" in end and sent == ask and log == {}, f"게시 없는 확인이 기록을 남기거나 거절을 말하지 않는다: {end} {sent} {log}")
+        expect("보류" in end and sent == ask_label and log == {}, f"게시 없는 확인이 기록을 남기거나 거절을 말하지 않는다: {end} {sent} {log}")
         end, sent, log = run("접속 실패: timed out")
-        expect("접속 실패" in end and sent == ask and log == {}, f"잠깐 끊긴 오류까지 보류로 적으면 다음 실행이 다시 올리지 않는다: {end} {log}")
+        expect("접속 실패" in end and sent == ask_label and log == {}, f"잠깐 끊긴 오류까지 보류로 적으면 다음 실행이 다시 올리지 않는다: {end} {log}")
         end, sent, log = run(no)
-        expect("캐러셀 보류" in end and sent == ask and list(log) == ["carousel_held"] and "is_ai_generated" in log["carousel_held"]["why"], f"거절된 카드: {end} {sent} {log}")
+        expect("캐러셀 보류" in end and sent == ask_label and list(log) == ["carousel_held"] and "is_ai_generated" in log["carousel_held"]["why"], f"거절된 카드: {end} {sent} {log}")
         for answer in (no, ""):   # 다음 실행 — 인스타가 이제 받아 준다 해도 사람이 이미 올렸을 수 있다
             expect(run(answer) == ("", [], log), "보류한 카드를 다음 실행이 다시 올린다")
         end, sent, again = run(no, "--dry-run")
-        expect("보류" in end and sent == ask and again == log, "보류한 뒤 게시 없이 다시 물어볼 수 없다")
+        expect("보류" in end and sent == ask_label and again == log, "보류한 뒤 게시 없이 다시 물어볼 수 없다")
         done = {"carousel": {"id": "9"}}
         pi.save_log("2026-12-28", done)
-        expect((run(""), run("", "--dry-run")) == (("", [], done), ("", ask, done)), "이미 올린 카드로 라벨을 미리 확인할 수 없거나, 다시 올린다")
+        expect((run(""), run("", "--dry-run")) == (("", [], done), ("", ask_label, done)), "이미 올린 카드로 라벨을 미리 확인할 수 없거나, 다시 올린다")
+
+        # 원고 없이 만든 한 번짜리 게시물(12/02-trend·12/03-intro·12/23-intro 꼴) — 사진 출처를 적기 전에는 인스타에 아무것도 보내지 않고, 적으면 같은 실행이 올린다
+        odd = "2027-01-05-intro"
+        shutil.copytree(folder, tmp / odd)
+        end, sent, none = run("", "--dry-run", key=odd)
+        expect("사진 출처 확인" in end and f"special/{odd}.json" in end and (sent, none) == ([], {}), f"출처를 모르는 게시물의 게시 없는 확인: {end} {sent} {none}")
+        for _ in (1, 2):
+            end, sent, wait = run("", key=odd)
+            expect("사진 출처 확인" in end and sent == [] and list(wait) == ["carousel_held"] and wait["carousel_held"]["need"] == "source", f"출처를 모르는데 올리거나 조용히 건너뛴다: {end} {sent} {wait}")
+        (special / f"{odd}.json").write_text(json.dumps({"ai_photos": True, "sources": ["표지 = AI 생성"]}), encoding="utf-8")
+        end, sent, free = run("", key=odd)
+        expect((end, sent) == ("", ask_label + ["게시"]) and list(free) == ["carousel"] and free["carousel"]["ai_label"] is True, f"출처를 적은 뒤에도 올리지 않는다: {end} {sent} {free}")
 
         # 알림 — 토큰 안내 대신 할 일을 적고, 사람이 올려 기록을 채우면 그친다
         alert.ROOT, alert.AUTOMATION, alert.MANIFEST = tmp, tmp / "automation", tmp / "manifest.json"
@@ -6234,6 +6263,11 @@ def t_card_ai_label():
             rec.write_text(json.dumps(data), encoding="utf-8")
             seen.append([k for k, _ in alert.problems("2026-12-28", {**load_config(), "instagram": {"reel": False}}, check_web=False) if k.startswith("carousel")])
         expect(seen == [["carousel_held:2026-12-28"], [], ["carousel"]], f"발행 점검 알림: {seen}")
+        stuck = rec.parent / f"{odd}.json"
+        stuck.write_text(json.dumps(wait), encoding="utf-8")
+        (kind, text), = alert.held_cards(odd[:10])
+        expect(kind == f"carousel_source:{odd}" and kind.split(":")[0] in alert.HEADLINE and f"{odd} 사진 출처 적고" in text and "AI 레이블 추가" not in text, f"출처를 몰라 멈춘 카드의 알림: {kind} {text}")
+        expect([day_status._card("2026-12-28", x, True, tmp)[1][:5] for x in (wait, log)] == ["사진 출처", "인스타가 "], "발행 상태 표가 멈춘 까닭을 섞는다")
         mails = []
         (rec.parent / f"{now_kst().date().isoformat()}-evening.json").write_text(json.dumps(log), encoding="utf-8")
         alert.run_jobs = lambda _id: [{"conclusion": "failure", "steps": [{"name": "Post", "conclusion": "failure"}], "runner_name": "r"}]

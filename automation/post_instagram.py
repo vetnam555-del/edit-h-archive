@@ -41,6 +41,10 @@ class LabelRejected(IGError):
     """인스타가 'AI 정보' 라벨 값을 받지 않았다 — 표시 없이 올리지 않는다. 카드는 carousel_held 로 남겨 사람에게 넘긴다(main)."""
 
 
+class SourceUnknown(IGError):
+    """원고 없이 만든 게시물의 사진 출처가 적혀 있지 않다(판정 불가) — 출처를 적고 다시 돌리면 올라간다(edith/ai_photos.py)."""
+
+
 class Graph:
     def __init__(self, token, cfg):
         self.token = token
@@ -144,7 +148,7 @@ def load_alts(folder):
 
 
 def card_photos_ai(key):
-    """그 게시물의 카드에 AI 로 만든 사진이 있나 — 판별은 edith/ai_photos.py 한 곳(아침·다시 올린 판·저녁·위클리·주간 모음)."""
+    """그 게시물의 카드에 AI 로 만든 사진이 있나(모르면 None) — 판별은 edith/ai_photos.py 한 곳(아침·다시 올린 판·저녁·위클리·주간 모음·한 번짜리)."""
     from edith.ai_photos import uses_ai_photos
     return uses_ai_photos(key)[0]
 
@@ -152,12 +156,15 @@ def card_photos_ai(key):
 def card_ai_label(cfg, key):
     """카드 캐러셀에 인스타 'AI 정보' 라벨을 붙이나 — config.instagram.card_ai_label_from(날짜, 비어 있으면 끔)부터, AI 사진이 든 게시물만.
     2026-12-27: 영상·만화에는 11월부터 라벨을 붙였는데 카드에는 빠져 있었다(운영자 12/10 '게시할 때 자동으로 붙는다'와 다름).
-    인스타 기준(2026-12-02 개정)은 실제 사진으로 착각할 수 있는 AI 이미지에도 표시를 요구하고, 없으면 추천에서 뺀다 — 켜는 날은 운영자가 정한다(OWNER_TODO)."""
+    인스타 기준(2026-12-02 개정)은 실제 사진으로 착각할 수 있는 AI 이미지에도 표시를 요구하고, 없으면 추천에서 뺀다 — 켜는 날은 운영자가 정한다(OWNER_TODO).
+    사진 출처를 모르는 게시물은 라벨을 켜기 전에도 올리지 않는다(SourceUnknown) — 나중에 되짚을 수 없다."""
     from edith.ai_photos import uses_ai_photos
+    ai, why = uses_ai_photos(key)
+    if ai is None:
+        raise SourceUnknown(why)
     start = str(cfg.get("card_ai_label_from") or "")
     if not start or str(key)[:10] < start:
         return False
-    ai, why = uses_ai_photos(key)
     print(f"  AI 정보 라벨: {'붙임' if ai else '안 붙임'} — {why}")
     return ai
 
@@ -1016,6 +1023,8 @@ def main():
         return
 
     held = None if args.dry_run else log.get("carousel_held")   # dry-run 은 보류했거나 이미 올린 카드도 다시 물어본다(게시·기록 없음 — 라벨을 켠 날 미리 확인)
+    if held and held.get("need") == "source":   # 출처만 적으면 되는 카드는 다시 물어본다(인스타에는 아직 아무것도 보내지 않았다)
+        held = None
     if args.only != "reel" and held and not log.get("carousel"):   # 사람이 앱에서 올렸을 수 있어 자동으로는 다시 올리지 않는다
         print(f"캐러셀은 보류 중({str(held.get('at'))[:16]}) — 운영자가 앱에서 올릴 카드라 건너뜀(푸는 법: automation/routines/check.md 2번)\n  {held.get('why')}")
     elif args.only != "reel" and (args.dry_run or not log.get("carousel")):
@@ -1026,6 +1035,7 @@ def main():
             if media_id:
                 log["carousel"] = {"id": media_id, "at": now_kst().isoformat(timespec="seconds"),
                                    **({"ai_label": label.get("ai_label")} if label is not None else {})}
+                log.pop("carousel_held", None)   # 출처를 적어 풀린 카드
                 save_log(key, log)
                 try:
                     link = g.call("GET", media_id, fields="permalink").get("permalink")
@@ -1048,6 +1058,11 @@ def main():
                 log["carousel_held"] = {"at": now_kst().isoformat(timespec="seconds"), "why": str(e)[:300]}
                 save_log(key, log)
             failures.append(f"캐러셀 보류(사람 확인): {e}")
+        except SourceUnknown as e:
+            if not args.dry_run:
+                log["carousel_held"] = {"at": now_kst().isoformat(timespec="seconds"), "need": "source", "why": str(e)[:300]}
+                save_log(key, log)
+            failures.append(f"캐러셀 멈춤(사진 출처 확인): {e}")
         except IGError as e:
             failures.append(f"캐러셀: {e}")
     elif log.get("carousel"):

@@ -6,6 +6,8 @@ post_instagram.card_photos_ai 한 곳을 거쳐 게시와 성과 수집이 함�
 가리는 순서: ① 원고 맨 위 `ai_photos`(true/false)가 있으면 그대로 ② 'AI 생성' 출처 사진이 한 장이라도 있으면 붙임
 ③ 출처가 '사진 = …'이면 실제 사진 ④ 출처를 알 수 없는 사진은 같은 원고의 표지 출처를 따르고, 그것도 없으면 AI 로 본다
   (카드 사진은 AI 장면이 기본이고, 12/19 저녁처럼 '그림 = EDIT H' 로만 적은 AI 장면도 있다).
+원고 없이 만든 한 번짜리 게시물(-intro·-trend 등)은 '없음'이 아니라 **판정 불가**(None)다 — 12/02-trend 는 원고가 없지만 대체 텍스트에 'AI 생성 이미지'라고 적혀 있다.
+올리기 전에 automation/special/{키}.json 에 사진 출처를 적는다: {"ai_photos": true, "sources": ["표지 = 어디서 온 사진", …]}
 """
 import json
 import re
@@ -26,13 +28,14 @@ def _load(path):
 
 
 def source_of(key):
-    """instagram/ 폴더 이름 → 원고 dict. 다시 올린 판(-v2)은 그날 호. 원고가 없는 한 번짜리 게시물(-intro 등)은 None."""
+    """instagram/ 폴더 이름 → 원고 dict. 다시 올린 판(-v2)은 처음 원고. 원고가 없으면 사람이 적은 출처 기록(없거나 덜 적었으면 None)."""
     m = re.fullmatch(r"(\d{4}-\d{2}-\d{2})(?:-(.+))?", key)
-    if not m:
-        return None
-    kind = re.sub(r"^v\d+$", "", m.group(2) or "")
-    path = SOURCES[kind](m.group(1)) if kind in SOURCES else None
-    return (_load(path) or None) if path else None
+    kind = re.sub(r"(^|-)v\d+$", "", m.group(2) or "") if m else None
+    d = _load(SOURCES[kind](m.group(1))) if kind in SOURCES else {}
+    if d:
+        return d
+    d = _load(AUTOMATION / "special" / f"{key}.json")
+    return d if isinstance(d.get("ai_photos"), bool) and any(str(s).strip() for s in d.get("sources") or []) else None
 
 
 def _walk(x):
@@ -62,10 +65,11 @@ def _known_credits():
 
 
 def uses_ai_photos(key, source=None, known=None):
-    """(붙일지, 까닭 한 줄). 원고를 못 찾으면 (False, …) — 게시를 막지 않고 기록만 남긴다."""
+    """(AI 사진이 있나, 까닭 한 줄). 원고도 출처 기록도 없으면 (None, …) = 판정 불가 — '없음'으로 읽지 않는다."""
     d = source_of(key) if source is None else source
     if d is None:
-        return False, "원고를 찾지 못해 라벨을 붙이지 않음 — AI 사진이면 앱에서 직접 켜야 함"
+        return None, (f'판정 불가: 원고도 사진 출처 기록도 없음. automation/special/{key}.json 에 '
+                      '{"ai_photos": true 또는 false, "sources": ["표지 = 어디서 온 사진"]} 를 적고 같은 실행을 다시 돌린다')
     if isinstance(d.get("ai_photos"), bool):
         return d["ai_photos"], f"원고 ai_photos={str(d['ai_photos']).lower()}"
     photos = list(_walk(d))

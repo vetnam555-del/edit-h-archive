@@ -3,7 +3,7 @@
 
 12/24~12/27 게시 기록에 `story_error: creator` 가 남아 그날 발행이 실패한 것처럼 읽혔다. 실제로는 메일 13통과 카드가 모두 나갔고,
 스토리만 자동으로 올리지 않는 날이었다 — 크리에이터 계정은 API 로 스토리를 올릴 수 없어 운영자가 앱에서 올린다(12/23 '스토리는 내가 올릴게').
-그래서 채널마다 상태를 나눠 적는다: 됨 · 늦음 · 직접(사람이 올리는 자리) · 보류(인스타가 AI 표시를 받지 않아 카드를 사람에게 넘김) · 실패 · 기록 없음 · 없음(그날 하지 않음).
+그래서 채널마다 상태를 나눠 적는다: 됨 · 늦음 · 직접(사람이 올리는 자리) · 보류(인스타가 AI 표시를 받지 않았거나 사진 출처를 몰라 멈춘 카드) · 실패 · 기록 없음 · 없음(그날 하지 않음).
 (12/26 메일은 구글 앱 비밀번호가 취소돼 10:47 에 나갔는데 '성공'으로만 남아 있었다 — 발송 시각보다 20분 넘게 늦으면 '늦음'으로 적는다.)
 
   python3 automation/day_status.py                      # 최근 7일
@@ -64,7 +64,7 @@ def _card(day, log, issue, base):
         label = {True: " · AI 표시 있음", False: " · AI 표시 없음"}.get(car.get("ai_label") if seen is None else seen, "")
         return OK, _at(car) + label
     if log.get("carousel_held"):
-        return HELD, "인스타가 AI 표시를 받지 않음, 앱에서 올릴 카드"
+        return HELD, "사진 출처를 적으면 올라갈 카드" if log["carousel_held"].get("need") == "source" else "인스타가 AI 표시를 받지 않음, 앱에서 올릴 카드"
     return (LOST, "게시 기록이 없음") if issue else (NONE, "")
 
 

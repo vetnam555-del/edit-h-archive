@@ -60,7 +60,7 @@ WHAT = {
 
 
 HEADLINE = {"issue": "오늘 호 미발행", "send": "메일 미발송", "send_partial": "메일 일부 실패", "carousel": "인스타 카드뉴스 미게시",
-            "carousel_held": "인스타 카드 직접 올려 주세요",
+            "carousel_held": "인스타 카드 직접 올려 주세요", "carousel_source": "인스타 카드 사진 출처 확인",
             "reel": "릴스 미게시", "reel_manual": "릴스 직접 올려 주세요", "web": "웹 페이지 안 열림",
             "metrics": "성과 수집 멈춤", "token": "인스타 토큰 연장 안 됨", "threads": "스레드 미게시",
             "rerun": "자동 다시 실행도 실패", "retro": "어제 편집 회고 빠짐", "weekly": "주간 회고 빠짐"}
@@ -283,13 +283,17 @@ def _json(path):
 
 
 def held_cards(date, since=None):
-    """인스타가 AI 표시를 받지 않아 올리지 않고 사람에게 넘긴 카드(post_instagram 의 carousel_held) — [(알림 종류, 할 일)]. 저녁 게시·주간 모음도 본다.
+    """올리지 않고 멈춘 카드(post_instagram 의 carousel_held: 인스타가 AI 표시를 거절했거나 사진 출처를 모름) — [(알림 종류, 할 일)]. 저녁 게시·주간 모음도 본다.
     since 를 주면 그 뒤에 보류한 것만 — 실패 알림이 그 실행에서 생긴 일만 말하게."""
     out, site = [], load_config()["site_url"]
     for p in sorted((AUTOMATION / "ig_posted").glob(f"{date}*.json")):
         log, key = _json(p) or {}, p.stem
         held = log.get("carousel_held")
         if not held or (log.get("carousel") or {}).get("id") or (since and dt.datetime.fromisoformat(held["at"]) < since):
+            continue
+        if held.get("need") == "source":   # 원고 없이 만든 한 번짜리 게시물 — 직접 올릴 일이 아니라 출처를 적으면 올라간다
+            out.append((f"carousel_source:{key}", f"인스타 카드({key})를 올리지 않고 멈췄습니다 — 사진을 AI 로 만들었는지 적혀 있지 않아요. 만들어 준 대화에 "
+                        f"'{key} 사진 출처 적고 다시 올려 줘'라고 해 주세요(automation/special/{key}.json). 인스타에는 아직 아무것도 보내지 않았어요."))
             continue
         cards = f"{site}/instagram/{key}/" if (ROOT / "instagram" / key / "index.html").exists() else f"저장소 instagram/{key}/ig"
         out.append((f"carousel_held:{key}", f"인스타 카드({key})를 올리지 않고 남겨 두었습니다 — 인스타가 AI 표시를 받지 않았어요. 휴대폰 앱에서 올리면서 공유하기 전 화면의 "
