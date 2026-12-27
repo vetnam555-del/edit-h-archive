@@ -143,39 +143,23 @@ def load_alts(folder):
     return {k: v for k, v in alts.items() if isinstance(v, str) and v.strip()} if isinstance(alts, dict) else {}
 
 
-def _ai_credit(x):
-    return "AI" in str((x or {}).get("credit") or "")
-
-
 def card_photos_ai(key):
-    """그 게시물의 카드에 AI 로 만든 사진이 있나 — 원고의 사진 출처 줄('이미지 = AI 생성 …')로 안다. 기사 사진·실사만 쓴 날(12/18)은 아니다.
-    주간 모음(-recap)은 다시 쓴 사진이 실렸던 호의 원고를, 저녁 게시(-evening)는 만든 사람이 적은 ai_photos 를 본다(evening_plain.check 가 묻는다)."""
-    def load(path):
-        try:
-            return json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return {}
-
-    def slots(day):
-        cards = load(ROOT / "content" / f"{day}.json").get("cards") or {}
-        return [x for x in [cards.get("cover"), cards.get("deep"), *(cards.get("issues") or [])] if isinstance(x, dict)]
-    day = str(key)[:10]
-    if str(key) == day:
-        return any(_ai_credit(x) for x in slots(day))
-    if str(key).endswith("-recap"):
-        rows = load(ROOT / "automation" / "recap" / f"{day}.json").get("rows") or []
-        return any(_ai_credit(x) for r in rows for x in slots(r.get("issue")) if x.get("photo") == r.get("photo"))
-    if str(key).endswith("-evening"):
-        return bool(load(ROOT / "automation" / "evening" / f"{day}.json").get("ai_photos"))
-    return False
+    """그 게시물의 카드에 AI 로 만든 사진이 있나 — 판별은 edith/ai_photos.py 한 곳(아침·다시 올린 판·저녁·위클리·주간 모음)."""
+    from edith.ai_photos import uses_ai_photos
+    return uses_ai_photos(key)[0]
 
 
 def card_ai_label(cfg, key):
     """카드 캐러셀에 인스타 'AI 정보' 라벨을 붙이나 — config.instagram.card_ai_label_from(날짜, 비어 있으면 끔)부터, AI 사진이 든 게시물만.
     2026-12-27: 영상·만화에는 11월부터 라벨을 붙였는데 카드에는 빠져 있었다(운영자 12/10 '게시할 때 자동으로 붙는다'와 다름).
     인스타 기준(2026-12-02 개정)은 실제 사진으로 착각할 수 있는 AI 이미지에도 표시를 요구하고, 없으면 추천에서 뺀다 — 켜는 날은 운영자가 정한다(OWNER_TODO)."""
+    from edith.ai_photos import uses_ai_photos
     start = str(cfg.get("card_ai_label_from") or "")
-    return bool(start and str(key)[:10] >= start and card_photos_ai(key))
+    if not start or str(key)[:10] < start:
+        return False
+    ai, why = uses_ai_photos(key)
+    print(f"  AI 정보 라벨: {'붙임' if ai else '안 붙임'} — {why}")
+    return ai
 
 
 def post_carousel(g, uid, key, folder, site_url, dry, label=None):

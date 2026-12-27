@@ -6107,8 +6107,10 @@ def t_card_ai_label():
     import collect_metrics
     import evening_plain
     import post_instagram as pi
+    from edith import ai_photos
     on = {"card_ai_label_from": "2026-12-28"}
     tmp, saved = Path(tempfile.mkdtemp()), {k: getattr(pi, k) for k in ("ROOT", "INSTAGRAM_DIR", "LOG_DIR", "Graph", "load_config", "maintain_token", "wait_public", "publish")}
+    saved_src = {k: getattr(ai_photos, k) for k in ("ROOT", "AUTOMATION", "CONTENT_DIR")}
     saved_alert, argv = {k: getattr(alert, k) for k in ("ROOT", "AUTOMATION", "MANIFEST", "run_jobs", "send_mail", "_api")}, sys.argv
     env = {k: os.environ.get(k) for k in ("IG_ACCESS_TOKEN", "RUN_NAME", "RUN_ID", "RUN_ATTEMPT", "RUN_EVENT", "RUN_CONCLUSION", "RUN_TRIGGERED_BY", "RUN_STARTED")}
 
@@ -6130,16 +6132,26 @@ def t_card_ai_label():
             return None
     try:
         pi.ROOT = tmp
+        ai_photos.ROOT, ai_photos.AUTOMATION, ai_photos.CONTENT_DIR = tmp, tmp / "automation", tmp / "content"
         (tmp / "content").mkdir()
         ai, real = {"photo": "a.jpg", "credit": "이미지 = AI 생성(Higgsfield)"}, {"photo": "b.jpg", "credit": "사진 = 신세계백화점"}
         for day, cards in (("2026-12-28", {"cover": real, "issues": [real, ai]}), ("2026-12-29", {"cover": real, "issues": [real]}), ("2026-12-27", {"cover": ai})):
             (tmp / "content" / f"{day}.json").write_text(json.dumps({"cards": cards}), encoding="utf-8")
         (tmp / "automation" / "evening").mkdir(parents=True)
-        for day, has in (("2026-12-28", True), ("2026-12-29", False)):
-            (tmp / "automation" / "evening" / f"{day}.json").write_text(json.dumps({"ai_photos": has}), encoding="utf-8")
-        got = [pi.card_ai_label(c, k) for c, k in ((on, "2026-12-28"), (on, "2026-12-29"), (on, "2026-12-27"), ({"card_ai_label_from": ""}, "2026-12-28"), ({}, "2026-12-28"),
-                                                   (on, "2026-12-28-evening"), (on, "2026-12-29-evening"))]
-        expect(got == [True, False, False, False, False, True, False], f"라벨을 붙일 날: {got}")
+        # 저녁 게시: 적어 둔 ai_photos 가 먼저, 없으면 다시 쓴 사진의 처음 출처(a=AI, b=실사), 그것도 모르면 AI 로 본다
+        for day, v in (("2026-12-28", {"ai_photos": True, "pages": [{"photo": "b.jpg"}]}), ("2026-12-29", {"ai_photos": False, "pages": [{"photo": "a.jpg"}]}),
+                       ("2026-12-30", {"pages": [{"photo": "b.jpg"}, {"photo": "a.jpg"}]}), ("2026-12-31", {"pages": [{"photo": "b.jpg"}]}), ("2027-01-01", {"pages": [{"photo": "new.jpg"}]})):
+            (tmp / "automation" / "evening" / f"{day}.json").write_text(json.dumps(v), encoding="utf-8")
+        (tmp / "automation" / "recap").mkdir()
+        for day, photo in (("2027-01-02", "a.jpg"), ("2027-01-09", "b.jpg")):
+            (tmp / "automation" / "recap" / f"{day}.json").write_text(json.dumps({"rows": [{"issue": "2026-12-28", "photo": photo}]}), encoding="utf-8")
+        want = {"2026-12-28": True, "2026-12-29": False, "2026-12-27": False, "2026-12-28-v2": True, "2026-12-29-v2": False, "2026-12-28-evening": True, "2026-12-29-evening": False,
+                "2026-12-30-evening": True, "2026-12-31-evening": False, "2027-01-01-evening": True, "2027-01-02-recap": True, "2027-01-09-recap": False, "2026-12-28-intro": False}
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            got = {k: pi.card_ai_label(on, k) for k in want}
+            off = [pi.card_ai_label(c, "2026-12-28") for c in ({"card_ai_label_from": ""}, {})]
+        expect(got == want and off == [False, False], f"라벨을 붙일 게시물: {[k for k in want if got[k] != want[k]]} {off}")
+        expect("앱에서 직접 켜야" in said.getvalue(), "원고를 못 찾아 라벨을 못 붙인 게시물을 말하지 않는다")
         asks = [any("ai_photos" in x for x in evening_plain.check({"date": day, **v})) for day, v in (("2026-12-28", {}), ("2026-12-28", {"ai_photos": False}), ("2026-12-23", {}))]
         expect(asks == [True, False, False], f"저녁 게시 원고에 AI 사진이 있는지 묻지 않는다: {asks}")
         folder = tmp / "2026-12-28"
@@ -6234,7 +6246,7 @@ def t_card_ai_label():
                 alert.failed()
         expect("AI 레이블 추가" in mails[0] and "토큰" not in mails[0] and "AI 레이블 추가" not in mails[1] and "토큰" in mails[1], f"실패 알림의 할 일: {mails}")
     finally:
-        for mod, old in ((pi, saved), (alert, saved_alert)):
+        for mod, old in ((pi, saved), (alert, saved_alert), (ai_photos, saved_src)):
             for k, v in old.items():
                 setattr(mod, k, v)
         sys.argv = argv

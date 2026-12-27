@@ -47,7 +47,7 @@ def check(d):
         p.append("같은 사진을 두 번 썼어요")
     if len(d.get("sources") or []) < 2:
         p.append("출처가 두 곳보다 적어요")
-    if str(d.get("date") or "") >= "2026-12-28" and not isinstance(d.get("ai_photos"), bool):   # 화면에는 나오지 않는다 — post_instagram.card_photos_ai 가 읽는다
+    if str(d.get("date") or "") >= "2026-12-28" and not isinstance(d.get("ai_photos"), bool):   # 화면에는 나오지 않는다 — edith/ai_photos.py 가 읽는다
         p.append("ai_photos 가 없어요 — AI 로 만든 사진이 한 장이라도 있으면 true, 모두 실제 사진이면 false(인스타 AI 표시를 붙일지 정할 때 써요)")
     c = d.get("caption") or {}
     if not (c.get("hook") and c.get("body") and c.get("question")) or len(c.get("tags") or []) > 3:
