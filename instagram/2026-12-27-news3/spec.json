@@ -1,0 +1,290 @@
+{
+ "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ec/President_Trump_Makes_an_Announcement,_Aug._6,_2025_(20250806).webm/President_Trump_Makes_an_Announcement,_Aug._6,_2025_(20250806).webm.1080p.vp9.webm",
+ "title": "금 선물하고 9분 뒤<br><span class=a>애플이 들은 말</span>",
+ "source": "미국 백악관 공식 영상 · 2025.8.6 대통령 집무실 · 번역 EDIT H",
+ "promo": "2025년 8월 백악관, 실제 장면",
+ "segs": [
+  {
+   "ss": 240.43,
+   "du": 2.3,
+   "frame": "mid",
+   "fx": 0.505,
+   "w": 0.44,
+   "cy": 0.365,
+   "cuts": [
+    {
+     "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ec/President_Trump_Makes_an_Announcement,_Aug._6,_2025_(20250806).webm/President_Trump_Makes_an_Announcement,_Aug._6,_2025_(20250806).webm.1080p.vp9.webm",
+     "ss": 241.3,
+     "a": 0.87,
+     "z": 2.3,
+     "fx": 0.487,
+     "fx2": 0.425,
+     "w": 0.24,
+     "cy": 0.565
+    }
+   ],
+   "subs": [
+    {
+     "who": "팀 쿡 · 당시 애플 CEO",
+     "html": "이건 <span class=a>24K 금</span>이에요",
+     "a": 0,
+     "z": 2.3
+    }
+   ]
+  },
+  {
+   "ss": 222.02,
+   "du": 2.6,
+   "frame": "mid",
+   "fx": 0.475,
+   "w": 0.44,
+   "cy": 0.365,
+   "subs": [
+    {
+     "who": "팀 쿡 · 당시 애플 CEO",
+     "html": "유리는 세상에<br><span class=a>딱 하나</span>뿐이고요",
+     "a": 0,
+     "z": 2.6
+    }
+   ]
+  },
+  {
+   "ss": 245.08,
+   "du": 3.67,
+   "frame": "mid",
+   "fx": 0.43,
+   "w": 0.54,
+   "cy": 0.425,
+   "subs": [
+    {
+     "who": "팀 쿡 · 당시 애플 CEO",
+     "html": "제가 직접<br><span class=a>조립</span>해 드릴게요",
+     "a": 0,
+     "z": 2.68
+    },
+    {
+     "who": "트럼프 대통령",
+     "html": "와우",
+     "a": 2.74,
+     "z": 3.67
+    }
+   ]
+  },
+  {
+   "ss": 254.98,
+   "du": 1.24,
+   "frame": "mid",
+   "fx": 0.43,
+   "w": 0.54,
+   "cy": 0.425,
+   "subs": [
+    {
+     "who": "팀 쿡 · 당시 애플 CEO",
+     "html": "자, <span class=a>됐습니다</span>",
+     "a": 0,
+     "z": 1.24
+    }
+   ]
+  },
+  {
+   "ss": 259.58,
+   "du": 1.84,
+   "frame": "mid",
+   "fx": 0.54,
+   "w": 0.46,
+   "cy": 0.345,
+   "subs": [
+    {
+     "who": "팀 쿡 · 당시 애플 CEO",
+     "html": "<span class=a>축하드립니다</span>,<br>대통령님",
+     "a": 0,
+     "z": 1.84
+    }
+   ]
+  },
+  {
+   "ss": 773.78,
+   "du": 6.24,
+   "cards": [
+    {
+     "html": "<span class=a>9분</span> 뒤",
+     "a": 0,
+     "z": 1.1,
+     "full": true
+    }
+   ],
+   "frame": "stack",
+   "boxes": [
+    {
+     "cx": 0.455,
+     "cy": 0.272,
+     "w": 0.26,
+     "h": 430
+    },
+    {
+     "cx": 0.875,
+     "cy": 0.272,
+     "w": 0.25,
+     "h": 430
+    }
+   ],
+   "subs": [
+    {
+     "who": "트럼프 대통령",
+     "html": "아주 큰 <span class=a>관세</span>를<br>매길 겁니다",
+     "a": 0,
+     "z": 4.34
+    },
+    {
+     "who": "트럼프 대통령",
+     "html": "반도체에요",
+     "a": 4.36,
+     "z": 6.24
+    }
+   ]
+  },
+  {
+   "ss": 780.46,
+   "du": 4.2,
+   "out": 0.08,
+   "frame": "stack",
+   "boxes": [
+    {
+     "cx": 0.455,
+     "cy": 0.272,
+     "w": 0.26,
+     "h": 430
+    },
+    {
+     "cx": 0.875,
+     "cy": 0.272,
+     "w": 0.25,
+     "h": 430
+    }
+   ],
+   "subs": [
+    {
+     "who": "트럼프 대통령",
+     "html": "그런데 <span class=a>애플</span> 같은 회사엔<br>좋은 소식이 있어요",
+     "a": 0,
+     "z": 2.8
+    },
+    {
+     "who": "트럼프 대통령",
+     "html": "미국에 공장을<br>짓고 있으면",
+     "a": 2.82,
+     "z": 4.2
+    }
+   ]
+  },
+  {
+   "ss": 785.38,
+   "du": 0.86,
+   "out": 0.08,
+   "frame": "stack",
+   "boxes": [
+    {
+     "cx": 0.455,
+     "cy": 0.272,
+     "w": 0.26,
+     "h": 430
+    },
+    {
+     "cx": 0.875,
+     "cy": 0.272,
+     "w": 0.25,
+     "h": 430
+    }
+   ],
+   "subs": [
+    {
+     "who": "트럼프 대통령",
+     "html": "미국에 공장을<br>짓고 있으면",
+     "a": 0,
+     "z": 0.86
+    }
+   ]
+  },
+  {
+   "ss": 790.88,
+   "du": 1.8,
+   "frame": "stack",
+   "boxes": [
+    {
+     "cx": 0.455,
+     "cy": 0.272,
+     "w": 0.26,
+     "h": 430
+    },
+    {
+     "cx": 0.875,
+     "cy": 0.272,
+     "w": 0.25,
+     "h": 430
+    }
+   ],
+   "subs": [
+    {
+     "who": "트럼프 대통령",
+     "html": "<span class=a>관세는 없습니다</span>",
+     "a": 0,
+     "z": 1.8
+    }
+   ]
+  },
+  {
+   "ss": 826.15,
+   "du": 2.5,
+   "frame": "stack",
+   "boxes": [
+    {
+     "cx": 0.455,
+     "cy": 0.272,
+     "w": 0.26,
+     "h": 430
+    },
+    {
+     "cx": 0.875,
+     "cy": 0.272,
+     "w": 0.25,
+     "h": 430
+    }
+   ],
+   "subs": [
+    {
+     "who": "트럼프 대통령",
+     "html": "아까 안에서도<br>이 얘긴 안 했죠",
+     "a": 0,
+     "z": 2.5
+    }
+   ]
+  },
+  {
+   "ss": 828.65,
+   "du": 3.4,
+   "frame": "one",
+   "fx": 0.885,
+   "w": 0.21,
+   "cy": 0.36,
+   "subs": [
+    {
+     "who": "트럼프 대통령",
+     "html": "개념만 말했지<br>이건 안 알려 줬어요",
+     "a": 0.1,
+     "z": 3.4
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "10월 한국은 <span class=a>금관 모형</span>,<br>11월 스위스는 <span class=a>금괴</span>",
+  "small": "트럼프 대통령이 그해 이어서 받은 선물이에요.<br>애플을 빼 주는 이유로는 미국 투자를 꼽았고요."
+ },
+ "cover": {
+  "seg": 1,
+  "at": 0.55,
+  "fx": 0.505,
+  "w": 0.4,
+  "cy": 0.37
+ }
+}

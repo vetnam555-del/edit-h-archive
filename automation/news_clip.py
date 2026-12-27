@@ -25,6 +25,8 @@ spec.json:
 
 frame — 가로 영상을 세로 화면에 채우는 법. 말하는 사람이 잘리면 안 된다(운영자 12/07 '중앙에 다 잘려 가지고'):
   "one"   한 사람이 말하는 화면. fx = 원본에서 그 사람 얼굴의 가로 자리(왼쪽 끝 0 ~ 오른쪽 끝 1). frames.jpg 를 보고 적는다.
+  "mid"   손에 든 물건이나 나란히 선 두 사람 — 자막이 그림을 가리지 않게 그림 아래로, 제목은 그림 위로 뺀다(1080×860, stack 과 같은 자리라 섞어 써도 흔들리지 않는다). fx·w·cy·fx2 는 one 과 같다.
+          원본 아래쪽에 박힌 글씨 띠(방송 자막·문자 안내)를 잘라 낼 때도 이것: 띠 위까지만 담기게 w 를 줄이고 cy 를 올린다(12/27 팀 쿡 편).
   "two"   좌우로 나뉜 화면(질의자 | 답변자). 두 사람을 위아래로 쌓는다. fy = 위에서 얼마나 내려서 자를지(기본 0.02).
   "stack" 한 화면의 두 곳을 골라 위아래로 쌓는다(예: 위 = 들고 있는 판, 아래 = 읽는 사람). boxes 두 개 —
           {"cx":0.36,"cy":0.23,"w":0.41,"h":500} : 원본에서 가운데(cx·cy)와 너비(w)는 0~1, h 는 화면에서 차지할 높이(px, 둘을 더해 860).
@@ -48,6 +50,7 @@ frame — 가로 영상을 세로 화면에 채우는 법. 말하는 사람이 �
   맨 위 "lift": 26  영상이 둘 이상일 때 작은 소리를 키우는 한도(dB, 기본 10). 잡음이 없는 방송끼리 크기 차이가 클 때만 — 만들 때 남은 차이를 알려 준다.
   "cards": [{"html": "<span class=a>5억 9,478만</span><br>가구 평균 자산", "a": 10.0, "z": 12.5}]
            a~z 동안 그림 위에 숫자를 반투명으로 얹는다(밑 영상이 비쳐 움직임이 남는다). 3초 안쪽 권장.
+           "full": true 는 시간이 건너뛴 자리('9분 뒤')에 — 그림 전체를 고르게 어둡게 하고 큰 글자 한마디. 1.2초 안쪽.
 """
 import json
 import os
@@ -67,9 +70,9 @@ ACC = "#FF5233"
 # 벗어났고'로 정했는데 12/24 새 화면에서 214 로 올려 다시 가렸다. 글자는 모두 이 안에 — build() 가 만들기 전에 재서 벗어나면 멈춘다(covered)
 SAFE_TOP, SAFE_BOTTOM, SAFE_X, BTN_X, BTN_Y = 269, 1700, 60, 900, 1180
 TOP = 386                                   # 그림이 시작하는 y. 그 위는 같은 영상을 흐리게 깔고 제목을 얹는다(얼굴이 제목에 안 가리게)
-BOX = {"one": (1080, 1534), "two": (1080, 1040), "stack": (1080, 860), "wide": (1080, 608), "film": (1080, 810)}   # 그림 크기
-BOX_Y = {"one": TOP, "two": TOP, "stack": 566, "wide": 616, "film": 586}   # stack 은 하얀 판이 올 때가 많아 제목 아래에서 시작한다
-SUB_Y = {"one": 1310, "two": 1428, "stack": 1428, "wide": 1264, "film": 1424}      # 자막 칸(높이 270) 위쪽 — 인스타 계정 줄 위에서 끝난다
+BOX = {"one": (1080, 1534), "mid": (1080, 860), "two": (1080, 1040), "stack": (1080, 860), "wide": (1080, 608), "film": (1080, 810)}   # 그림 크기
+BOX_Y = {"one": TOP, "mid": 566, "two": TOP, "stack": 566, "wide": 616, "film": 586}   # stack 은 하얀 판이 올 때가 많아 제목 아래에서 시작한다
+SUB_Y = {"one": 1310, "mid": 1428, "two": 1428, "stack": 1428, "wide": 1264, "film": 1424}      # 자막 칸(높이 270) 위쪽 — 인스타 계정 줄 위에서 끝난다
 CHIP_Y, TITLE_Y, SRC_Y = 270, 340, 522      # 12/25 까지는 214·284·466 — 첫 3초 안내 띠가 '릴스 · 친구' 메뉴에 가렸다(운영자 '릴스 위에 가리는것같아')
 PROMO = "이런 소식, 아침 8시에 메일로 보내드려요"      # 첫 3초 — 끝까지 보는 사람이 적어(평균 시청 중간값 12초) 구독 안내를 앞에도 둔다
 PROMO_SEC = 3.0
@@ -176,10 +179,10 @@ def check_spec(spec, caption=""):
         if not (sg.get("src") or spec.get("src")):
             bad.append(f"{i}번 구간: 원본(src)이 없어요 — 맨 위나 구간에 적어요")
         f = sg.get("frame")
-        if f == "one" and not (isinstance(sg.get("fx"), (int, float)) and 0 <= sg["fx"] <= 1):
-            bad.append(f"{i}번 구간: frame 'one' 에는 fx(얼굴의 가로 자리 0~1)를 적어요 — 없으면 말하는 사람이 잘려요")
+        if f in ("one", "mid") and not (isinstance(sg.get("fx"), (int, float)) and 0 <= sg["fx"] <= 1):
+            bad.append(f"{i}번 구간: frame '{f}' 에는 fx(얼굴의 가로 자리 0~1)를 적어요 — 없으면 말하는 사람이 잘려요")
         elif f and f not in BOX:
-            bad.append(f"{i}번 구간: frame 은 one·two·stack·wide·film 중 하나예요(지금 {f})")
+            bad.append(f"{i}번 구간: frame 은 one·mid·two·stack·wide·film 중 하나예요(지금 {f})")
         elif f == "stack":
             bx = sg.get("boxes") or []
             if len(bx) != 2 or sum(int(b.get("h", 0)) for b in bx) != BOX["stack"][1] or not all(0 < b.get("w", 0) <= 1 and 0 <= b.get("cx", -1) <= 1 and 0 <= b.get("cy", -1) <= 1 for b in bx):
@@ -191,6 +194,9 @@ def check_spec(spec, caption=""):
         for c in sg.get("cuts") or []:
             if not 0.25 <= float(c.get("slow", 1)) <= 1:
                 bad.append(f"{i}번 구간: 다시보기 속도(slow)는 0.25~1 사이예요 — 더 느리면 멈춘 화면처럼 보여요")
+        for c in sg.get("cards") or []:
+            if c.get("full") and (float(c["z"]) - float(c["a"]) > 1.5 or len(plain(c["html"])) > 6):
+                bad.append(f"{i}번 구간: 화면을 덮는 글자(full) '{plain(c['html'])}' 는 6자·1.5초 안쪽이에요 — 길면 말하는 사람이 안 보여요")
         subs = sorted(sg.get("subs") or [], key=lambda x: x["a"])
         for x, y in zip(subs, subs[1:]):
             if y["a"] < x["z"] - 0.01:
@@ -258,9 +264,9 @@ def _shot(sg, src, other=None):
     f = frame_of(sg)
     w, h = BOX[f]
     sharp = "unsharp=5:5:0.5:5:5:0"          # 720p 원본을 키우면 흐려져 살짝만 또렷하게
-    if f == "one" and any(k in sg for k in ("w", "cy", "fx2")):
+    if f in ("one", "mid") and any(k in sg for k in ("w", "cy", "fx2")):
         return f"[{src}]{_cut_crop(sg, w, h, float(sg.get('du', 0)))}scale={w}:{h}:flags=lanczos,{sharp},setsar=1[shot]"
-    if f == "one":
+    if f in ("one", "mid"):
         fx = float(sg["fx"])
         return (f"[{src}]crop='min(iw,ih*{w}/{h})':ih:'min(max(iw*{fx}-ow/2,0),iw-ow)':0,scale={w}:{h}:flags=lanczos,{sharp}[shot]")
     if f == "stack":
@@ -314,7 +320,7 @@ def cover_at(spec):
 def cover_html(spec):
     """격자는 가운데 3:4(y 240~1680)만 보인다 — 제목·이름을 그 안에. 12/24~ 카드 표지와 같은 모양(사진 + 왼쪽 아래 흰 제목)."""
     title = re.sub(r"</?span[^>]*>", "", spec["title"])
-    if frame_of(spec["segs"][cover_at(spec)[0]]) == "film":   # 제목이 그림 아래 검정에 오니 그림은 가리지 않고 아래 끝만 잇는다
+    if frame_of(spec["segs"][cover_at(spec)[0]]) in ("film", "mid"):   # 제목이 그림 아래 검정에 오니 그림은 가리지 않고 아래 끝만 잇는다
         fade = f"rgba(13,12,10,0) 240px,rgba(13,12,10,0) 1090px,{BG} 1250px"
     else:
         fade = "rgba(13,12,10,.25) 0,rgba(13,12,10,0) 420px,rgba(13,12,10,0) 900px,rgba(13,12,10,.82) 1330px,rgba(13,12,10,.94) 1920px"
@@ -330,7 +336,8 @@ def make_cover(spec, tmp, out):
     ss = float(spec["segs"][si]["ss"])
     render([(cover_html(spec), 1920, tmp / "cover.png")], tmp)
     # 옛 4:3 영상(film)을 세로로 가득 키우면 흐리고 물건이 잘린다 — 격자에 보이는 칸(y 240~1250)에만 크게 두고 제목은 그 아래 검정에 얹는다(12/24~)
-    w, h, y = (1080, 1010, 240) if frame_of(spec["segs"][si]) == "film" else (1080, 1920, 0)
+    # mid 도 같다 — 얼굴과 손에 든 물건을 함께 담으려면 제목이 그림 위에 오면 안 된다(12/27~)
+    w, h, y = (1080, 1010, 240) if frame_of(spec["segs"][si]) in ("film", "mid") else (1080, 1920, 0)
     c = spec.get("cover") or {}              # w·cy 를 적으면 그 자리만 당겨서(작은 물건이 주인공일 때)
     near = _cut_crop({"fx": fx, "w": c.get("w", 1), "cy": c.get("cy", 0.5)}, w, h) if "w" in c or "cy" in c else ""
     whole = f"crop='min(iw,ih*{w}/{h})':ih:'min(max(iw*{fx}-ow/2,0),iw-ow)':0,"
@@ -395,7 +402,7 @@ def build(spec, out):
     # 그림 위 어둠 — 위는 제목, 아래는 자막이 읽히게. 원본에 박힌 이름표도 아래쪽 어둠에 묻힌다(이름은 우리 자막이 다시 적는다)
     for f in {frame_of(sg) for sg in spec["segs"]}:
         # 그늘이 끝나는 y · 그림 위쪽이 번지는 높이 · 위 그늘 진하기 · 아래 그늘이 시작하는 곳(자막 위로 몇 px)
-        low, (clear, soft, dark, rise) = SUB_Y[f], ((BOX_Y[f] + 24, 24, .8, 90) if f == "stack" else (SRC_Y + 210, 150, .56, 260))
+        low, (clear, soft, dark, rise) = SUB_Y[f], ((BOX_Y[f] + 24, 24, .8, 90) if f in ("stack", "mid") else (SRC_Y + 210, 150, .56, 260))
         t1, b0, b1 = SRC_Y + 36, low - rise, low + 30
         if f == "film":   # 옛 광고는 상표·글씨가 그림 맨 아래에 온다 — 그림에는 그늘을 얹지 않고 가장자리를 또렷하게
             dark, t1, clear, b0, b1 = .8, BOX_Y[f], BOX_Y[f], BOX_Y[f] + BOX[f][1], BOX_Y[f] + BOX[f][1]
@@ -404,7 +411,7 @@ def build(spec, out):
                                 f"rgba(13,12,10,.95) 1920px)'></div>"), 1920, tmp / f"shade_{f}.png"))
         w, h = BOX[f]
         jobs.append((page(h, "<div style='position:absolute;inset:0;background:#fff'></div>" if f == "film" else
-                          "<div style='position:absolute;inset:0;background:linear-gradient(180deg,#000 0,#fff %dpx,#fff calc(100%% - 110px),#000 100%%)'></div>" % soft
+                          "<div style='position:absolute;inset:0;background:linear-gradient(180deg,#000 0,#fff %dpx,#fff calc(100%% - %dpx),#000 100%%)'></div>" % (soft, 60 if f == "mid" else 110)
                           if f != "one" else "<div style='position:absolute;inset:0;background:linear-gradient(180deg,#000 0,#fff 150px)'></div>", "#000"),
                      h, tmp / f"mask_{f}.png"))
     if spec.get("mark"):
@@ -430,6 +437,11 @@ def build(spec, out):
                 jobs.append((page(40, f"<div style='position:absolute;left:80px;right:80px;top:4px;text-align:center;font-weight:600;font-size:22px;"
                                       f"color:#fff;opacity:.85;text-shadow:0 1px 3px #000'>{c['credit']}</div>"), 40, tmp / f"cr_{si}_{ci}.png"))
         for ci, c in enumerate(sg.get("cards", [])):
+            if c.get("full"):   # 시간이 건너뛴 자리('9분 뒤') — 그림 전체를 고르게 어둡게. 둥근 그늘은 말하는 얼굴에 얼룩처럼 얹혔다(12/27 팀 쿡 편)
+                jobs.append((page(h, f"<div style='position:absolute;inset:0;background:rgba(13,12,10,.72);display:flex;align-items:center;justify-content:center;"
+                                     f"text-align:center;font-weight:900;font-size:150px;line-height:1.1;letter-spacing:-0.045em;word-break:keep-all;{shade}'>"
+                                     f"<div>{c['html']}</div></div>"), h, tmp / f"cd_{si}_{ci}.png"))
+                continue
             jobs.append((page(620, f"<div style='position:absolute;inset:0;background:radial-gradient(closest-side,rgba(13,12,10,.82) 55%,rgba(13,12,10,0));"
                                    f"display:flex;align-items:center;justify-content:center;text-align:center;padding:0 90px'><div style='font-weight:900;"
                                    f"font-size:88px;line-height:1.16;letter-spacing:-0.045em;word-break:keep-all'>{c['html']}</div></div>"), 620, tmp / f"cd_{si}_{ci}.png"))
@@ -534,7 +546,7 @@ def build(spec, out):
         if t0 < PROMO_SEC:
             put(tmp / "chip.png", CHIP_Y, 0, round(PROMO_SEC - t0, 3))
         for ci, c in enumerate(sg.get("cards", [])):  # 숫자 — 반투명이라 밑 영상 움직임이 남는다
-            put(tmp / f"cd_{si}_{ci}.png", CARD_Y, c["a"], c["z"])
+            put(tmp / f"cd_{si}_{ci}.png", BOX_Y[f] if c.get("full") else CARD_Y, c["a"], c["z"])
         for ci, c in enumerate(sg.get("cuts", [])):
             if c.get("credit"):
                 put(tmp / f"cr_{si}_{ci}.png", SRC_Y + 32, c["a"], c["z"])
