@@ -28,14 +28,16 @@ def _load(path):
 
 
 def source_of(key):
-    """instagram/ 폴더 이름 → 원고 dict. 다시 올린 판(-v2)은 처음 원고. 원고가 없으면 사람이 적은 출처 기록(없거나 덜 적었으면 None)."""
+    """instagram/ 폴더 이름 → 원고 dict. 다시 올린 판(-v2)은 처음 원고. 원고가 없으면 사람이 적은 출처 기록(없거나 잘못·덜 적었으면 None)."""
     m = re.fullmatch(r"(\d{4}-\d{2}-\d{2})(?:-(.+))?", key)
     kind = re.sub(r"(^|-)v\d+$", "", m.group(2) or "") if m else None
     d = _load(SOURCES[kind](m.group(1))) if kind in SOURCES else {}
     if d:
         return d
     d = _load(AUTOMATION / "special" / f"{key}.json")
-    return d if isinstance(d.get("ai_photos"), bool) and any(str(s).strip() for s in d.get("sources") or []) else None
+    src = d.get("sources")   # 빈칸 없는 글자 목록일 때만 — null·숫자가 한 칸이라도 있으면 덜 적은 것으로 본다
+    noted = isinstance(src, list) and src and all(isinstance(s, str) and s.strip() for s in src)
+    return d if noted and isinstance(d.get("ai_photos"), bool) else None
 
 
 def _walk(x):
@@ -68,7 +70,7 @@ def uses_ai_photos(key, source=None, known=None):
     """(AI 사진이 있나, 까닭 한 줄). 원고도 출처 기록도 없으면 (None, …) = 판정 불가 — '없음'으로 읽지 않는다."""
     d = source_of(key) if source is None else source
     if d is None:
-        return None, (f'판정 불가: 원고도 사진 출처 기록도 없음. automation/special/{key}.json 에 '
+        return None, (f'판정 불가: 원고가 없고 사진 출처 기록도 없거나 잘못 적힘. automation/special/{key}.json 에 '
                       '{"ai_photos": true 또는 false, "sources": ["표지 = 어디서 온 사진"]} 를 적고 같은 실행을 다시 돌린다')
     if isinstance(d.get("ai_photos"), bool):
         return d["ai_photos"], f"원고 ai_photos={str(d['ai_photos']).lower()}"

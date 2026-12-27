@@ -6169,6 +6169,18 @@ def t_card_ai_label():
             off = [ask(c, k) for c in ({"card_ai_label_from": ""}, {}) for k in ("2026-12-28", "2027-01-03-intro", "2027-01-05-intro")]
         expect(got == want and off == [False, False, None] * 2, f"라벨을 붙일 게시물(None = 판정 불가): {[(k, got[k]) for k in want if got[k] != want[k]]} {off}")
         expect("AI 사진 1장 · 실제 사진 2장" in said.getvalue(), "라벨을 붙인 까닭을 실행 기록에 남기지 않는다")
+        # 잘못 적은 출처 기록 — 오류로 멈추지 않고 모두 판정 불가(2026-12-27 재검수: [null] 이 'None' 이라는 글자로 통과했다)
+        src, wrong = "표지 = 직접 찍음", special / "2027-01-11-intro.json"
+        bad = [{"ai_photos": False, "sources": s} for s in ([None], [src, None], [src, " "], [""], [], None, src, "직접찍음", 5, True, [False], [0], [[]], [{}], {"표지": src})]
+        bad += [{"ai_photos": a, "sources": [src]} for a in (None, 0, 1, "false")] + [{"ai_photos": False}, [src], None]
+        for raw in [json.dumps(v, ensure_ascii=False).encode() for v in bad] + [b"", b'{"ai_photos":false,', b"\xff\xfe"]:
+            wrong.write_bytes(raw)
+            with contextlib.redirect_stdout(io.StringIO()):
+                passed = ask(on, "2027-01-11-intro") is not None
+            expect(not passed, f"잘못 적은 출처 기록을 통과시킨다: {raw.decode('utf-8', 'replace')}")
+        wrong.write_text(json.dumps({"ai_photos": False, "sources": [src, "2번 = 뉴스레터 화면"]}), encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            expect(ask(on, "2027-01-11-intro") is False, "제대로 적은 출처 기록을 막는다")
         asks = [any("ai_photos" in x for x in evening_plain.check({"date": day, **v})) for day, v in (("2026-12-28", {}), ("2026-12-28", {"ai_photos": False}), ("2026-12-23", {}))]
         expect(asks == [True, False, False], f"저녁 게시 원고에 AI 사진이 있는지 묻지 않는다: {asks}")
         folder = tmp / "2026-12-28"
@@ -6240,7 +6252,9 @@ def t_card_ai_label():
         shutil.copytree(folder, tmp / odd)
         end, sent, none = run("", "--dry-run", key=odd)
         expect("사진 출처 확인" in end and f"special/{odd}.json" in end and (sent, none) == ([], {}), f"출처를 모르는 게시물의 게시 없는 확인: {end} {sent} {none}")
-        for _ in (1, 2):
+        for note in (None, {"ai_photos": False, "sources": [None]}):   # 기록이 없을 때 / 잘못 적었을 때
+            if note:
+                (special / f"{odd}.json").write_text(json.dumps(note), encoding="utf-8")
             end, sent, wait = run("", key=odd)
             expect("사진 출처 확인" in end and sent == [] and list(wait) == ["carousel_held"] and wait["carousel_held"]["need"] == "source", f"출처를 모르는데 올리거나 조용히 건너뛴다: {end} {sent} {wait}")
         (special / f"{odd}.json").write_text(json.dumps({"ai_photos": True, "sources": ["표지 = AI 생성"]}), encoding="utf-8")
