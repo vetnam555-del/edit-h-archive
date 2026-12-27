@@ -5814,7 +5814,7 @@ def t_news_clip():
     film = {**base, "segs": [{**base["segs"][0], "frame": "film"}], "cover": {"ss": 9.5, "fx": 0.6}}   # 옛 광고 — 구간 밖의 장면도 표지로 쓸 수 있다
     expect(nc.check_spec(film) == ([], []) and nc.cover_at(film) == (0, 9.5, 0.6) and "1090px" in nc.cover_html(film) and "1090px" not in nc.cover_html(base), "옛 영상(film) 표지가 어긋난다")
     import copy
-    for word, edit in (("fx", lambda d: d["segs"][0].pop("fx")), ("one·two·stack·wide·film", lambda d: d["segs"][0].update(frame="full")),
+    for word, edit in (("fx", lambda d: d["segs"][0].pop("fx")), ("one·mid·two·stack·wide·film", lambda d: d["segs"][0].update(frame="full")),
                        ("겹쳐요", lambda d: d["segs"][0]["subs"][1].update(a=1.5)), ("0.3초", lambda d: d["segs"][0]["subs"].pop(0)),
                        ("13자", lambda d: d.update(title="한 줄이 너무 길어서 화면을 넘어가는 제목")), ("긴 줄표", lambda d: d["end"].update(small="올랐다 — 또")),
                        ("24자", lambda d: d.update(promo="가" * 25)), ("원본(src)", lambda d: d.pop("src"))):
@@ -5848,9 +5848,17 @@ def t_news_clip():
     raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30:d=0.1", "-filter_complex", nc._shot(st, "0:v"), "-map", "[shot]",
                           "-frames:v", "1", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True)
     expect(len(raw.stdout) == 1080 * 860, f"stack 화면 크기가 1080×860 이 아니다: {raw.stderr.decode()[-200:]}")
+    # 손에 든 물건(mid, 12/27 팀 쿡 편) — 자막·제목이 그림 밖에 있고, 원본 아래 글씨 띠(높이 83.7%부터)가 들어오지 않게 자를 수 있어야 한다
+    held = {**base["segs"][0], "frame": "mid", "fx": .43, "w": .54, "cy": .425}
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=black:s=1920x1080:d=0.1:r=30,drawbox=x=0:y=904:w=1920:h=100:color=white:t=fill", "-filter_complex",
+                          nc._shot(held, "0:v"), "-map", "[shot]", "-frames:v", "1", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True).stdout
+    expect(len(raw) == 1080 * 860 and max(raw) < 60 and nc.check_spec({**base, "segs": [held]}) == ([], []) and "1090px" in nc.cover_html({**base, "segs": [held]})
+           and any("'mid'" in x for x in nc.check_spec({**base, "segs": [{**{k: v for k, v in held.items() if k != "fx"}}]})[0]), "손에 든 물건 화면(mid)의 자르기·점검·표지가 어긋난다")
+    later = lambda **k: nc.check_spec({**base, "segs": [{**base["segs"][0], "cards": [{"html": "<span class=a>9분</span> 뒤", "a": 0, "z": 1.1, "full": True, **k}]}]})[0]
+    expect(later() == [] and any("full" in x for x in later(z=3)) and any("full" in x for x in later(html="그로부터 9분이 지난 뒤")) and later(z=3, full=False) == [], "시간이 건너뛴 자리의 큰 글자(full) 점검이 어긋난다")
     # 인스타 화면이 덮는 자리(12/25 운영자 캡처) — 첫 3초 안내 띠가 '릴스 · 친구' 메뉴에 가렸었다. 그림도 자막도 서로 겹치지 않아야 한다
     expect(nc.SAFE_TOP >= 1920 * .14 and nc.CHIP_Y >= nc.SAFE_TOP and nc.TITLE_Y >= nc.CHIP_Y + 64 and nc.SRC_Y >= nc.TITLE_Y + 180, "위쪽 안내 띠·제목이 인스타 메뉴에 가리거나 서로 겹친다")
-    expect(all(nc.BOX_Y[f] >= nc.SRC_Y + 40 and nc.SUB_Y[f] >= nc.BOX_Y[f] + nc.BOX[f][1] for f in ("film", "wide", "stack"))
+    expect(all(nc.BOX_Y[f] >= nc.SRC_Y + 40 and nc.SUB_Y[f] >= nc.BOX_Y[f] + nc.BOX[f][1] for f in ("film", "wide", "stack", "mid"))
            and all(nc.BOX_Y[f] + nc.BOX[f][1] <= 1920 for f in nc.BOX) and 1080 - nc.MARK_RIGHT <= nc.BTN_X, "그림·출처·자막 자리가 겹치거나 출처 표시가 버튼에 가린다")
     expect(nc.covered("띠", (290, 0, 790, 58), 214) and not nc.covered("띠", (290, 0, 790, 58), nc.CHIP_Y), "메뉴에 가린 띠를 못 잡거나 멀쩡한 띠를 막는다")
     expect(any("버튼" in x for x in nc.covered("자막", (150, 6, 930, 200), 1414)) and any("계정 줄" in x for x in nc.covered("자막", (300, 6, 700, 200), 1520))
@@ -5861,7 +5869,7 @@ def t_news_clip():
     # 원본 가로 70% 자리의 흰 막대가 'one' 화면 가운데로, 'two' 는 왼쪽 사람이 위·오른쪽 사람이 아래로 가는지 실제로 잘라 본다
     src = "color=c=black:s=1280x720:d=0.1:r=30,drawbox=x=876:y=0:w=40:h=720:color=white:t=fill"
     half = "color=c=black:s=1280x720:d=0.1:r=30,drawbox=x=640:y=0:w=640:h=720:color=white:t=fill"
-    for f, lav, probes in (("one", src, {(540, 800): True, (200, 800): False}), ("two", half, {(540, 200): False, (540, 900): True}), ("wide", src, {(756, 300): True, (300, 300): False}),
+    for f, lav, probes in (("one", src, {(540, 800): True, (200, 800): False}), ("mid", src, {(621, 400): True, (200, 400): False}), ("two", half, {(540, 200): False, (540, 900): True}), ("wide", src, {(756, 300): True, (300, 300): False}),
                            ("film", "color=c=black:s=640x480:d=0.1:r=30,drawbox=x=0:y=440:w=640:h=40:color=white:t=fill", {(540, 780): True, (540, 700): False})):
         w, h = nc.BOX[f]
         raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", lav, "-filter_complex", nc._shot({"frame": f, "fx": 0.7}, "0:v"), "-map", "[shot]",
