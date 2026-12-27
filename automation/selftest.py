@@ -2860,6 +2860,20 @@ def t_sync_flow():
                     return typ, [(b"", "".join(heads).encode() + b"\n")] if want else got
             imaplib.IMAP4_SSL = Inbox({1: (unsub, "b@example.com"), 2: (unsub, "b@example.com"), 3: (unsub, "c@example.com"), 4: (sub, "new@example.com")})
             count = collect_metrics.mailbox([], {})
+            for bad in ("SEARCH", "HEADER.FIELDS", "BODY.PEEK[]"):   # 메일함이 거절하면 0건이 아니라 '수집 실패'로(main 이 남긴다)
+                class No(Inbox):
+                    def search(self, *a):
+                        return ("NO", [b"busy"]) if bad == "SEARCH" else super().search(*a)
+
+                    def fetch(self, mid, what):
+                        return ("NO", [b"busy"]) if bad in what else super().fetch(mid, what)
+                imaplib.IMAP4_SSL, kept = No(imaplib.IMAP4_SSL.mails), imaplib.IMAP4_SSL
+                try:
+                    counted = collect_metrics.mailbox([], {})
+                except imaplib.IMAP4.error:
+                    counted = "실패"
+                imaplib.IMAP4_SSL = kept
+                expect(counted == "실패", f"메일함이 {bad} 읽기를 거절했는데 0건으로 센다: {counted}")
             expect((count["signups_14d"], count["unsubs_14d"]) == (1, 2), f"두 폼으로 온 수신 거부 하나를 둘로 센다: {count}")
             # 답장으로 한 해지는 해지로, 일반 답장은 답장으로 — 명단을 고치는 판정과 같아야 한다(2026-12-28 검수)
             imaplib.IMAP4_SSL = Inbox(dict(enumerate([
