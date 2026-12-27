@@ -2571,6 +2571,28 @@ def t_ig_partial():
     return "캐러셀 하나 막힘·뉴스 릴스·저녁 게시·실패 이유·막힌 칸은 비교에서 뺌"
 
 
+def t_login_alert():
+    """메일 로그인 막힘 알림(2026-12-27): 구독 반영이 로그인에 실패하면 그날 한 번만 GitHub 이슈, 다음 날 다시. dry-run 은 알리지 않음."""
+    import sync_subscribers as ss
+    saved = ss.STATE
+    calls = []
+    post = lambda subj, body, err: calls.append(subj) or True
+    with tempfile.TemporaryDirectory() as tmp:
+        ss.STATE = Path(tmp) / "state.json"
+        try:
+            state = {"uid": 5}
+            expect(ss.login_alert(Exception("x"), state, today="2026-12-25", post=post), "첫 로그인 실패를 알리지 않았다")
+            expect(not ss.login_alert(Exception("x"), state, today="2026-12-25", post=post), "같은 날 두 번 알린다(매시간 이슈 댓글이 쌓인다)")
+            expect(json.loads(ss.STATE.read_text(encoding="utf-8")) == {"uid": 5, "login_alert": "2026-12-25"},
+                   "알린 날짜를 남기면서 읽은 위치(uid)를 지우면 안 된다")
+            expect(ss.login_alert(Exception("x"), state, today="2026-12-26", post=post), "다음 날에도 막혀 있으면 다시 알려야 한다")
+            expect(not ss.login_alert(Exception("x"), {}, dry=True, today="2026-12-27", post=post), "dry-run 이 이슈를 만든다")
+            expect(len(calls) == 2 and "로그인" in calls[0], f"알림 횟수·제목이 다르다: {calls}")
+        finally:
+            ss.STATE = saved
+    return "그날 한 번·다음 날 다시·dry-run 안 함·읽은 위치 보존"
+
+
 def t_first_issue():
     """구독 즉시 첫 메일(2026-10-09): 이미 발송된 가장 최근 호를 바로, 오늘 호가 곧 나갈 참이면 안 보냄(두 번 받지 않게), 맨 위 안내·제목."""
     import sync_subscribers as ss
@@ -6037,6 +6059,7 @@ def main():
     check("조회수 진단(보내기 한 줄·릴스 피드·계정 지표)", t_views_diag)
     check("인스타 성과 수집 — 게시물 하나 막힘·뉴스 릴스(12/11~)", t_ig_partial)
     check("구독 즉시 첫 메일(sync_subscribers)", t_first_issue)
+    check("메일 로그인 막힘 알림(sync_subscribers)", t_login_alert)
     check("릴스 첫 장 훅(E8)", t_reel_hook)
     check("아침 스토리(E9)", t_story)
     check("3:4 카드·팔로우 카드(템플릿 ver.3)", t_card_ratio)
