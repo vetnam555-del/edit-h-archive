@@ -3,7 +3,8 @@
 
 subscribe.html·unsubscribe.html 은 Formspree 로 보내고, Formspree 는 폼 주인 메일로
 '[EDIT H] 신규 구독 신청' / '[EDIT H] 수신 거부 신청' 알림을 보낸다(Reply-To = 신청한 주소).
-뉴스레터에 '수신 거부'라고만 답장해도 명단에서 뺀다(2026-12-28~) — Formspree 가 신청을 알림 없이 버릴 때가 있어 폼 말고 길이 하나 더 있어야 한다.
+뉴스레터에 '수신 거부'라고만 답장해도 명단에서 뺀다(2026-12-28~) — Formspree 가 '접수했다'고 답했는데 알림이 안 올 때가 있어 폼 말고 길이 하나 더 있어야 한다.
+알림은 온 순서가 아니라 신청을 낸 순서로 반영한다(in_order) — 해지 한 번이 두 폼에서 따로 오고, 하나가 늦게 올 수 있다.
 sync-subscribers.yml 이 오늘 호를 올린 직후와 다른 작업이 끝날 때마다 이 알림을 읽어 목록을 고치고, 새 구독자에게 환영 메일을 보낸다.
 
 안전장치(목록은 공개 저장소에 둘 수 없어 Secret 에만 있고, Secret 은 되읽을 수 없다):
@@ -20,7 +21,9 @@ sync-subscribers.yml 이 오늘 호를 올린 직후와 다른 작업이 끝날 
 필요한 환경변수: SMTP_USER·SMTP_PASSWORD(Gmail 앱 비밀번호), SUBSCRIBERS, GH_ADMIN_TOKEN, GITHUB_REPOSITORY
 """
 import argparse
+import datetime as dt
 import email
+import email.errors
 import email.header
 import email.utils
 import html
@@ -54,17 +57,33 @@ def split_entries(raw):
     return [p.strip() for p in re.split(r"[,\n;]+", raw or "") if p.strip()]
 
 
+def _decoded(raw, charset):
+    """메일 글자. 낯선 이름표(x-windows-949 등)가 붙거나 깨진 글자가 섞여도 멈추지 않는다 — 메일 한 통 때문에 구독 반영 전체가 서면 안 된다."""
+    try:
+        return raw.decode(charset or "utf-8", errors="replace")
+    except LookupError:
+        return raw.decode("cp949", errors="replace")
+
+
+def _words(part):
+    return _decoded(part.get_payload(decode=True) or b"", part.get_content_charset())
+
+
+def _plain(msg):
+    return next((_words(p) for p in msg.walk() if p.get_content_type() == "text/plain"), "")
+
+
+def _who(msg, header="From"):
+    return email.utils.parseaddr(str(msg.get(header, "")))[1].lower()
+
+
 def submitted_address(msg, me):
     """알림 메일에서 신청한 주소: Reply-To(Formspree 가 email 칸으로 채움) → 보낸 사람(메일 앱의 '구독 취소' 버튼) → 본문 'email' 칸 → 본문의 첫 외부 주소."""
     for header in ("Reply-To", "From"):
-        a = email.utils.parseaddr(msg.get(header, ""))[1].lower()
+        a = _who(msg, header)
         if a and not a.endswith(_SKIP_DOMAINS) and a != me:
             return a
-    body = ""
-    for part in msg.walk():
-        if part.get_content_type() == "text/plain":
-            body = (part.get_payload(decode=True) or b"").decode(part.get_content_charset() or "utf-8", errors="replace")
-            break
+    body = _plain(msg)
     m = re.search(r"(?im)^\s*email\s*[:：]?\s*\n?\s*(" + EMAIL.pattern + ")", body)
     if m:
         return m.group(1).lower()
@@ -75,7 +94,7 @@ def submitted_address(msg, me):
     return None
 
 
-_REPLY = re.compile(r"^\s*(re|답장|회신)\s*:", re.I)
+_REPLY, _FORWARD = re.compile(r"^\s*(re|답장|회신)\s*:", re.I), re.compile(r"^\s*(fwd?|전달)\s*:", re.I)
 _ASK = r"(요|해요|합니다|할게요|할래요|하고싶어요|하겠습니다|해주세요|해주십시오|신청(해요|합니다|이요)?|바랍니다|부탁(해요|드려요|드립니다|드릴게요)?)?"
 _STOP = re.compile(rf"(edith)?(뉴스레터|이메일|메일)?[을를]?(이제)?수신거부{_ASK}"
                    rf"|(edith|뉴스레터|이메일|메일)+[을를]?(이제)?((구독취소|구독해지|해지){_ASK}|그만(받을게요|받을래요|받고싶어요|보내주세요))|unsubscribe", re.I)
@@ -84,12 +103,12 @@ _STOP = re.compile(rf"(edith)?(뉴스레터|이메일|메일)?[을를]?(이제)?
 def reply_stop(msg, me):
     """뉴스레터에 온 답장의 첫마디가 '수신 거부'면 보낸 사람 주소, 아니면 None.
     호마다 독자에게 질문을 하므로 '구독 취소!'처럼 다른 서비스 이야기일 수 있는 말은 받지 않는다. '수신거부 버튼이 안 보여요'도 사람이 읽는다."""
-    a = email.utils.parseaddr(msg.get("From", ""))[1].lower()
+    a = _who(msg)
     parts = {p.get_content_type(): p for p in reversed(list(msg.walk())) if p.get_content_maintype() == "text"}
     part = parts.get("text/plain") or parts.get("text/html")
     if not a or a == me or a.endswith(_SKIP_DOMAINS) or part is None:
         return None
-    body = (part.get_payload(decode=True) or b"").decode(part.get_content_charset() or "utf-8", errors="replace")
+    body = _words(part)
     if part.get_content_type() == "text/html":
         body = re.sub(r"(?is)<(style|script|title)\b.*?</\1>", "", body)
         body = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"(?i)<(br|/?p|/?div|/?li|/?tr)\b[^>]*>", "\n", body)))
@@ -101,11 +120,97 @@ def reply_stop(msg, me):
 
 
 def _subject(msg):
-    return str(email.header.make_header(email.header.decode_header(msg.get("Subject", ""))))
+    raw = msg.get("Subject", "")
+    try:
+        parts = email.header.decode_header(raw)
+        return str(email.header.make_header(parts))
+    except email.errors.MessageError:   # 풀 수 없는 제목 — 우리 알림이나 답장이 아니다
+        return str(raw)
+    except (LookupError, UnicodeError):
+        return "".join(p if isinstance(p, str) else _decoded(p, enc) for p, enc in parts)
+
+
+def mail_kind(subject):
+    """제목으로 보는 갈래: 'sub'(구독 신청 알림) · 'unsub'(수신 거부 알림, 메일 앱의 '구독 취소') · 'reply'(답장) · None."""
+    if _REPLY.match(subject):
+        return "reply"
+    if _FORWARD.match(subject):
+        return None
+    return "sub" if SUB_SUBJECT in subject else "unsub" if UNSUB_SUBJECT in subject else None
+
+
+def asked(msg, me):
+    """(뜻, 주소). 뜻은 mail_kind 와 같되 첫마디가 '수신 거부'인 답장은 'unsub' 이다.
+    명단을 고치는 여기와 숫자를 세는 collect_metrics.mailbox 가 같이 쓴다 — 따로 가릴 때는 답장으로 한 해지를 일반 답장으로 셌다(2026-12-28)."""
+    kind = mail_kind(_subject(msg))
+    if kind == "reply":
+        a = reply_stop(msg, me)
+        return ("unsub", a) if a else (kind, _who(msg))
+    a = submitted_address(msg, me) if kind else None
+    return (kind, a) if a else (None, None)
+
+
+_LOGGED = re.compile(r"\bSubmitted (?:at )?(\d{1,2}:\d{2} [AP]M) - (\d{1,2} [A-Z][a-z]+ \d{4})")
+_STAMP = re.compile(r"(?m)^(?:un)?subscribed_at:\s*(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)\s*$")
+
+
+def _asked_at(msg, got):
+    """(언제 낸 신청인가, 폼이 적은 시각). 앞의 값은 큰 쪽이 나중이다.
+    폼 알림은 늦게 올 수 있어 알림 끝에 접수처가 적은 시각('Submitted 04:41 PM - 27 December 2026', UTC)을 본다.
+    폼이 적은 시각은 신청한 기기의 시계라 틀릴 수 있다 — 같은 1분 안의 앞뒤를 가릴 때만 쓴다. 독자가 직접 쓴 메일은 Gmail 이 받은 시각(got)."""
+    here = got.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    text = _plain(msg) if _who(msg).endswith(_SKIP_DOMAINS) else ""
+    minute, stamp = here[:16], (_STAMP.findall(text) or [None])[-1]
+    try:   # 받은 시각보다 나중일 수는 없다 — 접수처가 다른 시간대로 적기 시작해도 그 뒤에 온 진짜 해지를 지난 것으로 보지 않게
+        minute = min(minute, dt.datetime.strptime(" ".join(_LOGGED.findall(text)[-1]), "%I:%M %p %d %B %Y").strftime("%Y-%m-%dT%H:%M"))
+    except (IndexError, ValueError):
+        pass
+    return (minute, stamp or here), stamp
+
+
+def _open(imap, uid, me):
+    """메일 한 통 → (uid, 'sub'|'unsub', 주소, 언제 낸 신청인가, 폼이 적은 시각). 신청이 아니면 None."""
+    typ, got = imap.uid("FETCH", str(uid), "(BODY.PEEK[HEADER.FIELDS (SUBJECT)])")
+    if typ != "OK" or not got or not isinstance(got[0], tuple) or not mail_kind(_subject(email.message_from_bytes(got[0][1]))):
+        return None
+    typ, got = imap.uid("FETCH", str(uid), "(INTERNALDATE BODY.PEEK[])")
+    if typ != "OK" or not got or not isinstance(got[0], tuple):
+        return None
+    msg = email.message_from_bytes(got[0][1])
+    kind, a = asked(msg, me)
+    if kind not in ("sub", "unsub"):
+        return None
+    when = re.search(rb'INTERNALDATE "\s*([^"]+)"', b" ".join(x[0] if isinstance(x, tuple) else x for x in got)).group(1).decode()
+    return (uid, kind, a, *_asked_at(msg, dt.datetime.strptime(when, "%d-%b-%Y %H:%M:%S %z").astimezone(dt.timezone.utc)))
+
+
+LOOK_BACK = 60   # 늦게 온 알림을 견줘 볼 지난 신청의 범위(일)
+
+
+def _handled(imap, me, last, people):
+    """이 주소들이 낸 신청 가운데 이미 반영한 것(최근 LOOK_BACK 일, 받은편지함에 남아 있는 알림과 답장)."""
+    since, found = f"{now_kst() - dt.timedelta(days=LOOK_BACK):%d-%b-%Y}", set()
+    for who in filter(EMAIL.fullmatch, people):
+        typ, data = imap.uid("SEARCH", None, f'(UID 1:{last} SINCE {since} SUBJECT "[EDIT H]" TEXT "{who}")')
+        found |= {int(u) for u in (data[0].split() if typ == "OK" and data and data[0] else [])}
+    return [e for e in (_open(imap, u, me) for u in sorted(found)) if e and e[2] in people]
+
+
+def in_order(new, done=()):
+    """새 신청(new)을 낸 순서대로 [(uid, 뜻, 주소)]. 건너뛸 것은 뜻을 'skip' 으로 바꾼다 — 같은 신청의 두 번째 알림이거나, 그 뒤에 낸 신청(done)을 이미 반영한 것.
+    수신 거부는 두 폼에 같이 보내 알림이 따로 온다(2026-12-28~). 하나를 반영하고 다시 구독한 뒤에 나머지가 늦게 오면, 온 순서로는 그 구독이 지워진다."""
+    seen, latest, out = {(kind, a, stamp) for _, kind, a, _, stamp in done if stamp}, {}, []
+    for _, _, a, at, _ in done:
+        latest[a] = max(latest.get(a, at), at)
+    for uid, kind, a, at, stamp in new:
+        out.append((at, uid, "skip" if (kind, a, stamp) in seen or at < latest.get(a, at) else kind, a))
+        if stamp:   # 두 폼에 같이 보낸 신청은 폼이 적은 시각이 1000분의 1초까지 같다
+            seen.add((kind, a, stamp))
+    return [(uid, kind, a) for _, uid, kind, a in sorted(out)]
 
 
 def read_events(imap, me, state, since=None):
-    """마지막으로 읽은 UID 뒤의 알림을 시간순 [(uid, 'sub'|'unsub', 주소)]과 새 상태.
+    """마지막으로 읽은 UID 뒤의 신청을 낸 순서대로 [(uid, 'sub'|'unsub'|'skip', 주소)]와 새 상태.
     상태가 없고 since 도 없으면(첫 실행) 지금의 마지막 UID 를 기준점으로만 잡고 아무것도 처리하지 않는다."""
     imap.select("INBOX", readonly=True)
     typ, uv = imap.response("UIDVALIDITY")
@@ -121,24 +226,9 @@ def read_events(imap, me, state, since=None):
     crit = f'(UID {last + 1}:* SUBJECT "[EDIT H]"' + (f' SINCE {since:%d-%b-%Y})' if since else ")")
     typ, data = imap.uid("SEARCH", None, crit)
     uids = [int(u) for u in (data[0].split() if typ == "OK" and data and data[0] else []) if int(u) > last]
-    events = []
-    for uid in sorted(uids):
-        typ, got = imap.uid("FETCH", str(uid), "(BODY.PEEK[HEADER.FIELDS (SUBJECT)])")
-        if typ != "OK" or not got or not isinstance(got[0], tuple):
-            continue
-        subject = _subject(email.message_from_bytes(got[0][1]))
-        kind = "sub" if SUB_SUBJECT in subject else "unsub" if UNSUB_SUBJECT in subject else None
-        reply = bool(_REPLY.match(subject))
-        if not reply and (not kind or re.match(r"^\s*(fwd?|전달)\s*:", subject, re.I)):
-            continue
-        typ, got = imap.uid("FETCH", str(uid), "(BODY.PEEK[])")
-        if typ != "OK" or not got or not isinstance(got[0], tuple):
-            continue
-        msg = email.message_from_bytes(got[0][1])
-        a = reply_stop(msg, me) if reply else submitted_address(msg, me)
-        if a:
-            events.append((uid, "unsub" if reply else kind, a))
-    return events, {"uidvalidity": uidvalidity, "last_uid": max([last, max_uid] + uids)}
+    new = [e for e in (_open(imap, u, me) for u in sorted(uids)) if e]
+    done = _handled(imap, me, last, {e[2] for e in new}) if new and last else []
+    return in_order(new, done), {"uidvalidity": uidvalidity, "last_uid": max([last, max_uid] + uids)}
 
 
 MOVE_GAP = 200   # 받은편지함 번호가 이만큼 밀리면 새 신청이 없어도 위치를 남긴다(보통 한 주치)
@@ -153,10 +243,11 @@ def should_record(state, new):
 
 
 def apply_events(entries, events):
-    """(새 항목 목록, 추가된 주소, 제거된 주소). 같은 주소는 마지막 알림이 이긴다."""
+    """(새 항목 목록, 추가된 주소, 제거된 주소). 같은 주소는 나중에 낸 신청이 이긴다."""
     final = {}
     for _, kind, a in events:
-        final[a] = kind
+        if kind != "skip":
+            final[a] = kind
     present = {_addr(e) for e in entries}
     removes = {a for a, k in final.items() if k == "unsub" and a in present}
     adds = [a for a, k in final.items() if k == "sub" and a not in present]
@@ -358,15 +449,14 @@ def main():
         login_alert(e, state, dry=args.dry_run)
         raise
     try:
-        import datetime as dt
         since = dt.date.fromisoformat(args.since) if args.since else None
         events, new_state = read_events(imap, user.lower(), {} if since else state, since)
     finally:
         imap.logout()
-    n_sub = sum(1 for _, k, _ in events if k == "sub")
+    n_sub, n_unsub, n_skip = (sum(1 for _, k, _ in events if k == kind) for kind in ("sub", "unsub", "skip"))
     if not state and not args.since:
         notice("첫 실행 — 지금 시점을 기준점으로 잡았습니다(이후 들어오는 신청부터 자동 반영)")
-    notice(f"새 알림: 구독 신청 {n_sub}건 · 수신 거부 {len(events) - n_sub}건")
+    notice(f"새 알림: 구독 신청 {n_sub}건 · 수신 거부 {n_unsub}건" + (f" · 겹치거나 지난 알림 {n_skip}건은 건너뜀" if n_skip else ""))
     if not events:
         if not args.dry_run and should_record(state, new_state):
             STATE.write_text(json.dumps(new_state) + "\n", encoding="utf-8")

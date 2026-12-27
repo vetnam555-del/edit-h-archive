@@ -417,24 +417,16 @@ def instagram(days, weekly_days=()):
     return out
 
 
-def _subject(msg):
-    return str(email.header.make_header(email.header.decode_header(msg.get("Subject", ""))))
-
-
-def _signup_ref(imap, mid):
-    """구독 신청 알림 본문의 'ref' 칸(subscribe.html 숨은 칸) — 없으면 'direct'. 인코딩(base64·QP)은 email 모듈로 푼다."""
-    typ, got = imap.fetch(mid, "(BODY.PEEK[])")
-    if typ != "OK" or not got or not isinstance(got[0], tuple):
-        return "direct"
-    msg = email.message_from_bytes(got[0][1])
-    part = next((p for p in msg.walk() if p.get_content_type() == "text/plain"), None)
-    text = (part.get_payload(decode=True) or b"").decode(part.get_content_charset() or "utf-8", "replace") if part else ""
+def _signup_ref(text):
+    """구독 신청 알림 본문의 'ref' 칸(subscribe.html 숨은 칸) — 없으면 'direct'."""
     m = re.search(r"(?im)^\s*ref\s*[:：]?\s*\n?\s*([a-z0-9_-]{1,20})\s*$", text)
     return m.group(1).lower() if m else "direct"
 
 
 def mailbox(days, titles):
-    """{'replies': {날짜: n}, 'signups': n, 'unsubs': n} — 최근 DAYS 일. 주소는 세기만 한다."""
+    """{'replies': {날짜: n}, 'signups': n, 'unsubs': n} — 최근 DAYS 일. 주소는 세기만 한다.
+    메일이 신청인지 해지인지 답장인지는 명단을 고치는 sync_subscribers 의 판정(asked)을 그대로 쓴다 — 명단과 숫자가 어긋나지 않게."""
+    from sync_subscribers import _plain, _subject, asked, mail_kind
     user, pw = os.environ.get("SMTP_USER", ""), "".join(os.environ.get("SMTP_PASSWORD", "").split())
     if not user or not pw:
         print("  메일: SMTP_USER·SMTP_PASSWORD 가 없어 건너뜀")
@@ -449,22 +441,27 @@ def mailbox(days, titles):
         replies, senders, signups, unsubs = {d: 0 for d in days}, {d: set() for d in days}, 0, set()
         refs = {}   # 구독 경로별 신청 수(subscribe.html 의 숨은 칸 ref) — 숫자만
         for mid in ids:
-            typ, got = imap.fetch(mid, "(BODY.PEEK[HEADER.FIELDS (SUBJECT FROM REPLY-TO)])")
+            typ, got = imap.fetch(mid, "(BODY.PEEK[HEADER.FIELDS (SUBJECT)])")
+            if typ != "OK" or not got or not isinstance(got[0], tuple):
+                continue
+            subj = _subject(email.message_from_bytes(got[0][1]))
+            if not mail_kind(subj):   # 우리 알림·뉴스레터 사본은 본문까지 받지 않는다
+                continue
+            typ, got = imap.fetch(mid, "(BODY.PEEK[])")
             if typ != "OK" or not got or not isinstance(got[0], tuple):
                 continue
             msg = email.message_from_bytes(got[0][1])
-            subj = _subject(msg)
-            sender = email.utils.parseaddr(msg.get("From", ""))[1].lower()
-            if "신규 구독 신청" in subj:
+            kind, who = asked(msg, user.lower())
+            if kind == "sub":
                 signups += 1
-                ref = _signup_ref(imap, mid)
+                ref = _signup_ref(_plain(msg))
                 refs[ref] = refs.get(ref, 0) + 1
-            elif "수신 거부 신청" in subj:
-                unsubs.add(email.utils.parseaddr(msg.get("Reply-To") or "")[1].lower() or sender)   # 한 번의 신청이 두 폼으로 온다(2026-12-28~) — 사람 수로 센다
-            elif re.match(r"^\s*(re|답장)\s*:", subj, re.I) and sender and sender != user.lower():
+            elif kind == "unsub":
+                unsubs.add(who)   # 한 번의 신청이 두 폼으로 오고(2026-12-28~) 답장으로도 온다 — 사람 수로 센다
+            elif kind == "reply" and who and who != user.lower():
                 for d, t in titles.items():
                     if t and t in subj:
-                        senders[d].add(sender)
+                        senders[d].add(who)
         for d in days:
             replies[d] = len(senders[d])
         return {"replies": replies, "signups_14d": signups, "unsubs_14d": len(unsubs), "signup_refs_14d": refs}
