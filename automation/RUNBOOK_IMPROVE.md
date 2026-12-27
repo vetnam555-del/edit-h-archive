@@ -48,7 +48,7 @@ python3 automation/selftest.py --quick      # 시작 전에 이미 깨진 게 �
    그 매체 글 제목 vs 우리 제목·표지 말을 나란히 놓고 — 누가 더 멈추게 하나(훅) · 누가 독자 돈·일에 더 가깝나(각도) — 를 본다(겹친 글이 없으면
    그 매체 이번 주 글 중 반응 클 제목 하나와 우리 그날 표지). 본문은 읽지 않는다(제목·주소만 — 저장소에 남기지 않는다).
    ② 성과표 `automation/metrics/summary.md` '출처 품질' 어제 줄: H PICK 원문 × 이면 `pick_primary_reason` 을 읽고 **지금 도구로 읽을 수 있었나**를
-   본다(상장사 공시 → `fetch_disclosure.py`, 정부·기관 → `fetch_releases.py`). 읽을 수 있었으면 그 길을 RUNBOOK 1-1b·`style.primary_check` 안내에 넣는다.
+   본다(상장사 공시 → `fetch_disclosure.py`, 정부·기관 → `fetch_releases.py`, 회사 발표 → `find_original.py`). 읽을 수 있었으면 그 길을 RUNBOOK 1-1b·`style.primary_check` 안내에 넣는다.
    ③ 화면 점검 표 '경쟁사 대비' 칸에 한 줄(`뉴닉 「…」 > 우리 「…」 — 숫자를 제목에` 처럼 이긴 쪽·배울 것). 같은 '배울 것'이 사흘 이어지면
    그것을 오늘 고칠 거리로(장부 #6). 인스타 숫자 비교는 `automation/competitors/ig/summary.md`(토큰을 넣은 뒤부터).
 3. **구독자 길에서 가장 좁은 칸**(위 '북극성' 표) — 그 칸의 숫자를 움직일 작은 변경 하나. 성장 계획 문서의 '할 일 줄'에서 위부터.

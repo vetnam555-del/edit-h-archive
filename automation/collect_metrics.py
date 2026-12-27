@@ -27,6 +27,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import day_status  # noqa: E402
+import funnel  # noqa: E402
 import visit_counter  # noqa: E402
 from edith.common import AUTOMATION, CONTENT_DIR, INSTAGRAM_DIR, load_config, now_kst, weekday_ko  # noqa: E402
 
@@ -227,6 +229,28 @@ def _media_row(g, media_id, own_comments, out):
     return row
 
 
+def _ai_label(g, media_id):
+    """그 게시물에 인스타 'AI 정보' 라벨이 붙어 있나(True/False) — 못 읽으면 None. API 로 붙였든 앱에서 켰든 게시물에 남은 값을 본다."""
+    from post_instagram import IGError
+    try:
+        v = g.call("GET", media_id, fields="is_ai_generated").get("is_ai_generated")
+        return v if isinstance(v, bool) else None
+    except IGError:
+        return None
+
+
+def _stories_today(g, now=None):
+    """오늘 올라가 지금 떠 있는 스토리 수 — 사람이 앱에서 올린 것도 센다(크리에이터 계정은 우리가 올릴 수 없어 올라갔는지 알 길이 없었다, 2026-12-27~).
+    못 읽으면 None. 남의 스토리를 다시 나눈 것은 인스타가 주지 않는다."""
+    from post_instagram import IGError
+    now = now or now_kst()
+    try:
+        rows = g.call("GET", "me/stories", fields="timestamp").get("data")
+        return sum(dt.datetime.strptime(r["timestamp"], "%Y-%m-%dT%H:%M:%S%z").astimezone(now.tzinfo).date() == now.date() for r in rows)
+    except (IGError, KeyError, TypeError, ValueError):
+        return None
+
+
 def _clean_error(e, token=""):
     """오류 글 — 로그·스냅숏에 남겨도 되게 토큰을 지우고 짧게(12/08~ 'IGError' 이름만 남아 원인을 못 찾았다)."""
     msg = str(e) if e.__class__.__name__ == "IGError" else type(e).__name__
@@ -302,10 +326,10 @@ def instagram(days, weekly_days=()):
     if not token:
         print("  인스타: IG_ACCESS_TOKEN 이 없어 건너뜀")
         return None
-    from post_instagram import Graph, IGError
+    from post_instagram import Graph, IGError, card_photos_ai
     g = Graph(token, load_config().get("instagram") or {})
     me = g.call("GET", "me", fields="followers_count,media_count")
-    out = {"followers": _num(me.get("followers_count")), "media": _num(me.get("media_count")), "insights": None, "posts": {}}
+    out = {"followers": _num(me.get("followers_count")), "media": _num(me.get("media_count")), "insights": None, "posts": {}, "stories_today": _stories_today(g)}
     for day in days:
         log_path = AUTOMATION / "ig_posted" / f"{day}.json"
         if not log_path.exists():
@@ -320,6 +344,8 @@ def instagram(days, weekly_days=()):
         except IGError as e:
             row = {"error": _clean_error(e, token)}
             print(f"  인스타 {day} 캐러셀: {row['error']}")
+        if card_photos_ai(day):   # 2026-12-27~ AI 사진이 든 카드에 AI 표시가 실제로 남았나(card_ai_label_from 을 켜기 전에도 잰다)
+            row["ai_label"] = _ai_label(g, cid)
         try:   # 프로필 방문·팔로우 — 게시물 기본 지표와 따로(그쪽이 막혀도 시도), 지원 안 되면 이 두 칸만 빠진다(Codex 리뷰)
             row.update(_values(g.call("GET", f"{cid}/insights", metric=FEED_EXTRA_METRICS).get("data")))
         except Exception as e:  # noqa: BLE001 — 덤 지표가 이상해도 그 게시물의 기본 성과는 남긴다
@@ -712,6 +738,7 @@ def summary_md(snap):
               f" · 최근 {DAYS}일 구독 신청 {mb.get('signups_14d', '–')} · 수신 거부 {mb.get('unsubs_14d', '–')}"]
     if "visits" in snap and "visits" not in (snap.get("failed") or []):
         lines.append(visit_counter.line(snap["visits"]))
+        lines.append(funnel.line())   # 2026-12-27~ 구독까지 가는 길을 단계마다(재지 못하는 단계는 '미측정')
     for name, why in (snap.get("failed_why") or {}).items():
         lines.append(f"- ⚠ {name} 수집 실패: {why}")
     lines += _goal_lines(snap)
@@ -736,6 +763,7 @@ def summary_md(snap):
         lines.append(f"| {day} | {f['weekday']} | {f['title'][:28]} | {f['title_style']} | {f['cover']} | {f['pick_tag'] or '–'} | "
                      f"{p.get('likes', '–')} | {p.get('comments', '–')} | {p.get('saved', '–')} | {p.get('shares', '–')} | "
                      f"{p.get('reach', '–')}{_story_cell(p)} | {_reel_cell(p)} | {rep} | {sc if sc is not None else '–'} |")
+    lines += day_status.summary_lines(snap["issues"])
     lines += reel_lines(snap)
     lines += source_lines(rows)
     # 예비 호(다시 보기)는 편집 선택이 아니라 비교에서 뺀다. 좋아요·저장이 아직 0 인 날이 많아 캐러셀 도달·조회도 함께 보되,

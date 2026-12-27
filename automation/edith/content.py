@@ -6,7 +6,7 @@
 import json
 import re
 
-from . import voice
+from . import claims, voice
 from .common import AUTOMATION, CONTENT_DIR, MANIFEST, PLAIN_FROM, ROOT, SENSE_FROM, card_height, cover_photo_problem, load_config, parse_date, plain, source_label, weekday_ko
 
 POLLS_DIR = AUTOMATION / "polls"
@@ -960,7 +960,8 @@ def format3_notes(data):
             out.append(f"표지 타겟 한 줄 '{tg}' {len(tg)}자 — {COVER_TARGET_MAX}자 안으로")
     out += deep_dropped_note(data)
     out += deep_repeat_note(data)
-    out += sense_notes(data)
+    from .style import original_hint
+    out += sense_notes(data) + claims.notes(data) + original_hint(data)
     bt =plain(str((data.get("big_issue") or {}).get("title") or ""))
     if len(bt) > PICK_TITLE_MAX:   # 12/02 첫 호 49자 — 메일 H PICK 제목이 휴대폰에서 3줄로 늘어졌다
         out.append(f"H PICK 제목(big_issue.title)이 {len(bt)}자 — 메일 휴대폰 화면에서 3줄이 돼요. {PICK_TITLE_MAX}자 안(두 줄)으로 줄이세요: '{bt[:40]}…'")
@@ -1398,7 +1399,7 @@ def prepare(data, date_str):
             problems.append(f"cards.cover.pose: 표지 H 자세 '{prev[1]}' 가 지난 호({prev[0]})와 같다 — 피드에서 두 장이 한 장처럼 보인다. "
                             f"다른 자세를 pose 로 고른다({', '.join(p for p in _poses if p != prev[1])}) — 운영자 피드백 장부 #1")
     problems += card_repeat_problems(data, date_str)
-    problems += sense_problems(data) + voice.problems(data)
+    problems += sense_problems(data) + voice.problems(data) + claims.problems(data)
     for i, it in enumerate(data["card_issues"], 1):
         w = f"cards.issues[{i}]"
         if f3 and not free and not it.get("compare") and not str(it.get("number_label") or "").strip():

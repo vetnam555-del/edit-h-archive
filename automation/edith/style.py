@@ -246,9 +246,11 @@ PRIMARY_HOSTS = ("korea.kr", "go.kr", "bok.or.kr", "fss.or.kr", "kosis.kr", "kdi
 # 2026-11-20~ 회사 공식 발표(뉴스룸·IR·보도자료 페이지)도 원문으로 센다 — 11/18 H PICK 이 'NVIDIA 뉴스룸'(nvidianews.nvidia.com)을 읽어 출처에 넣었는데
 # 성과표 'H PICK 원문'이 ×였다(주소 목록에 회사 주소가 없어서). 회사 주소는 끝이 없어 목록으로 못 담으니 출처 이름이 공식 발표임을 밝히고
 # 주소가 기사 모음(포털·통신사)이 아닐 때만 센다. 이름 예: 'NVIDIA 뉴스룸'·'카카오뱅크 보도자료'·'Anthropic 공식 발표'·'삼성전자 IR'.
-OFFICIAL_NAME = re.compile(r"(뉴스룸|newsroom|보도자료|발표문|공식\s*(발표|블로그|공지)|\bIR\b|투자자\s*정보|공시)", re.I)
+# 2026-12-27~ 회사가 자기 사이트에 낸 채용 공고도 원문이다(12/26 H PICK 오픈AI 채용 — 공고가 공개돼 있었다). 채용 포털은 세지 않는다.
+OFFICIAL_NAME = re.compile(r"(뉴스룸|newsroom|보도자료|발표문|공식\s*(발표|블로그|공지)|\bIR\b|투자자\s*정보|공시|채용\s*공고)", re.I)
 NOT_OFFICIAL_HOSTS = ("naver.com", "daum.net", "kakao.com", "google.com", "nate.com", "yna.co.kr", "newsis.com", "news1.kr",
-                      "youtube.com", "x.com", "twitter.com", "facebook.com", "instagram.com", "threads.net", "tistory.com", "brunch.co.kr")
+                      "youtube.com", "x.com", "twitter.com", "facebook.com", "instagram.com", "threads.net", "tistory.com", "brunch.co.kr",
+                      "saramin.co.kr", "jobkorea.co.kr", "wanted.co.kr", "incruit.com", "jobplanet.co.kr", "linkedin.com")
 
 
 def _host(url):
@@ -282,6 +284,19 @@ def primary_check(d):
     return ["원문: H PICK 출처에 원문(보도자료·통계·공시 — 정부·기관·거래소 주소, 또는 회사 뉴스룸·IR·보도자료)이 없어요. 발표에서 나온 이야기면 "
             "`python3 automation/fetch_releases.py --grep 핵심어` 로, 상장사 실적·투자·합병이면 `python3 automation/fetch_disclosure.py 회사이름` 으로 DART 공시 본문을 읽어 출처 1건으로(이름 '{회사} 공시(DART)', 2026-11-26~ 키 없이 읽힌다), 그 밖의 회사 소식은 그 회사 뉴스룸·IR 을 직접 읽어 출처 1건으로(이름에 '뉴스룸'·'보도자료'·'IR'). "
             "원문이 정말 없으면 pick_primary_reason 에 찾아본 곳 한 줄(2026-11-21~ 없으면 빌드가 막힌다)"]
+
+
+def original_hint(d):
+    """H PICK 원문을 못 찾았다고 적었는데(pick_primary_reason) 그 회사 뉴스룸 읽는 법을 이미 아는 경우 — 한 번 더 찾아보라고 알린다(막지 않음).
+    2026-12-27: 최근 7호 가운데 '찾지 못해'로 나간 다섯 중 넷은 공개돼 있었다(신세계·카카오·무신사·오픈AI)."""
+    if not pick_primary_reason(d) or d.get("rewind"):
+        return []
+    import find_original
+    big = d.get("big_issue") or {}
+    rooms = find_original.known(" ".join(str(x or "") for x in (big.get("title"), d.get("title"))))
+    return [f"원문: {r['label']} 은(는) " + ("`python3 automation/find_original.py " + r["names"][0] + (" 영어낱말" if r.get("en") else " 핵심어") + "` 로 바로 읽혀요"
+                                           if r["kind"] != "screen" else f"브라우저로 보여요({r['home']})")
+            + " — '못 찾음'으로 내기 전에 한 번 더" + (f". {r['also']}" if r.get("also") else "") for r in rooms[:2]]
 
 
 WIRE = ("연합뉴스", "연합뉴스TV", "뉴시스", "뉴스1")   # 통신사 — 다른 매체가 받아 쓰는 일이 많아 '두 번째 출처'로는 약하다

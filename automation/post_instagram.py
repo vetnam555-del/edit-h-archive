@@ -139,7 +139,41 @@ def load_alts(folder):
     return {k: v for k, v in alts.items() if isinstance(v, str) and v.strip()} if isinstance(alts, dict) else {}
 
 
-def post_carousel(g, uid, key, folder, site_url, dry):
+def _ai_credit(x):
+    return "AI" in str((x or {}).get("credit") or "")
+
+
+def card_photos_ai(key):
+    """그 게시물의 카드에 AI 로 만든 사진이 있나 — 원고의 사진 출처 줄('이미지 = AI 생성 …')로 안다. 기사 사진·실사만 쓴 날(12/18)은 아니다.
+    주간 모음(-recap)은 다시 쓴 사진이 실렸던 호의 원고를 본다."""
+    def load(path):
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+
+    def slots(day):
+        cards = load(ROOT / "content" / f"{day}.json").get("cards") or {}
+        return [x for x in [cards.get("cover"), cards.get("deep"), *(cards.get("issues") or [])] if isinstance(x, dict)]
+    day = str(key)[:10]
+    if str(key) == day:
+        return any(_ai_credit(x) for x in slots(day))
+    if str(key).endswith("-recap"):
+        rows = load(ROOT / "automation" / "recap" / f"{day}.json").get("rows") or []
+        return any(_ai_credit(x) for r in rows for x in slots(r.get("issue")) if x.get("photo") == r.get("photo"))
+    return False
+
+
+def card_ai_label(cfg, key):
+    """카드 캐러셀에 인스타 'AI 정보' 라벨을 붙이나 — config.instagram.card_ai_label_from(날짜, 비어 있으면 끔)부터, AI 사진이 든 게시물만.
+    2026-12-27: 영상·만화에는 11월부터 라벨을 붙였는데 카드에는 빠져 있었다(운영자 12/10 '게시할 때 자동으로 붙는다'와 다름).
+    인스타 기준(2026-12-02 개정)은 실제 사진으로 착각할 수 있는 AI 이미지에도 표시를 요구하고, 없으면 추천에서 뺀다 — 켜는 날은 운영자가 정한다(OWNER_TODO)."""
+    start = str(cfg.get("card_ai_label_from") or "")
+    return bool(start and str(key)[:10] >= start and card_photos_ai(key))
+
+
+def post_carousel(g, uid, key, folder, site_url, dry, label=None):
+    """label 에 dict 를 주면 AI 정보 라벨을 붙여 만들고 결과를 label['ai_label'] 에 남긴다(거절되면 라벨 없이 올리고 False)."""
     jpgs = sorted((folder / "ig").glob("*.jpg"))
     if not 2 <= len(jpgs) <= 10:
         raise IGError(f"캐러셀은 JPEG 2~10장이어야 합니다(지금 {len(jpgs)}장, {folder / 'ig'})")
@@ -179,7 +213,8 @@ def post_carousel(g, uid, key, folder, site_url, dry):
     for n, child in enumerate(children, 1):   # 장마다 처리가 끝난 뒤에 묶어야 게시가 거절되지 않는다
         g.wait_ready(child, f"캐러셀 {n}번째 장")
     caption = (folder / "caption.txt").read_text(encoding="utf-8").strip()
-    parent = g.call("POST", f"{uid}/media", media_type="CAROUSEL", children=",".join(children), caption=caption)["id"]
+    params = dict(media_type="CAROUSEL", children=",".join(children), caption=caption)   # 라벨은 묶음(부모)에만 붙인다 — 장마다는 받지 않는다
+    parent = create_with_ai_label(g, uid, params, label, note=False) if label is not None else g.call("POST", f"{uid}/media", **params)["id"]
     g.wait_ready(parent, "캐러셀")
     if dry:
         print(f"  (dry-run) 캐러셀 컨테이너 준비 완료 — {len(children)}장, 게시하지 않음")
@@ -638,10 +673,11 @@ def story_images(folder, key, site_url, hook=True):
         [f"{site_url}/instagram/{key}/story/{f.name}" for f in frames]
 
 
-def create_with_ai_label(g, uid, params, info, required=False):
+def create_with_ai_label(g, uid, params, info, required=False, note=True):
     """AI 영상 컨테이너 — 인스타 'AI 정보' 라벨(is_ai_generated, 2026-06-22 Content Publishing API)을 붙여 만든다.
     11/01 운영자: '영상 안 AI 표시는 빼 줘, 인스타에 올릴 때 표시하니까'. 이 계정 API 가 라벨 값을 안 받으면 라벨 없이 다시 만들고
-    info['ai_label']=False 로 남기고, 그때만 캡션에 'AI로 만들었어요' 한 줄을 붙인다(2026-11-22 운영자 '캡션의 AI 줄 삭제' — 평소엔 라벨이 밝힌다)."""
+    info['ai_label']=False 로 남기고, 그때만 캡션에 'AI로 만들었어요' 한 줄을 붙인다(2026-11-22 운영자 '캡션의 AI 줄 삭제' — 평소엔 라벨이 밝힌다).
+    note=False(카드)면 거절돼도 캡션은 그대로 둔다 — 카드·캡션에 'AI 생성'을 적지 않는다(운영자 12/10). 성과표에 '표시 없음'으로 남아 앱에서 켤 수 있다."""
     try:
         cid = g.call("POST", f"{uid}/media", is_ai_generated="true", **params)["id"]
         info["ai_label"] = True
@@ -652,9 +688,9 @@ def create_with_ai_label(g, uid, params, info, required=False):
         info["ai_label"] = False
         if required:   # 캡션도 화면 표시도 없는 스토리는 라벨 없이 올리지 않는다(Codex 리뷰)
             raise IGError(f"AI 라벨을 받지 않아 올리지 않음(AI 표시가 하나도 없게 됨): {e}")
-        if "caption" in params and AI_NOTE_KEY not in params["caption"]:   # 라벨이 없을 때만 캡션 한 줄로 밝힌다(2026-11-22~)
+        if note and "caption" in params and AI_NOTE_KEY not in params["caption"]:   # 라벨이 없을 때만 캡션 한 줄로 밝힌다(2026-11-22~)
             params = {**params, "caption": (params["caption"] + "\n\n" + AI_NOTE).strip()}
-        print(f"  ⚠ AI 라벨 값을 받지 않음 — 라벨 없이 다시 만들고 캡션에 AI 한 줄을 붙임: {e}")
+        print(f"  ⚠ AI 라벨 값을 받지 않음 — 라벨 없이 다시 만들{'고 캡션에 AI 한 줄을 붙임' if note else '기(캡션은 그대로)'}: {e}")
         return g.call("POST", f"{uid}/media", **params)["id"]
 
 
@@ -992,9 +1028,11 @@ def main():
     if args.only != "reel" and not log.get("carousel"):
         try:
             print("캐러셀 게시 중…")
-            media_id = post_carousel(g, uid, key, folder, site_url, args.dry_run)
+            label = {} if card_ai_label(cfg, key) else None
+            media_id = post_carousel(g, uid, key, folder, site_url, args.dry_run, label)
             if media_id:
-                log["carousel"] = {"id": media_id, "at": now_kst().isoformat(timespec="seconds")}
+                log["carousel"] = {"id": media_id, "at": now_kst().isoformat(timespec="seconds"),
+                                   **({"ai_label": label.get("ai_label")} if label is not None else {})}
                 save_log(key, log)
                 try:
                     link = g.call("GET", media_id, fields="permalink").get("permalink")
@@ -1030,10 +1068,13 @@ def main():
             account_type = g.call("GET", "me", fields="account_type").get("account_type")
         except IGError:
             pass
-        if story_on(cfg, key) and account_type == CREATOR and log.get("story_error") != "creator":
-            log["story_error"] = "creator"
+        if story_on(cfg, key) and account_type == CREATOR and log.get("story_manual") != "creator":
+            # 오류가 아니라 '사람이 올리는 자리'다(운영자 12/23 '스토리는 내가 올릴게'). 2026-12-27 까지는 story_error 에 적어 카드·메일까지 실패한 날처럼 읽혔다
+            log["story_manual"] = "creator"
+            if log.get("story_error") == "creator":
+                log.pop("story_error")
             save_log(key, log)
-            print("  ⚠ 크리에이터 계정이라 API 로 스토리를 올릴 수 없습니다 — 비즈니스 계정 전환은 automation/OWNER_TODO.md")
+            print("  스토리는 운영자가 앱에서 올립니다(크리에이터 계정은 API 로 올릴 수 없음) — 카드·메일과는 상관없습니다")
     def card_story(hook=True):
         try:
             print("스토리 게시 중…")
@@ -1041,6 +1082,7 @@ def main():
             if ids:   # id 는 첫 장(도달·조회는 첫 장이 가장 크다 — 성과표 '(스토리 N)')
                 log["story"] = {"id": ids[0], "ids": ids, "at": now_kst().isoformat(timespec="seconds")}
                 log.pop("story_error", None)
+                log.pop("story_manual", None)
                 log.pop("story_partial", None)
                 save_log(key, log)
                 print(f"  ✓ 스토리 {len(ids)}장")

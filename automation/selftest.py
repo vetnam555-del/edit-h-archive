@@ -5992,6 +5992,268 @@ def t_check_reel():
     return " · ".join(out)
 
 
+def t_claims():
+    """원인 단정·비교 기준·표본(claims.py, 2026-12-29 호~) — 12/27 '알바생 영상 하나에 매장 매출 71.5%↑' 를 막고, 같은 소식을 나눠 말한 원고는 통과한다."""
+    import copy
+    from edith import claims
+    bad = {"date": claims.CLAIMS_FROM, "format3": True, "title": "광고 한 편 없이, 토스트 매출은 왜 뛰었을까",
+           "big_issue": {"title": "알바생 영상 한 편, 이삭토스트 매장 매출 71.5% 늘었다", "short": "알바생 영상에 이삭토스트 71.5%↑", "why": [],
+                         "paragraphs": ["숫자로도 확인됐어요. 카드 매출을 연동한 매장 250곳을 봤대요. 12월 셋째 주 매장당 주간 매출이 10월 마지막 주보다 71.5% 늘었어요."],
+                         "sources": [{"name": "견본신문", "url": "https://e.com/1"}]},
+           "cards": {"cover": {"title": "광고 한 편 없이\n==토스트 매출==은 왜 뛰었을까", "sub": "알바생 영상 하나에 매장 매출 71.5%↑"},
+                     "issues": [{"headline": "말없이 구운 15분\n매장 매출 71.5%↑", "body": "한 달에 2760만회가 나왔고, 매장당 주간 매출이 71.5% 늘었대요."}]},
+           "instagram": {"caption": "이삭토스트 알바생 영상 하나에 매장 매출이 71.5% 늘었대요."}}
+    got = claims.problems(bad)
+    expect(len(got) == 3 and "원인 하나와" in got[0] and "언제와 비교한" in got[1] and "250곳" in got[2] and "pick_claim_reason" in got[-1], f"12/27 원고를 못 막는다: {got}")
+    good = copy.deepcopy(bad)
+    good["big_issue"].update(title="알바생 토스트 영상 2760만 회, 매장 매출도 늘었다", short="이삭토스트 매장 250곳, 10월 말보다 71.5%↑")
+    good["cards"]["cover"]["sub"] = "매장 250곳 주간 매출, 10월 말보다 71.5%↑"
+    good["cards"]["issues"][0].update(headline="말없이 구운 15분\n한 달 2760만 회", body="매장 250곳의 12월 셋째 주 매출은 10월 마지막 주보다 71.5% 늘었대요.")
+    good["instagram"]["caption"] = "매장 250곳의 주간 매출은 10월 마지막 주보다 71.5% 늘었어요. 본사는 새 메뉴와 배달 할인도 함께 영향을 줬다고 봤고요."
+    expect(not claims.problems(good) and not claims.notes(good), f"기준·표본을 밝힌 원고가 걸린다: {claims.problems(good)} {claims.notes(good)}")
+    for name, change in (("전날 호", {"date": "2026-12-28"}), ("예비 호", {"rewind": True}), ("지난 형식", {"format3": False})):
+        expect(not claims.problems({**bad, **change}) and not claims.notes({**bad, **change}), f"{name}에 새 검사가 걸린다")
+    why = {**bad, "pick_claim_reason": "두 기사 모두 영상 뒤 250곳 주간 매출이라고 씀"}
+    expect(not claims.problems(why) and any("250곳" in x for x in claims.notes(why)), "사유 한 줄을 적어도 막히거나, 보고에 안 남는다")
+    expect(all("한 줄" in claims.problems({**bad, "pick_claim_reason": r})[0] for r in ("", "  ", "두\n줄", ["목록"])), "빈 사유·두 줄 사유가 통과한다")
+    for ok in ("하루에 3만 명이 다녀갔고 1년 전보다 12% 늘었어요", "한국은행이 금리를 0.25%p 내렸어요", "마케터 96.2%가 이미 쓰고 있대요", "코스피가 0.8% 내렸어요", "택배 요금을 10% 올렸어요",
+               "올해 매출이 12% 늘었어요", "세 시간 만에 접속이 3배로 뛰었어요"):
+        expect(not claims.unbased(ok) and not claims.causal(ok), f"멀쩡한 문장이 걸린다: {ok}")
+    for ng in ("매출이 71.5% 늘었어요", "공급 물량이 20%대 늘었대요", "증가율은 1.6%였대요"):
+        expect(claims.unbased(ng), f"언제와 비교했는지 없는 문장을 놓친다: {ng}")
+    arts = {"https://e.com/1": {"body": "본사는 새 메뉴 판매와 배달 할인, 영상 관심이 함께 작용한 것으로 봤다. 매장은 900곳이다."}}
+    expect([n for n, _ in claims.other_causes(bad, arts)] == ["견본신문"] and not claims.other_causes(bad, {}), "기사가 든 다른 이유를 안 보여 준다")
+    raw = _f3_sample(claims.CLAIMS_FROM)
+    before = _f3_err(raw, claims.CLAIMS_FROM) or ""
+    raw["cards"]["cover"]["sub"] = "영상 하나에 매출 71.5%↑"
+    after = _f3_err(raw, claims.CLAIMS_FROM) or ""
+    expect("원인 하나와" not in before and "원인 하나와" in after, f"빌드가 이 검사를 부르지 않는다: {after[:200]}")
+    return "12/27 원고 막음 · 나눠 말한 원고 통과 · 사유 한 줄 · 기사 속 다른 이유"
+
+
+def t_day_status():
+    """발행 상태(day_status.py, 2026-12-27~) — 스토리를 사람이 올리는 날이 메일·카드 실패로 읽히지 않고, 늦은 메일과 빠진 카드 기록은 드러난다."""
+    import inspect
+    import collect_metrics
+    import day_status as ds
+    import post_instagram as pi
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        def put(rel, data):
+            (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (tmp / rel).write_text(json.dumps(data), encoding="utf-8")
+        mail = lambda at, bad=0: {"sent": 13, "failed": bad, "sent_at_kst": at}   # noqa: E731
+        car = {"carousel": {"id": "1", "at": "2026-12-27T08:01:00+09:00"}}
+        for day, sent, log in (("2026-12-27", mail("2026-12-27T08:03:00"), {**car, "story_error": "creator"}),
+                               ("2026-12-26", mail("2026-12-26T10:47:00"), {**car, "story_manual": "creator"}),
+                               ("2026-12-25", mail("2026-12-25T08:03:00", 2), {**car, "story_error": "400 (code 100)"}),
+                               ("2026-12-24", mail("2026-12-24T08:03:00"), {**car, "story": {"id": "9", "ids": ["9", "8"], "at": "2026-12-24T08:05:00"}, "reel": {"id": "7"}}),
+                               ("2026-12-23", mail("2026-12-23T08:03:00"), None), ("2026-12-22", None, None)):
+            put(f"r/content/{day}.json", {})
+            if sent:
+                put(f"a/sent/{day}.json", sent)
+            if log:
+                put(f"a/ig_posted/{day}.json", log)
+        kw = {"base": tmp / "a", "root": tmp / "r", "now": dt.datetime(2026, 12, 27, 12, 0)}
+        got = {d: {k: v[0] for k, v in ds.status(f"2026-12-{d}", **kw).items()} for d in range(21, 28)}
+        expect(got[27] == {"mail": "됨", "card": "됨", "story": "직접", "reel": "없음"} and got[26] == {**got[27], "mail": "늦음"}, f"스토리 직접·늦은 메일: {got[27]} {got[26]}")
+        expect(got[25]["mail"] == "실패" and got[25]["story"] == "실패" and got[25]["card"] == "됨" and got[24] == {"mail": "됨", "card": "됨", "story": "됨", "reel": "됨"}, f"{got[25]} {got[24]}")
+        expect(got[23]["card"] == "기록 없음" and got[22]["mail"] == "기록 없음" and set(got[21].values()) == {"없음"}, f"빠진 기록: {got[23]} {got[22]} {got[21]}")
+        bad = {d: ds.broken(ds.status(f"2026-12-{d}", **kw)) for d in range(21, 28)}
+        expect(bad == {21: [], 22: ["mail", "card"], 23: ["card"], 24: [], 25: ["mail"], 26: [], 27: []}, f"확인할 날: {bad}")
+        early = ds.status("2026-12-22", **{**kw, "now": dt.datetime(2026, 12, 22, 7, 30)})
+        expect(not ds.broken(early), "아직 보낼 시각이 안 된 오늘을 누락으로 센다")
+        text = "\n".join(ds.summary_lines([f"2026-12-{d}" for d in range(15, 28)], **kw))
+        expect(text.count("| 2026-12-") == 7 and "직접 (앱에서 올릴 자리)" in text, text)
+        for day, seen in ((26, 2), (27, 0)):   # 저녁 수집이 본 스토리 — 사람이 올렸으면 '됨', 안 올라왔으면 그렇게 적는다
+            put(f"a/metrics/daily/2026-12-{day}.json", {"instagram": {"stories_today": seen}})
+        got = [ds.status(f"2026-12-{d}", **kw)["story"] for d in (26, 27)]
+        expect(got == [("됨", "앱에서 2장"), ("직접", "앱에서 올릴 자리, 저녁 수집 때까지 안 올라옴")], f"사람이 올린 스토리: {got}")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    class G:
+        def __init__(self, got):
+            self.got = got
+
+        def call(self, *a, **k):
+            if self.got is None:
+                raise pi.IGError("code 100")
+            return self.got
+    tz = now_kst().tzinfo
+    live = {"data": [{"timestamp": "2026-12-26T23:30:00+0000"}, {"timestamp": "2026-12-26T12:00:00+0000"}]}   # 27일 08:30, 26일 21:00(KST)
+    seen = [collect_metrics._stories_today(G(x), dt.datetime(2026, 12, 27, 21, 30, tzinfo=tz)) for x in (live, {"data": []}, {}, None)]
+    expect(seen == [1, 0, None, None], f"오늘 올라간 스토리 수: {seen}")
+    src = inspect.getsource(pi.main)
+    expect('log["story_manual"] = "creator"' in src and 'log["story_error"] = "creator"' not in src, "크리에이터 계정의 스토리를 다시 오류로 적는다")
+    snaps = sorted((AUTOMATION / "metrics" / "daily").glob("20??-??-??.json"))
+    if snaps:
+        expect("## 발행 상태" in collect_metrics.summary_md(json.loads(snaps[-1].read_text(encoding="utf-8"))), "성과표에 발행 상태 표가 없다")
+    return "메일·카드·스토리·릴스 따로 · 직접은 오류 아님"
+
+
+def t_card_ai_label():
+    """카드 AI 표시(2026-12-27~, 지금은 꺼 둠) — 켠 날부터 AI 사진이 든 카드 묶음에만 붙고, 거절돼도 캡션은 그대로다. 성과표가 게시물에 남은 값을 다시 읽는다."""
+    import collect_metrics
+    import post_instagram as pi
+    on = {"card_ai_label_from": "2026-12-28"}
+    tmp, saved = Path(tempfile.mkdtemp()), (pi.ROOT, pi.wait_public, pi.publish)
+
+    class G:
+        def __init__(self, accept=True, value=None):
+            self.accept, self.value, self.calls = accept, value, []
+
+        def call(self, method, path, **kw):
+            if method == "GET":
+                if self.value is None:
+                    raise pi.IGError("code 100")
+                return {"is_ai_generated": self.value} if self.value != "" else {}
+            self.calls.append(kw)
+            if kw.get("is_ai_generated") and not self.accept:
+                raise pi.IGError("400 OAuthException (code 100): Invalid parameter is_ai_generated")
+            return {"id": f"c{len(self.calls)}"}
+
+        def wait_ready(self, *a, **k):
+            return None
+    try:
+        pi.ROOT = tmp
+        (tmp / "content").mkdir()
+        ai, real = {"photo": "a.jpg", "credit": "이미지 = AI 생성(Higgsfield)"}, {"photo": "b.jpg", "credit": "사진 = 신세계백화점"}
+        for day, cards in (("2026-12-28", {"cover": real, "issues": [real, ai]}), ("2026-12-29", {"cover": real, "issues": [real]}), ("2026-12-27", {"cover": ai})):
+            (tmp / "content" / f"{day}.json").write_text(json.dumps({"cards": cards}), encoding="utf-8")
+        got = [pi.card_ai_label(c, k) for c, k in ((on, "2026-12-28"), (on, "2026-12-29"), (on, "2026-12-27"), ({"card_ai_label_from": ""}, "2026-12-28"), ({}, "2026-12-28"))]
+        expect(got == [True, False, False, False, False], f"라벨을 붙일 날: {got}")
+        folder = tmp / "2026-12-28"
+        (folder / "ig").mkdir(parents=True)
+        for i in (1, 2):
+            (folder / "ig" / f"{i}.jpg").write_bytes(b"x")
+        (folder / "caption.txt").write_text("카드 캡션", encoding="utf-8")
+        pi.wait_public, pi.publish = (lambda urls, **k: None), (lambda g_, uid, cid, what, tries=6: "m1")
+        with contextlib.redirect_stdout(io.StringIO()):
+            for accept, want in ((True, True), (False, False)):
+                g, info = G(accept), {}
+                expect(pi.post_carousel(g, "u", "2026-12-28", folder, "https://x", False, info) == "m1" and info == {"ai_label": want}, f"라벨 결과 기록: {info}")
+                expect(all("is_ai_generated" not in c for c in g.calls[:2]) and g.calls[2].get("is_ai_generated") == "true" and g.calls[-1]["caption"] == "카드 캡션"
+                       and len(g.calls) == (3 if accept else 4), f"묶음에만 붙지 않거나 캡션이 바뀐다: {g.calls}")
+            g = G()
+            pi.post_carousel(g, "u", "2026-12-28", folder, "https://x", False)
+        expect(len(g.calls) == 3 and all("is_ai_generated" not in c for c in g.calls), "꺼 둔 날에 라벨을 붙인다")
+    finally:
+        pi.ROOT, pi.wait_public, pi.publish = saved
+        shutil.rmtree(tmp, ignore_errors=True)
+    expect([collect_metrics._ai_label(G(value=v), "1") for v in (True, False, "", None)] == [True, False, None, None], "게시물에 남은 라벨 값을 잘못 읽는다")
+    start = str((load_config().get("instagram") or {}).get("card_ai_label_from") or "")
+    return f"카드 라벨 {start + '부터' if start else '꺼 둠(운영자 결정)'}"
+
+
+def t_funnel():
+    """구독까지 단계(funnel.py, 2026-12-27~) — 재지 못한 단계는 '미측정', 기간이 다른 숫자는 나누지 않고, 숫자가 모자라면 '아직 모른다'."""
+    import funnel as fn
+    import ig_profile as ip
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        (tmp / "daily").mkdir()
+        prof = {"collected_at": "2027-01-16 21:30", "days": 28, "metrics": {"reach": 14688, "profile_views": 130, "website_clicks": 4}}
+
+        def put(name, data):
+            (tmp / name).write_text(json.dumps(data), encoding="utf-8")
+        put("profile.json", prof)
+        put("daily/2027-01-15.json", {"collected_at": "2027-01-15", "mail": {"signups_14d": 0}, "subscribers": {"sending": 13}})
+        put("daily/2027-01-16.json", {"collected_at": "2027-01-16", "mail": None})   # 메일 수집이 실패한 날은 건너뛴다
+        expect("리틀리 방문 미측정" in fn.line(tmp) and "구독 페이지 미측정 → 신청 **0**" in fn.line(tmp), fn.line(tmp))
+        fn.add_littly(94, 28, 5, "2026-12-27", base=tmp)
+        fn.add_littly(94, 28, 5, "2026-12-27", base=tmp)
+        expect(len(fn.littly_rows(tmp)) == 1 and "프로필 방문 **130**(0.9%) → 링크 누름 **4**(3.1%)" in fn.line(tmp) and "리틀리 방문 **94** → 구독 버튼 **5**(5.3%)" in fn.line(tmp), fn.line(tmp))
+        for args in ((94, 4, 5), (90, 30, 5), (100, 30, 4)):   # 구독 > 전체 클릭, 전체기간이 지난번보다 작음
+            try:
+                fn.add_littly(*args, "2027-01-04", base=tmp)
+                expect(False, f"말이 안 되는 숫자를 받는다: {args}")
+            except ValueError:
+                pass
+        expect(abs(fn.chance(4, 130, 4, 130) - 1) < 1e-9 and abs(fn.chance(3, 4, 1, 4) - 0.4857) < 0.001, "피셔 검정 값이 다르다")
+        expect([fn.verdict(4, 130, *x) for x in ((5, 100), (14, 100), (0, 0), (None, 90))] == ["아직 모른다", "늘었다", "아직 모른다", "아직 모른다"]
+               and fn.verdict(30, 100, 3, 100) == "줄었다", "판정이 다르다")
+        k = fn.needed(4, 130, 100)
+        expect(fn.verdict(4, 130, k, 100) == "늘었다" and fn.verdict(4, 130, k - 1, 100) == "아직 모른다", f"몇 번부터 늘었다고 말하나: {k}")
+        expect("숫자가 아직 없다" in "\n".join(fn.judge(tmp)), "두 기간을 아직 못 모았을 때 판정을 낸다")
+        put("profile.json", {**prof, "windows": {"before": {"metrics": {"profile_views": 120, "website_clicks": 4, "follows": 9}}, "after": {"metrics": {"profile_views": 100, "website_clicks": 5, "follows": 30}}}})
+        fn.add_littly(150, 60, 25, "2027-01-16", base=tmp)
+        text = "\n".join(fn.judge(tmp))
+        expect(text.count("**아직 모른다**") == 1 and text.count("**늘었다**") == 2 and "5/94(5.3%) → 20/56(35.7%)" in text and "방문을 재지 않아 판정하지 않는다" in text, text)
+        put("daily/2027-01-16.json", {"collected_at": "2027-01-16", "mail": {"signups_14d": 1}, "visits": {"days": 7, "sub": {"visit": {"ig": 80, "littly": 40}, "start": 6, "done": 0}}})
+        expect("구독 페이지 **120** → 신청 **0**(0.0%)" in fn.line(tmp) and "전환율은 2% 아래" in "\n".join(fn.judge(tmp)), fn.line(tmp))
+
+        class G:
+            def __init__(self):
+                self.calls = []
+
+            def call(self, method, path, **kw):
+                self.calls.append(kw)
+                if kw["metric"] == "website_clicks":
+                    raise RuntimeError("막힘")
+                if kw["metric"] == "follows_and_unfollows":
+                    return {"data": [{"total_value": {"breakdowns": [{"results": [{"dimension_values": ["FOLLOWER"], "value": 7}, {"dimension_values": ["NON_FOLLOWER"], "value": 2}]}]}}]}
+                return {"data": [{"total_value": {"value": 11}}]}
+        at = lambda *a: int(dt.datetime(*a, tzinfo=ip.KST).timestamp())   # noqa: E731
+        g = G()
+        w = ip.windows(g, fn.WINDOWS, at(2026, 12, 27, 21, 30))
+        expect(w["before"]["done"] and not w["after"]["done"] and w["before"]["metrics"] == {"reach": 11, "profile_views": 11, "follows": 7} and list(w["before"]["errors"]) == ["website_clicks"]
+               and g.calls[0]["since"] == at(2026, 12, 1) and g.calls[0]["until"] == at(2026, 12, 25) and g.calls[-1]["until"] == at(2026, 12, 27, 21, 30), f"두 기간: {w}")
+        kept = {"before": {**{k: v for k, v in w["before"].items() if k != "errors"}, "metrics": {"reach": 1}}}
+        g = G()
+        expect(ip.windows(g, fn.WINDOWS, at(2026, 12, 28), kept)["before"]["metrics"] == {"reach": 1} and len(g.calls) == 4, "끝난 기간을 매일 다시 읽는다")
+        expect(list(ip.windows(G(), fn.WINDOWS, at(2026, 12, 24))) == ["before"], "시작 전 기간을 읽는다")
+        for seen in (130, 131):   # 같은 날 두 번 돌면 뒤에 것만
+            ip.append_log({"collected_at": "2026-12-27 21:30", "days": 28, "followers_count": 178, "metrics": {"profile_views": seen}}, tmp / "log.csv")
+        ip.append_log({"collected_at": "2026-12-26 21:30", "metrics": {}}, tmp / "log.csv")
+        expect((tmp / "log.csv").read_text(encoding="utf-8").splitlines()[1:] == ["2026-12-26,,,,,", "2026-12-27,28,,131,,178"], (tmp / "log.csv").read_text(encoding="utf-8"))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return "미측정 표시 · 기간 다르면 안 나눔 · 우연이면 '아직 모른다' · 날짜별 기록"
+
+
+def t_find_original():
+    """회사 원문 찾기(find_original.py, 2026-12-27~) — 이름으로 뉴스룸을 고르고, 피드·목록·공개 목록을 읽어 낱말이 맞는 새 글을 먼저 보여 준다."""
+    import check_sources
+    import find_original as fo
+    from edith import style
+    rooms = fo.rooms()
+    names = [n for r in rooms for n in r["names"]]
+    expect(len(names) == len(set(names)), f"두 곳에 겹친 회사 이름: {[n for n in names if names.count(n) > 1]}")
+    for r in rooms:
+        expect(style.is_primary(r["home"], r["label"]) and r["kind"] in ("json", "search", "rss", "list", "screen"), f"성과표가 원문으로 못 세는 이름·주소: {r['label']} {r['home']}")
+    who = lambda t: [r["label"].split()[0] for r in fo.known(t)]   # noqa: E731
+    expect(who("SKT와 KT") == ["SK텔레콤", "KT"] and who("알바생 영상 한 편, 이삭토스트") == [] and who("메타버스 끝물") == [] and who("카톡 선물 4100만 개") == ["카카오"], "회사 이름을 잘못 고른다")
+    rss = ('<rss><item><title><![CDATA[가 기기 공개]]></title><link>https://a.b/1</link><pubDate>Tue, 22 Dec 2026 10:00:00 +0000</pubDate></item>'
+           '<item><title>가 기기 옛 소식</title><link>https://a.b/2</link><pubDate>Mon, 03 Aug 2026 10:00:00 +0000</pubDate></item></rss>')
+    items = fo.parse_feed(rss)
+    expect([(x["title"], x["date"]) for x in items] == [("가 기기 공개", "2026-12-22"), ("가 기기 옛 소식", "2026-08-03")], f"피드: {items}")
+    expect([x["url"] for x in fo.match(items, ["기기"], "2026-11-15")] == ["https://a.b/1"] and not fo.match(items, ["없는말"]), "오래된 글을 거르지 않거나 안 맞는 글을 보여 준다")
+    page = ('<nav><a href="/menu">회사 소개 메뉴 보기</a></nav><a href="/news/1"><img></a><a href="/news/1">강남점 연매출 4조 원 돌파 2026.12.17</a>'
+            '<a href="/archive/한글-글/">당근으로 본 2026년 동네</a><a href="https://other.com/x">다른 사이트의 글 제목</a><a href="/category">Entertainment</a>')
+    got = fo.parse_page(page, "https://news.a.co.kr/")
+    expect([x["url"] for x in got] == ["https://news.a.co.kr/news/1", "https://news.a.co.kr/archive/%ED%95%9C%EA%B8%80-%EA%B8%80/"] and got[0]["date"] == "2026-12-17", f"목록 화면: {got}")
+    kakao, musinsa = (next(r for r in rooms if r["names"][0] == n) for n in ("카카오", "무신사"))
+    fake = lambda u: json.dumps({"data": {"contentList": [{"title": "카카오톡 선물하기 트렌드", "contentIdx": 12233, "postDate": "2026-12-18 09:00:00"}] if "page=1" in u else []}})   # noqa: E731
+    expect(fo.fetch(kakao, ["선물하기"], fake)[0]["url"] == "https://www.kakaocorp.com/page/detail/12233", "카카오 보도자료 주소가 다르다")
+    asked = []
+    fo.fetch(next(r for r in rooms if r["label"].startswith("CJ")), ["올리브영", "매출"], lambda u: asked.append(u) or "")
+    expect("%EC%98%AC%EB%A6%AC%EB%B8%8C%EC%98%81%20" in asked[0], f"계열사가 함께 쓰는 곳에서 회사 이름을 빼고 찾는다: {asked}")
+    url = musinsa["page"].format(id=1807)
+    a = fo.read(url, lambda u: json.dumps({"data": {"titleKo": "편집숍 재편", "contentKo": "<p>매장 12곳을 정리한다</p>", "date": "2026.12.24"}}) if u.endswith("/1807?lang=ko") else "")
+    expect(a["title"] == "편집숍 재편" and "12곳" in a["body"] and a["date"] == "2026.12.24" and fo.can_read(url) and not fo.can_read("https://n.news.naver.com/1"), f"무신사 본문: {a}")
+    saved = fo.read
+    try:
+        fo.read = lambda u: {"body": "새 길로 읽음"}
+        expect(check_sources.read_one(url)["body"] == "새 길로 읽음", "숫자 대조가 무신사 뉴스룸을 새 길로 읽지 않는다")
+    finally:
+        fo.read = saved
+    d = {"title": "선물하기 큰손", "big_issue": {"title": "카톡 나에게 선물 4100만 개"}, "pick_primary_reason": "뉴스룸에서 찾지 못해 두 기사로 썼다"}
+    hint = style.original_hint(d)
+    expect(len(hint) == 1 and "find_original.py 카카오" in hint[0] and not style.original_hint({**d, "pick_primary_reason": ""}) and not style.original_hint({**d, "rewind": True}), f"다시 찾아보라는 안내: {hint}")
+    expect(style.is_primary("https://openai.com/careers/x", "오픈AI 채용 공고") and not style.is_primary("https://www.saramin.co.kr/1", "오픈AI 채용 공고"), "회사 채용 공고를 원문으로 안 세거나 채용 포털까지 센다")
+    return f"회사 {len(rooms)}곳 · 바로 읽힘 {sum(r['kind'] != 'screen' for r in rooms)}곳"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="다시 빌드 생략")
@@ -6043,6 +6305,11 @@ def main():
     check("구독 선물 카드 공제 계산기", t_card_calc)
     check("구독 선물 광고비 손익 계산기(2027-01-01~)", t_roas_calc)
     check("구독 길 방문 수(12/23~)", t_visit_counter)
+    check("구독까지 단계·1/16 판정(12/27~)", t_funnel)
+    check("발행 상태 — 메일·카드·스토리 따로(12/27~)", t_day_status)
+    check("카드 AI 표시·되읽기(12/27~)", t_card_ai_label)
+    check("원인 단정·비교 기준·표본(12/29 호~)", t_claims)
+    check("회사 원문 찾기(12/27~)", t_find_original)
     check("메일 매체 괄호 떼기·새 글 견본(12/24~)", t_unsource)
     check("사람이 쓴 글·'사진과 글' 양식(12/24~)", t_plain_voice)
     check("사진 표지 H 혼잣말(11/23~)", t_cover_h)

@@ -1,0 +1,32 @@
+{
+ "_note": "회사 공식 발표가 실리는 곳(2026-12-27 확인). find_original.py 가 읽는다. kind: search=검색 주소({q}), rss=피드, list=목록 화면, json=홈페이지가 쓰는 공개 목록, screen=브라우저로만 보임, group=계열사가 함께 쓰는 곳(회사 이름도 같이 찾는다). names 는 기사 제목에 나오는 이름.",
+ "rooms": [
+  {"label": "카카오 보도자료", "names": ["카카오", "카카오톡", "카톡", "카카오맵", "선물하기"], "kind": "json", "url": "https://www.kakaocorp.com/api/v3/press-release?lang=KOR&year=&month=&page={p}&keywordIdxs=", "items": "data.contentList", "title": "title", "id": "contentIdx", "date": "postDate", "page": "https://www.kakaocorp.com/page/detail/{id}", "home": "https://www.kakaocorp.com/page/presskit/press-release"},
+  {"label": "무신사 뉴스룸", "names": ["무신사", "29CM"], "kind": "json", "url": "https://prd-new-api.corp.musinsa.com/api/public/press-releases?lang=ko&page={p}&limit=20", "items": "data.data", "title": "titleKo", "id": "id", "date": "date", "page": "https://corp.musinsa.com/newsroom/press/detail/{id}", "read": "https://prd-new-api.corp.musinsa.com/api/public/press-releases/{id}?lang=ko", "body": ["titleKo", "contentKo", "subtitleKo"], "home": "https://corp.musinsa.com/newsroom/press"},
+  {"label": "신세계그룹 뉴스룸", "names": ["신세계", "이마트", "트레이더스", "스타필드", "SSG", "쓱닷컴", "노브랜드", "스타벅스"], "kind": "search", "group": true, "url": "https://www.shinsegaegroupnewsroom.com/?s={q}", "home": "https://www.shinsegaegroupnewsroom.com/"},
+  {"label": "쿠팡 뉴스룸", "names": ["쿠팡", "쿠팡이츠", "쿠팡플레이", "로켓배송"], "kind": "search", "url": "https://news.coupang.com/?s={q}", "home": "https://news.coupang.com/"},
+  {"label": "CJ 뉴스룸", "names": ["올리브영", "CJ", "CJ제일제당", "CJ온스타일", "CJ대한통운", "CGV", "비비고"], "kind": "search", "group": true, "url": "https://cjnews.cj.net/?s={q}", "home": "https://cjnews.cj.net/"},
+  {"label": "네이버 보도자료", "names": ["네이버", "네이버페이", "스마트스토어", "클로바"], "kind": "list", "url": "https://www.navercorp.com/media/pressReleases", "home": "https://www.navercorp.com/media/pressReleases"},
+  {"label": "LG유플러스 뉴스룸", "names": ["LG유플러스", "유플러스", "LGU+"], "kind": "search", "url": "https://news.lguplus.com/?s={q}", "home": "https://news.lguplus.com/"},
+  {"label": "SK텔레콤 뉴스룸", "names": ["SK텔레콤", "SKT", "에이닷"], "kind": "search", "url": "https://news.sktelecom.com/?s={q}", "home": "https://news.sktelecom.com/"},
+  {"label": "현대자동차그룹 뉴스룸", "names": ["현대차", "현대자동차", "기아", "제네시스"], "kind": "list", "url": "https://www.hyundaimotorgroup.com/ko/news/newsMain", "home": "https://www.hyundaimotorgroup.com/ko/news/newsMain"},
+  {"label": "대한항공 뉴스룸", "names": ["대한항공", "아시아나"], "kind": "rss", "url": "https://news.koreanair.com/feed/", "home": "https://news.koreanair.com/"},
+  {"label": "당근 보도자료", "names": ["당근", "당근마켓", "당근페이"], "kind": "list", "url": "https://about.daangn.com/company/pr/", "home": "https://about.daangn.com/company/pr/"},
+  {"label": "토스 공식 블로그 토스피드", "names": ["토스", "토스뱅크", "토스증권", "비바리퍼블리카"], "kind": "list", "url": "https://toss.im/tossfeed", "home": "https://toss.im/tossfeed"},
+  {"label": "넷플릭스 뉴스룸", "names": ["넷플릭스"], "kind": "list", "url": "https://about.netflix.com/ko/newsroom", "home": "https://about.netflix.com/ko/newsroom"},
+  {"label": "OpenAI 뉴스룸", "names": ["오픈AI", "OpenAI", "챗GPT", "ChatGPT"], "kind": "rss", "url": "https://openai.com/news/rss.xml", "home": "https://openai.com/news/", "en": true, "also": "채용 이야기면 https://openai.com/careers/search/ 의 공고가 원문이다"},
+  {"label": "Anthropic 뉴스룸", "names": ["앤트로픽", "Anthropic", "클로드"], "kind": "list", "url": "https://www.anthropic.com/news", "home": "https://www.anthropic.com/news", "en": true},
+  {"label": "Google 공식 블로그", "names": ["구글", "Google", "제미나이", "Gemini"], "kind": "rss", "url": "https://blog.google/rss/", "home": "https://blog.google/", "en": true},
+  {"label": "YouTube 공식 블로그", "names": ["유튜브", "YouTube", "쇼츠"], "kind": "rss", "url": "https://blog.youtube/rss/", "home": "https://blog.youtube/", "en": true},
+  {"label": "Meta 뉴스룸", "names": ["메타", "Meta", "인스타그램", "스레드", "페이스북", "왓츠앱"], "kind": "rss", "url": "https://about.fb.com/news/feed/", "home": "https://about.fb.com/news/", "en": true},
+  {"label": "NVIDIA 뉴스룸", "names": ["엔비디아", "NVIDIA"], "kind": "rss", "url": "https://nvidianews.nvidia.com/releases.xml", "home": "https://nvidianews.nvidia.com/", "en": true},
+  {"label": "Apple 뉴스룸", "names": ["애플", "Apple", "아이폰"], "kind": "rss", "url": "https://www.apple.com/kr/newsroom/rss-feed.rss", "home": "https://www.apple.com/kr/newsroom/"},
+  {"label": "Microsoft 뉴스룸", "names": ["마이크로소프트", "MS", "코파일럿"], "kind": "list", "url": "https://news.microsoft.com/source/asia/region/korea/?lang=ko", "home": "https://news.microsoft.com/source/asia/region/korea/?lang=ko"},
+  {"label": "Amazon 뉴스룸", "names": ["아마존", "Amazon", "AWS"], "kind": "list", "url": "https://www.aboutamazon.com/news", "home": "https://www.aboutamazon.com/news", "en": true},
+  {"label": "삼성전자 뉴스룸", "names": ["삼성전자", "갤럭시"], "kind": "screen", "home": "https://news.samsung.com/kr/"},
+  {"label": "KT 보도자료", "names": ["KT"], "kind": "screen", "home": "https://corp.kt.com/html/promote/news/report_list.html"},
+  {"label": "GS리테일 보도자료", "names": ["GS25", "GS리테일", "GS샵"], "kind": "screen", "home": "https://www.gsretail.com/gsretail/ko/media/news-report"},
+  {"label": "우아한형제들 뉴스룸", "names": ["배민", "배달의민족", "우아한형제들", "B마트"], "kind": "screen", "home": "https://www.woowahan.com/newsroom/report"},
+  {"label": "롯데쇼핑 뉴스룸", "names": ["롯데백화점", "롯데마트", "롯데온", "롯데쇼핑"], "kind": "screen", "home": "https://www.lotteshopping.com/news"}
+ ]
+}

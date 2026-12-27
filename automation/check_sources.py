@@ -20,7 +20,7 @@ from pathlib import Path
 
 AUTOMATION = Path(__file__).resolve().parent
 sys.path.insert(0, str(AUTOMATION))
-from edith import content, twosource  # noqa: E402
+from edith import claims, content, twosource  # noqa: E402
 from edith.common import now_kst  # noqa: E402
 
 CACHE = AUTOMATION / ".state" / "articles"
@@ -47,6 +47,15 @@ def is_gov(url):
     return any(host == h or host.endswith("." + h) for h in GOV_HOSTS)
 
 
+def _read_page(url):
+    """기사 한 곳 — 브라우저가 그리는 회사 뉴스룸(무신사)은 find_original 이 아는 공개 주소로 읽는다(2026-12-27)."""
+    import find_original
+    if find_original.can_read(url):
+        return find_original.read(url)
+    import read_article
+    return read_article.read(url)
+
+
 def read_one(url):
     """기사·보도자료 한 곳 → dict. 정책브리핑 등 부처 보도자료는 fetch_releases.read(본문 칸·첨부 PDF 주소), 그 밖은 read_article.read.
     첨부 PDF 를 하나라도 못 읽으면 그 보도자료는 통째로 '못 읽음'(OSError → 경고만) — 반쯤 읽은 본문으로 대조하면 못 받은 PDF 에만 있는
@@ -62,8 +71,7 @@ def read_one(url):
             except Exception as e:   # 내려받기 실패·형식 아님·pdftotext 없음 모두
                 raise OSError(f"첨부 {kind} 못 읽음 {doc} ({str(e)[:60]}) — 본문 일부만 읽힌 보도자료라 대조에 안 쓴다") from e
         return {"url": url, "title": "", "press": "", "date": "", "description": "", "body": "\n".join([text, *extra])}
-    import read_article
-    return read_article.read(url)
+    return _read_page(url)
 
 
 def download(url, timeout=40, tries=3, wait=2.0):
@@ -151,6 +159,14 @@ def report(res):
     return lines
 
 
+def cause_lines(d, arts):
+    """H PICK 출처 기사가 여러 이유를 함께 들었으면 그 문장을 보여 준다(2026-12-27 — 이삭토스트: 본사는 새 메뉴·배달 할인·영상 관심이 함께 작용했다고 봤다)."""
+    found = claims.other_causes(d, arts)
+    if not found:
+        return []
+    return ["  ↘ H PICK 기사가 이유를 하나로 말하지 않아요 — 표지·캡션을 한 가지 이유로 쓰지 말고 본문에 함께 적으세요:"] + [f"      {name} '{x[:150]}'" for name, x in found]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", help="YYYY-MM-DD (기본: 오늘 KST)")
@@ -162,11 +178,12 @@ def main():
         d = content.load(day)
     except content.ContentError as e:
         raise SystemExit(f"✗ 콘텐츠 검증 실패\n{e}")
-    res = twosource.check(d, articles_for(d, offline=args.offline))
+    arts = articles_for(d, offline=args.offline)
+    res = twosource.check(d, arts)
     if args.json:
         print(json.dumps(res, ensure_ascii=False, indent=1))
     else:
-        print("\n".join(report(res)))
+        print("\n".join(report(res) + cause_lines(d, arts)))
         if res["blocked"]:
             print("→ content 를 고친 뒤 이 검사를 다시 돌리고 빌드하세요(build_issue.py 도 같은 기사로 다시 대조해 막는다)")
     sys.exit(1 if res["blocked"] else 0)

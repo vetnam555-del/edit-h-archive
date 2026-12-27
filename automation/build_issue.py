@@ -224,7 +224,7 @@ def source_check_problem(d, now=None, cache=None):
     if not any(arts.values()):
         return [], ["숫자 2곳 대조를 아직 안 돌렸어요 — python3 automation/check_sources.py (RUNBOOK 3단계). 원 기사 한 곳에만 있는 숫자는 빌드가 막아요"]
     res = twosource.check(d, arts)
-    return res["blocked"], res["warnings"]
+    return res["blocked"], res["warnings"] + [ln.strip(" ↘") for ln in check_sources.cause_lines(d, arts)]
 
 
 def record_auto_photos(d):
