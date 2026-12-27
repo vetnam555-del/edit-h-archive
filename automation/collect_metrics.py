@@ -431,24 +431,28 @@ def mailbox(days, titles):
         return None
     imap = imaplib.IMAP4_SSL(os.environ.get("IMAP_HOST") or "imap.gmail.com", 993)
     imap.login(user, pw)
+
+    def read(mid, what):
+        """메일 한 통. 그사이 지워졌으면 None. 메일함이 거절하면 멈춘다 — 못 센 것을 0건으로 적지 않는다(main 이 '수집 실패'로 남기고 다음 실행이 다시 모은다)."""
+        typ, got = imap.fetch(mid, what)
+        if typ != "OK":
+            raise imaplib.IMAP4.error(f"FETCH {typ}")
+        return email.message_from_bytes(got[0][1]) if got and isinstance(got[0], tuple) else None
     try:
         imap.select("INBOX", readonly=True)
         since = (now_kst().date() - dt.timedelta(days=DAYS)).strftime("%d-%b-%Y")
         typ, data = imap.search(None, f'(SINCE {since} SUBJECT "[EDIT H]")')
-        ids = data[0].split() if typ == "OK" and data and data[0] else []
+        if typ != "OK":
+            raise imaplib.IMAP4.error(f"SEARCH {typ}")
+        ids = data[0].split() if data and data[0] else []
         replies, senders, signups, unsubs = {d: 0 for d in days}, {d: set() for d in days}, 0, set()
         refs = {}   # 구독 경로별 신청 수(subscribe.html 의 숨은 칸 ref) — 숫자만
         for mid in ids:
-            typ, got = imap.fetch(mid, "(BODY.PEEK[HEADER.FIELDS (SUBJECT)])")
-            if typ != "OK" or not got or not isinstance(got[0], tuple):
+            head = read(mid, "(BODY.PEEK[HEADER.FIELDS (SUBJECT)])")
+            subj = _subject(head) if head else ""
+            msg = read(mid, "(BODY.PEEK[])") if mail_kind(subj) else None   # 우리 알림·뉴스레터 사본은 본문까지 받지 않는다
+            if not msg:
                 continue
-            subj = _subject(email.message_from_bytes(got[0][1]))
-            if not mail_kind(subj):   # 우리 알림·뉴스레터 사본은 본문까지 받지 않는다
-                continue
-            typ, got = imap.fetch(mid, "(BODY.PEEK[])")
-            if typ != "OK" or not got or not isinstance(got[0], tuple):
-                continue
-            msg = email.message_from_bytes(got[0][1])
             kind, who = asked(msg, user.lower())
             if kind == "sub":
                 signups += 1
