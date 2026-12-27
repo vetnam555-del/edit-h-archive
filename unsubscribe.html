@@ -3,149 +3,149 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EDIT H — 수신 거부</title>
-<meta property="og:title" content="EDIT H — 수신 거부">
-<meta property="og:description" content="EDIT H 뉴스레터 수신을 중단합니다.">
+<title>수신 거부 | EDIT H</title>
+<meta name="description" content="EDIT H 뉴스레터를 그만 받고 싶을 때 신청하는 페이지예요.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:title" content="EDIT H 수신 거부">
+<meta property="og:description" content="EDIT H 뉴스레터를 그만 받고 싶을 때 신청하는 페이지예요.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://vetnam555-del.github.io/edit-h-archive/og_image.png">
 <meta property="og:url" content="https://vetnam555-del.github.io/edit-h-archive/unsubscribe.html">
 <meta property="og:site_name" content="EDIT H">
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- 색·글꼴·머리·바닥은 subscribe.html 과 같다. 방문 집계(assets/visit.js)는 넣지 않는다. 이 페이지 주소에는 받는 사람 이메일이 들어 있다. -->
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Apple SD Gothic Neo','Pretendard','Malgun Gothic',-apple-system,sans-serif;
-    background: #FAFAF7; color: #1A1A1A; line-height: 1.7;
-    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px 16px;
+  :root {
+    --bg: #FFFFFF; --ink: #111111; --sub: #57534C; --mute: #8A857C; --line: #E9E5DD;
+    --brand: #FF5233; --focus: #2563EB;
   }
-  .card { max-width: 480px; width: 100%; background: #FFF; padding: 48px 40px; }
-  .brand { font-size: 11px; letter-spacing: 5px; color: #888; font-weight: 700; margin-bottom: 8px; }
-  .logo { font-size: 38px; font-weight: 900; letter-spacing: -2px; line-height: 1; }
-  .logo .h { color: #B91C1C; }
-  .divider { height: 2px; background: #000; margin: 20px 0 28px; }
-  h1 { font-size: 22px; font-weight: 900; margin-bottom: 14px; }
-  .intro { font-size: 15px; color: #444; margin-bottom: 24px; line-height: 1.75; }
-  form { display: flex; flex-direction: column; gap: 14px; }
-  label { font-size: 12px; font-weight: 800; color: #666; letter-spacing: 2px; text-transform: uppercase; }
-  input[type="email"], textarea {
-    width: 100%; padding: 14px 16px; font-size: 15px;
-    border: 1px solid #DDD; background: #FFF;
-    font-family: inherit; outline: none;
-  }
-  input[type="email"]:focus, textarea:focus { border-color: #B91C1C; }
-  textarea { min-height: 80px; resize: vertical; }
-  button {
-    width: 100%; padding: 16px; font-size: 14px; font-weight: 800;
-    background: #B91C1C; color: #FFF; border: none; cursor: pointer;
-    letter-spacing: 2px; font-family: inherit;
-    transition: background 0.15s;
-  }
-  button:hover { background: #000; }
-  button:disabled { background: #999; cursor: not-allowed; }
-  .footer-note { font-size: 12px; color: #888; margin-top: 24px; line-height: 1.7; text-align: center; }
-  .footer-note a { color: #555; text-decoration: none; }
-  .success {
-    display: none; padding: 24px; background: #F0FDF4; border-left: 4px solid #16A34A;
-    margin-top: 20px; font-size: 14px; color: #166534; line-height: 1.7;
-  }
-  .error {
-    display: none; padding: 16px; background: #FEF2F2; border-left: 4px solid #B91C1C;
-    margin-top: 16px; font-size: 13px; color: #991B1B;
-  }
-  .privacy-msg { background: #FAFAF7; padding: 14px 18px; border: 1px solid #E5E5DD;
-    font-size: 12px; color: #666; line-height: 1.7; margin-top: 16px; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.6; letter-spacing: -0.01em;
+    font-family: 'Pretendard Variable','Pretendard','Apple SD Gothic Neo','Malgun Gothic',-apple-system,sans-serif;
+    word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  .top { border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brandmark { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .brandmark img { width: 32px; height: 32px; border-radius: 50%; display: block; }
+  .wordmark { font-size: 19px; font-weight: 800; letter-spacing: -0.04em; }
+  .h { color: var(--brand); }
+  .top-nav { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 600; }
+  .top-nav a { text-decoration: none; color: var(--sub); }
+  .top-nav a:hover { color: var(--ink); }
+
+  .box { max-width: 520px; margin: 0 auto; padding: 48px 0 56px; }
+  h1 { margin: 0 0 12px; font-size: clamp(30px, 8vw, 40px); line-height: 1.2; font-weight: 800; letter-spacing: -0.045em; }
+  .lead { margin: 0 0 28px; font-size: 17px; line-height: 1.65; color: var(--sub); text-wrap: pretty; }
+  label { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+  label .opt { font-weight: 500; color: var(--mute); }
+  input[type=email], textarea { display: block; width: 100%; margin: 0 0 20px; padding: 0 16px; font: inherit; font-size: 16px; color: var(--ink);
+    background: #fff; border: 1.5px solid var(--ink); border-radius: 12px; outline: none; }
+  input[type=email] { height: 52px; }
+  textarea { min-height: 96px; padding: 13px 16px; line-height: 1.55; border-color: var(--line); resize: vertical; }
+  input[type=email]:focus, textarea:focus { border-color: var(--focus); }
+  input::placeholder, textarea::placeholder { color: var(--mute); }
+  button { display: block; width: 100%; height: 52px; font: inherit; font-size: 16px; font-weight: 700; color: #fff; background: var(--ink);
+    border: 0; border-radius: 12px; cursor: pointer; }
+  button:hover { background: #333; }
+  button:disabled { background: #8A857C; cursor: progress; }
+  .success { padding: 18px; font-size: 15px; line-height: 1.65; color: #14532D; background: #ECFDF3; border: 1px solid #BBF7D0; border-radius: 14px; }
+  .success:focus { outline: none; }
+  .success p { margin: 0; }
+  .success p + p { margin-top: 10px; }
+  .error { margin: 12px 0 0; padding: 12px 14px; font-size: 14px; color: #7F1D1D; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; }
+  .note { margin: 24px 0 0; font-size: 14px; line-height: 1.7; color: var(--sub); text-wrap: pretty; }
+  .note a { color: var(--ink); font-weight: 600; }
+  .note + .note { margin-top: 10px; font-size: 13px; color: var(--mute); }
+
+  .footer { padding: 28px 0 40px; font-size: 13px; border-top: 1px solid var(--line); }
+  .footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+  .foot-brand { font-weight: 800; font-size: 15px; letter-spacing: -0.03em; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .foot-links a { color: var(--sub); text-decoration: none; }
+  .foot-links a:hover { color: var(--ink); }
 </style>
 </head>
 <body>
 
-<div class="card">
-
-  <div class="brand">UNSUBSCRIBE</div>
-  <div class="logo">EDIT<span class="h"> H</span></div>
-
-  <div class="divider"></div>
-
-  <h1>수신 거부</h1>
-
-  <div class="intro">
-    EDIT H 뉴스레터 수신을 중단하시려면 아래에 이메일을 입력해주세요. 매일 아침 7시 10분에 자동으로 반영돼, 보통 하루 안에 발송 목록에서 빠집니다.
+<header class="top">
+  <div class="wrap">
+    <a class="brandmark" href="index.html" aria-label="EDIT H 첫 화면">
+      <img src="assets/mascot/avatar-96.png" width="32" height="32" alt="">
+      <span class="wordmark">EDIT<span class="h"> H</span></span>
+    </a>
+    <nav class="top-nav" aria-label="바로 가기">
+      <a href="index.html#archive">지난 호</a>
+    </nav>
   </div>
+</header>
 
-  <form id="unsubForm" action="https://formspree.io/f/xredaojr" method="POST">
+<main class="wrap">
+  <div class="box">
+    <h1>수신 거부</h1>
+    <p class="lead" id="lead">주소가 맞는지 보고 버튼을 눌러 주세요. 늦어도 다음 날 아침 메일부터는 가지 않아요.</p>
 
-    <label for="email">EMAIL</label>
-    <input type="email" id="email" name="email" placeholder="구독 중인 이메일" required>
-
-    <label for="reason" style="margin-top:4px;">사유 (선택)</label>
-    <textarea id="reason" name="reason" placeholder="EDIT H가 어떤 점에서 부족했는지 알려주시면 개선에 큰 도움이 됩니다."></textarea>
-
-    <input type="hidden" name="_subject" value="[EDIT H] 수신 거부 신청">
-    <input type="hidden" name="_format" value="plain">
-    <input type="hidden" name="unsubscribed_at" id="unsubscribed_at">
-
-    <button type="submit" id="submitBtn">수신 거부 신청</button>
-
-    <div class="success" id="successMsg">
-      ✅ <b>수신 거부 요청이 접수됐습니다.</b><br>
-      다음 날 아침 발송 전까지 목록에서 빠집니다. 그동안 EDIT H를 읽어주셔서 감사합니다.
+    <form id="unsubForm" action="https://formspree.io/f/xredaojr" method="POST">
+      <label for="email">이메일 주소</label>
+      <input type="email" id="email" name="email" placeholder="받고 있는 이메일 주소" autocomplete="email" inputmode="email" required>
+      <label for="reason">그만 받는 이유 <span class="opt">안 적어도 돼요</span></label>
+      <textarea id="reason" name="reason" placeholder="아쉬웠던 점을 적어 주시면 고치는 데 쓸게요."></textarea>
+      <input type="hidden" name="_subject" value="[EDIT H] 수신 거부 신청">
+      <input type="hidden" name="_format" value="plain">
+      <input type="hidden" name="unsubscribed_at" id="unsubscribed_at">
+      <button type="submit" id="submitBtn">그만 받기</button>
+      <p class="error" id="errorMsg" role="alert" hidden>신청을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요. 계속 안 되면 makefair@naver.com으로 알려 주세요.</p>
+    </form>
+    <!-- 접수 문구는 폼 밖에: 접수되면 폼을 숨기는데, 폼 안에 두면 이 문구도 같이 숨는다(2026-12-27 까지 그랬다) -->
+    <div class="success" id="successMsg" role="status" tabindex="-1" hidden>
+      <p><b>수신 거부 신청을 받았어요.</b></p>
+      <p>늦어도 다음 날 아침 메일부터는 가지 않아요. 지금 나가고 있는 메일은 한 통 더 갈 수 있어요.</p>
+      <p>그동안 읽어 주셔서 고마워요.</p>
     </div>
 
-    <div class="error" id="errorMsg">
-      ⚠ 처리 중 오류가 발생했습니다. 잠시 후 다시 시도하거나 makefair@naver.com으로 직접 알려주세요.
-    </div>
-
-  </form>
-
-  <div class="footer-note">
-    <a href="subscribe.html">다시 구독</a> · <a href="index.html">지난 호 보기</a>
+    <p class="note">지난 호는 구독하지 않아도 <a href="index.html#archive">아카이브</a>에서 볼 수 있어요. 다시 받고 싶을 땐 <a href="subscribe.html?ref=web">구독 페이지</a>에서 신청해 주세요.</p>
+    <p class="note">주소와 이유는 Formspree로 받아 발송 목록에서 빼고 뉴스레터를 고치는 데만 써요. 신청 기록까지 지우고 싶으면 makefair@naver.com으로 알려 주세요.</p>
   </div>
+</main>
 
-  <div class="privacy-msg">
-    수신 거부 신청 시 입력한 이메일은 발송 목록에서만 제거되며, 추가 보관되지 않습니다.
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-brand">EDIT<span class="h"> H</span></div>
+    <nav class="foot-links" aria-label="그 밖의 링크">
+      <a href="index.html">첫 화면</a>
+      <a href="feed.xml">RSS</a>
+      <a href="https://www.instagram.com/edit.h.kr/" target="_blank" rel="noopener">인스타그램</a>
+    </nav>
   </div>
-
-</div>
+</footer>
 
 <script>
-  // URL 파라미터에서 이메일 자동 입력 (수신거부 링크 클릭 시)
-  const params = new URLSearchParams(window.location.search);
-  const emailParam = params.get('email');
-  if (emailParam) {
-    document.getElementById('email').value = decodeURIComponent(emailParam);
-  }
-  document.getElementById('unsubscribed_at').value = new Date().toISOString();
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  // 메일 속 링크(?email=…)로 왔으면 주소를 채워 둔다. 주소에 + 가 그대로 들어오면 빈칸으로 읽히므로 되돌린다
+  var to = new URLSearchParams(location.search).get('email');
+  if (to && to !== 'PLACEHOLDER') $('email').value = to.trim().replace(/ /g, '+');
 
-  const form = document.getElementById('unsubForm');
-  const submitBtn = document.getElementById('submitBtn');
-  const successMsg = document.getElementById('successMsg');
-  const errorMsg = document.getElementById('errorMsg');
-
-  form.addEventListener('submit', async function(e) {
+  var form = $('unsubForm'), btn = $('submitBtn'), ok = $('successMsg'), err = $('errorMsg');
+  form.addEventListener('submit', function (e) {
     e.preventDefault();
-    submitBtn.disabled = true;
-    submitBtn.textContent = '처리 중...';
-    errorMsg.style.display = 'none';
-
-    try {
-      const formData = new FormData(form);
-      const response = await fetch(form.action, {
-        method: 'POST',
-        body: formData,
-        headers: { 'Accept': 'application/json' }
-      });
-      if (response.ok) {
-        form.style.display = 'none';
-        successMsg.style.display = 'block';
-      } else {
-        throw new Error('submit failed');
-      }
-    } catch (err) {
-      errorMsg.style.display = 'block';
-      submitBtn.disabled = false;
-      submitBtn.textContent = '수신 거부 신청';
-    }
+    if (!form.reportValidity()) return;
+    $('unsubscribed_at').value = new Date().toISOString();
+    btn.disabled = true; btn.textContent = '신청하는 중…'; err.hidden = true;
+    fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('submit failed'); form.hidden = true; $('lead').hidden = true; ok.hidden = false; ok.focus({ preventScroll: true }); })
+      .catch(function () { err.hidden = false; btn.disabled = false; btn.textContent = '그만 받기'; });
   });
+})();
 </script>
 
 </body>

@@ -3,7 +3,7 @@
 
 subscribe.html·unsubscribe.html 은 Formspree 로 보내고, Formspree 는 폼 주인 메일로
 '[EDIT H] 신규 구독 신청' / '[EDIT H] 수신 거부 신청' 알림을 보낸다(Reply-To = 신청한 주소).
-sync-subscribers.yml 이 매일 07:10(KST, 발송 20분 전)에 이 알림을 읽어 목록을 고치고, 새 구독자에게 환영 메일을 보낸다.
+sync-subscribers.yml 이 오늘 호를 올린 직후와 다른 작업이 끝날 때마다 이 알림을 읽어 목록을 고치고, 새 구독자에게 환영 메일을 보낸다.
 
 안전장치(목록은 공개 저장소에 둘 수 없어 Secret 에만 있고, Secret 은 되읽을 수 없다):
 - 지금 SUBSCRIBERS 가 비었거나 읽을 수 없으면 아무것도 쓰지 않는다.
@@ -29,13 +29,13 @@ import re
 import smtplib
 import ssl
 import sys
-from email.message import EmailMessage
 from email.utils import formataddr
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from edith.common import AUTOMATION, MANIFEST, ROOT, load_config, now_kst, send_time_ko  # noqa: E402
-from send_newsletter import EMAIL, notice  # noqa: E402
+from edith.mail_head import new_mail  # noqa: E402
+from send_newsletter import EMAIL, UNSUB_MAIL, notice  # noqa: E402
 
 STATE = AUTOMATION / "subscribers_sync.json"
 SUB_SUBJECT, UNSUB_SUBJECT = "신규 구독 신청", "수신 거부 신청"
@@ -53,8 +53,8 @@ def split_entries(raw):
 
 
 def submitted_address(msg, me):
-    """알림 메일에서 신청한 주소: Reply-To(Formspree 가 email 칸으로 채움) → 본문 'email' 칸 → 본문의 첫 외부 주소."""
-    for header in ("Reply-To",):
+    """알림 메일에서 신청한 주소: Reply-To(Formspree 가 email 칸으로 채움) → 보낸 사람(메일 앱의 '구독 취소' 버튼) → 본문 'email' 칸 → 본문의 첫 외부 주소."""
+    for header in ("Reply-To", "From"):
         a = email.utils.parseaddr(msg.get(header, ""))[1].lower()
         if a and not a.endswith(_SKIP_DOMAINS) and a != me:
             return a
@@ -110,6 +110,17 @@ def read_events(imap, me, state, since=None):
         if a:
             events.append((uid, kind, a))
     return events, {"uidvalidity": uidvalidity, "last_uid": max([last, max_uid] + uids)}
+
+
+MOVE_GAP = 200   # 받은편지함 번호가 이만큼 밀리면 새 신청이 없어도 위치를 남긴다(보통 한 주치)
+
+
+def should_record(state, new):
+    """새 신청이 하나도 없던 실행에서 읽은 위치를 커밋할까. 매번 남기면 하루 스무 번 넘게 커밋만 쌓인다(2026-12-28~ 다른 작업이 끝날 때마다 돈다).
+    처음 기준점을 잡을 때, 메일함이 바뀌었을 때, 로그인 막힘 표시를 지울 때, 위치가 많이 밀렸을 때만 남긴다.
+    안 남겨도 다음 실행이 같은 곳부터 다시 읽을 뿐이라 빠지는 신청은 없다."""
+    return (state.get("uidvalidity") != new["uidvalidity"] or "login_alert" in state
+            or new["last_uid"] - state.get("last_uid", 0) >= MOVE_GAP)
 
 
 def apply_events(entries, events):
@@ -226,11 +237,11 @@ def welcome_message(sender, to_addr, cfg, now=None, first=None):
                  f'{html.escape(gift["pitch"])}</p>' if gift else "")
     first_txt = (f"가장 최근 호를 이어서 바로 보내드려요. 새 호는 {when}에 가요." if first else f"{day} {when}에 첫 메일이 가요.")
 
-    msg = EmailMessage()
+    msg = new_mail()
     msg["Subject"] = f"{cfg['email']['subject_prefix']} 구독해 주셔서 고마워요" + ("" if first else f". {day} {when}에 만나요")
     msg["From"] = formataddr((cfg["email"]["from_name"], sender))
     msg["To"] = to_addr
-    msg["List-Unsubscribe"] = f"<{unsub}>"
+    msg["List-Unsubscribe"] = f"<mailto:{sender}?subject={urllib.parse.quote(UNSUB_MAIL)}>, <{unsub}>"
     rows = [f"{_no_dash(i['title'])}\n{site}/{i['filename']}" for i in picks]
     msg.set_content(
         "EDIT H를 구독해 주셔서 고마워요.\n\n"
@@ -329,7 +340,7 @@ def main():
         notice("첫 실행 — 지금 시점을 기준점으로 잡았습니다(이후 들어오는 신청부터 자동 반영)")
     notice(f"새 알림: 구독 신청 {n_sub}건 · 수신 거부 {len(events) - n_sub}건")
     if not events:
-        if not args.dry_run and new_state != state:
+        if not args.dry_run and should_record(state, new_state):
             STATE.write_text(json.dumps(new_state) + "\n", encoding="utf-8")
         return 0
 

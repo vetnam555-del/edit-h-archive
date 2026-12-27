@@ -49,6 +49,12 @@ def _join(*xs):
     return " / ".join(t for t in (_p(x) for x in xs) if t)
 
 
+def _by_no(issues):
+    """카드 번호 순 [(번호, 카드)] — 실제 카드도 원고에 적힌 차례가 아니라 `no` 로 놓인다(content._card_issues). no 가 없으면 적힌 차례."""
+    rows = [(int(ci["no"]) if str(ci.get("no", "")).isdigit() else i, ci) for i, ci in enumerate(issues or [], 1)]
+    return sorted(rows, key=lambda r: r[0])
+
+
 def units(d):
     """[(자리, 먼저 보이는 자리인가, 한눈에 같이 읽히는 글)] — 표지는 제목+설명, 카드는 제목+글+숫자 설명, 캡션은 전체."""
     big, cards, ig = d.get("big_issue") or {}, d.get("cards") or {}, d.get("instagram") or {}
@@ -58,8 +64,7 @@ def units(d):
            ("H PICK 제목", True, _join(big.get("title"))), ("H PICK 한 줄", True, _join(big.get("short"))),
            ("표지", True, _join(cover.get("title"), cover.get("sub"))),
            ("캡션", True, _join(*str(ig.get("caption") or "").split("\n")))]
-    out += [(f"카드 {i:02d}", i == 1, _join(ci.get("headline"), ci.get("body"), ci.get("number_label")))
-            for i, ci in enumerate(cards.get("issues") or [], 1)]
+    out += [(f"카드 {no:02d}", no == 1, _join(ci.get("headline"), ci.get("body"), ci.get("number_label"))) for no, ci in _by_no(cards.get("issues"))]
     out.append(("심층 카드", False, _join(deep.get("ask"), deep.get("headline"), *(text if isinstance(text, list) else [text]))))
     return [(w, top, t) for w, top, t in out if t]
 

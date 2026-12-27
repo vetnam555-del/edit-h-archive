@@ -294,7 +294,7 @@ def email_reel(key, folder, ffmpeg):
     운영자 메일(SMTP_USER)로 보낸다 — 휴대폰에서 받아 인스타 앱으로 직접 올린다. 보낸 곡을 돌려준다."""
     import smtplib
     import ssl
-    from email.message import EmailMessage
+    from edith.mail_head import new_mail
     user, pw = os.environ.get("SMTP_USER", ""), "".join(os.environ.get("SMTP_PASSWORD", "").split())
     if not user or not pw:
         raise IGError("SMTP_USER·SMTP_PASSWORD 가 없어 릴스 영상을 메일로 보낼 수 없습니다")
@@ -302,7 +302,7 @@ def email_reel(key, folder, ffmpeg):
     if not out:
         return None
     caption = reel_caption(folder, track)
-    msg = EmailMessage()
+    msg = new_mail()
     msg["Subject"] = f"[EDIT H] 오늘의 릴스 {key} — 휴대폰에서 올려주세요"
     msg["From"] = msg["To"] = user
     msg.set_content(

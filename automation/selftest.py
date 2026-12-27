@@ -1998,12 +1998,13 @@ def t_gift():
             expect((ROOT / f"{it['issue']}.html").exists(), f"선물 항목 '{it['do']}' 의 호 {it['issue']} 가 없다")
     sub = (ROOT / "subscribe.html").read_text(encoding="utf-8")
     home = (ROOT / "index.html").read_text(encoding="utf-8")
-    spans = {(x["from"], x["until"]) for x in [g, *(g.get("history") or [])]}
+    spans = {(x["from"], x["until"], f"gift/{x['slug']}.html") for x in [g, *(g.get("history") or [])]}
     for name, text in (("subscribe.html", sub), ("index.html(첫 화면 구독)", home)):
-        boxes = re.findall(r'<div class="gift" data-from="([^"]+)" data-until="([^"]+)"( hidden)?>', text)
-        expect(any(b[:2] == (g["from"], g["until"]) for b in boxes) and {b[:2] for b in boxes} <= spans,
-               f"{name} 선물 상자 날짜가 config.gift 와 다르다: {boxes}")
-        expect(all(b[2] for b in boxes[1:]) and ".gift[hidden]" in text, f"{name}: 다음 선물 상자가 처음부터 보인다(스크립트가 날짜로 연다)")
+        boxes = re.findall(r'<div class="gift" data-from="([^"]+)" data-until="([^"]+)" data-url="([^"]+)" data-name="([^"]+)"( hidden)?>(.*?)</div>', text)
+        expect(any(b[:2] == (g["from"], g["until"]) for b in boxes) and {b[:3] for b in boxes} <= spans,
+               f"{name} 선물 상자 날짜·주소가 config.gift 와 다르다: {[b[:3] for b in boxes]}")
+        expect(all((ROOT / b[2]).exists() and f"<b>{b[3]}</b>" in b[5] for b in boxes), f"{name}: 신청 뒤에 열리는 선물이 상자에 적힌 선물과 다르다")
+        expect(all(b[4] for b in boxes[1:]) and ".gift[hidden]" in text, f"{name}: 다음 선물 상자가 처음부터 보인다(스크립트가 날짜로 연다)")
     if data.get("calendar"):   # 달력이 든 판(2027-01-01~) — 달력 파일도 데이터와 같고, 날짜·쉬는 날 수가 맞다
         from edith import gift_v2
         cal = ROOT / "gift" / f"{g['slug']}.ics"
@@ -2637,12 +2638,129 @@ def t_first_issue():
         finally:
             ss.MANIFEST, ss.SENT_DIR, ss.ROOT = saved
     sub = (ROOT / "subscribe.html").read_text(encoding="utf-8")
-    expect(sub.index('id="successMsg"') > sub.index("</form>"), "구독 완료 문구가 폼 안에 있다 — 폼을 숨기면 같이 숨는다")
+    home = (ROOT / "index.html").read_text(encoding="utf-8")
+    leave = (ROOT / "unsubscribe.html").read_text(encoding="utf-8")
+    for name, page in (("subscribe.html", sub), ("index.html", home), ("unsubscribe.html", leave)):
+        expect(page.index('id="successMsg"') > page.index("</form>"), f"{name}: 접수 문구가 폼 안에 있다 — 폼을 숨기면 같이 숨는다")
+    # 환영 메일은 몇 시간 뒤에 갈 수 있다(GitHub 예약) — 선물과 최근 호는 신청한 자리에서 열려야 한다(2026-12-28~)
+    for name, page in (("subscribe.html", sub), ("index.html", home)):
+        box = page[page.index('id="successMsg"'):]
+        box = box[:box.index("</div>")]
+        expect('id="okGift"' in box and 'id="okLatest"' in box and page.count("$('okLatest').href") == 1 and "$('okGift').hidden = false" in page,
+               f"{name}: 신청을 마친 화면에서 선물과 최근 호를 열 수 없다")
+        hero = re.sub(r"<[^>]+>", "", page[page.index('id="subscribe"'):page.index("</section>")])   # 지난 호 제목은 보지 않는다
+        expect("환영 메일" in hero and not re.search(r"메일[^.]*(곧|바로)[^.]*(보내|가요)", hero), f"{name}: 메일이 바로 간다고 적었다(실제로는 몇 시간 걸리기도 한다)")
+    expect(f'name="_subject" value="[EDIT H] {ss.UNSUB_SUBJECT}"' in leave and 'name="email"' in leave and 'id="unsubscribed_at"' in leave,
+           "수신 거부 신청 제목·칸이 바뀌었다 — 반영 스크립트가 못 알아본다")
+    expect('src="assets/visit.js"' not in leave, "수신 거부 주소에는 받는 사람 이메일이 들어 있다 — 방문 집계를 넣지 않는다")
+    for bad in ("매일", "—", "#B91C1C", "#FAFAF7", "border-left", "보관되지 않습니다"):
+        expect(bad not in leave, f"수신 거부 페이지에 옛 모양·틀린 안내가 남았다: {bad}")
     expect(sub.index('id="email"') < sub.index('class="features"'), "이메일 칸이 기능 소개보다 아래 있다(작은 화면에서 안 보임)")
     relay = (AUTOMATION / "relay" / "subscribe_relay.gs").read_text(encoding="utf-8")
     expect("sync-subscribers.yml" in relay and "dry_run: 'false'" in relay and "ghp_" not in relay and "github_pat_" not in relay,
            "구독 즉시 반영 스크립트가 다른 작업을 부르거나 토큰이 들어 있다")
     return "최근 발송 호 바로 보내기·중복 방지·구독 페이지"
+
+
+def t_sync_flow():
+    """구독 반영 한 바퀴(가짜 받은편지함): 새 신청이 없으면 위치만 바뀐 커밋을 남기지 않고, 신청·거부가 오면 명단과 위치를 같이 남긴다.
+    다른 작업이 끝날 때마다 돌게 한 것(2026-12-28~)이 실제 있는 작업 이름이고, 서로를 끝없이 부르지 않는지도 본다."""
+    import imaplib
+    import smtplib
+    import post_instagram
+    import sync_subscribers as ss
+
+    class Box:
+        def __init__(self, mails):
+            self.mails = mails   # {번호: (제목, 답장 주소)}
+
+        def __call__(self, *a, **k):
+            return self
+
+        def login(self, *a):
+            pass
+        logout = login
+
+        def select(self, *a, **k):
+            return "OK", [b"1"]
+
+        def response(self, name):
+            return name, [b"1"]
+
+        def uid(self, cmd, *args):
+            if cmd == "FETCH":
+                subject, who = self.mails[int(args[0])]
+                m = ss.new_mail()
+                m["Subject"], m["From"], m["Reply-To"] = subject, "noreply@formspree.io", who
+                m.set_content("x")
+                return "OK", [(b"", m.as_bytes())]
+            span = re.search(r"UID (\d+):\*", args[1])
+            low = min(int(span.group(1)), max(self.mails)) if span else 0   # 'n:*' 는 새 메일이 없어도 마지막 한 통을 돌려준다(IMAP 규칙)
+            hit = [u for u, (s, _) in sorted(self.mails.items()) if u >= low and (not span or "[EDIT H]" in s)]
+            return "OK", [" ".join(map(str, hit)).encode()]
+
+    class Smtp:
+        def __init__(self, *a, **k):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def login(self, *a):
+            pass
+
+    sub, unsub = f"[EDIT H] {ss.SUB_SUBJECT}", f"[EDIT H] {ss.UNSUB_SUBJECT}"
+    env = {"SMTP_USER": "me@example.com", "SMTP_PASSWORD": "x", "SUBSCRIBERS": "a@example.com, 나 <b@example.com>"}
+    saved = (ss.STATE, ss.welcome, imaplib.IMAP4_SSL, smtplib.SMTP_SSL, post_instagram._save_secret, sys.argv, {k: os.environ.get(k) for k in env})
+    secrets, hello = {}, []
+
+    def run(state, mails):
+        """(끝난 뒤 위치 기록, SUBSCRIBERS 에 쓴 값, 환영 메일 받은 주소)."""
+        secrets.clear()
+        hello.clear()
+        ss.STATE.write_text(json.dumps(state) + "\n", encoding="utf-8")
+        imaplib.IMAP4_SSL = Box(mails)
+        with contextlib.redirect_stdout(io.StringIO()):
+            expect(ss.main() == 0, "구독 반영이 실패로 끝났다")
+        return json.loads(ss.STATE.read_text(encoding="utf-8")), secrets.get("SUBSCRIBERS"), list(hello)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            os.environ.update(env)
+            sys.argv = ["sync_subscribers.py"]
+            ss.STATE = Path(tmp, "sync.json")
+            ss.welcome = lambda smtp, sender, to, cfg, first=None: hello.append(to) or 0
+            smtplib.SMTP_SSL = Smtp
+            post_instagram._save_secret = lambda value, name: secrets.__setitem__(name, value) or True
+            at = {"uidvalidity": 1, "last_uid": 100}
+            expect(run(at, {90: ("x", ""), 100: (sub, "old@example.com"), 130: ("광고", "")}) == (at, None, []),
+                   "새 신청이 없는데 위치를 다시 적는다(하루 스무 번 넘게 커밋이 쌓인다)")
+            expect(run(at, {100: (sub, "old@example.com")}) == (at, None, []), "이미 반영한 신청을 다시 반영한다")
+            expect(run(at, {100 + ss.MOVE_GAP: ("광고", "")})[0]["last_uid"] == 100 + ss.MOVE_GAP, "위치가 많이 밀려도 남기지 않는다(매번 읽을 메일이 늘어난다)")
+            expect(run({**at, "login_alert": "2026-12-25"}, {101: ("광고", "")})[0] == {"uidvalidity": 1, "last_uid": 101},
+                   "로그인이 풀린 뒤 막힘 표시가 남는다(같은 날 다시 막혀도 안 알린다)")
+            state, listed, sent = run(at, {101: (sub, "new@example.com"), 102: (unsub, "b@example.com")})
+            expect(state["last_uid"] == 102 and listed.split(",\n") == ["a@example.com", "new@example.com"] and sent == ["new@example.com"]
+                   and secrets.get("SUBSCRIBERS_BACKUP") == env["SUBSCRIBERS"], f"신청·거부가 명단에 제대로 안 들어간다: {listed} · 환영 {sent}")
+            expect(run(at, {101: (sub, "oops@example.com"), 102: (unsub, "oops@example.com")}) == ({"uidvalidity": 1, "last_uid": 102}, None, []),
+                   "신청하고 바로 거부한 주소를 명단에 넣거나 환영 메일을 보낸다")
+        finally:
+            ss.STATE, ss.welcome, imaplib.IMAP4_SSL, smtplib.SMTP_SSL, post_instagram._save_secret, sys.argv = saved[:6]
+            for k, v in saved[6].items():
+                os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+
+    flows = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / ".github" / "workflows").glob("*.yml")}
+    names = {re.search(r"(?m)^name: (.+)$", t).group(1): f for f, t in flows.items()}
+    mine = flows["sync-subscribers.yml"]
+    after = re.findall(r"(?m)^      - (.+)$", mine[mine.index("workflow_run:"):mine.index("types: [completed]")])
+    expect(len(after) >= 3 and set(after) <= set(names), f"구독 반영이 기다리는 작업 이름이 실제 이름과 다르다: {sorted(set(after) - set(names))}")
+    loops = [n for n in after if n == "Sync EDIT H subscribers" or "Sync EDIT H subscribers" in flows[names[n]].split("jobs:")[0]]
+    expect(not loops, f"서로를 끝없이 부르는 작업이 있다: {loops}")
+    expect(not any(re.search(r"(?m)^  pull_request", flows[names[n]]) for n in after), "외부 PR 로 도는 작업 끝에 비밀값을 쓰는 작업을 붙였다")
+    return f"다섯 갈래 반영 · 다른 작업 {len(after)}개 뒤 자동 실행"
 
 
 def t_reel_hook():
@@ -6015,6 +6133,8 @@ def t_claims():
     expect(not claims.problems(good) and not claims.notes(good), f"기준·표본을 밝힌 원고가 걸린다: {claims.problems(good)} {claims.notes(good)}")
     for name, change in (("전날 호", {"date": "2026-12-28"}), ("예비 호", {"rewind": True}), ("지난 형식", {"format3": False})):
         expect(not claims.problems({**bad, **change}) and not claims.notes({**bad, **change}), f"{name}에 새 검사가 걸린다")
+    moved = {**good, "cards": {**good["cards"], "issues": [{"no": 2, "headline": "다른 소식"}, {"no": 1, "headline": "영상 하나에 매출 71.5%↑"}]}}
+    expect(any("카드 01 '영상 하나에" in x for x in claims.problems(moved)), "H PICK 카드를 배열 뒤에 적으면 검사를 비켜 간다")
     why = {**bad, "pick_claim_reason": "두 기사 모두 영상 뒤 250곳 주간 매출이라고 씀"}
     expect(not claims.problems(why) and any("250곳" in x for x in claims.notes(why)), "사유 한 줄을 적어도 막히거나, 보고에 안 남는다")
     expect(all("한 줄" in claims.problems({**bad, "pick_claim_reason": r})[0] for r in ("", "  ", "두\n줄", ["목록"])), "빈 사유·두 줄 사유가 통과한다")
@@ -6031,6 +6151,42 @@ def t_claims():
     after = _f3_err(raw, claims.CLAIMS_FROM) or ""
     expect("원인 하나와" not in before and "원인 하나와" in after, f"빌드가 이 검사를 부르지 않는다: {after[:200]}")
     return "12/27 원고 막음 · 나눠 말한 원고 통과 · 사유 한 줄 · 기사 속 다른 이유"
+
+
+def t_mail_head():
+    """메일 머리글(edith/mail_head.py, 2026-12-27~) — 제목 띄어쓰기와 수신 거부 주소가 받는 쪽까지 그대로 가고, 메일 앱의 '구독 취소'로 온 메일도 명단에서 빠진다."""
+    import email
+    import email.header
+    import urllib.parse
+    import send_newsletter as sn
+    import sync_subscribers as ss
+    cfg, me, reader = load_config(), "sender@example.com", "reader+1@example.com"
+
+    def arrive(msg):   # smtplib 이 내보내는 모양 그대로 → 받는 쪽이 읽는 제목
+        back = email.message_from_bytes(msg.as_bytes(policy=msg.policy.clone(linesep="\r\n")))
+        return back, str(email.header.make_header(email.header.decode_header(back["Subject"])))
+    issues = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))["issues"]
+    broken = [(i["date"], got) for i in issues if (got := arrive(sn.build_message(i, "<p>x</p>", reader, cfg, me))[1]) != sn.subject_line(i, cfg)]
+    expect(not broken, f"도착한 메일 제목이 원래 제목과 다르다 {len(broken)}개: {broken[:3]}")
+    for msg in (sn.build_message(issues[-1], "<p>x</p>", reader, cfg, me), ss.welcome_message(me, reader, cfg, first=issues[-1])):
+        head = arrive(msg)[0]["List-Unsubscribe"]
+        links = re.findall(r"<([^>]+)>", head)
+        expect("=?" not in head and links[1:] == [f"{cfg['site_url']}/unsubscribe.html?email={urllib.parse.quote(reader)}"], f"메일 앱이 수신 거부 주소를 읽을 수 없다: {head}")
+        subject = urllib.parse.unquote(links[0].split("?subject=")[1])
+        expect(links[0].startswith(f"mailto:{me}?") and ss.UNSUB_SUBJECT in subject and subject.startswith("[EDIT H]"), f"'구독 취소'로 온 메일을 명단 정리가 못 찾는다: {subject}")
+    asks = {"구독 취소 버튼": ({"From": f"Reader <{reader}>"}, "This message was automatically generated by Gmail. help@other.com", reader),
+            "수신 거부 폼": ({"From": "Formspree <noreply@formspree.io>", "Reply-To": reader}, "email: x@y.com", reader),
+            "운영자 자신": ({"From": me}, "", None)}
+    for name, (heads, body, want) in asks.items():
+        m = email.message.EmailMessage()
+        for k, v in heads.items():
+            m[k] = v
+        m.set_content(body)
+        expect(ss.submitted_address(m, me) == want, f"{name}: 신청한 주소를 잘못 읽는다 {ss.submitted_address(m, me)}")
+    left = [p.name for p in [*AUTOMATION.glob("*.py"), *(AUTOMATION / "edith").glob("*.py")]
+            if p.name not in ("selftest.py", "mail_head.py") and "EmailMessage(" in p.read_text(encoding="utf-8")]
+    expect(not left, f"new_mail() 을 쓰지 않는 메일: {left}")
+    return f"제목 {len(issues)}개 그대로 도착 · 수신 거부 주소 · 메일 앱 '구독 취소'"
 
 
 def t_day_status():
@@ -6346,7 +6502,13 @@ def t_funnel():
         k = fn.needed(4, 130, 100)
         expect(fn.verdict(4, 130, k, 100) == "늘었다" and fn.verdict(4, 130, k - 1, 100) == "아직 모른다", f"몇 번부터 늘었다고 말하나: {k}")
         expect("숫자가 아직 없다" in "\n".join(fn.judge(tmp)), "두 기간을 아직 못 모았을 때 판정을 낸다")
-        put("profile.json", {**prof, "windows": {"before": {"metrics": {"profile_views": 120, "website_clicks": 4, "follows": 9}}, "after": {"metrics": {"profile_views": 100, "website_clicks": 5, "follows": 30}}}})
+        two = {"before": {"done": True, "metrics": {"profile_views": 120, "website_clicks": 4, "follows": 9}}, "after": {"done": True, "metrics": {"profile_views": 100, "website_clicks": 5, "follows": 30}}}
+        fn.add_littly(140, 55, 24, "2027-01-10", base=tmp)   # 판정일 전에 한 번 더 적은 숫자
+        for late in ("before", "after"):   # 기간이 끝나기 전 합계(1/16 수집이 실패해 남은 것도)로는 '늘었다'고 하지 않는다
+            put("profile.json", {**prof, "windows": {**two, late: {**two[late], "done": False}}})
+            text = "\n".join(fn.judge(tmp))
+            expect(text.count("판정하지 않는다") == 4 and "**" not in text and "그러면" not in text and "30/100" in text, f"끝나지 않은 기간으로 판정한다: {text}")
+        put("profile.json", {**prof, "windows": two})
         fn.add_littly(150, 60, 25, "2027-01-16", base=tmp)
         text = "\n".join(fn.judge(tmp))
         expect(text.count("**아직 모른다**") == 1 and text.count("**늘었다**") == 2 and "5/94(5.3%) → 20/56(35.7%)" in text and "방문 미측정, 판정하지 않는다" in text and fn.WHO in text, text)
@@ -6515,6 +6677,7 @@ def main():
     check("구독 길 방문 수(12/23~)", t_visit_counter)
     check("구독까지 단계·1/16 판정(12/27~)", t_funnel)
     check("발행 상태 — 메일·카드·스토리 따로(12/27~)", t_day_status)
+    check("메일 제목·수신 거부 주소가 그대로 도착(12/27~)", t_mail_head)
     check("카드 AI 표시·되읽기(12/27~)", t_card_ai_label)
     check("원인 단정·비교 기준·표본(12/29 호~)", t_claims)
     check("회사 원문 찾기(12/27~)", t_find_original)
@@ -6535,6 +6698,7 @@ def main():
     check("인스타 성과 수집 — 게시물 하나 막힘·뉴스 릴스(12/11~)", t_ig_partial)
     check("구독 즉시 첫 메일(sync_subscribers)", t_first_issue)
     check("메일 로그인 막힘 알림(sync_subscribers)", t_login_alert)
+    check("구독 신청·수신 거부 반영 한 바퀴", t_sync_flow)
     check("릴스 첫 장 훅(E8)", t_reel_hook)
     check("아침 스토리(E9)", t_story)
     check("3:4 카드·팔로우 카드(템플릿 ver.3)", t_card_ratio)
