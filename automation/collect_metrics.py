@@ -446,10 +446,10 @@ def mailbox(days, titles):
         since = (now_kst().date() - dt.timedelta(days=DAYS)).strftime("%d-%b-%Y")
         typ, data = imap.search(None, f'(SINCE {since} SUBJECT "[EDIT H]")')
         ids = data[0].split() if typ == "OK" and data and data[0] else []
-        replies, senders, signups, unsubs = {d: 0 for d in days}, {d: set() for d in days}, 0, 0
+        replies, senders, signups, unsubs = {d: 0 for d in days}, {d: set() for d in days}, 0, set()
         refs = {}   # 구독 경로별 신청 수(subscribe.html 의 숨은 칸 ref) — 숫자만
         for mid in ids:
-            typ, got = imap.fetch(mid, "(BODY.PEEK[HEADER.FIELDS (SUBJECT FROM)])")
+            typ, got = imap.fetch(mid, "(BODY.PEEK[HEADER.FIELDS (SUBJECT FROM REPLY-TO)])")
             if typ != "OK" or not got or not isinstance(got[0], tuple):
                 continue
             msg = email.message_from_bytes(got[0][1])
@@ -460,14 +460,14 @@ def mailbox(days, titles):
                 ref = _signup_ref(imap, mid)
                 refs[ref] = refs.get(ref, 0) + 1
             elif "수신 거부 신청" in subj:
-                unsubs += 1
+                unsubs.add(email.utils.parseaddr(msg.get("Reply-To") or "")[1].lower() or sender)   # 한 번의 신청이 두 폼으로 온다(2026-12-28~) — 사람 수로 센다
             elif re.match(r"^\s*(re|답장)\s*:", subj, re.I) and sender and sender != user.lower():
                 for d, t in titles.items():
                     if t and t in subj:
                         senders[d].add(sender)
         for d in days:
             replies[d] = len(senders[d])
-        return {"replies": replies, "signups_14d": signups, "unsubs_14d": unsubs, "signup_refs_14d": refs}
+        return {"replies": replies, "signups_14d": signups, "unsubs_14d": len(unsubs), "signup_refs_14d": refs}
     finally:
         try:
             imap.logout()

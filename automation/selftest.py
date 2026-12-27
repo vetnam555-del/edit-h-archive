@@ -2644,7 +2644,7 @@ def t_first_issue():
         expect(page.index('id="successMsg"') > page.index("</form>"), f"{name}: 접수 문구가 폼 안에 있다 — 폼을 숨기면 같이 숨는다")
         expect('name="message" id="message" value="EDIT H 뉴스레터를' in page[:page.index("</form>")] and "note = $('message').value" in page
                and re.search(r"\$\('message'\)\.value = note \+ .*timeStyle: 'medium'", page),
-               f"{name}: 신청에 보낸 시각이 안 들어간다 — 같은 주소가 같은 내용을 다시 보내면 Formspree 가 알림 없이 버린다")
+               f"{name}: 신청에 보낸 시각이 안 들어간다 — 같은 내용을 다시 보내면 Formspree 가 알림 없이 버릴 때가 있다")
     # 환영 메일은 몇 시간 뒤에 갈 수 있다(GitHub 예약) — 선물과 최근 호는 신청한 자리에서 열려야 한다(2026-12-28~)
     for name, page in (("subscribe.html", sub), ("index.html", home)):
         box = page[page.index('id="successMsg"'):]
@@ -2656,6 +2656,9 @@ def t_first_issue():
     expect(f'name="_subject" value="[EDIT H] {ss.UNSUB_SUBJECT}"' in leave and 'name="email"' in leave and 'id="unsubscribed_at"' in leave,
            "수신 거부 신청 제목·칸이 바뀌었다 — 반영 스크립트가 못 알아본다")
     expect("'수신 거부'라고 답장" in leave, "수신 거부 신청이 사라졌을 때 남은 길(답장)을 알려 주지 않는다")
+    doors = re.findall(r'(?:action|data-also)="(https://formspree\.io/f/\w+)"', leave)
+    expect(len(set(doors)) == 2 and f'action="{doors[1]}"' in sub and "Promise.all([post(form.action), post(form.dataset.also)])" in leave,
+           "수신 거부를 두 폼에 같이 보내지 않는다 — 접수처가 하나를 버리면 그대로 사라진다")
     expect('src="assets/visit.js"' not in leave, "수신 거부 주소에는 받는 사람 이메일이 들어 있다 — 방문 집계를 넣지 않는다")
     for bad in ("매일", "—", "#B91C1C", "#FAFAF7", "border-left", "보관되지 않습니다"):
         expect(bad not in leave, f"수신 거부 페이지에 옛 모양·틀린 안내가 남았다: {bad}")
@@ -2669,8 +2672,10 @@ def t_first_issue():
 def t_sync_flow():
     """구독 반영 한 바퀴(가짜 받은편지함): 새 신청이 없으면 위치만 바뀐 커밋을 남기지 않고, 신청·거부가 오면 명단과 위치를 같이 남긴다.
     다른 작업이 끝날 때마다 돌게 한 것(2026-12-28~)이 실제 있는 작업 이름이고, 서로를 끝없이 부르지 않는지도 본다."""
+    import email
     import imaplib
     import smtplib
+    import collect_metrics
     import post_instagram
     import sync_subscribers as ss
 
@@ -2757,6 +2762,19 @@ def t_sync_flow():
             talk = {101 + i: (answer, "b@example.com", s) for i, s in enumerate(("구독 취소!", "수신거부 버튼이 안 보여요", "좋았어요\n\n> 수신거부", "회사 계정에 올려요"))}
             expect(run(at, talk) == (at, None, []), "질문에 답한 독자를 명단에서 뺀다")
             expect(ss.read_events(Box({101: (answer, "me@example.com", "수신 거부")}), "me@example.com", at)[0] == [], "운영자가 보낸 답장을 수신 거부로 읽는다")
+
+            class Inbox(Box):   # 성과 수집이 세는 쪽
+                def search(self, *a):
+                    return "OK", [" ".join(map(str, sorted(self.mails))).encode()]
+
+                def fetch(self, mid, what):   # 진짜 메일함처럼 달라고 한 머리글만 준다
+                    typ, got = self.uid("FETCH", mid)
+                    want = re.search(r"HEADER\.FIELDS \((.+?)\)", what)
+                    heads = [f"{k}: {v}\n" for k, v in email.message_from_bytes(got[0][1]).items() if want and k.upper() in want.group(1).split()]
+                    return typ, [(b"", "".join(heads).encode() + b"\n")] if want else got
+            imaplib.IMAP4_SSL = Inbox({1: (unsub, "b@example.com"), 2: (unsub, "b@example.com"), 3: (unsub, "c@example.com"), 4: (sub, "new@example.com")})
+            count = collect_metrics.mailbox([], {})
+            expect((count["signups_14d"], count["unsubs_14d"]) == (1, 2), f"두 폼으로 온 수신 거부 하나를 둘로 센다: {count}")
         finally:
             ss.STATE, ss.welcome, imaplib.IMAP4_SSL, smtplib.SMTP_SSL, post_instagram._save_secret, sys.argv = saved[:6]
             for k, v in saved[6].items():
