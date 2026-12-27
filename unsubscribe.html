@@ -141,8 +141,8 @@
     e.preventDefault();
     if (!form.reportValidity()) return;
     $('unsubscribed_at').value = new Date().toISOString();
-    // 접수처(Formspree)가 신청을 '접수했다'고 답하고 알림 없이 버릴 때가 있다. 2026-12-28 시험에서 이 폼은 10건 중 4건이 그랬고 구독 폼은 4건 모두 왔다.
-    // 그래서 보낸 시각을 적어 매번 다른 글로, 구독 폼에도 같이 보낸다. 명단은 제목과 주소만 보고 고치니 둘 다 와도 한 번만 빠진다
+    // 접수처(Formspree)가 '접수했다'고 답했는데 알림이 안 올 때가 있다. 2026-12-28 시험에서 이 폼은 10건 중 4건이 그랬고 구독 폼은 4건 모두 왔다(까닭은 아직 모른다).
+    // 그래서 보낸 시각을 적어 매번 다른 글로, 구독 폼에도 같이 보낸다. 둘 다 와도 한 번만 빠지고, 하나가 늦게 와도 그 뒤에 다시 구독한 것은 지우지 않는다(sync_subscribers.latest_only)
     $('message').value = note + ' ' + new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'medium' }) + '에 보냈어요.';
     btn.disabled = true; btn.textContent = '신청하는 중…'; err.hidden = true;
     var body = new FormData(form);

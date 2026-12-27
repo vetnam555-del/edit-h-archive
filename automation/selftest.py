@@ -2644,7 +2644,7 @@ def t_first_issue():
         expect(page.index('id="successMsg"') > page.index("</form>"), f"{name}: 접수 문구가 폼 안에 있다 — 폼을 숨기면 같이 숨는다")
         expect('name="message" id="message" value="EDIT H 뉴스레터를' in page[:page.index("</form>")] and "note = $('message').value" in page
                and re.search(r"\$\('message'\)\.value = note \+ .*timeStyle: 'medium'", page),
-               f"{name}: 신청에 보낸 시각이 안 들어간다 — 같은 내용을 다시 보내면 Formspree 가 알림 없이 버릴 때가 있다")
+               f"{name}: 신청에 보낸 시각이 안 들어간다 — 같은 내용을 다시 보내면 알림이 안 올 때가 있다")
     # 환영 메일은 몇 시간 뒤에 갈 수 있다(GitHub 예약) — 선물과 최근 호는 신청한 자리에서 열려야 한다(2026-12-28~)
     for name, page in (("subscribe.html", sub), ("index.html", home)):
         box = page[page.index('id="successMsg"'):]
@@ -2655,10 +2655,10 @@ def t_first_issue():
         expect("환영 메일" in hero and not re.search(r"메일[^.]*(곧|바로)[^.]*(보내|가요)", hero), f"{name}: 메일이 바로 간다고 적었다(실제로는 몇 시간 걸리기도 한다)")
     expect(f'name="_subject" value="[EDIT H] {ss.UNSUB_SUBJECT}"' in leave and 'name="email"' in leave and 'id="unsubscribed_at"' in leave,
            "수신 거부 신청 제목·칸이 바뀌었다 — 반영 스크립트가 못 알아본다")
-    expect("'수신 거부'라고 답장" in leave, "수신 거부 신청이 사라졌을 때 남은 길(답장)을 알려 주지 않는다")
+    expect("'수신 거부'라고 답장" in leave, "수신 거부 신청이 안 왔을 때 남은 길(답장)을 알려 주지 않는다")
     doors = re.findall(r'(?:action|data-also)="(https://formspree\.io/f/\w+)"', leave)
     expect(len(set(doors)) == 2 and f'action="{doors[1]}"' in sub and "Promise.all([post(form.action), post(form.dataset.also)])" in leave,
-           "수신 거부를 두 폼에 같이 보내지 않는다 — 접수처가 하나를 버리면 그대로 사라진다")
+           "수신 거부를 두 폼에 같이 보내지 않는다 — 알림 하나가 안 오면 해지가 그대로 빠진다")
     expect('src="assets/visit.js"' not in leave, "수신 거부 주소에는 받는 사람 이메일이 들어 있다 — 방문 집계를 넣지 않는다")
     for bad in ("매일", "—", "#B91C1C", "#FAFAF7", "border-left", "보관되지 않습니다"):
         expect(bad not in leave, f"수신 거부 페이지에 옛 모양·틀린 안내가 남았다: {bad}")
@@ -2681,7 +2681,7 @@ def t_sync_flow():
 
     class Box:
         def __init__(self, mails):
-            self.mails = mails   # {번호: (제목, 답장 주소)} 또는 {번호: (제목, 보낸 사람, 본문)} — 독자가 뉴스레터에 한 답장
+            self.mails = mails   # {번호: (제목, 주소[, 본문[, 받은 시각]])}. 폼 알림은 접수처가 보내고 주소는 Reply-To, 나머지는 그 주소가 보낸 메일. 통째로 bytes 도 된다
 
         def __call__(self, *a, **k):
             return self
@@ -2696,16 +2696,27 @@ def t_sync_flow():
         def response(self, name):
             return name, [b"1"]
 
+        def raw(self, uid):
+            if isinstance(self.mails[uid], bytes):
+                return self.mails[uid], "28-Dec-2026 01:00:00 +0000"
+            subject, who, *more = self.mails[uid]
+            m = ss.new_mail()
+            m["Subject"], m["From"], m["Reply-To"] = subject, "noreply@formspree.io" if subject in (sub, unsub) else who, who
+            m.set_content(more[0] if more else "x")
+            return m.as_bytes(policy=m.policy.clone(linesep="\r\n")), (more[1:] or ["28-Dec-2026 01:00:00 +0000"])[0]
+
         def uid(self, cmd, *args):
             if cmd == "FETCH":
-                subject, who, *said = self.mails[int(args[0])]
-                m = ss.new_mail()
-                m["Subject"], m["From"], m["Reply-To"] = subject, who if said else "noreply@formspree.io", who
-                m.set_content(said[0] if said else "x")
-                return "OK", [(b"", m.as_bytes())]
-            span = re.search(r"UID (\d+):\*", args[1])
-            low = min(int(span.group(1)), max(self.mails)) if span else 0   # 'n:*' 는 새 메일이 없어도 마지막 한 통을 돌려준다(IMAP 규칙)
-            hit = [u for u, m in sorted(self.mails.items()) if u >= low and (not span or "[EDIT H]" in m[0])]
+                raw, got = self.raw(int(args[0]))
+                when = f'INTERNALDATE "{got}" ' if "INTERNALDATE" in args[1] else ""   # 진짜 메일함처럼 달라고 한 것만 준다
+                return "OK", [(f"1 (UID {args[0]} {when}BODY[] {{{len(raw)}}}".encode(), raw), b")"]
+            expect(re.fullmatch(r'ALL|\(UID \d+:(\*|\d+) SUBJECT "\[EDIT H\]"( SINCE \d\d-\w{3}-\d{4})?\)', args[1]),
+                   f"진짜 메일함에서 써 보지 않은 검색어: {args[1]}")
+            low, high = (re.search(r"UID (\d+):(\d+|\*)", args[1]) or re.match(r"()()", "")).groups()
+            top = max(self.mails)   # 'n:*' 는 새 메일이 없어도 마지막 한 통을 돌려준다(IMAP 규칙)
+            hit = [u for u in sorted(self.mails) if not low or min(int(low), top if high == "*" else int(low)) <= u <= (top if high == "*" else int(high))]
+            if low:
+                hit = [u for u in hit if isinstance(self.mails[u], bytes) or "[EDIT H]" in self.mails[u][0]]
             return "OK", [" ".join(map(str, hit)).encode()]
 
     class Smtp:
@@ -2747,7 +2758,8 @@ def t_sync_flow():
             at = {"uidvalidity": 1, "last_uid": 100}
             expect(run(at, {90: ("x", ""), 100: (sub, "old@example.com"), 130: ("광고", "")}) == (at, None, []),
                    "새 신청이 없는데 위치를 다시 적는다(하루 스무 번 넘게 커밋이 쌓인다)")
-            expect(run(at, {100: (sub, "old@example.com")}) == (at, None, []), "이미 반영한 신청을 다시 반영한다")
+            old = {100: (sub, "old@example.com")}
+            expect(run(at, old) == (at, None, []) and ss.read_events(Box(old), "me@example.com", at)[0] == [], "이미 반영한 신청을 다시 반영한다")
             expect(run(at, {100 + ss.MOVE_GAP: ("광고", "")})[0]["last_uid"] == 100 + ss.MOVE_GAP, "위치가 많이 밀려도 남기지 않는다(매번 읽을 메일이 늘어난다)")
             expect(run({**at, "login_alert": "2026-12-25"}, {101: ("광고", "")})[0] == {"uidvalidity": 1, "last_uid": 101},
                    "로그인이 풀린 뒤 막힘 표시가 남는다(같은 날 다시 막혀도 안 알린다)")
@@ -2758,23 +2770,105 @@ def t_sync_flow():
                    "신청하고 바로 거부한 주소를 명단에 넣거나 환영 메일을 보낸다")
             answer = "Re: 🍞 [EDIT H] 토스트 매출은 왜 뛰었을까"
             expect(run(at, {101: (answer, "나 <b@example.com>", "안녕하세요.\n수신 거부 부탁드려요!\n\n나의 iPhone에서 보냄\n\n> 오늘의 열 가지")})[1] == "a@example.com",
-                   "뉴스레터에 '수신 거부'라고 답장해도 명단에서 안 빠진다(폼 신청이 스팸으로 사라졌을 때 남은 길)")
+                   "뉴스레터에 '수신 거부'라고 답장해도 명단에서 안 빠진다(폼 알림이 안 왔을 때 남은 길)")
             talk = {101 + i: (answer, "b@example.com", s) for i, s in enumerate(("구독 취소!", "수신거부 버튼이 안 보여요", "좋았어요\n\n> 수신거부", "회사 계정에 올려요"))}
             expect(run(at, talk) == (at, None, []), "질문에 답한 독자를 명단에서 뺀다")
             expect(ss.read_events(Box({101: (answer, "me@example.com", "수신 거부")}), "me@example.com", at)[0] == [], "운영자가 보낸 답장을 수신 거부로 읽는다")
+
+            # 해지 한 번이 두 폼에서 따로 오고 하나가 늦을 수 있다 — 온 순서가 아니라 낸 순서로(2026-12-28 검수). 본문은 실제로 온 알림과 같은 모양
+            start = dt.datetime(2026, 12, 28, 1, 0, 10, tzinfo=dt.timezone.utc)
+
+            def form(kind, minute, late=0, sec=0, clock=0, logged=0, who="b@example.com"):
+                """minute 분(+sec 초)에 낸 신청이 late 분 늦게 온 알림. clock = 기기 시계가 틀린 초, logged = 접수처가 적는 시각의 시차(None 이면 안 적음)."""
+                sent = start + dt.timedelta(minutes=minute, seconds=sec)
+                line = "" if logged is None else f"Submitted {sent + dt.timedelta(hours=logged):%I:%M %p - %d %B %Y}\n"
+                body = (f"email:\n{who}\n\n\n{'un' * (kind == unsub)}subscribed_at:\n{(sent + dt.timedelta(seconds=clock)).strftime('%Y-%m-%dT%H:%M:%S.123Z')}\n\n\n"
+                        f"message:\n보냈어요.\n\n\n\n{line}---\n")
+                return kind, who, body, f"{sent + dt.timedelta(minutes=late):%d-%b-%Y %H:%M:%S +0000}"
+
+            def talks(minute, more=""):
+                return answer, "b@example.com", "수신 거부" + more, f"{start + dt.timedelta(minutes=minute):%d-%b-%Y %H:%M:%S +0000}"
+
+            def story(*runs):
+                """실행마다 새로 도착한 메일(None 이면 직전 메일을 보관함으로 치움) → 그때마다 b@example.com 이 명단에 있나. 읽은 위치도 늘 남아야 한다."""
+                state, mails, n, on = at, {}, 100, []
+                os.environ["SUBSCRIBERS"] = env["SUBSCRIBERS"]
+                for new in runs:
+                    if new is None:
+                        del mails[n]
+                        continue
+                    for m in new:
+                        n += 1
+                        mails[n] = m
+                    state, listed, _ = run(state, mails)
+                    os.environ["SUBSCRIBERS"] = listed or os.environ["SUBSCRIBERS"]
+                    on.append("b@example.com" in os.environ["SUBSCRIBERS"])
+                    expect(state["last_uid"] == n and "a@example.com" in os.environ["SUBSCRIBERS"], "건너뛴 알림을 매번 다시 읽거나 다른 구독자가 사라졌다")
+                os.environ["SUBSCRIBERS"] = env["SUBSCRIBERS"]
+                return on
+            gone, back, twin, again = [form(unsub, 0)], [form(sub, 30)], [form(unsub, 0, late=60)], [form(unsub, 90)]
+            for name, runs, want in (
+                    ("해지 → 재구독 → 늦게 온 같은 해지 → 새 해지", (gone, back, twin, again), [False, True, True, False]),
+                    ("첫 알림은 안 오고 나머지만 재구독 뒤에", (back, twin), [True, True]),
+                    ("재구독이 먼저, 그 전에 낸 해지가 나중에 한꺼번에", (back + twin,), [True]),
+                    ("재구독과 시각이 안 적힌 같은 해지가 한꺼번에", (gone, back + [form(unsub, 0, late=60, logged=None)]), [False, True]),
+                    ("재구독 알림을 보관해 안 보일 때", (gone, back, None, twin), [False, True, True]),
+                    ("접수처가 시각을 안 적을 때 늦게 온 같은 해지", (gone, back, [form(unsub, 0, late=60, logged=None)]), [False, True, True]),
+                    ("같은 1분 안에 해지하고 다시 구독, 첫 알림은 안 옴", ([form(sub, 0, sec=40)], twin), [True, True]),
+                    ("늦게 온 구독 알림 — 그 뒤 답장으로 해지함", ([talks(60)], [form(sub, 30, late=90)]), [False, False]),
+                    ("기기 시계가 하루 느린 새 해지", (gone, back, [form(unsub, 90, clock=-86400)]), [False, True, False]),
+                    ("접수처가 시각을 안 적은 새 해지", (gone, back, [form(unsub, 90, clock=-86400, logged=None)]), [False, True, False]),
+                    ("접수처가 한국 시각으로 적은 재구독 뒤 답장으로 해지", (gone, [form(sub, 30, logged=9)], [talks(90)]), [False, True, False]),
+                    ("접수처가 다섯 시간 이른 시간대로 적기 시작한 새 해지", (gone, back, [form(unsub, 90, logged=-5)]), [False, True, False]),
+                    ("시계가 2분 빠른 기기로 구독하고 같은 1분 안에 답장으로 해지", ([form(sub, 0, clock=120)], [talks(0.5)]), [True, False]),
+                    ("지난 날짜가 적힌 답장으로 해지", (gone, back, [talks(90, "\n\nSubmitted 01:00 AM - 1 January 2020")]), [False, True, False]),
+                    ("시계가 하루 느린 기기로 다시 구독", (gone, [form(sub, 30, clock=-86400)]), [False, True]),
+                    ("시각이 안 적힌 같은 해지까지 반영한 뒤 늦게 온 재구독", (gone + [form(unsub, 0, late=60, logged=None)], [form(sub, 30, late=120)]), [False, True]),
+                    ("한꺼번에 온 해지·재구독·시각이 안 적힌 같은 해지", (gone + back + [form(unsub, 0, late=60, logged=None)],), [True]),
+                    ("시각이 안 적힌 겹친 알림을 건너뛴 뒤, 그 알림이 오기 전에 낸 새 해지", (gone, back, [form(unsub, 0, late=60, logged=None)], [form(unsub, 45, late=30)]), [False, True, True, False]),
+                    ("해지보다 먼저 냈지만 늦게 온, 시각이 안 적힌 구독", ([form(unsub, 30)], [form(sub, 0, late=60, logged=None)]), [False, False]),
+                    ("해지보다 먼저 냈지만 늦게 온, 한국 시각으로 적힌 구독", ([form(unsub, 30)], [form(sub, 0, late=60, logged=9)]), [False, False]),
+                    ("시계가 하루 빠른 기기의 시각 없는 구독 뒤 답장으로 해지", ([form(sub, 0, clock=86400, logged=None)], [talks(30)]), [True, False]),
+                    ("두 시계가 어긋나 앞뒤를 가릴 수 없으면 해지", ([form(unsub, 0, clock=86400), form(sub, 30)],), [False]),
+                    ("다른 분이 나중에 낸 구독을 먼저 반영", ([form(sub, 120, who="c@example.com")], [form(unsub, 0, late=180)]), [True, False])):
+                expect((on := story(*runs)) == want, f"{name}: 명단에 있어야 하는 때 {want}, 실제 {on}")
+            odd = [f"From: b@example.com\r\nSubject: {s}\r\nContent-Type: text/plain; charset={label}\r\n\r\n".encode() + "수신 거부".encode(real)
+                   for s, label, real in (("=?x-windows-949?Q?Re=3A_[EDIT_H]_=C5=E4=BD=BA=C6=AE?=", "x-windows-949", "cp949"), ("Re: [EDIT H] =?utf-8?Q?=ED=86?=", "undefined", "utf-8"),
+                                          ("Re: [EDIT H] =?utf-8?B?a?=", "x-unknown", "utf-8"), ("Re: [EDIT H] =?undefined?Q?a?=", "idna", "cp949"))]
+            expect([story([m]) for m in odd] == [[False]] * 4, "글자 이름표가 낯설거나 제목이 깨진 메일 한 통에 구독 반영이 멈추거나 해지를 놓친다")
+            twice = [(u, "unsub", "b@example.com", "2026-12-28T01:00", "2026-12-28T01:00:10.123Z") for u in (101, 102)]
+            expect([k for _, k, _ in ss.latest_only(twice)] == ["skip", "unsub"], "두 폼으로 온 해지 한 번을 로그에 두 건으로 적는다")
+
+            class Busy(Box):
+                def uid(self, cmd, *args):
+                    return ("NO", [b"System Error"]) if cmd == "FETCH" else super().uid(cmd, *args)
+            try:
+                ss.read_events(Busy({101: (unsub, "b@example.com")}), "me@example.com", at)
+                passed = True
+            except imaplib.IMAP4.error:
+                passed = False
+            expect(not passed, "메일함이 읽기를 거절했는데 읽은 위치를 넘긴다(그 신청이 사라진다)")
 
             class Inbox(Box):   # 성과 수집이 세는 쪽
                 def search(self, *a):
                     return "OK", [" ".join(map(str, sorted(self.mails))).encode()]
 
                 def fetch(self, mid, what):   # 진짜 메일함처럼 달라고 한 머리글만 준다
-                    typ, got = self.uid("FETCH", mid)
+                    typ, got = self.uid("FETCH", mid, what)
                     want = re.search(r"HEADER\.FIELDS \((.+?)\)", what)
                     heads = [f"{k}: {v}\n" for k, v in email.message_from_bytes(got[0][1]).items() if want and k.upper() in want.group(1).split()]
                     return typ, [(b"", "".join(heads).encode() + b"\n")] if want else got
             imaplib.IMAP4_SSL = Inbox({1: (unsub, "b@example.com"), 2: (unsub, "b@example.com"), 3: (unsub, "c@example.com"), 4: (sub, "new@example.com")})
             count = collect_metrics.mailbox([], {})
             expect((count["signups_14d"], count["unsubs_14d"]) == (1, 2), f"두 폼으로 온 수신 거부 하나를 둘로 센다: {count}")
+            # 답장으로 한 해지는 해지로, 일반 답장은 답장으로 — 명단을 고치는 판정과 같아야 한다(2026-12-28 검수)
+            imaplib.IMAP4_SSL = Inbox(dict(enumerate([
+                (answer, "e@example.com", "수신 거부"), (answer, "b@example.com", "수신 거부"), (unsub, "b@example.com"), (answer, "b@example.com", "토스트 이야기 좋았어요"),
+                (answer, "c@example.com", "수신거부 버튼이 안 보여요"), (answer, "me@example.com", "수신 거부"), (answer, "me@example.com", "시험"),
+                (f"Fwd: {sub}", "me@example.com", "email:\nz@example.com"), (f"Re: {sub}", "me@example.com", "email:\nz@example.com"), (sub, "d@example.com", "ref:\nig\n"), odd[0]], 1)))
+            count = collect_metrics.mailbox(["2026-12-27"], {"2026-12-27": "토스트 매출은 왜 뛰었을까"})
+            expect(count == {"replies": {"2026-12-27": 2}, "signups_14d": 1, "unsubs_14d": 2, "signup_refs_14d": {"ig": 1}},
+                   f"성과표가 답장·해지·신청을 명단 반영과 다르게 센다: {count}")
         finally:
             ss.STATE, ss.welcome, imaplib.IMAP4_SSL, smtplib.SMTP_SSL, post_instagram._save_secret, sys.argv = saved[:6]
             for k, v in saved[6].items():
@@ -2788,7 +2882,7 @@ def t_sync_flow():
     loops = [n for n in after if n == "Sync EDIT H subscribers" or "Sync EDIT H subscribers" in flows[names[n]].split("jobs:")[0]]
     expect(not loops, f"서로를 끝없이 부르는 작업이 있다: {loops}")
     expect(not any(re.search(r"(?m)^  pull_request", flows[names[n]]) for n in after), "외부 PR 로 도는 작업 끝에 비밀값을 쓰는 작업을 붙였다")
-    return f"신청·거부·답장 반영 · 다른 작업 {len(after)}개 뒤 자동 실행"
+    return f"신청·거부·답장 반영 · 늦게 온 알림 · 집계와 같은 판정 · 다른 작업 {len(after)}개 뒤 자동 실행"
 
 
 def t_reel_hook():
