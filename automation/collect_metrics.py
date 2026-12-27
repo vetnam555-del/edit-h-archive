@@ -17,8 +17,6 @@
 import argparse
 import datetime as dt
 import email
-import email.header
-import email.utils
 import imaplib
 import json
 import os
