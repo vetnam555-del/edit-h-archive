@@ -2642,6 +2642,9 @@ def t_first_issue():
     leave = (ROOT / "unsubscribe.html").read_text(encoding="utf-8")
     for name, page in (("subscribe.html", sub), ("index.html", home), ("unsubscribe.html", leave)):
         expect(page.index('id="successMsg"') > page.index("</form>"), f"{name}: 접수 문구가 폼 안에 있다 — 폼을 숨기면 같이 숨는다")
+        expect('name="message" id="message" value="EDIT H 뉴스레터를' in page[:page.index("</form>")] and "note = $('message').value" in page
+               and re.search(r"\$\('message'\)\.value = note \+ .*timeStyle: 'medium'", page),
+               f"{name}: 신청에 보낸 시각이 안 들어간다 — 같은 주소가 같은 내용을 다시 보내면 Formspree 가 알림 없이 버린다")
     # 환영 메일은 몇 시간 뒤에 갈 수 있다(GitHub 예약) — 선물과 최근 호는 신청한 자리에서 열려야 한다(2026-12-28~)
     for name, page in (("subscribe.html", sub), ("index.html", home)):
         box = page[page.index('id="successMsg"'):]
@@ -2652,6 +2655,7 @@ def t_first_issue():
         expect("환영 메일" in hero and not re.search(r"메일[^.]*(곧|바로)[^.]*(보내|가요)", hero), f"{name}: 메일이 바로 간다고 적었다(실제로는 몇 시간 걸리기도 한다)")
     expect(f'name="_subject" value="[EDIT H] {ss.UNSUB_SUBJECT}"' in leave and 'name="email"' in leave and 'id="unsubscribed_at"' in leave,
            "수신 거부 신청 제목·칸이 바뀌었다 — 반영 스크립트가 못 알아본다")
+    expect("'수신 거부'라고 답장" in leave, "수신 거부 신청이 사라졌을 때 남은 길(답장)을 알려 주지 않는다")
     expect('src="assets/visit.js"' not in leave, "수신 거부 주소에는 받는 사람 이메일이 들어 있다 — 방문 집계를 넣지 않는다")
     for bad in ("매일", "—", "#B91C1C", "#FAFAF7", "border-left", "보관되지 않습니다"):
         expect(bad not in leave, f"수신 거부 페이지에 옛 모양·틀린 안내가 남았다: {bad}")
@@ -2672,7 +2676,7 @@ def t_sync_flow():
 
     class Box:
         def __init__(self, mails):
-            self.mails = mails   # {번호: (제목, 답장 주소)}
+            self.mails = mails   # {번호: (제목, 답장 주소)} 또는 {번호: (제목, 보낸 사람, 본문)} — 독자가 뉴스레터에 한 답장
 
         def __call__(self, *a, **k):
             return self
@@ -2689,14 +2693,14 @@ def t_sync_flow():
 
         def uid(self, cmd, *args):
             if cmd == "FETCH":
-                subject, who = self.mails[int(args[0])]
+                subject, who, *said = self.mails[int(args[0])]
                 m = ss.new_mail()
-                m["Subject"], m["From"], m["Reply-To"] = subject, "noreply@formspree.io", who
-                m.set_content("x")
+                m["Subject"], m["From"], m["Reply-To"] = subject, who if said else "noreply@formspree.io", who
+                m.set_content(said[0] if said else "x")
                 return "OK", [(b"", m.as_bytes())]
             span = re.search(r"UID (\d+):\*", args[1])
             low = min(int(span.group(1)), max(self.mails)) if span else 0   # 'n:*' 는 새 메일이 없어도 마지막 한 통을 돌려준다(IMAP 규칙)
-            hit = [u for u, (s, _) in sorted(self.mails.items()) if u >= low and (not span or "[EDIT H]" in s)]
+            hit = [u for u, m in sorted(self.mails.items()) if u >= low and (not span or "[EDIT H]" in m[0])]
             return "OK", [" ".join(map(str, hit)).encode()]
 
     class Smtp:
@@ -2747,6 +2751,12 @@ def t_sync_flow():
                    and secrets.get("SUBSCRIBERS_BACKUP") == env["SUBSCRIBERS"], f"신청·거부가 명단에 제대로 안 들어간다: {listed} · 환영 {sent}")
             expect(run(at, {101: (sub, "oops@example.com"), 102: (unsub, "oops@example.com")}) == ({"uidvalidity": 1, "last_uid": 102}, None, []),
                    "신청하고 바로 거부한 주소를 명단에 넣거나 환영 메일을 보낸다")
+            answer = "Re: 🍞 [EDIT H] 토스트 매출은 왜 뛰었을까"
+            expect(run(at, {101: (answer, "나 <b@example.com>", "안녕하세요.\n수신 거부 부탁드려요!\n\n나의 iPhone에서 보냄\n\n> 오늘의 열 가지")})[1] == "a@example.com",
+                   "뉴스레터에 '수신 거부'라고 답장해도 명단에서 안 빠진다(폼 신청이 스팸으로 사라졌을 때 남은 길)")
+            talk = {101 + i: (answer, "b@example.com", s) for i, s in enumerate(("구독 취소!", "수신거부 버튼이 안 보여요", "좋았어요\n\n> 수신거부", "회사 계정에 올려요"))}
+            expect(run(at, talk) == (at, None, []), "질문에 답한 독자를 명단에서 뺀다")
+            expect(ss.read_events(Box({101: (answer, "me@example.com", "수신 거부")}), "me@example.com", at)[0] == [], "운영자가 보낸 답장을 수신 거부로 읽는다")
         finally:
             ss.STATE, ss.welcome, imaplib.IMAP4_SSL, smtplib.SMTP_SSL, post_instagram._save_secret, sys.argv = saved[:6]
             for k, v in saved[6].items():
@@ -2760,7 +2770,7 @@ def t_sync_flow():
     loops = [n for n in after if n == "Sync EDIT H subscribers" or "Sync EDIT H subscribers" in flows[names[n]].split("jobs:")[0]]
     expect(not loops, f"서로를 끝없이 부르는 작업이 있다: {loops}")
     expect(not any(re.search(r"(?m)^  pull_request", flows[names[n]]) for n in after), "외부 PR 로 도는 작업 끝에 비밀값을 쓰는 작업을 붙였다")
-    return f"다섯 갈래 반영 · 다른 작업 {len(after)}개 뒤 자동 실행"
+    return f"신청·거부·답장 반영 · 다른 작업 {len(after)}개 뒤 자동 실행"
 
 
 def t_reel_hook():
