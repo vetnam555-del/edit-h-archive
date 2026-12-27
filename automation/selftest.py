@@ -2644,7 +2644,7 @@ def t_first_issue():
         expect(page.index('id="successMsg"') > page.index("</form>"), f"{name}: 접수 문구가 폼 안에 있다 — 폼을 숨기면 같이 숨는다")
         expect('name="message" id="message" value="EDIT H 뉴스레터를' in page[:page.index("</form>")] and "note = $('message').value" in page
                and re.search(r"\$\('message'\)\.value = note \+ .*timeStyle: 'medium'", page),
-               f"{name}: 신청에 보낸 시각이 안 들어간다 — 같은 내용을 다시 보내면 Formspree 가 알림 없이 버릴 때가 있다")
+               f"{name}: 신청에 보낸 시각이 안 들어간다 — 같은 내용을 다시 보내면 알림이 안 올 때가 있다")
     # 환영 메일은 몇 시간 뒤에 갈 수 있다(GitHub 예약) — 선물과 최근 호는 신청한 자리에서 열려야 한다(2026-12-28~)
     for name, page in (("subscribe.html", sub), ("index.html", home)):
         box = page[page.index('id="successMsg"'):]
@@ -2655,10 +2655,10 @@ def t_first_issue():
         expect("환영 메일" in hero and not re.search(r"메일[^.]*(곧|바로)[^.]*(보내|가요)", hero), f"{name}: 메일이 바로 간다고 적었다(실제로는 몇 시간 걸리기도 한다)")
     expect(f'name="_subject" value="[EDIT H] {ss.UNSUB_SUBJECT}"' in leave and 'name="email"' in leave and 'id="unsubscribed_at"' in leave,
            "수신 거부 신청 제목·칸이 바뀌었다 — 반영 스크립트가 못 알아본다")
-    expect("'수신 거부'라고 답장" in leave, "수신 거부 신청이 사라졌을 때 남은 길(답장)을 알려 주지 않는다")
+    expect("'수신 거부'라고 답장" in leave, "수신 거부 신청이 안 왔을 때 남은 길(답장)을 알려 주지 않는다")
     doors = re.findall(r'(?:action|data-also)="(https://formspree\.io/f/\w+)"', leave)
     expect(len(set(doors)) == 2 and f'action="{doors[1]}"' in sub and "Promise.all([post(form.action), post(form.dataset.also)])" in leave,
-           "수신 거부를 두 폼에 같이 보내지 않는다 — 접수처가 하나를 버리면 그대로 사라진다")
+           "수신 거부를 두 폼에 같이 보내지 않는다 — 알림 하나가 안 오면 해지가 그대로 빠진다")
     expect('src="assets/visit.js"' not in leave, "수신 거부 주소에는 받는 사람 이메일이 들어 있다 — 방문 집계를 넣지 않는다")
     for bad in ("매일", "—", "#B91C1C", "#FAFAF7", "border-left", "보관되지 않습니다"):
         expect(bad not in leave, f"수신 거부 페이지에 옛 모양·틀린 안내가 남았다: {bad}")
@@ -2767,7 +2767,7 @@ def t_sync_flow():
                    "신청하고 바로 거부한 주소를 명단에 넣거나 환영 메일을 보낸다")
             answer = "Re: 🍞 [EDIT H] 토스트 매출은 왜 뛰었을까"
             expect(run(at, {101: (answer, "나 <b@example.com>", "안녕하세요.\n수신 거부 부탁드려요!\n\n나의 iPhone에서 보냄\n\n> 오늘의 열 가지")})[1] == "a@example.com",
-                   "뉴스레터에 '수신 거부'라고 답장해도 명단에서 안 빠진다(폼 신청이 스팸으로 사라졌을 때 남은 길)")
+                   "뉴스레터에 '수신 거부'라고 답장해도 명단에서 안 빠진다(폼 알림이 안 왔을 때 남은 길)")
             talk = {101 + i: (answer, "b@example.com", s) for i, s in enumerate(("구독 취소!", "수신거부 버튼이 안 보여요", "좋았어요\n\n> 수신거부", "회사 계정에 올려요"))}
             expect(run(at, talk) == (at, None, []), "질문에 답한 독자를 명단에서 뺀다")
             expect(ss.read_events(Box({101: (answer, "me@example.com", "수신 거부")}), "me@example.com", at)[0] == [], "운영자가 보낸 답장을 수신 거부로 읽는다")
