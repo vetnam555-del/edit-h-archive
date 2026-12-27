@@ -1,14 +1,14 @@
 {
- "collected_at": "2026-12-27T15:49+09:00",
+ "collected_at": "2026-12-27T21:06+09:00",
  "days": 28,
  "metrics": {
-  "profile_views": 130,
+  "profile_views": 134,
   "profile_links_taps": 0,
   "website_clicks": 4,
-  "views": 20509,
-  "reach": 14688,
-  "accounts_engaged": 129,
-  "total_interactions": 269
+  "views": 22684,
+  "reach": 16205,
+  "accounts_engaged": 137,
+  "total_interactions": 277
  },
  "errors": {},
  "name": "EDIT H | 마케터 실무·트렌드 뉴스레터",
@@ -17,8 +17,20 @@
  "profile_picture_url": true,
  "followers_count": 178,
  "follows_count": 355,
- "media_count": 207,
+ "media_count": 209,
  "recent": [
+  {
+   "at": "2026-12-27T10:31:25+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/Dhct2iEIjcQ/",
+   "caption": "트럼프에게 24K 금을 선물한 애플이 9분 뒤에 들은 말 🥇"
+  },
+  {
+   "at": "2026-12-27T08:48:01+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/DhciHDABe1l/",
+   "caption": "\"돈 많이 버시죠?\" 챗GPT 대표의 대답을 듣고 의원이 변호사부터 구하래요 😂"
+  },
   {
    "at": "2026-12-26T23:01:17+0000",
    "type": "FEED",
@@ -150,18 +162,6 @@
    "type": "FEED",
    "permalink": "https://www.instagram.com/p/DhBvEidj7TK/",
    "caption": "올해 연말정산, 태권도장 학원비도 공제된대요 🧾"
-  },
-  {
-   "at": "2026-12-13T09:28:00+0000",
-   "type": "FEED",
-   "permalink": "https://www.instagram.com/p/Dg4jnKgllsh/",
-   "caption": "(댓글) 젠틀몬스터 안경이 AI 비서가 됐어요 👓"
-  },
-  {
-   "at": "2026-12-13T06:06:24+0000",
-   "type": "FEED",
-   "permalink": "https://www.instagram.com/p/Dg4MhkBERMO/",
-   "caption": "📦 택배 문자 속 링크, 이 스미싱 수법은 알아 둬요."
   }
  ]
 }
