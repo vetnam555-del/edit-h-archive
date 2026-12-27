@@ -1076,6 +1076,10 @@ def main():
         print("아침 카드 스토리는 AI 영상 스토리 뒤에 릴스 실행이 이어 올린다(E21 — 릴스 → 카드)" if cards_after_ai(cfg, key)
               else "스토리는 그날 AI 릴스 영상만(story_reel_only_from) — 아침 카드 스토리는 건너뜀")
     account_type = None
+
+    def note_story():   # 게시 없는 확인(--dry-run)은 스토리 상태도 적지 않는다 — 12/27 카드로 라벨을 미리 물어볼 때 그날 기록이 바뀌지 않게
+        if not args.dry_run:
+            save_log(key, log)
     if want_story:
         try:   # 계정 종류 — 이 필드를 못 읽어도 게시는 계속(모르면 한 번 시도)
             account_type = g.call("GET", "me", fields="account_type").get("account_type")
@@ -1086,7 +1090,7 @@ def main():
             log["story_manual"] = "creator"
             if log.get("story_error") == "creator":
                 log.pop("story_error")
-            save_log(key, log)
+            note_story()
             print("  스토리는 운영자가 앱에서 올립니다(크리에이터 계정은 API 로 올릴 수 없음) — 카드·메일과는 상관없습니다")
     def card_story(hook=True):
         try:
@@ -1103,7 +1107,7 @@ def main():
             if getattr(e, "posted", None):
                 log["story_partial"] = e.posted
             log["story_error"] = str(e)[:200]
-            save_log(key, log)
+            note_story()
             print(f"  ⚠ 스토리 실패(게시는 계속): {e}")
 
     if want_story and story_on(cfg, key, account_type):

@@ -6246,6 +6246,11 @@ def t_card_ai_label():
         done = {"carousel": {"id": "9"}}
         pi.save_log("2026-12-28", done)
         expect((run(""), run("", "--dry-run")) == (("", [], done), ("", ask_label, done)), "이미 올린 카드로 라벨을 미리 확인할 수 없거나, 다시 올린다")
+        plain, pi.load_config = pi.load_config, lambda: {"site_url": "https://x", "send_time_kst": "08:00", "instagram": {**on, "reel": False, "comic": False, "story_from": "2026-10-22"}}
+        was = {"carousel": {"id": "9"}, "story_error": "creator"}   # 12/24~12/27 기록 꼴 — 게시 없는 확인은 한 글자도 바꾸지 않고, 진짜 실행만 '사람이 올리는 자리'로 고친다
+        pi.save_log("2026-12-28", was)
+        expect(run("", "--dry-run") == ("", ask_label, was) and run("")[2] == {"carousel": {"id": "9"}, "story_manual": "creator"}, "게시 없는 확인이 스토리 기록을 바꾼다")
+        pi.load_config = plain
 
         # 원고 없이 만든 한 번짜리 게시물(12/02-trend·12/03-intro·12/23-intro 꼴) — 사진 출처를 적기 전에는 인스타에 아무것도 보내지 않고, 적으면 같은 실행이 올린다
         odd = "2027-01-05-intro"
