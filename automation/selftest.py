@@ -2429,6 +2429,64 @@ def t_ig_seo():
     return f"{day} 해시태그·첫 화면 핵심어·대체 텍스트" + ("" if built.exists() else " (발행본 alt_text.json 은 다음 빌드부터)")
 
 
+def t_carousel_ai_label():
+    """캐러셀 'AI 정보' 라벨(2026-12-27) — AI 사진을 쓴 게시물만, 부모 컨테이너에만(장에 붙이면 API 가 거절 — Meta 문서). 실제 사진만 쓴 날은 붙이지 않는다."""
+    import inspect
+    import post_instagram as pi
+    from edith import ai_photos
+    ai, real = "이미지 = AI 생성(Higgsfield)", "사진 = 조선비즈 기사 사진"
+    issue = lambda *cr: {"cards": {"cover": {"photo": "a.jpg", "credit": cr[0]}, "issues": [{"photo": f"{i}.jpg", "credit": c} for i, c in enumerate(cr[1:])]}}
+    yes = lambda src, known={}: ai_photos.uses_ai_photos("2026-12-24", source=src, known=known)[0]
+    expect(yes(issue(ai, ai)) and yes(issue(real, ai)), "AI 사진이 있는데 라벨을 안 붙인다")
+    expect(not yes(issue(real, real)) and not yes({"title": "사진 없음"}), "실제 사진만 쓴 날이나 사진 없는 게시물에 라벨을 붙인다")
+    expect(yes({"pages": [{"photo": "b.jpg"}]}, {"b.jpg": ai}) and not yes({"pages": [{"photo": "b.jpg"}]}, {"b.jpg": real}), "출처 없이 다시 쓴 사진의 처음 출처를 못 찾는다")
+    expect(not yes({"cover": {"photo": "a.jpg", "credit": real}, "facts": {"photo": "a-2.jpg"}}), "저녁 기사 사진을 자른 장을 AI 로 본다")
+    expect(yes({"cover": {"photo": "a.jpg", "credit": "그림 = EDIT H"}}) and yes({"pages": [{"photo": "new.jpg"}]}), "출처를 모르는 사진을 실제 사진으로 본다")
+    expect(not yes({**issue(ai), "ai_photos": False}) and yes({**issue(real), "ai_photos": True}), "원고 ai_photos 지정을 따르지 않는다")
+    expect(ai_photos.uses_ai_photos("2026-12-24")[0] and not ai_photos.uses_ai_photos("2026-12-18")[0]
+           and ai_photos.uses_ai_photos("2026-12-23-evening")[0] and not ai_photos.uses_ai_photos("2026-12-17-evening")[0]
+           and not ai_photos.uses_ai_photos("2026-12-23-intro")[0], "발행한 호의 AI 사진·기사 사진 날을 못 가린다")
+
+    class G:
+        def __init__(self, accept=True):
+            self.accept, self.calls = accept, []
+
+        def call(self, method, path, **params):
+            self.calls.append(params)
+            if "is_ai_generated" in params and not self.accept:
+                raise pi.IGError("400 OAuthException (code 100): Invalid parameter is_ai_generated")
+            return {"id": str(len(self.calls))}
+
+        def wait_ready(self, *a, **k):
+            pass
+
+    def run(key, accept=True):
+        g, info = G(accept), {}
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            folder = Path(tmp)
+            (folder / "ig").mkdir()
+            for n in ("01_a.jpg", "02_b.jpg"):
+                (folder / "ig" / n).write_bytes(b"")
+            (folder / "caption.txt").write_text("본문", encoding="utf-8")
+            pi.post_carousel(g, "u", key, folder, "https://x", True, info)
+        kids = [c for c in g.calls if c.get("is_carousel_item")]
+        expect(len(kids) == 2 and not any("is_ai_generated" in c for c in kids), "캐러셀 장에 라벨을 붙인다(API 가 거절한다)")
+        return g.calls[-1], info
+    saved, pi.wait_public = pi.wait_public, lambda urls, **k: None
+    try:
+        parent, info = run("2026-12-24")
+        expect(parent.get("media_type") == "CAROUSEL" and parent.get("is_ai_generated") == "true" and info == {"ai_label": True} and parent["caption"] == "본문",
+               "AI 사진 캐러셀에 라벨이 없거나 캡션이 바뀐다")
+        parent, info = run("2026-12-18")
+        expect("is_ai_generated" not in parent and info == {}, "기사 사진만 쓴 캐러셀에 라벨을 붙인다")
+        parent, info = run("2026-12-24", accept=False)
+        expect("is_ai_generated" not in parent and info == {"ai_label": False} and parent["caption"].endswith(pi.AI_PHOTO_NOTE), "라벨이 거절된 날 게시가 막히거나 AI 표시가 하나도 없다")
+    finally:
+        pi.wait_public = saved
+    expect('"seconds"), **label}' in inspect.getsource(pi.main), "게시 기록(ig_posted)에 라벨 여부를 남기지 않는다")
+    return "AI 사진 게시물만 부모에 라벨, 기사 사진 날은 그대로"
+
+
 def t_views_diag():
     """조회수 저조 진단(2026-10-09): E6 보내기 한 줄·share_to 점검, E7 릴스 피드 공유 날짜, 계정 7일 지표 해석(한 지표가 막혀도 나머지 유지)."""
     import collect_metrics
@@ -6001,6 +6059,7 @@ def main():
     check("메일 양식 E(12/07~)", t_mail_e)
     check("메일 글꼴 Pretendard(12/08~)", t_mail_font)
     check("토요일 WEEKLY EDIT(12/06~)", t_weekly_recap)
+    check("캐러셀 AI 정보 라벨 — AI 사진 쓴 날만(12/27~)", t_carousel_ai_label)
     check("메일 제목 앞 이모지(12/05~)", t_subject_emoji)
     check("같은 회사·주제 두 칸(2026-10-19~)", t_repeat_check)
     check("오늘 챙길 것", t_todo_box)

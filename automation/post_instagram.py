@@ -139,7 +139,9 @@ def load_alts(folder):
     return {k: v for k, v in alts.items() if isinstance(v, str) and v.strip()} if isinstance(alts, dict) else {}
 
 
-def post_carousel(g, uid, key, folder, site_url, dry):
+def post_carousel(g, uid, key, folder, site_url, dry, info=None):
+    """카드뉴스 캐러셀. AI 사진을 쓴 게시물이면 부모 컨테이너에만 'AI 정보' 라벨을 붙인다(장에 붙이면 API 가 거절한다 — Meta 문서).
+    info['ai_label'] 은 라벨을 붙이려 한 날에만 남는다(True 붙음 · False 거절됨)."""
     jpgs = sorted((folder / "ig").glob("*.jpg"))
     if not 2 <= len(jpgs) <= 10:
         raise IGError(f"캐러셀은 JPEG 2~10장이어야 합니다(지금 {len(jpgs)}장, {folder / 'ig'})")
@@ -179,7 +181,11 @@ def post_carousel(g, uid, key, folder, site_url, dry):
     for n, child in enumerate(children, 1):   # 장마다 처리가 끝난 뒤에 묶어야 게시가 거절되지 않는다
         g.wait_ready(child, f"캐러셀 {n}번째 장")
     caption = (folder / "caption.txt").read_text(encoding="utf-8").strip()
-    parent = g.call("POST", f"{uid}/media", media_type="CAROUSEL", children=",".join(children), caption=caption)["id"]
+    from edith.ai_photos import uses_ai_photos
+    info, (ai, why) = {} if info is None else info, uses_ai_photos(key)
+    print(f"  AI 정보 라벨: {'붙임' if ai else '안 붙임'} — {why}")
+    params = dict(media_type="CAROUSEL", children=",".join(children), caption=caption)
+    parent = create_with_ai_label(g, uid, params, info, note=AI_PHOTO_NOTE) if ai else g.call("POST", f"{uid}/media", **params)["id"]
     g.wait_ready(parent, "캐러셀")
     if dry:
         print(f"  (dry-run) 캐러셀 컨테이너 준비 완료 — {len(children)}장, 게시하지 않음")
@@ -217,6 +223,7 @@ def music_credit(track):
 AI_REEL = "reel_ai.mp4"   # 2026-11-01 운영자: 힉스필드로 만든 AI 영상 릴스(대사·음악 포함) — 있으면 그날 릴스를 이것으로 올린다
 AI_NOTE_KEY = "AI로 만들"   # 'AI 정보' 라벨이 거절된 때만 캡션에 붙이는 말(2026-11-22~ 평소엔 캡션에 쓰지 않는다 — 운영자)
 AI_NOTE = "이 영상과 목소리는 AI로 만들었어요."
+AI_PHOTO_NOTE = "카드 사진은 AI로 만들었어요."
 
 
 def ai_track(video, ffmpeg):
@@ -638,7 +645,7 @@ def story_images(folder, key, site_url, hook=True):
         [f"{site_url}/instagram/{key}/story/{f.name}" for f in frames]
 
 
-def create_with_ai_label(g, uid, params, info, required=False):
+def create_with_ai_label(g, uid, params, info, required=False, note=AI_NOTE):
     """AI 영상 컨테이너 — 인스타 'AI 정보' 라벨(is_ai_generated, 2026-06-22 Content Publishing API)을 붙여 만든다.
     11/01 운영자: '영상 안 AI 표시는 빼 줘, 인스타에 올릴 때 표시하니까'. 이 계정 API 가 라벨 값을 안 받으면 라벨 없이 다시 만들고
     info['ai_label']=False 로 남기고, 그때만 캡션에 'AI로 만들었어요' 한 줄을 붙인다(2026-11-22 운영자 '캡션의 AI 줄 삭제' — 평소엔 라벨이 밝힌다)."""
@@ -653,7 +660,7 @@ def create_with_ai_label(g, uid, params, info, required=False):
         if required:   # 캡션도 화면 표시도 없는 스토리는 라벨 없이 올리지 않는다(Codex 리뷰)
             raise IGError(f"AI 라벨을 받지 않아 올리지 않음(AI 표시가 하나도 없게 됨): {e}")
         if "caption" in params and AI_NOTE_KEY not in params["caption"]:   # 라벨이 없을 때만 캡션 한 줄로 밝힌다(2026-11-22~)
-            params = {**params, "caption": (params["caption"] + "\n\n" + AI_NOTE).strip()}
+            params = {**params, "caption": (params["caption"] + "\n\n" + note).strip()}
         print(f"  ⚠ AI 라벨 값을 받지 않음 — 라벨 없이 다시 만들고 캡션에 AI 한 줄을 붙임: {e}")
         return g.call("POST", f"{uid}/media", **params)["id"]
 
@@ -992,9 +999,10 @@ def main():
     if args.only != "reel" and not log.get("carousel"):
         try:
             print("캐러셀 게시 중…")
-            media_id = post_carousel(g, uid, key, folder, site_url, args.dry_run)
+            label = {}
+            media_id = post_carousel(g, uid, key, folder, site_url, args.dry_run, label)
             if media_id:
-                log["carousel"] = {"id": media_id, "at": now_kst().isoformat(timespec="seconds")}
+                log["carousel"] = {"id": media_id, "at": now_kst().isoformat(timespec="seconds"), **label}
                 save_log(key, log)
                 try:
                     link = g.call("GET", media_id, fields="permalink").get("permalink")
