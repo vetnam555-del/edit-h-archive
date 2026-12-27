@@ -124,13 +124,11 @@
   .sec { margin: 0 0 22px; font-size: clamp(24px, 5vw, 32px); line-height: 1.25; font-weight: 800; letter-spacing: -0.04em; }
 
   /* 메일 한 통에 */
-  .feats { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  @media (min-width: 720px) { .feats { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
-  .feat { padding: 22px 22px 20px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
-  .feat .no { font-size: 13px; font-weight: 700; color: var(--brand); }
-  .feat b { display: block; margin: 8px 0 6px; font-size: 18px; letter-spacing: -0.03em; }
+  .feats { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media (min-width: 720px) { .feats { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
+  .feat b { display: block; margin: 0 0 6px; font-size: 18px; letter-spacing: -0.03em; }
   .feat p { margin: 0; font-size: 14.5px; color: var(--sub); line-height: 1.6; }
-  .also { margin: 16px 0 0; font-size: 14px; color: var(--sub); }
+  .also { margin: 28px 0 0; font-size: 14px; color: var(--sub); }
   .also a { color: var(--ink); font-weight: 600; }
 
   /* 최근 호 카드(생성) */
@@ -270,9 +268,9 @@
     <p class="eyebrow">메일 한 통에</p>
     <h2 id="feat-title" class="sec">이렇게 담아요</h2>
     <div class="feats">
-      <div class="feat"><span class="no">01</span><b>오늘의 10가지</b><p>맨 위에 10가지 목록부터. 1번은 길게 풀고, 나머지는 짧게 써요.</p></div>
-      <div class="feat"><span class="no">02</span><b>할 일은 한 줄 더</b><p>신청, 마감, 확인할 곳이 있는 소식엔 누가 어디서 무엇을 하면 되는지 따로 적어요.</p></div>
-      <div class="feat"><span class="no">03</span><b>출처는 두 곳씩</b><p>소식마다 출처를 두 곳씩 달고, 숫자는 서로 맞춰 본 뒤에 보내요.</p></div>
+      <div class="feat"><b>오늘의 10가지</b><p>맨 위에 10가지 목록부터. 1번은 길게 풀고, 나머지는 짧게 써요.</p></div>
+      <div class="feat"><b>할 일은 한 줄 더</b><p>신청, 마감, 확인할 곳이 있는 소식엔 누가 어디서 무엇을 하면 되는지 따로 적어요.</p></div>
+      <div class="feat"><b>출처는 두 곳씩</b><p>소식마다 출처를 두 곳씩 달고, 숫자는 서로 맞춰 본 뒤에 보내요.</p></div>
     </div>
     <p class="also">같은 날 인스타그램 <a href="https://www.instagram.com/edit.h.kr/" target="_blank" rel="noopener">@edit.h.kr</a>에도 카드뉴스 9장으로 올려요. 지난 호는 <a href="index.html#archive">아카이브</a>에서 모두 볼 수 있어요.</p>
   </div>
