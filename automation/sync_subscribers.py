@@ -278,6 +278,29 @@ def welcome(smtp, sender, to_addr, cfg, first=None):
     return 0
 
 
+def login_alert(err, state, dry=False, today=None, post=None):
+    """메일 계정 로그인이 막히면 그날 한 번 GitHub 이슈로 알린다(2026-12-27~).
+    12/25 11:26 앱 비밀번호가 취소된 뒤 이 반영이 매시간 로그인 실패로 멈췄지만, 알림은 다음 날 08:40(발송이 빠진 뒤)에야 갔다 —
+    발송·환영 메일·알림 메일이 모두 같은 SMTP_PASSWORD 라 메일로는 알릴 수 없다. 같은 날 두 번 알리지 않게 state['login_alert'] 에 날짜를 남긴다
+    (워크플로의 'Record sync position' 단계가 커밋). 알렸으면 True."""
+    today = today or now_kst().date().isoformat()
+    if state.get("login_alert") == today:
+        return False
+    if post is None:
+        from alert import post_issue as post
+    subject = f"[EDIT H] 발송용 Gmail 로그인 막힘 — 다음 08:00 메일이 못 나갈 수 있어요 ({today})"
+    body = ("구독 반영이 메일 계정에 로그인하지 못했습니다. 지금 바로 고치면 내일 아침 메일은 제때 나갑니다.\n"
+            "Gmail 앱 비밀번호를 새로 만들어 GitHub Secrets 의 SMTP_PASSWORD 에 넣어 주세요(빈칸은 저절로 빠집니다).")
+    if dry:
+        print(f"(dry-run) {subject}")
+        return False
+    ok = post(subject, body, err)
+    if ok:
+        state["login_alert"] = today
+        STATE.write_text(json.dumps(state) + "\n", encoding="utf-8")
+    return bool(ok)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="읽기만 하고 Secret·상태 파일은 바꾸지 않음")
@@ -290,7 +313,11 @@ def main():
         return 0
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
     imap = imaplib.IMAP4_SSL(os.environ.get("IMAP_HOST") or "imap.gmail.com", 993)
-    imap.login(user, pw)
+    try:
+        imap.login(user, pw)
+    except imaplib.IMAP4.error as e:
+        login_alert(e, state, dry=args.dry_run)
+        raise
     try:
         import datetime as dt
         since = dt.date.fromisoformat(args.since) if args.since else None

@@ -25,6 +25,7 @@ on:
 
 permissions:
   contents: write
+  issues: write   # 메일 계정 로그인이 막히면 그날 한 번 GitHub 이슈로 알린다(sync_subscribers.login_alert, 2026-12-27~)
 
 concurrency:
   group: sync-subscribers
@@ -49,6 +50,7 @@ jobs:
           SUBSCRIBERS: ${{ secrets.SUBSCRIBERS }}
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
           GH_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           IN_DRY: ${{ inputs.dry_run }}
           IN_SINCE: ${{ inputs.since }}
         run: |
