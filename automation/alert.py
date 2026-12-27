@@ -21,11 +21,11 @@ import ssl
 import sys
 import urllib.error
 import urllib.request
-from email.message import EmailMessage
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from edith.common import AUTOMATION, MANIFEST, ROOT, load_config, now_kst, parse_date, weekday_ko  # noqa: E402
+from edith.mail_head import new_mail  # noqa: E402
 from routine_on import paused as routine_paused  # noqa: E402
 
 ALERTS_DIR = AUTOMATION / "alerts"
@@ -75,7 +75,7 @@ def send_mail(subject, body, dry=False):
     if not user or not pw:
         print("::warning::SMTP_USER·SMTP_PASSWORD 가 없어 알림 메일을 보내지 못했습니다")
         return False
-    msg = EmailMessage()
+    msg = new_mail()
     msg["Subject"] = subject
     msg["From"] = msg["To"] = user
     msg.set_content(body + "\n\n— EDIT H 자동 알림 (automation/alert.py)\n")
@@ -167,7 +167,7 @@ def already_done(name):
     return False
 
 
-HOURLY = {"Sync EDIT H subscribers"}   # 매시간 도는 작업(2026-10-09~) — 같은 실패를 매시간 메일로 보내지 않는다
+HOURLY = {"Sync EDIT H subscribers"}   # 하루 스무 번 넘게 도는 작업(2026-10-09~ 매시간, 12/28~ 다른 작업 끝에도) — 같은 실패를 매시간 메일로 보내지 않는다
 QUIET_H = 20
 
 
@@ -256,7 +256,8 @@ def failed():
         pass
     if name == "Post EDIT H to Instagram":   # 이 실행이 AI 표시 때문에 카드를 보류했으면 토큰 안내 대신 할 일을 적는다
         todo = "\n".join(t for _, t in held_cards(now_kst().date().isoformat(), began)) or todo
-    how = {"schedule": "예약 실행", "push": "원고 푸시", "workflow_dispatch": "수동·점검 실행"}.get(os.environ.get("RUN_EVENT", ""), "")
+    how = {"schedule": "예약 실행", "push": "원고 푸시", "workflow_dispatch": "수동·점검 실행",
+           "workflow_run": "다른 작업 뒤 자동 실행"}.get(os.environ.get("RUN_EVENT", ""), "")
     steps = failed_steps(jobs)
     conclusion = {"timed_out": "시간 초과", "startup_failure": "시작 실패"}.get(run_conclusion, "실패")
     head = f"[{what}] 작업이 {conclusion}로 끝났습니다."

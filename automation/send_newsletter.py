@@ -28,13 +28,13 @@ import ssl
 import sys
 import time
 import urllib.parse
-from email.message import EmailMessage
 from email.utils import formataddr, make_msgid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from edith.common import AUTOMATION, MANIFEST, ROOT, load_config, now_kst  # noqa: E402
+from edith.mail_head import new_mail  # noqa: E402
 
 SENT_DIR = AUTOMATION / "sent"
 
@@ -199,18 +199,23 @@ def subject_line(issue, cfg):
     return f"{e} {base}"
 
 
+# 메일 앱의 '구독 취소' 버튼이 보내는 메일의 제목 — 수신 거부 폼 알림과 같은 말이라 sync_subscribers.py 가 그대로 처리한다.
+# 2026-12-27 까지는 'unsubscribe' 여서 그 버튼을 눌러도 명단에서 빠지지 않았다(그렇게 온 메일은 없었다)
+UNSUB_MAIL = "[EDIT H] 수신 거부 신청"
+
+
 def build_message(issue, page, to_addr, cfg, sender):
     site = cfg["site_url"]
     q = urllib.parse.quote(to_addr)
     unsub = f"{site}/unsubscribe.html?email={q}"
     body = poll_links(page.replace("email=PLACEHOLDER", f"email={q}"), site, sender)
     body = plain_refs(LD_JSON.sub("", body))   # 검색엔진용 구조화 데이터는 웹 아카이브에만 — 메일엔 스크립트를 넣지 않는다
-    msg = EmailMessage()
+    msg = new_mail()
     msg["Subject"] = subject_line(issue, cfg)
     msg["From"] = formataddr((cfg["email"]["from_name"], sender))
     msg["To"] = to_addr
     msg["Message-ID"] = make_msgid(domain=sender.split("@")[-1])
-    msg["List-Unsubscribe"] = f"<mailto:{sender}?subject=unsubscribe>, <{unsub}>"
+    msg["List-Unsubscribe"] = f"<mailto:{sender}?subject={urllib.parse.quote(UNSUB_MAIL)}>, <{unsub}>"
     web = issue.get("public_url", f"{site}/{issue['filename']}")
     msg.set_content(f"웹에서 보기: {web}\n\n{html_to_text(body)}\n\n수신거부: {unsub}\n")
     msg.add_alternative(body, subtype="html")

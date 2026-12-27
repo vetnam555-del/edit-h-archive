@@ -219,24 +219,30 @@ NEXT = {   # 판정마다 할 일 하나 — 프로필·리틀리는 앱에서�
 
 def judge(base=None):
     base = Path(base or METRICS)
-    win = _json(base / "profile.json").get("windows") or {}
+    prof = _json(base / "profile.json")
+    win = prof.get("windows") or {}
     before, after = ((win.get(k) or {}).get("metrics") or {} for k in ("before", "after"))
+    ended = all((win.get(k) or {}).get("done") for k in ("before", "after"))   # 끝나지 않은 기간의 합계는 며칠 치라 판정에 쓰지 않는다(#284 Codex)
+    wait = "" if ended else f"두 기간이 다 끝난 숫자가 아직 없다(마지막 수집 {str(prof.get('collected_at'))[:10]})"
     (b0, b1), (a0, a1) = WINDOWS["before"], WINDOWS["after"]
     out = [f"판정일 {JUDGE_DAY} · 기준 {b0[5:]}~{b1[5:]} · 비교 {a0[5:]}~{a1[5:]} (인스타), 리틀리는 첫 기록까지와 그 뒤", ""]
 
-    def one(key, a, n, b, m):
+    def one(key, a, n, b, m, wait=""):
         name, todo = NEXT[key]
         if None in (a, n, b, m):
             return f"- {name}: 숫자가 아직 없다 — ig_profile.py 가 다음 수집 때 두 기간을 채운다"
+        if wait:
+            return f"- {name}: 지금까지 {a}/{n}({_pct(a, n) or '–'}) → {b}/{m}({_pct(b, m) or '–'}) — {wait}, 판정하지 않는다"
         v, k = verdict(a, n, b, m), needed(a, n, m)
         need = f" · 방문 {m}번이면 {k}번부터 '늘었다'" if k and v == "아직 모른다" else ""
         return f"- {name}: {a}/{n}({_pct(a, n)}) → {b}/{m}({_pct(b, m) or '–'}) = **{v}**{need}\n  - 그러면: {todo[v]}"
-    out.append(one("link", before.get("website_clicks"), before.get("profile_views"), after.get("website_clicks"), after.get("profile_views")))
-    out.append(one("follow", before.get("follows"), before.get("profile_views"), after.get("follows"), after.get("profile_views")))
+    out.append(one("link", before.get("website_clicks"), before.get("profile_views"), after.get("website_clicks"), after.get("profile_views"), wait))
+    out.append(one("follow", before.get("follows"), before.get("profile_views"), after.get("follows"), after.get("profile_views"), wait))
     lt = [r for r in littly_rows(base) if r["scope"] == "all"]
     if len(lt) >= 2:
         first, last = lt[0], lt[-1]
-        out.append(one("littly", first["subscribe"], first["views"], last["subscribe"] - first["subscribe"], last["views"] - first["views"]))
+        out.append(one("littly", first["subscribe"], first["views"], last["subscribe"] - first["subscribe"], last["views"] - first["views"],
+                       "" if last["date"] >= JUDGE_DAY else f"마지막 기록이 {last['date'][5:]} 이다. {JUDGE_DAY[5:]} 에 한 번 더 적을 때까지"))
     else:
         out.append("- 리틀리 방문 → 구독 버튼: 기준 하나뿐 — 1/16 에 `add-littly` 로 한 번 더 적으면 판정한다")
     page = page_stats(base)
