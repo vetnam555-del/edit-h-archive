@@ -2708,13 +2708,15 @@ def t_sync_flow():
         def uid(self, cmd, *args):
             if cmd == "FETCH":
                 raw, got = self.raw(int(args[0]))
-                return "OK", [(f'1 (UID {args[0]} INTERNALDATE "{got}" BODY[] {{{len(raw)}}}'.encode(), raw), b")"]
+                when = f'INTERNALDATE "{got}" ' if "INTERNALDATE" in args[1] else ""   # 진짜 메일함처럼 달라고 한 것만 준다
+                return "OK", [(f"1 (UID {args[0]} {when}BODY[] {{{len(raw)}}}".encode(), raw), b")"]
+            expect(re.fullmatch(r'ALL|\(UID \d+:(\*|\d+) SUBJECT "\[EDIT H\]"( SINCE \d\d-\w{3}-\d{4})?\)', args[1]),
+                   f"진짜 메일함에서 써 보지 않은 검색어: {args[1]}")
             low, high = (re.search(r"UID (\d+):(\d+|\*)", args[1]) or re.match(r"()()", "")).groups()
             top = max(self.mails)   # 'n:*' 는 새 메일이 없어도 마지막 한 통을 돌려준다(IMAP 규칙)
             hit = [u for u in sorted(self.mails) if not low or min(int(low), top if high == "*" else int(low)) <= u <= (top if high == "*" else int(high))]
             if low:
-                text = (re.findall(r'TEXT "(.+?)"', args[1]) or [""])[0]
-                hit = [u for u in hit if (isinstance(self.mails[u], bytes) or "[EDIT H]" in self.mails[u][0]) and text.encode() in self.raw(u)[0]]
+                hit = [u for u in hit if isinstance(self.mails[u], bytes) or "[EDIT H]" in self.mails[u][0]]
             return "OK", [" ".join(map(str, hit)).encode()]
 
     class Smtp:
@@ -2756,7 +2758,8 @@ def t_sync_flow():
             at = {"uidvalidity": 1, "last_uid": 100}
             expect(run(at, {90: ("x", ""), 100: (sub, "old@example.com"), 130: ("광고", "")}) == (at, None, []),
                    "새 신청이 없는데 위치를 다시 적는다(하루 스무 번 넘게 커밋이 쌓인다)")
-            expect(run(at, {100: (sub, "old@example.com")}) == (at, None, []), "이미 반영한 신청을 다시 반영한다")
+            old = {100: (sub, "old@example.com")}
+            expect(run(at, old) == (at, None, []) and ss.read_events(Box(old), "me@example.com", at)[0] == [], "이미 반영한 신청을 다시 반영한다")
             expect(run(at, {100 + ss.MOVE_GAP: ("광고", "")})[0]["last_uid"] == 100 + ss.MOVE_GAP, "위치가 많이 밀려도 남기지 않는다(매번 읽을 메일이 늘어난다)")
             expect(run({**at, "login_alert": "2026-12-25"}, {101: ("광고", "")})[0] == {"uidvalidity": 1, "last_uid": 101},
                    "로그인이 풀린 뒤 막힘 표시가 남는다(같은 날 다시 막혀도 안 알린다)")
@@ -2775,16 +2778,16 @@ def t_sync_flow():
             # 해지 한 번이 두 폼에서 따로 오고 하나가 늦을 수 있다 — 온 순서가 아니라 낸 순서로(2026-12-28 검수). 본문은 실제로 온 알림과 같은 모양
             start = dt.datetime(2026, 12, 28, 1, 0, 10, tzinfo=dt.timezone.utc)
 
-            def form(kind, minute, late=0, sec=0, clock=0, logged=0):
+            def form(kind, minute, late=0, sec=0, clock=0, logged=0, who="b@example.com"):
                 """minute 분(+sec 초)에 낸 신청이 late 분 늦게 온 알림. clock = 기기 시계가 틀린 초, logged = 접수처가 적는 시각의 시차(None 이면 안 적음)."""
                 sent = start + dt.timedelta(minutes=minute, seconds=sec)
                 line = "" if logged is None else f"Submitted {sent + dt.timedelta(hours=logged):%I:%M %p - %d %B %Y}\n"
-                body = (f"email:\nb@example.com\n\n\n{'un' * (kind == unsub)}subscribed_at:\n{(sent + dt.timedelta(seconds=clock)).strftime('%Y-%m-%dT%H:%M:%S.123Z')}\n\n\n"
+                body = (f"email:\n{who}\n\n\n{'un' * (kind == unsub)}subscribed_at:\n{(sent + dt.timedelta(seconds=clock)).strftime('%Y-%m-%dT%H:%M:%S.123Z')}\n\n\n"
                         f"message:\n보냈어요.\n\n\n\n{line}---\n")
-                return kind, "b@example.com", body, f"{sent + dt.timedelta(minutes=late):%d-%b-%Y %H:%M:%S +0000}"
+                return kind, who, body, f"{sent + dt.timedelta(minutes=late):%d-%b-%Y %H:%M:%S +0000}"
 
-            def talks(minute):
-                return answer, "b@example.com", "수신 거부", f"{start + dt.timedelta(minutes=minute):%d-%b-%Y %H:%M:%S +0000}"
+            def talks(minute, more=""):
+                return answer, "b@example.com", "수신 거부" + more, f"{start + dt.timedelta(minutes=minute):%d-%b-%Y %H:%M:%S +0000}"
 
             def story(*runs):
                 """실행마다 새로 도착한 메일(None 이면 직전 메일을 보관함으로 치움) → 그때마다 b@example.com 이 명단에 있나. 읽은 위치도 늘 남아야 한다."""
@@ -2815,18 +2818,42 @@ def t_sync_flow():
                     ("늦게 온 구독 알림 — 그 뒤 답장으로 해지함", ([talks(60)], [form(sub, 30, late=90)]), [False, False]),
                     ("기기 시계가 하루 느린 새 해지", (gone, back, [form(unsub, 90, clock=-86400)]), [False, True, False]),
                     ("접수처가 시각을 안 적은 새 해지", (gone, back, [form(unsub, 90, clock=-86400, logged=None)]), [False, True, False]),
-                    ("접수처가 한국 시각으로 적은 재구독 뒤 답장으로 해지", (gone, [form(sub, 30, logged=9)], [talks(90)]), [False, True, False])):
+                    ("접수처가 한국 시각으로 적은 재구독 뒤 답장으로 해지", (gone, [form(sub, 30, logged=9)], [talks(90)]), [False, True, False]),
+                    ("접수처가 다섯 시간 이른 시간대로 적기 시작한 새 해지", (gone, back, [form(unsub, 90, logged=-5)]), [False, True, False]),
+                    ("시계가 2분 빠른 기기로 구독하고 같은 1분 안에 답장으로 해지", ([form(sub, 0, clock=120)], [talks(0.5)]), [True, False]),
+                    ("지난 날짜가 적힌 답장으로 해지", (gone, back, [talks(90, "\n\nSubmitted 01:00 AM - 1 January 2020")]), [False, True, False]),
+                    ("시계가 하루 느린 기기로 다시 구독", (gone, [form(sub, 30, clock=-86400)]), [False, True]),
+                    ("시각이 안 적힌 같은 해지까지 반영한 뒤 늦게 온 재구독", (gone + [form(unsub, 0, late=60, logged=None)], [form(sub, 30, late=120)]), [False, True]),
+                    ("한꺼번에 온 해지·재구독·시각이 안 적힌 같은 해지", (gone + back + [form(unsub, 0, late=60, logged=None)],), [True]),
+                    ("해지보다 먼저 냈지만 늦게 온, 시각이 안 적힌 구독", ([form(unsub, 30)], [form(sub, 0, late=60, logged=None)]), [False, False]),
+                    ("해지보다 먼저 냈지만 늦게 온, 한국 시각으로 적힌 구독", ([form(unsub, 30)], [form(sub, 0, late=60, logged=9)]), [False, False]),
+                    ("시계가 하루 빠른 기기의 시각 없는 구독 뒤 답장으로 해지", ([form(sub, 0, clock=86400, logged=None)], [talks(30)]), [True, False]),
+                    ("두 시계가 어긋나 앞뒤를 가릴 수 없으면 해지", ([form(unsub, 0, clock=86400), form(sub, 30)],), [False]),
+                    ("다른 분이 나중에 낸 구독을 먼저 반영", ([form(sub, 120, who="c@example.com")], [form(unsub, 0, late=180)]), [True, False])):
                 expect((on := story(*runs)) == want, f"{name}: 명단에 있어야 하는 때 {want}, 실제 {on}")
-            odd = [f"From: b@example.com\r\nSubject: {s}\r\nContent-Type: text/plain; charset=x-windows-949\r\n\r\n".encode() + "수신 거부".encode("cp949")
-                   for s in ("=?x-windows-949?Q?Re=3A_[EDIT_H]_=C5=E4=BD=BA=C6=AE?=", "Re: [EDIT H] =?utf-8?Q?=ED=86?=", "Re: [EDIT H] =?utf-8?B?a?=")]
-            expect([story([m]) for m in odd] == [[False]] * 3, "글자 이름표가 낯설거나 제목이 깨진 메일 한 통에 구독 반영이 멈추거나 해지를 놓친다")
+            odd = [f"From: b@example.com\r\nSubject: {s}\r\nContent-Type: text/plain; charset={label}\r\n\r\n".encode() + "수신 거부".encode(real)
+                   for s, label, real in (("=?x-windows-949?Q?Re=3A_[EDIT_H]_=C5=E4=BD=BA=C6=AE?=", "x-windows-949", "cp949"), ("Re: [EDIT H] =?utf-8?Q?=ED=86?=", "undefined", "utf-8"),
+                                          ("Re: [EDIT H] =?utf-8?B?a?=", "x-unknown", "utf-8"), ("Re: [EDIT H] =?undefined?Q?a?=", "idna", "cp949"))]
+            expect([story([m]) for m in odd] == [[False]] * 4, "글자 이름표가 낯설거나 제목이 깨진 메일 한 통에 구독 반영이 멈추거나 해지를 놓친다")
+            twice = [(u, "unsub", "b@example.com", "2026-12-28T01:00", "2026-12-28T01:00:10.123Z") for u in (101, 102)]
+            expect([k for _, k, _ in ss.latest_only(twice)] == ["skip", "unsub"], "두 폼으로 온 해지 한 번을 로그에 두 건으로 적는다")
+
+            class Busy(Box):
+                def uid(self, cmd, *args):
+                    return ("NO", [b"System Error"]) if cmd == "FETCH" else super().uid(cmd, *args)
+            try:
+                ss.read_events(Busy({101: (unsub, "b@example.com")}), "me@example.com", at)
+                passed = True
+            except imaplib.IMAP4.error:
+                passed = False
+            expect(not passed, "메일함이 읽기를 거절했는데 읽은 위치를 넘긴다(그 신청이 사라진다)")
 
             class Inbox(Box):   # 성과 수집이 세는 쪽
                 def search(self, *a):
                     return "OK", [" ".join(map(str, sorted(self.mails))).encode()]
 
                 def fetch(self, mid, what):   # 진짜 메일함처럼 달라고 한 머리글만 준다
-                    typ, got = self.uid("FETCH", mid)
+                    typ, got = self.uid("FETCH", mid, what)
                     want = re.search(r"HEADER\.FIELDS \((.+?)\)", what)
                     heads = [f"{k}: {v}\n" for k, v in email.message_from_bytes(got[0][1]).items() if want and k.upper() in want.group(1).split()]
                     return typ, [(b"", "".join(heads).encode() + b"\n")] if want else got

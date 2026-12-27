@@ -4,7 +4,7 @@
 subscribe.html·unsubscribe.html 은 Formspree 로 보내고, Formspree 는 폼 주인 메일로
 '[EDIT H] 신규 구독 신청' / '[EDIT H] 수신 거부 신청' 알림을 보낸다(Reply-To = 신청한 주소).
 뉴스레터에 '수신 거부'라고만 답장해도 명단에서 뺀다(2026-12-28~) — Formspree 가 '접수했다'고 답했는데 알림이 안 올 때가 있어 폼 말고 길이 하나 더 있어야 한다.
-알림은 온 순서가 아니라 신청을 낸 순서로 반영한다(in_order) — 해지 한 번이 두 폼에서 따로 오고, 하나가 늦게 올 수 있다.
+알림이 온 순서가 아니라 신청을 낸 순서로 따진다(latest_only) — 해지 한 번이 두 폼에서 따로 오고, 하나가 늦게 올 수 있다.
 sync-subscribers.yml 이 오늘 호를 올린 직후와 다른 작업이 끝날 때마다 이 알림을 읽어 목록을 고치고, 새 구독자에게 환영 메일을 보낸다.
 
 안전장치(목록은 공개 저장소에 둘 수 없어 Secret 에만 있고, Secret 은 되읽을 수 없다):
@@ -58,11 +58,12 @@ def split_entries(raw):
 
 
 def _decoded(raw, charset):
-    """메일 글자. 낯선 이름표(x-windows-949 등)가 붙거나 깨진 글자가 섞여도 멈추지 않는다 — 메일 한 통 때문에 구독 반영 전체가 서면 안 된다."""
-    try:
-        return raw.decode(charset or "utf-8", errors="replace")
-    except LookupError:
-        return raw.decode("cp949", errors="replace")
+    """메일 글자. 이름표가 낯설거나(x-windows-949 등) 틀려도 멈추지 않는다 — 메일 한 통 때문에 구독 반영 전체가 서면 안 된다."""
+    for enc, errors in ((charset or "utf-8", "replace"), ("utf-8", "strict"), ("cp949", "replace")):
+        try:
+            return raw.decode(enc, errors)
+        except (LookupError, ValueError):
+            continue
 
 
 def _words(part):
@@ -121,12 +122,11 @@ def reply_stop(msg, me):
 
 def _subject(msg):
     raw = msg.get("Subject", "")
+    parts = [(str(raw), None)]
     try:
         parts = email.header.decode_header(raw)
         return str(email.header.make_header(parts))
-    except email.errors.MessageError:   # 풀 수 없는 제목 — 우리 알림이나 답장이 아니다
-        return str(raw)
-    except (LookupError, UnicodeError):
+    except (email.errors.MessageError, LookupError, ValueError):
         return "".join(p if isinstance(p, str) else _decoded(p, enc) for p, enc in parts)
 
 
@@ -154,69 +154,95 @@ _LOGGED = re.compile(r"\bSubmitted (?:at )?(\d{1,2}:\d{2} [AP]M) - (\d{1,2} [A-Z
 _STAMP = re.compile(r"(?m)^(?:un)?subscribed_at:\s*(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)\s*$")
 
 
-def _asked_at(msg, got):
-    """(언제 낸 신청인가, 폼이 적은 시각). 앞의 값은 큰 쪽이 나중이다.
-    폼 알림은 늦게 올 수 있어 알림 끝에 접수처가 적은 시각('Submitted 04:41 PM - 27 December 2026', UTC)을 본다.
-    폼이 적은 시각은 신청한 기기의 시계라 틀릴 수 있다 — 같은 1분 안의 앞뒤를 가릴 때만 쓴다. 독자가 직접 쓴 메일은 Gmail 이 받은 시각(got)."""
-    here = got.strftime("%Y-%m-%dT%H:%M:%S.000Z")
-    text = _plain(msg) if _who(msg).endswith(_SKIP_DOMAINS) else ""
-    minute, stamp = here[:16], (_STAMP.findall(text) or [None])[-1]
-    try:   # 받은 시각보다 나중일 수는 없다 — 접수처가 다른 시간대로 적기 시작해도 그 뒤에 온 진짜 해지를 지난 것으로 보지 않게
-        minute = min(minute, dt.datetime.strptime(" ".join(_LOGGED.findall(text)[-1]), "%I:%M %p %d %B %Y").strftime("%Y-%m-%dT%H:%M"))
+def _asked_at(msg, kind, got):
+    """(신청을 낸 분, 폼이 적은 시각). 둘 다 UTC.
+    폼 알림은 늦게 올 수 있어 온 시각이 아니라 알림 끝에 접수처가 적은 시각('Submitted 04:41 PM - 27 December 2026')을 쓴다. 독자가 직접 쓴 메일은 Gmail 이 받은 시각(got).
+    폼이 적은 시각은 신청한 기기의 시계라 틀릴 수 있다. 두 폼에 같이 보낸 신청은 이 값이 1000분의 1초까지 같다."""
+    got, text = got.strftime("%Y-%m-%dT%H:%M"), _plain(msg) if _who(msg).endswith(_SKIP_DOMAINS) else ""
+    stamp = (_STAMP.findall(text) or [None])[-1]
+    try:
+        at = dt.datetime.strptime(" ".join(_LOGGED.findall(text)[-1]), "%I:%M %p %d %B %Y").strftime("%Y-%m-%dT%H:%M")
     except (IndexError, ValueError):
-        pass
-    return (minute, stamp or here), stamp
+        at = ""
+    if not at or at > got:   # 접수처가 안 적었거나 받은 시각보다 나중으로 적었다(다른 시간대) — 해지는 받은 시각, 구독은 폼이 적은 시각으로 본다
+        at = min(got, stamp[:16]) if stamp and kind == "sub" else got
+    return at, stamp
+
+
+def _search(imap, crit):
+    """찾은 메일 번호. 메일함이 거절하면 멈춘다 — 못 읽은 채 읽은 위치만 넘기면 그 신청이 사라진다."""
+    typ, data = imap.uid("SEARCH", None, crit)
+    if typ != "OK":
+        raise imaplib.IMAP4.error(f"SEARCH {typ}")
+    return sorted(int(u) for u in (data[0].split() if data and data[0] else []))
+
+
+def _fetch(imap, uid, what):
+    """메일 한 통. 그사이 지워졌으면 None, 메일함이 거절하면 멈춘다."""
+    typ, got = imap.uid("FETCH", str(uid), what)
+    if typ != "OK":
+        raise imaplib.IMAP4.error(f"FETCH {typ}")
+    return got if got and isinstance(got[0], tuple) else None
 
 
 def _open(imap, uid, me):
-    """메일 한 통 → (uid, 'sub'|'unsub', 주소, 언제 낸 신청인가, 폼이 적은 시각). 신청이 아니면 None."""
-    typ, got = imap.uid("FETCH", str(uid), "(BODY.PEEK[HEADER.FIELDS (SUBJECT)])")
-    if typ != "OK" or not got or not isinstance(got[0], tuple) or not mail_kind(_subject(email.message_from_bytes(got[0][1]))):
+    """메일 한 통 → (uid, 'sub'|'unsub', 주소, 신청을 낸 분, 폼이 적은 시각). 신청이 아니면 None."""
+    head = _fetch(imap, uid, "(BODY.PEEK[HEADER.FIELDS (SUBJECT)])")
+    if not head or not mail_kind(_subject(email.message_from_bytes(head[0][1]))):
         return None
-    typ, got = imap.uid("FETCH", str(uid), "(INTERNALDATE BODY.PEEK[])")
-    if typ != "OK" or not got or not isinstance(got[0], tuple):
+    got = _fetch(imap, uid, "(INTERNALDATE BODY.PEEK[])")
+    if not got:
         return None
     msg = email.message_from_bytes(got[0][1])
     kind, a = asked(msg, me)
     if kind not in ("sub", "unsub"):
         return None
     when = re.search(rb'INTERNALDATE "\s*([^"]+)"', b" ".join(x[0] if isinstance(x, tuple) else x for x in got)).group(1).decode()
-    return (uid, kind, a, *_asked_at(msg, dt.datetime.strptime(when, "%d-%b-%Y %H:%M:%S %z").astimezone(dt.timezone.utc)))
+    return (uid, kind, a, *_asked_at(msg, kind, dt.datetime.strptime(when, "%d-%b-%Y %H:%M:%S %z").astimezone(dt.timezone.utc)))
 
 
 LOOK_BACK = 60   # 늦게 온 알림을 견줘 볼 지난 신청의 범위(일)
 
 
-def _handled(imap, me, last, people):
-    """이 주소들이 낸 신청 가운데 이미 반영한 것(최근 LOOK_BACK 일, 받은편지함에 남아 있는 알림과 답장)."""
-    since, found = f"{now_kst() - dt.timedelta(days=LOOK_BACK):%d-%b-%Y}", set()
-    for who in filter(EMAIL.fullmatch, people):
-        typ, data = imap.uid("SEARCH", None, f'(UID 1:{last} SINCE {since} SUBJECT "[EDIT H]" TEXT "{who}")')
-        found |= {int(u) for u in (data[0].split() if typ == "OK" and data and data[0] else [])}
-    return [e for e in (_open(imap, u, me) for u in sorted(found)) if e and e[2] in people]
+def _handled(imap, me, last):
+    """이미 반영한 신청(최근 LOOK_BACK 일, 받은편지함에 남아 있는 알림과 답장). 새 신청이 있을 때만 읽는다."""
+    since = now_kst() - dt.timedelta(days=LOOK_BACK)
+    found = _search(imap, f'(UID 1:{last} SUBJECT "[EDIT H]" SINCE {since:%d-%b-%Y})')
+    return [e for e in (_open(imap, u, me) for u in found) if e]
 
 
-def in_order(new, done=()):
-    """새 신청(new)을 낸 순서대로 [(uid, 뜻, 주소)]. 건너뛸 것은 뜻을 'skip' 으로 바꾼다 — 같은 신청의 두 번째 알림이거나, 그 뒤에 낸 신청(done)을 이미 반영한 것.
+def _later(d, e):
+    """d 를 e 보다 나중에 낸 신청으로 볼까. 해지(e)는 접수처 시각과 기기 시각이 모두 그렇다고 할 때만 지난 신청으로 본다 — 가릴 수 없으면 해지를 따른다."""
+    (_, kind, _, at, stamp), (_, _, _, at_d, stamp_d) = e, d
+    if kind == "unsub":
+        return at <= at_d and stamp < stamp_d if stamp and stamp_d else at < at_d
+    return (at, stamp) < (at_d, stamp_d) if stamp and stamp_d else at <= at_d
+
+
+def latest_only(new, done=()):
+    """새 신청(new)을 [(uid, 뜻, 주소)]로. 건너뛸 것은 뜻을 'skip' 으로 바꾼다 — 같은 신청의 두 번째 알림이거나, 그 뒤에 반대로 신청한 것(done 은 이미 반영한 신청).
     수신 거부는 두 폼에 같이 보내 알림이 따로 온다(2026-12-28~). 하나를 반영하고 다시 구독한 뒤에 나머지가 늦게 오면, 온 순서로는 그 구독이 지워진다."""
-    seen, latest, out = {(kind, a, stamp) for _, kind, a, _, stamp in done if stamp}, {}, []
-    for _, _, a, at, _ in done:
-        latest[a] = max(latest.get(a, at), at)
-    for uid, kind, a, at, stamp in new:
-        out.append((at, uid, "skip" if (kind, a, stamp) in seen or at < latest.get(a, at) else kind, a))
-        if stamp:   # 두 폼에 같이 보낸 신청은 폼이 적은 시각이 1000분의 1초까지 같다
-            seen.add((kind, a, stamp))
-    return [(uid, kind, a) for _, uid, kind, a in sorted(out)]
+    def key(e):   # 폼이 적은 시각까지 같으면 한 번의 신청(그 시각이 없으면 저마다 다른 신청)
+        return e[1:3] + (e[4] or e[0],)
+    asks = {}
+    for e in [*done, *new]:   # 알림이 여럿이면 접수 시각이 가장 이른 것으로 견준다
+        if key(e) not in asks or e[3] < asks[key(e)][3]:
+            asks[key(e)] = e
+    seen, out = {key(e) for e in done}, []
+    for e in new:
+        past = any(d[2] == e[2] and d[1] != e[1] and _later(d, asks[key(e)]) for d in asks.values())
+        out.append((e[0], "skip" if past or key(e) in seen else e[1], e[2]))
+        seen.add(key(e))
+    return sorted(out, key=lambda e: e[1] == "unsub")   # 같은 주소는 뒤엣것이 이긴다(apply_events) — 앞뒤를 가릴 수 없으면 해지
 
 
 def read_events(imap, me, state, since=None):
-    """마지막으로 읽은 UID 뒤의 신청을 낸 순서대로 [(uid, 'sub'|'unsub'|'skip', 주소)]와 새 상태.
+    """마지막으로 읽은 UID 뒤의 신청 [(uid, 'sub'|'unsub'|'skip', 주소)]와 새 상태.
     상태가 없고 since 도 없으면(첫 실행) 지금의 마지막 UID 를 기준점으로만 잡고 아무것도 처리하지 않는다."""
     imap.select("INBOX", readonly=True)
     typ, uv = imap.response("UIDVALIDITY")
     uidvalidity = int(uv[0]) if uv and uv[0] else 0
-    typ, allu = imap.uid("SEARCH", None, "ALL")
-    max_uid = max([0] + [int(u) for u in (allu[0].split() if typ == "OK" and allu and allu[0] else [])])
+    max_uid = max([0] + _search(imap, "ALL"))
     if state.get("uidvalidity") == uidvalidity:
         last = state.get("last_uid", 0)
     elif since:
@@ -224,11 +250,10 @@ def read_events(imap, me, state, since=None):
     else:
         return [], {"uidvalidity": uidvalidity, "last_uid": max_uid}
     crit = f'(UID {last + 1}:* SUBJECT "[EDIT H]"' + (f' SINCE {since:%d-%b-%Y})' if since else ")")
-    typ, data = imap.uid("SEARCH", None, crit)
-    uids = [int(u) for u in (data[0].split() if typ == "OK" and data and data[0] else []) if int(u) > last]
-    new = [e for e in (_open(imap, u, me) for u in sorted(uids)) if e]
-    done = _handled(imap, me, last, {e[2] for e in new}) if new and last else []
-    return in_order(new, done), {"uidvalidity": uidvalidity, "last_uid": max([last, max_uid] + uids)}
+    uids = [u for u in _search(imap, crit) if u > last]
+    new = [e for e in (_open(imap, u, me) for u in uids) if e]
+    done = _handled(imap, me, last) if new and last else []
+    return latest_only(new, done), {"uidvalidity": uidvalidity, "last_uid": max([last, max_uid] + uids)}
 
 
 MOVE_GAP = 200   # 받은편지함 번호가 이만큼 밀리면 새 신청이 없어도 위치를 남긴다(보통 한 주치)
@@ -243,7 +268,7 @@ def should_record(state, new):
 
 
 def apply_events(entries, events):
-    """(새 항목 목록, 추가된 주소, 제거된 주소). 같은 주소는 나중에 낸 신청이 이긴다."""
+    """(새 항목 목록, 추가된 주소, 제거된 주소). 같은 주소는 뒤엣것이 이긴다."""
     final = {}
     for _, kind, a in events:
         if kind != "skip":
