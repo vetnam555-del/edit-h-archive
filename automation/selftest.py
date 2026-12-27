@@ -1974,6 +1974,8 @@ console.log(JSON.stringify({off:run('','vetnam555-del.github.io',false),local:ru
     v = vc.collect(cfg, dt.date(2026, 12, 30), get=lambda u: asked.append(u) or fake.get(u.split("/counter/")[1].split(".json")[0], 0))
     expect(vc.collect({}) is None and all(u.endswith("?start=2026-12-24") for u in asked) and v["sub"] == {"visit": {"ig": 30, "littly": 9}, "start": 5, "done": 2}, f"수집: {v}")
     expect("방문 **43**(구독 페이지 39 · 첫 화면 4) → 이메일 칸 누름 **6** → 신청 **2** · 들어온 길: 인스타 30 · 리틀리 9 · 지난 호 4" in vc.line(v), vc.line(v))
+    part = {"days": 7, "sub": {"visit": {"ig": 3}, "start": 1}, "home": {"visit": {}, "start": 0, "done": 0}}
+    expect("방문 **3**(구독 페이지 3 · 첫 화면 0) → 이메일 칸 누름 **1** → 신청 미측정" in vc.line(part), f"빠진 칸을 0 으로 말한다: {vc.line(part)}")
     snap = {"collected_at": "t", "issues": {}, "visits": None}
     expect("아직 재지 않음" in collect_metrics.summary_md(snap) and "방문 수" not in collect_metrics.summary_md({k: x for k, x in snap.items() if k != "visits"}),
            "성과표에 방문 수 줄이 없거나, 재기 전 스냅숏에도 붙는다")
@@ -6048,7 +6050,8 @@ def t_day_status():
                                ("2026-12-26", mail("2026-12-26T10:47:00"), {**car, "story_manual": "creator"}),
                                ("2026-12-25", mail("2026-12-25T08:03:00", 2), {**car, "story_error": "400 (code 100)"}),
                                ("2026-12-24", mail("2026-12-24T08:03:00"), {**car, "story": {"id": "9", "ids": ["9", "8"], "at": "2026-12-24T08:05:00"}, "reel": {"id": "7"}}),
-                               ("2026-12-23", mail("2026-12-23T08:03:00"), None), ("2026-12-22", None, None)):
+                               ("2026-12-23", mail("2026-12-23T08:03:00"), None), ("2026-12-22", None, None),
+                               ("2026-12-20", mail("2026-12-20T08:03:00"), {"carousel_held": {"at": "2026-12-20T08:00:40+09:00", "why": "code 100"}})):
             put(f"r/content/{day}.json", {})
             if sent:
                 put(f"a/sent/{day}.json", sent)
@@ -6059,8 +6062,9 @@ def t_day_status():
         expect(got[27] == {"mail": "됨", "card": "됨", "story": "직접", "reel": "없음"} and got[26] == {**got[27], "mail": "늦음"}, f"스토리 직접·늦은 메일: {got[27]} {got[26]}")
         expect(got[25]["mail"] == "실패" and got[25]["story"] == "실패" and got[25]["card"] == "됨" and got[24] == {"mail": "됨", "card": "됨", "story": "됨", "reel": "됨"}, f"{got[25]} {got[24]}")
         expect(got[23]["card"] == "기록 없음" and got[22]["mail"] == "기록 없음" and set(got[21].values()) == {"없음"}, f"빠진 기록: {got[23]} {got[22]} {got[21]}")
-        bad = {d: ds.broken(ds.status(f"2026-12-{d}", **kw)) for d in range(21, 28)}
-        expect(bad == {21: [], 22: ["mail", "card"], 23: ["card"], 24: [], 25: ["mail"], 26: [], 27: []}, f"확인할 날: {bad}")
+        bad = {d: ds.broken(ds.status(f"2026-12-{d}", **kw)) for d in range(20, 28)}
+        expect(bad == {20: ["card"], 21: [], 22: ["mail", "card"], 23: ["card"], 24: [], 25: ["mail"], 26: [], 27: []}, f"확인할 날: {bad}")
+        expect({k: v[0] for k, v in ds.status("2026-12-20", **kw).items()} == {"mail": "됨", "card": "보류", "story": "없음", "reel": "없음"}, "인스타가 AI 표시를 거절한 카드가 보류로 보이지 않는다")
         early = ds.status("2026-12-22", **{**kw, "now": dt.datetime(2026, 12, 22, 7, 30)})
         expect(not ds.broken(early), "아직 보낼 시각이 안 된 오늘을 누락으로 센다")
         text = "\n".join(ds.summary_lines([f"2026-12-{d}" for d in range(15, 28)], **kw))
@@ -6069,6 +6073,12 @@ def t_day_status():
             put(f"a/metrics/daily/2026-12-{day}.json", {"instagram": {"stories_today": seen}})
         got = [ds.status(f"2026-12-{d}", **kw)["story"] for d in (26, 27)]
         expect(got == [("됨", "앱에서 2장"), ("직접", "앱에서 올릴 자리, 저녁 수집 때까지 안 올라옴")], f"사람이 올린 스토리: {got}")
+        got = []
+        for sent, seen in ((True, None), (True, False), (None, True), (None, None)):   # 올릴 때 받아 준 값 / 저녁에 게시물에서 다시 읽은 값
+            put("a/ig_posted/2026-12-27.json", {"carousel": {**car["carousel"], **({} if sent is None else {"ai_label": sent})}})
+            put("a/metrics/daily/2026-12-27.json", {"instagram": {"posts": {"2026-12-27": {} if seen is None else {"ai_label": seen}}}})
+            got.append(ds.status("2026-12-27", **kw)["card"][1])
+        expect(got == ["08:01 · AI 표시 있음", "08:01 · AI 표시 없음", "08:01 · AI 표시 있음", "08:01"], f"게시물에 실제로 남은 AI 표시: {got}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     class G:
@@ -6092,11 +6102,15 @@ def t_day_status():
 
 
 def t_card_ai_label():
-    """카드 AI 표시(2026-12-27~, 지금은 꺼 둠) — 켠 날부터 AI 사진이 든 카드 묶음에만 붙고, 거절돼도 캡션은 그대로다. 성과표가 게시물에 남은 값을 다시 읽는다."""
+    """카드 AI 표시(2026-12-27~, 지금은 꺼 둠) — 켠 날부터 AI 사진이 든 카드 묶음에만 붙는다. 인스타가 거절하면 표시 없이 올리지 않고 그 카드만 보류해 사람에게 넘긴다."""
+    import alert
     import collect_metrics
+    import evening_plain
     import post_instagram as pi
     on = {"card_ai_label_from": "2026-12-28"}
-    tmp, saved = Path(tempfile.mkdtemp()), (pi.ROOT, pi.wait_public, pi.publish)
+    tmp, saved = Path(tempfile.mkdtemp()), {k: getattr(pi, k) for k in ("ROOT", "INSTAGRAM_DIR", "LOG_DIR", "Graph", "load_config", "maintain_token", "wait_public", "publish")}
+    saved_alert, argv = {k: getattr(alert, k) for k in ("ROOT", "AUTOMATION", "MANIFEST", "run_jobs", "send_mail", "_api")}, sys.argv
+    env = {k: os.environ.get(k) for k in ("IG_ACCESS_TOKEN", "RUN_NAME", "RUN_ID", "RUN_ATTEMPT", "RUN_EVENT", "RUN_CONCLUSION", "RUN_TRIGGERED_BY", "RUN_STARTED")}
 
     class G:
         def __init__(self, accept=True, value=None):
@@ -6120,8 +6134,14 @@ def t_card_ai_label():
         ai, real = {"photo": "a.jpg", "credit": "이미지 = AI 생성(Higgsfield)"}, {"photo": "b.jpg", "credit": "사진 = 신세계백화점"}
         for day, cards in (("2026-12-28", {"cover": real, "issues": [real, ai]}), ("2026-12-29", {"cover": real, "issues": [real]}), ("2026-12-27", {"cover": ai})):
             (tmp / "content" / f"{day}.json").write_text(json.dumps({"cards": cards}), encoding="utf-8")
-        got = [pi.card_ai_label(c, k) for c, k in ((on, "2026-12-28"), (on, "2026-12-29"), (on, "2026-12-27"), ({"card_ai_label_from": ""}, "2026-12-28"), ({}, "2026-12-28"))]
-        expect(got == [True, False, False, False, False], f"라벨을 붙일 날: {got}")
+        (tmp / "automation" / "evening").mkdir(parents=True)
+        for day, has in (("2026-12-28", True), ("2026-12-29", False)):
+            (tmp / "automation" / "evening" / f"{day}.json").write_text(json.dumps({"ai_photos": has}), encoding="utf-8")
+        got = [pi.card_ai_label(c, k) for c, k in ((on, "2026-12-28"), (on, "2026-12-29"), (on, "2026-12-27"), ({"card_ai_label_from": ""}, "2026-12-28"), ({}, "2026-12-28"),
+                                                   (on, "2026-12-28-evening"), (on, "2026-12-29-evening"))]
+        expect(got == [True, False, False, False, False, True, False], f"라벨을 붙일 날: {got}")
+        asks = [any("ai_photos" in x for x in evening_plain.check({"date": day, **v})) for day, v in (("2026-12-28", {}), ("2026-12-28", {"ai_photos": False}), ("2026-12-23", {}))]
+        expect(asks == [True, False, False], f"저녁 게시 원고에 AI 사진이 있는지 묻지 않는다: {asks}")
         folder = tmp / "2026-12-28"
         (folder / "ig").mkdir(parents=True)
         for i in (1, 2):
@@ -6129,24 +6149,109 @@ def t_card_ai_label():
         (folder / "caption.txt").write_text("카드 캡션", encoding="utf-8")
         pi.wait_public, pi.publish = (lambda urls, **k: None), (lambda g_, uid, cid, what, tries=6: "m1")
         with contextlib.redirect_stdout(io.StringIO()):
-            for accept, want in ((True, True), (False, False)):
-                g, info = G(accept), {}
-                expect(pi.post_carousel(g, "u", "2026-12-28", folder, "https://x", False, info) == "m1" and info == {"ai_label": want}, f"라벨 결과 기록: {info}")
-                expect(all("is_ai_generated" not in c for c in g.calls[:2]) and g.calls[2].get("is_ai_generated") == "true" and g.calls[-1]["caption"] == "카드 캡션"
-                       and len(g.calls) == (3 if accept else 4), f"묶음에만 붙지 않거나 캡션이 바뀐다: {g.calls}")
+            for accept in (True, False):
+                g, info, end = G(accept), {}, None
+                try:
+                    end = pi.post_carousel(g, "u", "2026-12-28", folder, "https://x", False, info)
+                except pi.LabelRejected:
+                    end = "보류"
+                expect(end == ("m1" if accept else "보류") and info == {"ai_label": accept}, f"라벨 결과: {end} {info}")
+                expect(len(g.calls) == 3 and all("is_ai_generated" not in c for c in g.calls[:2]) and g.calls[2].get("is_ai_generated") == "true" and g.calls[2]["caption"] == "카드 캡션",
+                       f"묶음에만 붙지 않거나, 거절된 뒤 표시 없이 다시 만든다: {g.calls}")
             g = G()
             pi.post_carousel(g, "u", "2026-12-28", folder, "https://x", False)
         expect(len(g.calls) == 3 and all("is_ai_generated" not in c for c in g.calls), "꺼 둔 날에 라벨을 붙인다")
+
+        # 게시 실행 전체 — 거절되면 카드만 보류하고, 사람이 풀기 전에는 다음 실행이 인스타에 아무것도 보내지 않는다(2026-12-27 재검수)
+        pi.INSTAGRAM_DIR, pi.LOG_DIR, pi.publish = tmp, tmp / "log", saved["publish"]
+        pi.load_config = lambda: {"site_url": "https://x", "send_time_kst": "08:00", "instagram": {**on, "reel": False, "comic": False}}
+        pi.maintain_token, os.environ["IG_ACCESS_TOKEN"] = (lambda t: t), "t"
+
+        def run(answer, *more):
+            sent = []
+
+            class Api:
+                def __init__(self, token, cfg):
+                    pass
+
+                def call(self, method, path, **kw):
+                    if method == "GET":
+                        return {"user_id": "u", "permalink": "https://i/p/1", "account_type": pi.CREATOR}
+                    sent.append("게시" if path.endswith("media_publish") else "라벨" if kw.get("is_ai_generated") else "묶음" if kw.get("media_type") else "장")
+                    if sent[-1] == "라벨" and answer:
+                        raise pi.IGError(answer)
+                    return {"id": f"c{len(sent)}"}
+
+                def wait_ready(self, *a, **k):
+                    return None
+            pi.Graph, sys.argv, end = Api, ["post_instagram.py", "--key", "2026-12-28", "--only", "carousel", *more], ""
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    pi.main()
+                except SystemExit as e:
+                    end = str(e.code)
+            return end, sent, pi.load_log("2026-12-28")
+        no, ask = "400 OAuthException (code 100): Invalid parameter is_ai_generated", ["장", "장", "라벨"]
+        end, sent, log = run(no, "--dry-run")
+        expect("보류" in end and sent == ask and log == {}, f"게시 없는 확인이 기록을 남기거나 거절을 말하지 않는다: {end} {sent} {log}")
+        end, sent, log = run("접속 실패: timed out")
+        expect("접속 실패" in end and sent == ask and log == {}, f"잠깐 끊긴 오류까지 보류로 적으면 다음 실행이 다시 올리지 않는다: {end} {log}")
+        end, sent, log = run(no)
+        expect("캐러셀 보류" in end and sent == ask and list(log) == ["carousel_held"] and "is_ai_generated" in log["carousel_held"]["why"], f"거절된 카드: {end} {sent} {log}")
+        for answer in (no, ""):   # 다음 실행 — 인스타가 이제 받아 준다 해도 사람이 이미 올렸을 수 있다
+            expect(run(answer) == ("", [], log), "보류한 카드를 다음 실행이 다시 올린다")
+        end, sent, again = run(no, "--dry-run")
+        expect("보류" in end and sent == ask and again == log, "보류한 뒤 게시 없이 다시 물어볼 수 없다")
+        done = {"carousel": {"id": "9"}}
+        pi.save_log("2026-12-28", done)
+        expect((run(""), run("", "--dry-run")) == (("", [], done), ("", ask, done)), "이미 올린 카드로 라벨을 미리 확인할 수 없거나, 다시 올린다")
+
+        # 알림 — 토큰 안내 대신 할 일을 적고, 사람이 올려 기록을 채우면 그친다
+        alert.ROOT, alert.AUTOMATION, alert.MANIFEST = tmp, tmp / "automation", tmp / "manifest.json"
+        (tmp / "automation" / "ig_posted").mkdir()
+        (tmp / "manifest.json").write_text(json.dumps({"issues": [{"date": "2026-12-28", "vol": 1}]}), encoding="utf-8")
+        (tmp / "automation" / "sent").mkdir()
+        (tmp / "automation" / "sent" / "2026-12-28.json").write_text('{"sent": 13, "failed": 0}', encoding="utf-8")
+        for rel in ("2026-12-28.html", "instagram/2026-12-28/caption.txt"):
+            (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (tmp / rel).write_text("x", encoding="utf-8")
+        rec = tmp / "automation" / "ig_posted" / "2026-12-28.json"
+        alert._api = lambda *a, **k: None
+        seen = []
+        for data in (log, {**log, "carousel": {"id": "9"}}, {}):
+            rec.write_text(json.dumps(data), encoding="utf-8")
+            seen.append([k for k, _ in alert.problems("2026-12-28", {**load_config(), "instagram": {"reel": False}}, check_web=False) if k.startswith("carousel")])
+        expect(seen == [["carousel_held:2026-12-28"], [], ["carousel"]], f"발행 점검 알림: {seen}")
+        mails = []
+        (rec.parent / f"{now_kst().date().isoformat()}-evening.json").write_text(json.dumps(log), encoding="utf-8")
+        alert.run_jobs = lambda _id: [{"conclusion": "failure", "steps": [{"name": "Post", "conclusion": "failure"}], "runner_name": "r"}]
+        alert.send_mail = lambda subject, body, dry=False: mails.append(body)
+        os.environ.update(RUN_NAME="Post EDIT H to Instagram", RUN_ID="1", RUN_ATTEMPT="1", RUN_EVENT="schedule", RUN_CONCLUSION="failure", RUN_TRIGGERED_BY="x")
+        at = dt.datetime.fromisoformat(log["carousel_held"]["at"])
+        for began in (at - dt.timedelta(minutes=5), at + dt.timedelta(minutes=5)):   # 이 실행에서 멈춘 카드 / 앞 실행에서 이미 멈춘 카드
+            os.environ["RUN_STARTED"] = began.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            with contextlib.redirect_stdout(io.StringIO()):
+                alert.failed()
+        expect("AI 레이블 추가" in mails[0] and "토큰" not in mails[0] and "AI 레이블 추가" not in mails[1] and "토큰" in mails[1], f"실패 알림의 할 일: {mails}")
     finally:
-        pi.ROOT, pi.wait_public, pi.publish = saved
+        for mod, old in ((pi, saved), (alert, saved_alert)):
+            for k, v in old.items():
+                setattr(mod, k, v)
+        sys.argv = argv
+        for k, v in env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
         shutil.rmtree(tmp, ignore_errors=True)
     expect([collect_metrics._ai_label(G(value=v), "1") for v in (True, False, "", None)] == [True, False, None, None], "게시물에 남은 라벨 값을 잘못 읽는다")
     start = str((load_config().get("instagram") or {}).get("card_ai_label_from") or "")
-    return f"카드 라벨 {start + '부터' if start else '꺼 둠(운영자 결정)'}"
+    return f"카드 라벨 {start + '부터' if start else '꺼 둠(운영자 결정)'} · 거절되면 그 카드만 보류"
 
 
 def t_funnel():
     """구독까지 단계(funnel.py, 2026-12-27~) — 재지 못한 단계는 '미측정', 기간이 다른 숫자는 나누지 않고, 숫자가 모자라면 '아직 모른다'."""
+    import collect_metrics
     import funnel as fn
     import ig_profile as ip
     tmp = Path(tempfile.mkdtemp())
@@ -6159,7 +6264,8 @@ def t_funnel():
         put("profile.json", prof)
         put("daily/2027-01-15.json", {"collected_at": "2027-01-15", "mail": {"signups_14d": 0}, "subscribers": {"sending": 13}})
         put("daily/2027-01-16.json", {"collected_at": "2027-01-16", "mail": None})   # 메일 수집이 실패한 날은 건너뛴다
-        expect("리틀리 방문 미측정" in fn.line(tmp) and "구독 페이지 미측정 → 신청 **0**" in fn.line(tmp), fn.line(tmp))
+        expect("리틀리 방문 미측정" in fn.line(tmp) and "구독 페이지 미측정 → 신청 **0** (01-15까지 14일)" in fn.line(tmp) and "(01-16까지 28일)" in fn.line(tmp)
+               and fn.rows(tmp)[-1][3] == "01-15 기준", f"프로필과 일일 집계의 기준일이 섞인다: {fn.line(tmp)}")
         fn.add_littly(94, 28, 5, "2026-12-27", base=tmp)
         fn.add_littly(94, 28, 5, "2026-12-27", base=tmp)
         expect(len(fn.littly_rows(tmp)) == 1 and "프로필 방문 **130**(0.9%) → 링크 누름 **4**(3.1%)" in fn.line(tmp) and "리틀리 방문 **94** → 구독 버튼 **5**(5.3%)" in fn.line(tmp), fn.line(tmp))
@@ -6178,9 +6284,46 @@ def t_funnel():
         put("profile.json", {**prof, "windows": {"before": {"metrics": {"profile_views": 120, "website_clicks": 4, "follows": 9}}, "after": {"metrics": {"profile_views": 100, "website_clicks": 5, "follows": 30}}}})
         fn.add_littly(150, 60, 25, "2027-01-16", base=tmp)
         text = "\n".join(fn.judge(tmp))
-        expect(text.count("**아직 모른다**") == 1 and text.count("**늘었다**") == 2 and "5/94(5.3%) → 20/56(35.7%)" in text and "방문을 재지 않아 판정하지 않는다" in text, text)
-        put("daily/2027-01-16.json", {"collected_at": "2027-01-16", "mail": {"signups_14d": 1}, "visits": {"days": 7, "sub": {"visit": {"ig": 80, "littly": 40}, "start": 6, "done": 0}}})
-        expect("구독 페이지 **120** → 신청 **0**(0.0%)" in fn.line(tmp) and "전환율은 2% 아래" in "\n".join(fn.judge(tmp)), fn.line(tmp))
+        expect(text.count("**아직 모른다**") == 1 and text.count("**늘었다**") == 2 and "5/94(5.3%) → 20/56(35.7%)" in text and "방문 미측정, 판정하지 않는다" in text and fn.WHO in text, text)
+
+        def snap(day, visit=None, failed=False, **got):   # 그날까지 7일 — 빠뜨린 칸은 아예 넣지 않는다
+            page = None if failed else {"days": 7, "sub": {**({} if visit is None else {"visit": {"ig": visit}}), **got}}
+            put(f"daily/{day}.json", {"collected_at": f"{day}T21:30+09:00", "mail": {"signups_14d": 1}, "visits": page, **({"failed": ["visits"]} if failed else {})})
+
+        def told():   # 표 두 줄 · 성과표 한 줄 · 판정
+            a, b = (next(r for r in fn.rows(tmp) if r[0].startswith(k)) for k in ("6 ", "8 "))
+            say = next(x for x in fn.judge(tmp) if "구독 페이지 → 신청" in x)
+            return (a[1], b[1], b[2]), fn.line(tmp).split("구독 페이지 ")[1].split(" (")[0], say.split("신청: ")[1].removeprefix("01-16~01-16 ")
+        later = f" — 방문이 {fn.PAGE_MIN}번 모일 때까지 비율도 판정도 내지 않는다"
+        for visit, got, cells, one, say in (
+                (99, {"start": 9, "done": 3}, ("99", "3", "방문 100번부터 계산"), "**99** → 신청 **3**", "방문 99 · 신청 3" + later),
+                (100, {"start": 9, "done": 3}, ("100", "3", "방문의 3.0%"), "**100** → 신청 **3**(방문의 3.0%)", "방문 100 · 신청 3 = 3.0%"),
+                (100, {"start": 9, "done": 0}, ("100", "0", "방문의 0.0%"), "**100** → 신청 **0**(방문의 0.0%)", "방문 100 · 신청 0 = 0.0% — 전환율은 3% 아래. 페이지 문구·입력 칸을 고칠 차례"),
+                (100, {"start": 9}, ("100", "미측정", ""), "**100** → 신청 미측정", "방문 100 · 신청 미측정 — 신청을 재지 못해 판정하지 않는다(`python3 automation/visit_counter.py` 로 확인)"),
+                (99, {"start": 9}, ("99", "미측정", ""), "**99** → 신청 미측정", "방문 99 · 신청 미측정" + later),
+                (0, {"start": 0, "done": 0}, ("0", "0", "방문 100번부터 계산"), "**0** → 신청 **0**", "방문 0 · 신청 0" + later),
+                (None, {"start": 0, "done": 0}, ("미측정", "0", ""), "미측정 → 신청 **0**", "방문 미측정, 판정하지 않는다 — 방문 집계(자동)")):
+            snap("2027-01-16", visit, **got)
+            expect(told() == (cells, one, say), f"방문 {visit} {got} — 표·한 줄·판정: {told()}")
+
+        # 스냅숏마다 7일치라 날마다 더하면 겹친다 — 1/5 에 켜서 하루 10번씩이면 1/16 에 120번(열이틀)이어야 한다
+        for i in range(5, 17):
+            snap(f"2027-01-{i:02d}", 10 * min(7, i - 4), start=min(7, i - 4), done=0)
+
+        def total():
+            return tuple(fn.page_stats(tmp)[k] for k in ("visit", "start", "done", "span"))
+        expect(total() == (120, 12, 0, "01-05~01-16"), f"같은 방문을 두 번 세거나 재기 전 날을 기간에 넣는다: {total()}")
+        snap("2027-01-09", failed=True)   # 꼭 7일 전 기록이 없으면 그보다 앞의 것 — 하루 덜 세고, 두 번 세지 않는다
+        expect(total() == (110, 11, 0, "01-05~01-16(빠진 1일)"), f"빠진 날: {total()}")
+        snap("2027-01-08", 40, start=4)   # 앞 주 기록에 신청 칸이 없으면 합계도 0 이 아니라 미측정
+        expect(total() == (110, 11, None, "01-05~01-16(빠진 1일)") and "신청 미측정" in told()[2], f"빠진 칸을 0 으로 더한다: {total()}")
+        snap("2027-01-17", failed=True)
+        expect(total()[0] == 110 and "마지막 수집 실패" in fn.page_stats(tmp)["src"], f"수집이 실패한 날: {fn.page_stats(tmp)}")
+        for p in (tmp / "daily").glob("*.json"):
+            p.unlink()
+        snap("2027-01-17", failed=True)
+        expect(total()[0] is None and "수집 실패" in fn.page_stats(tmp)["src"], "켰는데 못 읽은 것을 아직 가입하지 않은 것으로 말한다")
+        expect("- 구독까지: " in collect_metrics.summary_md({"collected_at": "t", "issues": {}, "visits": None, "failed": ["visits"]}), "방문 수집이 실패한 날 구독 단계가 통째로 빠진다")
 
         class G:
             def __init__(self):
@@ -6208,7 +6351,7 @@ def t_funnel():
         expect((tmp / "log.csv").read_text(encoding="utf-8").splitlines()[1:] == ["2026-12-26,,,,,", "2026-12-27,28,,131,,178"], (tmp / "log.csv").read_text(encoding="utf-8"))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    return "미측정 표시 · 기간 다르면 안 나눔 · 우연이면 '아직 모른다' · 날짜별 기록"
+    return "미측정과 0 구분 · 방문 100번부터 비율 · 7일치는 안 겹치게 더함 · 우연이면 '아직 모른다'"
 
 
 def t_find_original():

@@ -5,7 +5,7 @@
 어두운 바탕·주황 띠·꼬리표·출처 줄은 쓰지 않는다(운영자 12/23 'ai스러운 디자인', '이미지가 삭막해 보여').
 저녁 게시는 12/23~ 매일 하지 않는다(routine_on.py evening) — 운영자가 부탁한 날만 이걸로 만든다.
 
-원고: automation/evening/{날짜}.json — style "plain", pages 5~8장(photo·pos·title 두 줄·text 문단), sources, caption
+원고: automation/evening/{날짜}.json — style "plain", pages 5~8장(photo·pos·title 두 줄·text 문단), sources, caption, ai_photos(AI 로 만든 사진이 있나)
   python3 automation/evening_plain.py automation/evening/2026-12-23.json [--check]
 올리기: post-instagram.yml mode=post key={날짜}-evening only=carousel
 """
@@ -47,6 +47,8 @@ def check(d):
         p.append("같은 사진을 두 번 썼어요")
     if len(d.get("sources") or []) < 2:
         p.append("출처가 두 곳보다 적어요")
+    if str(d.get("date") or "") >= "2026-12-28" and not isinstance(d.get("ai_photos"), bool):   # 화면에는 나오지 않는다 — post_instagram.card_photos_ai 가 읽는다
+        p.append("ai_photos 가 없어요 — AI 로 만든 사진이 한 장이라도 있으면 true, 모두 실제 사진이면 false(인스타 AI 표시를 붙일지 정할 때 써요)")
     c = d.get("caption") or {}
     if not (c.get("hook") and c.get("body") and c.get("question")) or len(c.get("tags") or []) > 3:
         p.append("캡션은 hook·body·question 이 있어야 하고 태그는 3개까지예요")

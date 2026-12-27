@@ -71,15 +71,18 @@ def line(v):
     if not v:
         return "- 구독 페이지 방문 수: **아직 재지 않음** — 집계 코드가 비어 있다(`OWNER_TODO.md` '방문 수 재기', 1분)"
     pages = [v.get(p) or {} for p in PAGES]
-    seen = [sum((p.get("visit") or {}).values()) for p in pages]
-    start, done = (sum(p.get(k) or 0 for p in pages) for k in ("start", "done"))
+    seen = [sum(p["visit"].values()) if p.get("visit") is not None else None for p in pages]
+
+    def total(xs):   # 한 페이지라도 칸이 없으면 합계를 말하지 않는다 — 빠진 값은 0 이 아니다
+        return "미측정" if None in xs else f"**{sum(xs)}**"
     by = {}
     for p in pages:
         for ch, n in (p.get("visit") or {}).items():
             by[ch] = by.get(ch, 0) + n
     road = " · ".join(f"{CHANNELS.get(ch, ch)} {n}" for ch, n in sorted(by.items(), key=lambda kv: -kv[1]))
-    where = " · ".join(f"{name} {n}" for (_, name), n in zip(PAGES.values(), seen))
-    return (f"- 구독 길(최근 {v.get('days', DAYS)}일): 방문 **{sum(seen)}**({where}) → 이메일 칸 누름 **{start}** → 신청 **{done}**"
+    where = " · ".join(f"{name} {'미측정' if n is None else n}" for (_, name), n in zip(PAGES.values(), seen))
+    start, done = (total([p.get(k) for p in pages]) for k in ("start", "done"))
+    return (f"- 구독 길(최근 {v.get('days', DAYS)}일): 방문 {total(seen)}({where}) → 이메일 칸 누름 {start} → 신청 {done}"
             + (f" · 들어온 길: {road}" if road else ""))
 
 

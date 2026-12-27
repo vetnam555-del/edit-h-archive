@@ -60,6 +60,7 @@ WHAT = {
 
 
 HEADLINE = {"issue": "오늘 호 미발행", "send": "메일 미발송", "send_partial": "메일 일부 실패", "carousel": "인스타 카드뉴스 미게시",
+            "carousel_held": "인스타 카드 직접 올려 주세요",
             "reel": "릴스 미게시", "reel_manual": "릴스 직접 올려 주세요", "web": "웹 페이지 안 열림",
             "metrics": "성과 수집 멈춤", "token": "인스타 토큰 연장 안 됨", "threads": "스레드 미게시",
             "rerun": "자동 다시 실행도 실패", "retro": "어제 편집 회고 빠짐", "weekly": "주간 회고 빠짐"}
@@ -247,11 +248,14 @@ def failed():
     if name in HOURLY and alerted_recently(name, run_id):
         print(f"{name}: {QUIET_H}시간 안에 같은 작업의 실패를 이미 알렸다 — 매시간 반복 알림은 보내지 않음")
         return 0
-    started = os.environ.get("RUN_STARTED", "")
+    started, began = os.environ.get("RUN_STARTED", ""), None
     try:
-        started = dt.datetime.fromisoformat(started.replace("Z", "+00:00")).astimezone(now_kst().tzinfo).strftime("%m/%d %H:%M")
+        began = dt.datetime.fromisoformat(started.replace("Z", "+00:00")).astimezone(now_kst().tzinfo)
+        started = began.strftime("%m/%d %H:%M")
     except ValueError:
         pass
+    if name == "Post EDIT H to Instagram":   # 이 실행이 AI 표시 때문에 카드를 보류했으면 토큰 안내 대신 할 일을 적는다
+        todo = "\n".join(t for _, t in held_cards(now_kst().date().isoformat(), began)) or todo
     how = {"schedule": "예약 실행", "push": "원고 푸시", "workflow_dispatch": "수동·점검 실행"}.get(os.environ.get("RUN_EVENT", ""), "")
     steps = failed_steps(jobs)
     conclusion = {"timed_out": "시간 초과", "startup_failure": "시작 실패"}.get(run_conclusion, "실패")
@@ -276,6 +280,21 @@ def _json(path):
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+
+
+def held_cards(date, since=None):
+    """인스타가 AI 표시를 받지 않아 올리지 않고 사람에게 넘긴 카드(post_instagram 의 carousel_held) — [(알림 종류, 할 일)]. 저녁 게시·주간 모음도 본다.
+    since 를 주면 그 뒤에 보류한 것만 — 실패 알림이 그 실행에서 생긴 일만 말하게."""
+    out, site = [], load_config()["site_url"]
+    for p in sorted((AUTOMATION / "ig_posted").glob(f"{date}*.json")):
+        log, key = _json(p) or {}, p.stem
+        held = log.get("carousel_held")
+        if not held or (log.get("carousel") or {}).get("id") or (since and dt.datetime.fromisoformat(held["at"]) < since):
+            continue
+        cards = f"{site}/instagram/{key}/" if (ROOT / "instagram" / key / "index.html").exists() else f"저장소 instagram/{key}/ig"
+        out.append((f"carousel_held:{key}", f"인스타 카드({key})를 올리지 않고 남겨 두었습니다 — 인스타가 AI 표시를 받지 않았어요. 휴대폰 앱에서 올리면서 공유하기 전 화면의 "
+                    f"'AI 레이블 추가'를 켜 주세요(카드 {cards} · 글 {site}/instagram/{key}/caption.txt). 올린 뒤 어사이드에게 알려 주시면 기록을 채웁니다."))
+    return out
 
 
 def _site_ok(url):
@@ -456,6 +475,7 @@ def problems(date, cfg, check_web=True):
         out.append(("issue", f"오늘({date} {wd}) 호가 올라오지 않았습니다 — 07:05 제작 루틴이 원고를 못 올렸어요"
                              "(Claude 사용량 한도·오류 가능). 08:50 점검 루틴이 원인을 확인해 알려드려요."))
     rewind_day = bool((_json(ROOT / "content" / f"{date}.json") or {}).get("rewind"))
+    out += held_cards(date)
     if issue:
         sent = _json(AUTOMATION / "sent" / f"{date}.json")
         if sent is None:
@@ -466,7 +486,7 @@ def problems(date, cfg, check_web=True):
         ig_cfg = cfg.get("instagram") or {}
         if ig_cfg.get("auto_post", True) and (ROOT / "instagram" / date / "caption.txt").exists():
             log = _json(AUTOMATION / "ig_posted" / f"{date}.json") or {}
-            if not (log.get("carousel") or {}).get("id"):
+            if not (log.get("carousel") or {}).get("id") and not log.get("carousel_held"):
                 out.append(("carousel", "인스타 카드뉴스(캐러셀)가 게시되지 않았습니다."))
             rewind = (_json(ROOT / "content" / f"{date}.json") or {}).get("rewind")   # 예비 호는 캐러셀만 올린다
             reel_on = ig_cfg.get("reel", True) and not rewind and _reel_wanted(ig_cfg, date)

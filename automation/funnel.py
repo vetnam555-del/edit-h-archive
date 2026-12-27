@@ -3,7 +3,7 @@
 
 2026-12-27: 14일 신청 0, 받는 사람 13명 그대로. 그런데 성과표에는 '방문 수 아직 재지 않음'과 '신청 0'만 있어 어디서 끊기는지 알 수 없었다.
 이미 있는 숫자(인스타 28일 지표, 신청 알림 메일)와 리틀리 통계 화면에서 옮겨 적은 숫자를 한 표에 놓고, 재지 못하는 단계는 '미측정'으로 남긴다.
-기간이 다른 숫자끼리는 나누지 않는다. 새 계정·새 추적 도구는 쓰지 않는다.
+기간이 다른 숫자끼리는 나누지 않는다. 0 은 잰 결과 0 이고, 재지 않았거나 칸이 빠졌으면 '미측정'이다. 새 계정·새 추적 도구는 쓰지 않는다.
 
   python3 automation/funnel.py                                   # 지금 표
   python3 automation/funnel.py --judge                           # 1/16 판정 — 달라졌다/아직 모른다, 그다음에 할 일
@@ -12,8 +12,9 @@
 어디서 오나
   1~3  인스타 공식 지표 — ig_profile.py 가 매일 저장(metrics/profile.json, 날짜별 profile_log.csv)
   4~5  리틀리 통계 화면(app.litt.ly/report '전체기간') — 무료 요금제는 API 가 없어 손으로 적는다(metrics/littly.csv)
-  6~7  구독 페이지 방문·이메일 칸 — visit_counter.py 가 켜져야 나온다(OWNER_TODO '방문 수 재기 켜기')
+  6~8  구독 페이지 방문·이메일 칸·신청 — visit_counter.py 가 켜져야 나온다(OWNER_TODO '방문 수 재기 켜기'). 켜기 전에는 8 이 신청 알림 메일 수다
   8~9  신청 알림 메일 수·발송 명단 — collect_metrics.py 가 매일 저장(metrics/daily/)
+프로필과 일일 집계는 따로 돌아 모은 날이 하루씩 어긋날 수 있다 — 기간 칸에 자료마다 기준일을 적는다.
 """
 import argparse
 import csv
@@ -81,43 +82,81 @@ def add_littly(views, clicks, subscribe, date=None, scope="all", note="", base=N
         w.writerows(sorted(rows, key=lambda r: (r["date"], r["scope"])))
 
 
+def page_stats(base=None):
+    """구독 페이지 {'visit', 'start', 'done', 'span', 'src'} — 표·성과표 한 줄·판정이 모두 이 값을 쓴다. None 은 미측정, 0 은 잰 결과 0.
+    스냅숏 하나는 '그날까지 7일'이라 날마다 더하면 같은 방문을 여러 번 센다. 최근 것부터 기간이 겹치지 않는 스냅숏만 골라 이어 더한다
+    (꼭 7일 전 것이 없으면 그보다 앞의 것 — 덜 셀 수는 있어도 두 번 세지 않는다). 고른 것 하나에라도 칸이 없으면 그 합계는 미측정이다."""
+    snaps = [(dt.date.fromisoformat(p.stem), _json(p)) for p in sorted((Path(base or METRICS) / "daily").glob("20??-??-??.json"), reverse=True)]
+    seen = [(day, s["visits"]) for day, s in snaps if s.get("visits")]
+    failed = bool(snaps) and "visits" in (snaps[0][1].get("failed") or [])
+    if not seen:
+        return {"visit": None, "start": None, "done": None, "span": "",
+                "src": "방문 집계 수집 실패 — `python3 automation/visit_counter.py` 로 확인" if failed else WHO}
+    picked, free = [], seen[0][0]   # free: 아직 세지 않은 마지막 날
+    for day, v in seen:
+        if day <= free:
+            start = day - dt.timedelta(days=v.get("days", 7) - 1)
+            picked.append((max(start, seen[-1][0]), day, v.get("sub") or {}))   # 재기 시작한 날보다 앞은 기간에 넣지 않는다
+            free = start - dt.timedelta(days=1)
+
+    def total(get):
+        got = [get(sub) for _, _, sub in picked]
+        return None if None in got else sum(got)
+    first, last = picked[-1][0], picked[0][1]
+    lost = (last - first).days + 1 - sum((b - a).days + 1 for a, b, _ in picked)
+    return {"visit": total(lambda sub: sum(sub["visit"].values()) if sub.get("visit") is not None else None),
+            "start": total(lambda sub: sub.get("start")), "done": total(lambda sub: sub.get("done")),
+            "span": f"{first:%m-%d}~{last:%m-%d}" + (f"(빠진 {lost}일)" if lost else ""),
+            "src": "방문 집계(자동" + (", 마지막 수집 실패" if failed else "") + ")"}
+
+
 def _pct(a, n):
     return f"{100 * a / n:.1f}%" if isinstance(a, int) and isinstance(n, int) and n else ""
+
+
+def _page_pct(a, n):
+    """구독 페이지 비율 — 방문이 PAGE_MIN 번 모인 뒤에만. 한쪽이라도 미측정이면 비운다."""
+    if a is None or n is None:
+        return ""
+    return _pct(a, n) if n >= PAGE_MIN else f"방문 {PAGE_MIN}번부터 계산"
 
 
 def _n(v):
     return f"{v:,}" if isinstance(v, int) else "미측정"
 
 
+def _until(at, days):
+    """'12-27까지 28일' — 모은 날이 자료마다 달라 기준일을 함께 적는다."""
+    return f"{str(at)[5:10]}까지 {days}일" if at else f"최근 {days}일"
+
+
 def rows(base=None):
     """[(단계, 숫자, 앞 단계에서, 기간, 어디서)] — 앞 단계 비율은 같은 기간·같은 출처일 때만."""
     base = Path(base or METRICS)
     prof, snap = _json(base / "profile.json"), latest_daily(base)
-    m, days = prof.get("metrics") or {}, f"최근 {prof.get('days', 28)}일"
+    m, days = prof.get("metrics") or {}, _until(prof.get("collected_at"), prof.get("days", 28))
     reach, seen, link = m.get("reach"), m.get("profile_views"), m.get("website_clicks")
-    ig = f"인스타 공식 지표({str(prof.get('collected_at') or '')[5:10]})"
+    ig = "인스타 공식 지표"
     out = [("1 게시물·릴스를 본 계정", _n(reach), "", days, ig),
            ("2 프로필 방문", _n(seen), _pct(seen, reach), days, ig),
            ("3 프로필 링크 누름", _n(link), _pct(link, seen), days, ig)]
     lt = [r for r in littly_rows(base) if r["scope"] == "all"]
     if lt:
         r = lt[-1]
-        span, src = f"{LITTLY_FROM[5:]}~{r['date'][5:]}", f"리틀리 통계 화면에서 옮겨 적음({r['date'][5:]})"
+        span, src = f"{LITTLY_FROM[5:]}~{r['date'][5:]}", "리틀리 통계 화면에서 옮겨 적음"
         out += [("4 리틀리 방문", _n(r["views"]), "기간이 달라 나누지 않음", span, src),
                 ("5 리틀리 구독 버튼", _n(r["subscribe"]), _pct(r["subscribe"], r["views"]), span, src)]
     else:
         out += [("4 리틀리 방문", "미측정", "", "", "funnel.py add-littly 로 적는다"), ("5 리틀리 구독 버튼", "미측정", "", "", "〃")]
-    v = snap.get("visits")
-    if v:
-        page = v.get("sub") or {}
-        n, start, done = sum((page.get("visit") or {}).values()), page.get("start") or 0, page.get("done") or 0
-        span = f"최근 {v.get('days', 7)}일"
-        out += [("6 구독 페이지 방문", _n(n), "", span, "방문 집계(자동)"), ("7 이메일 칸 누름", _n(start), _pct(start, n), span, "방문 집계(자동)"),
-                ("8 구독 신청(페이지)", _n(done), _pct(done, n), span, "방문 집계(자동)")]
-    else:
-        out += [("6 구독 페이지 방문", "미측정", "", "", WHO), ("7 이메일 칸 누름", "미측정", "", "", "〃")]
-    out += [("8 구독 신청" if not v else "  신청 알림 메일", _n((snap.get("mail") or {}).get("signups_14d")), "", "최근 14일", f"신청 알림 메일({str(snap.get('collected_at') or '')[5:10]})"),
-            ("9 메일 받는 사람", _n((snap.get("subscribers") or {}).get("sending")), "", "지금", "발송 명단")]
+    page = page_stats(base)
+    n, span, src = page["visit"], page["span"], page["src"]
+    out += [("6 구독 페이지 방문", _n(n), "", span, src), ("7 이메일 칸 누름", _n(page["start"]), _page_pct(page["start"], n), span, src if span else "〃")]
+    if span:   # 신청률의 분모는 앞 칸(이메일 칸)이 아니라 방문이다
+        rate = _page_pct(page["done"], n)
+        out.append(("8 구독 신청(페이지)", _n(page["done"]), f"방문의 {rate}" if rate.endswith("%") else rate, span, src))
+    at = snap.get("collected_at")
+    out += [("  신청 알림 메일" if span else "8 구독 신청", _n((snap.get("mail") or {}).get("signups_14d")), "", _until(at, 14), "신청 알림 메일"),
+            ("9 메일 받는 사람", _n((snap.get("subscribers") or {}).get("sending")), "", f"{str(at)[5:10]} 기준" if at else "", "발송 명단")]
     return out
 
 
@@ -200,15 +239,17 @@ def judge(base=None):
         out.append(one("littly", first["subscribe"], first["views"], last["subscribe"] - first["subscribe"], last["views"] - first["views"]))
     else:
         out.append("- 리틀리 방문 → 구독 버튼: 기준 하나뿐 — 1/16 에 `add-littly` 로 한 번 더 적으면 판정한다")
-    v = latest_daily(base).get("visits")
-    n = sum(((v or {}).get("sub") or {}).get("visit", {}).values()) if v else None
-    done = ((v or {}).get("sub") or {}).get("done") if v else None
+    page = page_stats(base)
+    n, done = page["visit"], page["done"]
+    head = f"- 구독 페이지 → 신청: {page['span']} 방문 {_n(n)} · 신청 {_n(done)}"
     if n is None:
-        out.append(f"- 구독 페이지 → 신청: 방문을 재지 않아 판정하지 않는다 — {WHO}")
+        out.append(f"- 구독 페이지 → 신청: 방문 미측정, 판정하지 않는다 — {page['src']}")
     elif n < PAGE_MIN:
-        out.append(f"- 구독 페이지 → 신청: 방문 {n}번 — {PAGE_MIN}번이 모일 때까지 페이지를 탓하지 않는다")
+        out.append(f"{head} — 방문이 {PAGE_MIN}번 모일 때까지 비율도 판정도 내지 않는다")
+    elif done is None:
+        out.append(f"{head} — 신청을 재지 못해 판정하지 않는다(`python3 automation/visit_counter.py` 로 확인)")
     else:
-        out.append(f"- 구독 페이지 → 신청: {done}/{n}({_pct(done, n)})" + ("" if done else f" — 전환율은 {100 * (1 - 0.05 ** (1 / n)):.0f}% 아래. 페이지 문구·입력 칸을 고칠 차례"))
+        out.append(f"{head} = {_pct(done, n)}" + ("" if done else f" — 전환율은 {100 * (1 - 0.05 ** (1 / n)):.0f}% 아래. 페이지 문구·입력 칸을 고칠 차례"))
     out += ["", "한 번에 하나만 바꾼다. '아직 모른다'는 실패가 아니라 숫자가 모자란다는 뜻이다."]
     return out
 

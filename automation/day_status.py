@@ -3,13 +3,13 @@
 
 12/24~12/27 게시 기록에 `story_error: creator` 가 남아 그날 발행이 실패한 것처럼 읽혔다. 실제로는 메일 13통과 카드가 모두 나갔고,
 스토리만 자동으로 올리지 않는 날이었다 — 크리에이터 계정은 API 로 스토리를 올릴 수 없어 운영자가 앱에서 올린다(12/23 '스토리는 내가 올릴게').
-그래서 채널마다 상태를 나눠 적는다: 됨 · 늦음 · 직접(사람이 올리는 자리) · 실패 · 기록 없음 · 없음(그날 하지 않음).
+그래서 채널마다 상태를 나눠 적는다: 됨 · 늦음 · 직접(사람이 올리는 자리) · 보류(인스타가 AI 표시를 받지 않아 카드를 사람에게 넘김) · 실패 · 기록 없음 · 없음(그날 하지 않음).
 (12/26 메일은 구글 앱 비밀번호가 취소돼 10:47 에 나갔는데 '성공'으로만 남아 있었다 — 발송 시각보다 20분 넘게 늦으면 '늦음'으로 적는다.)
 
   python3 automation/day_status.py                      # 최근 7일
   python3 automation/day_status.py --days 14
   python3 automation/day_status.py --date 2026-12-27    # 그날만
-종료 코드: 0 = 메일·카드에 실패가 없음(스토리 '직접'은 실패가 아니다) · 1 = 메일이나 카드가 실패하거나 기록이 없음.
+종료 코드: 0 = 메일·카드에 실패가 없음(스토리 '직접'은 실패가 아니다) · 1 = 메일이나 카드가 실패·보류이거나 기록이 없음.
 성과표(metrics/summary.md)의 '발행 상태' 표도 이 파일이 만든다. 네트워크·토큰 없이 저장소 기록만 읽는다.
 """
 import argparse
@@ -24,7 +24,7 @@ from edith.common import ROOT, load_config, now_kst, parse_date  # noqa: E402
 
 DAYS = 7
 LATE_MIN = 20   # 발송 시각(config.send_time_kst)에서 이만큼 넘게 지나면 '늦음'
-OK, LATE, MANUAL, FAIL, LOST, NONE = "됨", "늦음", "직접", "실패", "기록 없음", "없음"
+OK, LATE, MANUAL, HELD, FAIL, LOST, NONE = "됨", "늦음", "직접", "보류", "실패", "기록 없음", "없음"
 FROM_POST = dt.time(8, 5)   # 08:00 발송·게시 — 그 전에는 오늘 기록이 없는 게 정상이다
 
 
@@ -57,11 +57,14 @@ def _mail(day, issue, base):
     return (LATE if _minutes(at) > _minutes(load_config().get("send_time_kst")) + LATE_MIN else OK), f"{sent.get('sent', 0)}명 {at}".strip()
 
 
-def _card(log, issue):
+def _card(day, log, issue, base):
     car = log.get("carousel") or {}
-    if car.get("id"):
-        label = {True: " · AI 표시 붙임", False: " · AI 표시 안 붙음"}.get(car.get("ai_label"), "")
+    if car.get("id"):   # 표시는 저녁 수집이 게시물에서 다시 읽은 값이 먼저다 — 올릴 때 받아 놓고 남기지 않을 수도 있다(12/03 장 캡션이 그랬다)
+        seen = ((((_json(base / "metrics" / "daily" / f"{day}.json") or {}).get("instagram") or {}).get("posts") or {}).get(day) or {}).get("ai_label")
+        label = {True: " · AI 표시 있음", False: " · AI 표시 없음"}.get(car.get("ai_label") if seen is None else seen, "")
         return OK, _at(car) + label
+    if log.get("carousel_held"):
+        return HELD, "인스타가 AI 표시를 받지 않음, 앱에서 올릴 카드"
     return (LOST, "게시 기록이 없음") if issue else (NONE, "")
 
 
@@ -95,12 +98,12 @@ def status(day, base=None, root=None, now=None):
     if day == now.date().isoformat() and now.time().replace(tzinfo=None) < FROM_POST:
         issue = False   # 아직 보낼 시각이 안 됐다
     log = _json(base / "ig_posted" / f"{day}.json") or {}
-    return {"mail": _mail(day, issue, base), "card": _card(log, issue), "story": _story(day, log, base), "reel": _reels(day, log, base)}
+    return {"mail": _mail(day, issue, base), "card": _card(day, log, issue, base), "story": _story(day, log, base), "reel": _reels(day, log, base)}
 
 
 def broken(st):
-    """메일·카드 가운데 실패하거나 기록이 없는 것 — 스토리 '직접'은 들어가지 않는다."""
-    return [k for k in ("mail", "card") if st[k][0] in (FAIL, LOST)]
+    """메일·카드 가운데 실패·보류이거나 기록이 없는 것 — 스토리 '직접'은 들어가지 않는다."""
+    return [k for k in ("mail", "card") if st[k][0] in (HELD, FAIL, LOST)]
 
 
 def table(days, **kw):

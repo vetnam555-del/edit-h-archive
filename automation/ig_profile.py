@@ -55,7 +55,7 @@ def collect(g, now=None, days=28, photo=None):
             out["errors"][m] = str(e)[:160]
     try:
         media = g.call("GET", "me/media", fields="permalink,timestamp,media_type,media_product_type,caption", limit=24).get("data") or []
-        out["recent"] = [{"at": x.get("timestamp"), "type": x.get("media_product_type") or x.get("media_type"),
+        out["recent"] = [{"id": x.get("id"), "at": x.get("timestamp"), "type": x.get("media_product_type") or x.get("media_type"),   # id: 앱에서 직접 올린 카드의 게시 기록을 채울 때 쓴다
                           "permalink": x.get("permalink"), "caption": first_line(x.get("caption"))} for x in media]
     except Exception as e:  # noqa: BLE001
         out["errors"]["recent"] = str(e)[:160]

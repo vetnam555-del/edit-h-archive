@@ -738,7 +738,7 @@ def summary_md(snap):
               f" · 최근 {DAYS}일 구독 신청 {mb.get('signups_14d', '–')} · 수신 거부 {mb.get('unsubs_14d', '–')}"]
     if "visits" in snap and "visits" not in (snap.get("failed") or []):
         lines.append(visit_counter.line(snap["visits"]))
-        lines.append(funnel.line())   # 2026-12-27~ 구독까지 가는 길을 단계마다(재지 못하는 단계는 '미측정')
+    lines.append(funnel.line())   # 2026-12-27~ 구독까지 가는 길을 단계마다(재지 못하는 단계는 '미측정') — 방문 수집이 실패한 날에도 나머지 단계는 보인다
     for name, why in (snap.get("failed_why") or {}).items():
         lines.append(f"- ⚠ {name} 수집 실패: {why}")
     lines += _goal_lines(snap)
