@@ -877,7 +877,7 @@ def maintain_token(token):
 
 def prune(days):
     """게시가 끝난 지 오래된 호의 게시용 JPEG(ig/)·릴스 영상(reel.mp4·reel_ai.mp4)·세로 릴스 프레임(reel_frames/)·스토리 화면(story/)은 지운다 — Pages 용량(1GB) 관리.
-    카드 PNG·갤러리는 그대로 둔다."""
+    카드 PNG·갤러리는 그대로 둔다(PNG 는 표지 말고는 공개 사이트에 안 올린다 — _config.yml, 12/28~)."""
     cutoff = now_kst().date() - dt.timedelta(days=days)
     for d in INSTAGRAM_DIR.glob("*/ig"):
         m = re.match(r"(\d{4}-\d{2}-\d{2})", d.parent.name)

@@ -6310,6 +6310,43 @@ def t_reels():
     return f"예약 {len(todo)}편"
 
 
+def t_site_exclude():
+    """공개 사이트에 안 올리는 파일(_config.yml, 12/28~) — 공개 페이지·게시·메일이 쓰는 것까지 빠지면 안 된다."""
+    import fnmatch
+    import reels as R
+    from edith import site
+    text = (ROOT / "_config.yml").read_text(encoding="utf-8")
+    keys = re.findall(r"^([a-z_]+):", text, re.M)
+    expect(keys == ["exclude"], f"_config.yml 에 다른 설정이 있다 — 사이트 만드는 방식이 바뀐다: {keys}")
+    pats = R.unpublished()
+    expect(len(pats) == len(re.findall(r"^\s*-", text, re.M)) >= 4, f"빼는 목록을 다 못 읽는다: {pats}")
+    hid = lambda path: any(fnmatch.fnmatchcase(path, p) for p in pats)   # noqa: E731
+    ls = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True).stdout.splitlines()
+    out = [f for f in ls if hid(f)]
+    bad = [f for f in out if not (f.startswith("instagram/") and f.endswith(".png")) or "_cover.png" in f]
+    expect(not bad, f"빼면 안 되는 파일이 빠진다: {bad[:3]}")
+    day = "2026-12-28"
+    need = [f"{day}.html", "index.html", "story.html", "og_image.png", "assets/mascot/avatar-192.png", f"instagram/{day}/01_edit_h_{day}_cover.png", f"instagram/{day}/ig/02_edit_h_{day}_today.jpg",
+            f"instagram/{day}/story/s1_pick.jpg", f"instagram/{day}-news3/news_reel.mp4", f"instagram/{day}-news3/reel_cover.jpg", f"assets/photos/{day}_x.jpg"]
+    expect(not [f for f in need if hid(f)], f"공개해야 할 것이 빠진다: {[f for f in need if hid(f)]}")
+    # 공개 페이지가 부르는 그림
+    seen = 0
+    for f in [*ROOT.glob("*.html"), *ROOT.glob("*.xml"), ROOT / "manifest.json"]:
+        for ref in set(re.findall(r"instagram/20[\w./-]+\.(?:png|jpg|mp4)", f.read_text(encoding="utf-8"))):
+            seen += 1
+            expect(not hid(ref), f"{f.name} 이 쓰는 {ref} 가 사이트에서 빠진다")
+    # 카드 모음 페이지 — 새 호와 지난 호 모두 공개되는 그림만
+    page = site.gallery_figures([f"01_edit_h_{day}_cover.png", f"02_edit_h_{day}_today.png", f"10_edit_h_{day}_follow.png"])
+    refs = re.findall(r'(?:src|href)="([^"]+)"', page)
+    expect(refs.count(f"ig/02_edit_h_{day}_today.jpg") == 3 and f"01_edit_h_{day}_cover.png" in refs and not [r for r in refs if hid(f"instagram/{day}/{r}")], f"카드 모음이 빠진 그림을 부른다: {refs}")
+    expect(page.count("onerror=") == 2, "지워진 JPG 자리가 깨진 그림으로 남는다")
+    pages = sorted(ROOT.glob("instagram/*/index.html"))
+    for f in pages:
+        lost = [r for r in re.findall(r'(?:src|href)="([^":]+\.(?:png|jpg))"', f.read_text(encoding="utf-8")) if hid(f"instagram/{f.parent.name}/{r}")]
+        expect(not lost, f"instagram/{f.parent.name}/ 가 빠진 그림을 부른다: {lost[:2]}")
+    return f"원본 {len(out)}장 빠짐 · 공개 페이지 그림 {seen}개와 카드 모음 {len(pages)}장 그대로"
+
+
 def t_reel_tools():
     """터진 쇼츠 찾기(reel_radar)·받은 영상 보기(reel_kit) — 조회수 읽기, 채널 평소의 몇 배, 새로 는 편. 인터넷은 쓰지 않는다."""
     import reel_kit as rk
@@ -6964,6 +7001,7 @@ def main():
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
     check("뉴스 클립 릴스 — 꽉 찬 화면·첫 3초 안내(12/24~)", t_news_clip)
     check("릴스 하루 세 편 — 시간표·중복·게시 사슬·성과 비교(12/29~)", t_reels)
+    check("공개 사이트에 안 올리는 카드 원본(12/28~)", t_site_exclude)
     check("터진 쇼츠 찾기·영상 보기 도구(12/28~)", t_reel_tools)
     check("릴스 영상 찾기 — 조건 걸린 영상 빼기·청문회 날짜(12/26~)", t_find_clips)
     check("국회 영상 찾기 — 회의 목록에서 영상 주소 만들기(12/28~)", t_find_assembly)

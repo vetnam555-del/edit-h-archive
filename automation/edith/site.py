@@ -144,13 +144,22 @@ def write_feeds(manifest, site):
                        encoding="utf-8")
 
 
+def gallery_figures(card_files):
+    """카드 모음의 그림들 — 표지는 PNG, 나머지는 게시용 JPG(ig/). 카드 PNG 원본은 공개 사이트에 올리지 않는다(_config.yml, 2026-12-28 운영자 '카드 그림 빼기').
+    게시용 JPG 는 14일 뒤 지워진다(post_instagram.prune) — 그때는 깨진 그림 대신 표지만 남기고 안내 한 줄을 보인다."""
+    out = ['<p class="meta" id="old" hidden>지난 카드는 표지만 남겨 두었어요. 나머지는 인스타그램에서 볼 수 있어요.</p>']
+    gone = """ onerror="this.closest('figure').remove();document.getElementById('old').hidden=false\""""
+    for n, f in enumerate(card_files, 1):
+        cover = n == 1
+        src = f if cover else "ig/" + re.sub(r"\.png$", ".jpg", f)
+        out.append(f'<figure><a href="{src}" download><img src="{src}" alt="카드 {n:02d}/{len(card_files):02d}" loading="lazy"{"" if cover else gone}></a>'
+                   f'<figcaption>{n:02d} / {len(card_files):02d} · <a href="{src}" download>저장</a></figcaption></figure>')
+    return "\n".join(out)
+
+
 def gallery_page(d, site, card_files, caption, comment=""):
     """instagram/YYYY-MM-DD/index.html — 휴대폰에서 카드 저장·캡션 복사 후 바로 업로드할 수 있는 페이지."""
-    imgs = "\n".join(
-        f'<figure><a href="{f}" download><img src="{f}" alt="카드 {n:02d}/{len(card_files):02d}" loading="lazy"></a>'
-        f'<figcaption>{n:02d} / {len(card_files):02d} · <a href="{f}" download>저장</a></figcaption></figure>'
-        for n, f in enumerate(card_files, 1)
-    )
+    imgs = gallery_figures(card_files)
     title = plain(d["title"])
     return f"""<!DOCTYPE html>
 <html lang="ko">

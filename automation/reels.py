@@ -15,6 +15,7 @@
 """
 import argparse
 import datetime as dt
+import fnmatch
 import hashlib
 import json
 import os
@@ -460,10 +461,21 @@ def tidy(days=1, since=None, now=None):
     return gone
 
 
+def unpublished():
+    """공개 사이트에 올리지 않는 파일 꼴 — _config.yml 의 exclude(카드 그림 원본, 12/28~)."""
+    try:
+        t = (ROOT / "_config.yml").read_text(encoding="utf-8")
+    except OSError:
+        return []
+    return re.findall(r'^\s*-\s*"([^"]+)"', t.split("\nexclude:", 1)[-1], re.M)
+
+
 def site_mb():
-    """공개 사이트(저장소 main) 크기 MB — 못 재면 None."""
+    """공개 사이트(저장소 main 에서 unpublished 를 뺀 것) 크기 MB — 못 재면 None."""
     r = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "-r", "-l", "HEAD"], capture_output=True, text=True)
-    n = [int(m) for m in re.findall(r"^\S+ blob \S+\s+(\d+)\t", r.stdout, re.M)]
+    pats = unpublished()
+    n = [int(size) for size, path in re.findall(r"^\S+ blob \S+\s+(\d+)\t(.*)$", r.stdout, re.M)
+         if not any(fnmatch.fnmatchcase(path, p) for p in pats)]
     return round(sum(n) / 1e6) if n else None
 
 
@@ -486,7 +498,7 @@ def plan(days=3, now=None):
     L += ["", "다음 세 편의 형식(제안): " + " · ".join(next_kinds(table(), now=now))]
     mb = site_mb()
     if mb:
-        L.append(f"사이트 크기 {mb:,}MB" + (" — 1GB 를 넘겨 배포가 실패할 수 있어요. tidy 를 돌리고, 1,500MB 를 넘으면 운영자에게 알린다" if mb > 1000 else ""))
+        L.append(f"사이트 크기 {mb:,}MB" + (" — 1GB 를 넘겨 배포가 실패할 수 있어요. tidy 를 돌리고, 그래도 넘으면 보고 첫머리에 적는다" if mb > 1000 else ""))
     return L
 
 
