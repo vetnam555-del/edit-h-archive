@@ -3255,6 +3255,9 @@ def t_sync_flow():
                 expect((got := run(state, {**until(102), **more})[0]) == {"uidvalidity": 1, "last_uid": max(more)}, f"읽기 전에 치워진 메일이 있는데 위치만 옮기며 보류 기록을 남긴다: {got}")
             for what, mails, want in (("뒤에 온 것", {103: None, 104: prompt}, None), ("맨 끝에 온 것", {103: prompt, 104: None}, None), ("보류하게 한 해지 알림", {102: None, 103: prompt}, None), ("구독 알림보다 99통 앞에 온 것", {2: None, 103: prompt}, None), ("100통 앞에 온 것", {1: None, 103: prompt}, "a@example.com,\nb@example.com")):
                 expect((got := run(noted, {**until(102), **mails})) == ({"uidvalidity": 1, "last_uid": max(u for u in mails if mails[u])}, want, []), f"{what}이 치워진 뒤 되살릴 구독이 {want} 이어야 하는데 {got}")
+            told, Box.response = Box.response, lambda self, name: (name, [b"1"] if name == "UIDVALIDITY" else [None])
+            expect(run(noted, until(103)) == ({"uidvalidity": 1, "last_uid": 103}, None, []), "메일함이 다음 번호를 알려 주지 않아 맨 끝에서 치워진 메일을 알 수 없는데 되살린다")
+            Box.response = told
             expect(run(noted, {**until(102), 103: None, 104: form(sub, 3, who="a@example.com")})[0] == {"uidvalidity": 1, "last_uid": 104}, "치워진 메일이 있는데 다른 분의 신청을 읽으며 보류 기록을 남긴다")
             # 해지 알림이 60일이 지나 안 읽히면 남은 구독이 확실해 보인다(여기서는 그 자리에 광고를 뒀다). 그분에게서 새로 온 알림이 없으면 순서가 확인된 것이 아니다
             expect((got := run(noted, {101: soon, 102: ("광고", ""), 103: stranger})) == ({"uidvalidity": 1, "last_uid": 103}, "a@example.com,\nc@example.com", ["c@example.com"]), f"보류한 분의 새 알림도 없이 다른 분의 신청만 읽고 되살린다: {got}")

@@ -351,7 +351,7 @@ def read_events(imap, me, state, listed, since=None):
     crit = f'(UID {last + 1}:* SUBJECT "[EDIT H]"' + (f' SINCE {since:%d-%b-%Y})' if since else ")")
     uids = [u for u in _search(imap, crit) if u > last]
     new = [e for e in (_open(imap, u, me) for u in uids) if e]
-    held = [h for h in held if _intact(box, h[0] - WATCH, max(max_uid, upcoming - 1))]
+    held = [h for h in held if upcoming and _intact(box, h[0] - WATCH, max(max_uid, upcoming - 1))]   # 다음 번호를 못 받으면 맨 끝에서 치워진 메일을 알 수 없다
     events = []
     if new:
         done = _handled(imap, me, last) if last else []
