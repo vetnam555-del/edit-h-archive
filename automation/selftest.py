@@ -1431,8 +1431,11 @@ def t_commit_dates():
 def t_check_today():
     out = subprocess.run([sys.executable, str(AUTOMATION / "check_today.py")], capture_output=True, text=True, check=True).stdout
     d = json.loads(out)
-    for key in ("publish", "next_vol", "recent_item_titles", "series_due", "poll_due", "weekly_special_due"):
+    for key in ("publish", "next_vol", "recent_item_titles", "series_due", "poll_due", "weekly_special_due", "boxes_due"):
         expect(key in d, f"check_today 출력에 {key} 가 없다")
+    for day, want in (("2027-01-04", ["week_ahead"]), ("2027-01-08", ["quiz"]), ("2027-01-05", []), ("2026-11-20", [])):   # 요일 칸을 넣을 날을 제작 세션에 알려 준다
+        got = json.loads(subprocess.run([sys.executable, str(AUTOMATION / "check_today.py"), day], capture_output=True, text=True, check=True).stdout)["boxes_due"]
+        expect(list(got) == want and all(got.values()), f"{day} 에 넣을 칸이 {want} 인데 {got}")
     return f"{d['date']} publish={d['publish']} VOL.{d['next_vol']}"
 
 
@@ -5646,6 +5649,32 @@ def t_h_voice_week():
     expect("에디터 H의 질문" not in newsletter.render(old, site, 10), "지난 호(11/21)는 예전 질문 모양 그대로")
 
 
+def t_weekday_boxes():
+    """요일 칸(월요일 week_ahead·금요일 quiz)이 말없이 빠지면 빌드가 알린다 — 12/07·12/28 월요일, 12/11·12/18·12/25 금요일 호가 그랬다(2026-12-29).
+    메일 양식이 바뀌어도 원고에 넣은 칸은 메일에 나와야 한다 — 12/07 양식 E 부터 week_ahead 를 그리는 자리가 없었다."""
+    from edith import content, newsletter
+    read = lambda day, **k: {**json.loads((ROOT / "content" / f"{day}.json").read_text(encoding="utf-8")), **k}
+    for day, key in (("2026-12-28", "week_ahead"), ("2026-12-25", "quiz")):
+        got = content.box_notes(read(day))
+        expect(len(got) == 1 and got[0].startswith("⚠") and f"({key})" in got[0] and f"{key}_reason" in got[0], f"{day} 호에서 빠진 칸을 알리지 않는다: {got}")
+        expect(content.box_notes(read(day, **{key: [1]})) == [], f"{day} 호에 칸이 있는데 없다고 알린다")
+        expect(content.box_notes(read(day, **{f"{key}_reason": "정해진 일이\n한 가지뿐"})) == [f"↘ '{content.WEEKDAY_BOXES[key][2]}' 비움: 정해진 일이 한 가지뿐"], "비운 까닭을 적어도 경고하거나 까닭을 안 보여 준다")
+        expect(content.box_notes(read(day, rewind=True)) == [], "예비 호에 요일 칸을 넣으라고 한다")
+    expect(content.box_notes(read("2026-11-23")) == [] and content.box_notes(read("2026-12-04")) == [] and content.box_notes(read("2026-12-23")) == [], "칸이 있는 호나 다른 요일에도 알린다")
+    expect("content.box_notes(d)" in (AUTOMATION / "build_issue.py").read_text(encoding="utf-8"), "빌드가 빠진 요일 칸을 알리지 않는다")
+    week = [{"day": "12/30(수)", "text": "올해 마지막 거래일"}, {"day": "12/31(목)", "text": "증시 휴장"}]
+    quiz = {"questions": [{"date": "2026-12-24", "q": f"질문 {i}", "options": ["가", "나", "다"], "answer": 1, "why": "그 호에 실린 사실"} for i in range(5)]}
+    for day, later, box, marks in (("2026-12-28", "2027-12-27", {"week_ahead": week, "todo": ["연차 남은 날 세기"]}, ("오늘 챙길 것", "이번 주 일정", "12/30(수)", "증시 휴장")),
+                                   ("2026-12-25", "2027-12-31", {"quiz": quiz}, ("금요일 퀴즈", "Q1 · 12/24 호", "질문 0"))):
+        with_box, without = (content.prepare(read(day, **x), day) for x in (box, {}))
+        for on in (day, later):   # later: 앞으로 바뀔 양식(날짜로 켠다)도 이 칸을 그려야 한다
+            got, bare = (newsletter.render(dict(d, date=on), "https://example.com/x", 10) for d in (with_box, without))
+            at = [got.find(m) for m in marks]
+            expect(-1 not in at and at == sorted(at), f"{on} 양식 메일에 {list(box)[0]} 칸이 안 나오거나 자리가 바뀌었다: {dict(zip(marks, at))}")
+            expect("이번 주 일정" not in bare and "금요일 퀴즈" not in bare, f"{on}: 원고에 없는 요일 칸이 메일에 나온다")
+            expect("이번 주 5문제" not in got, f"{on}: 편지 양식 퀴즈에 옛 칩이 다시 나온다(구분선에 붙어 그려진다)")
+
+
 def t_friday_quiz():
     """2026-11-27~ 금요일 '이번 주 퀴즈' — 메일 1번 문제 버튼 → quiz/{날짜}.html(정답·풀이·2~5번)."""
     from edith import content as content_mod, newsletter, quiz
@@ -7135,6 +7164,7 @@ def main():
     check("뉴스레터 시세판·평가 버튼·맨 위 전달 상자 뺌(11/22~)", t_nl_plus)
     check("H 말풍선(질문·맺음말, 11/22~)·월요일 이번 주 일정(11/23~)", t_h_voice_week)
     check("금요일 이번 주 퀴즈(11/27~)", t_friday_quiz)
+    check("빠진 요일 칸 알림 — 월요일 일정·금요일 퀴즈(12/29~)", t_weekday_boxes)
     check("트렌드·업계지 소스(12/01~)", t_fetch_trends)
     check("힉스필드 연동 계정 전체 한 달 1,500(11/22~, 11/27~ 계정 기준)", t_higgsfield_budget)
     check("예비 호는 힉스필드 사진 검사 예외(12/16 사고)", t_higgsfield_photo_rewind)

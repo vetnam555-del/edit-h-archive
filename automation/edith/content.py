@@ -161,6 +161,10 @@ BRIEFS_MAX, BRIEFS_TARGET, BRIEFS_MIN_OK = 5, 5, 3
 # 2026-11-22 운영자 '5번(H 말투)·6번(이번 주 일정) 진행' — 경쟁 비교(어피티 '일정'·순살 '다음 주까지 일정'). 월요일 호에만 쓴다(빌드가 막지는 않는다).
 WEEK_FROM, WEEK_LINES, WEEK_TEXT = "2026-11-23", (2, 4), 30
 _WEEK_DAY = re.compile(r"^\d{1,2}/\d{1,2}\([월화수목금토일]\)$")
+# 정한 요일의 정규 호에 넣기로 한 칸(운영자 11/22 '1~4번 진행'·'6번 진행') — 칸: (요일 월=0, 첫 호, 이름, 꼴). 없어도 빌드는 되니
+# 이번 주 일정은 11/23 한 번, 퀴즈는 11/27·12/04 두 번 뒤로 말없이 빠졌다(2026-12-29). check_today 가 넣을 칸을 알려 주고 build_issue 가 빠진 칸을 알린다.
+WEEKDAY_BOXES = {"week_ahead": (0, WEEK_FROM, "이번 주 일정", f"날짜가 정해진 일 {WEEK_LINES[0]}~{WEEK_LINES[1]}줄"),
+                 "quiz": (4, "2026-11-27", "이번 주 퀴즈", "이번 주 호에 실린 소식으로 5문제")}
 TODO_FROM, TODO_MAX = "2026-10-16", 3   # 메일 맨 위 '오늘 챙길 것'(10/15 운영자 선택) — content.todo, 없으면 결론 문장 앞 3개
 BRIEFS_FROM = "2026-10-16"   # 이 날부터 짧은 소식은 2~3문장·숫자 1개 이상, 평일엔 늘 5개(style.brief_check 가 알린다)
 BRIEF_BODY_OLD = 100         # BRIEFS_FROM 전 호(한 줄 뉴스 1~2문장)의 본문 한도 — 지난 호는 그때 기준으로 검증한다(Codex 리뷰)
@@ -1154,6 +1158,23 @@ def _format3_photos(data, date_str, where):
             raise ContentError(f"{where}: cards.issues no={ci['no']} — 소식 장 사진을 자동으로 고르지 못했어요(대체 사진 목록이 비었나요?)")
         ci.update({"photo": pick["photo"], "credit": pick["credit"], "photo_auto": True, **({"focus": pick["focus"]} if pick.get("focus") else {})})
         taken.add(pick["photo"])
+
+
+def boxes_due(date_str):
+    """그날 정규 호에 넣기로 한 요일 칸(content 의 칸 이름)."""
+    wd = parse_date(date_str).weekday()
+    return [k for k, (day, since, *_) in WEEKDAY_BOXES.items() if day == wd and date_str >= since]
+
+
+def box_notes(data):
+    """요일 칸이 빠진 정규 호에 붙일 말(막지는 않는다). 비운 까닭을 {칸}_reason 에 적었으면 그 말을 그대로 알린다."""
+    out = []
+    for k in () if data.get("rewind") else boxes_due(str(data.get("date"))):
+        name, shape = WEEKDAY_BOXES[k][2:]
+        why = " ".join(str(data.get(f"{k}_reason") or "").split())
+        if not data.get(k):
+            out.append(f"↘ '{name}' 비움: {why}" if why else f"⚠ '{name}' 칸({k})이 비었다 — {shape}(RUNBOOK 3단계 표). 채울 게 없으면 {k}_reason 에 이유 한 줄")
+    return out
 
 
 def prepare(data, date_str):
