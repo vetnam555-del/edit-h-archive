@@ -6261,21 +6261,26 @@ def t_reels():
         for n, f in keep.items():
             setattr(R, n, f)
         R.time.sleep = slept
-    # 정리 — 올린 지 사흘 지난 영상 파일만, 세 편을 시작한 날부터, 표지·원고는 남긴다
-    keep = R.ROOT, R.posted
+    # 정리 — 올린 지 사흘 지난 영상 파일만, 세 편을 시작한 날부터. 길이를 적고 지우며 표지·원고는 남긴다
+    import collect_metrics as cm
+    keep = R.ROOT, R.posted, cm.INSTAGRAM_DIR, cm.LENGTHS
     with tempfile.TemporaryDirectory() as tmp:
-        up = {"2026-12-27-news3": 9, "2026-12-29-news3": 9, "2027-01-03-news2": 1, "2027-01-04-news2": None}   # 올린 지 며칠
+        up = {"2026-12-27-news3": 9, "2026-12-29-news3": 9, "2026-12-29-news4": 9, "2027-01-03-news2": 1, "2027-01-04-news2": None}   # 올린 지 며칠
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=160x284:r=10:d=2", "-pix_fmt", "yuv420p", f"{tmp}/v.mp4"], check=True)
         for k in up:
             (Path(tmp) / "instagram" / k).mkdir(parents=True)
-            for n in ("news_reel.mp4", "reel_cover.jpg", "spec.json"):
-                (Path(tmp) / "instagram" / k / n).write_bytes(b"x")
+            (Path(tmp) / "instagram" / k / "spec.json").write_bytes(b"x")
+            (Path(tmp) / "instagram" / k / "news_reel.mp4").write_bytes(b"x" if k.endswith("29-news4") else Path(f"{tmp}/v.mp4").read_bytes())   # 29-news4 는 길이를 못 읽는 파일
         try:
+            cm.INSTAGRAM_DIR, cm.LENGTHS = Path(tmp) / "instagram", Path(tmp) / "lengths.json"
             R.ROOT, R.posted = Path(tmp), lambda k, root=None: {"id": "1", "at": (at(5, 13) - dt.timedelta(days=up[k])).isoformat()} if up[k] else None
-            gone = [k for k, _ in R.tidy(now=at(5, 13))]
+            before, gone = cm._clip_seconds("2026-12-29-news3"), [k for k, _ in R.tidy(now=at(5, 13))]
+            after = cm._clip_seconds("2026-12-29-news3")
         finally:
-            R.ROOT, R.posted = keep
+            R.ROOT, R.posted, cm.INSTAGRAM_DIR, cm.LENGTHS = keep
         left = sorted(f.parent.name for f in Path(tmp).glob("instagram/*/news_reel.mp4"))
-        expect(gone == ["2026-12-29-news3"] and len(left) == 3 and len(list(Path(tmp).glob("instagram/*/spec.json"))) == 4, f"빼면 안 되는 영상을 뺐다: {gone} 남음 {left}")
+        expect(gone == ["2026-12-29-news3"] and len(left) == 4 and len(list(Path(tmp).glob("instagram/*/spec.json"))) == 5, f"빼면 안 되는 영상을 뺐다: {gone} 남음 {left}")
+        expect(before and before == after, f"영상을 뺀 뒤 길이가 사라진다: {before} → {after}")
     # 깨우기 — 오늘 올릴 편이 남았는데 기다리는 실행이 없을 때만 부른다
     keep = {n: getattr(R, n) for n in ("now_kst", "load_queue", "posted", "_gh")}
     try:

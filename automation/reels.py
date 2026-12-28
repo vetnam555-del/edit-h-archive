@@ -440,10 +440,21 @@ def gate(day=None, cfg=None):
 def tidy(days=3, since=None, now=None):
     """올린 지 사흘 지난 릴스의 영상 파일만 뺀다 — 인스타에 그대로 있고 지난 커밋에서 되살릴 수 있다. 표지·캡션·원고는 기록으로 남긴다.
     공개 사이트가 1GB 를 넘어 배포 경고가 떴다(12/28 — 메일 사진·카드도 여기서 나간다). 세 편 시작(12/29) 전 영상은 운영자가 정한 뒤 since 로."""
+    import collect_metrics as cm
     now, since, gone = now or now_kst(), since or settings().get("from", "9999"), []
+    try:
+        lengths = json.loads(cm.LENGTHS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        lengths = {}
     for f in sorted((ROOT / "instagram").glob("20*-news*/news_reel.mp4")):
         p = posted(f.parent.name)
         if f.parent.name[:10] >= since and p and p.get("at") and now - dt.datetime.fromisoformat(p["at"]) > dt.timedelta(days=days):
+            sec = cm._clip_seconds(f.parent.name)
+            if not sec:      # 길이를 모르면 끝까지 본 비율을 다시 못 낸다 — 남겨 둔다
+                print(f"  {f.parent.name} 길이를 못 읽어 남겨 둠")
+                continue
+            lengths[f.parent.name] = sec
+            cm.LENGTHS.write_text(json.dumps(lengths, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")   # 지우기 전에 적는다
             gone.append((f.parent.name, f.stat().st_size))
             f.unlink()
     return gone
