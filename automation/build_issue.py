@@ -433,6 +433,8 @@ def main():
             print(f"  ⚠ 업계지·트렌드 매체 소재 0/{total} — 메인 1개 이상은 fetch_trends.py 의 업계지 소재로(RUNBOOK 1-1d, 운영자 11/30 '맨날 같은 소스로 하지 말고')")
         if top_n > 3:
             print(f"  ⚠ 한 매체가 메인 {top_n}개 소식 출처에 나옴({top}) — 출처 매체를 넓히기(RUNBOOK 1-1d)")
+    for line in content.box_notes(d):
+        print(f"  {line}")
     for line in newsletter.closing_repeats_todo(d):
         print(f"  ⚠ 맺음말이 '오늘 챙길 것'을 되풀이 — 맺음말은 H 의 느낌·내일 약속만(RUNBOOK question.closing): {line}")
     d["send_time_kst"] = send_time_on(d["date"], cfg)  # 뉴스레터 푸터·카드 하단·캡션의 발송 시각 문구(지난 호는 그때 시각)

@@ -328,7 +328,7 @@ def _recall(events, new, done, held, listed):
     return events + [(new[-1][0], kind, a) for a, kind in sorted((more | dict.fromkeys(lost, "hold")).items())], keep
 
 
-WATCH = 100   # 보류한 구독을 되살리려면 그 알림보다 이만큼 앞에 온 메일부터 빠짐없이 남아 있어야 한다(며칠 치). 구독 알림이 늦는 사이에 반영하고 치운 해지가 그 앞 번호일 수 있다
+WATCH = 200   # 보류한 구독을 되살리려면 그 알림보다 이만큼 앞에 온 메일부터 빠짐없이 남아 있어야 한다. 구독 알림이 늦는 사이에 반영하고 치운 해지가 그 앞 번호일 수 있다. 늦은 메일을 다시 보내는 4~5일보다 길게 잡았다
 
 
 def _intact(box, after, last):
@@ -353,7 +353,7 @@ def read_events(imap, me, state, listed, since=None):
     crit = f'(UID {last + 1}:* SUBJECT "[EDIT H]"' + (f' SINCE {since:%d-%b-%Y})' if since else ")")
     uids = [u for u in _search(imap, crit) if u > last]
     new = [e for e in (_open(imap, u, me) for u in uids) if e]
-    held = [h for h in held if upcoming and _intact(box, h[0] - WATCH, max(max_uid, upcoming - 1))]   # 다음 번호를 못 받으면 맨 끝에서 치워진 메일을 알 수 없다
+    held = [h for h in held if upcoming and _intact(box, h[0] - WATCH - 1, max(max_uid, upcoming - 1))]   # 다음 번호를 못 받으면 맨 끝에서 치워진 메일을 알 수 없다
     events = []
     if new:
         done = _handled(imap, me, last) if last else []

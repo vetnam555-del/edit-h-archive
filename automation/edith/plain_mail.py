@@ -76,6 +76,9 @@ def _header(d, site=""):
                           f'{int(r["no"])}. {nl.esc(plain(r["title"]))}') for r in d.get("today10") or [])
     todo = [str(t).replace(" — ", ", ") for t in nl.todo_lines(d)]
     todo_html = (_head("오늘 챙길 것") + "".join(_p(t, 6) for t in todo)) if todo else ""
+    week = "".join(nl._div(f"font-size:16px;font-weight:400;line-height:1.85;color:{TXT};margin-top:6px;",   # 월요일 content.week_ahead — 12/07 양식 E 부터 그리는 자리가 없어 원고에 넣어도 안 나왔다(2026-12-29)
+                           f'<b style="font-weight:700;color:{INK};white-space:nowrap;">{nl.esc(w["day"])}</b>&nbsp; {nl.md(w["text"])}') for w in d.get("week_ahead") or [])
+    week_html = (_head("이번 주 일정") + week) if week else ""
     m = d.get("market")
     mkt = ""
     if m and m.get("rows"):
@@ -91,7 +94,7 @@ def _header(d, site=""):
            f'{day.month}월 {day.day}일 {d["weekday"]}요일, {int(d["vol"])}번째</td></tr></table>')
     return "\n<!-- 머리(편지 양식) -->" + nl._e_row(
         top + nl._div(f"font-size:{px}px;font-weight:800;line-height:1.35;color:{INK};margin-top:36px;letter-spacing:-0.8px;word-break:keep-all;", hero)
-        + photo((d.get("cards") or {}).get("cover"), site, 22) + lead + _head("오늘의 열 가지", 32) + toc + todo_html + mkt, 28)
+        + photo((d.get("cards") or {}).get("cover"), site, 22) + lead + _head("오늘의 열 가지", 32) + toc + todo_html + week_html + mkt, 28)
 
 
 def _pick(d, site=""):
@@ -119,11 +122,19 @@ def _item(it, d=None, site=""):
     return f"\n<!-- 이슈 {it['no']} -->" + nl._e_row(nl._e_clean(inner))
 
 
+def _quiz(d, site):
+    """금요일 퀴즈 — 검정·회색 칩 대신 소식과 같은 제목 줄과 한 문장(편지 양식에 칩은 없고, 칩이 위 구분선에 붙어 그려졌다. 2026-12-29)."""
+    n = len(d["quiz"]["questions"])
+    chips = nl._chips([("금요일 퀴즈", True), (f"이번 주 {n}문제", False)], "left")
+    title = nl._div(f"font-size:20px;font-weight:700;line-height:1.45;color:{nl.INK};margin-top:14px;", "이번 주 소식, 얼마나 기억나요?")
+    return nl._quiz_block(d, site).replace(chips + title, _title("이번 주 소식, 얼마나 기억나요?", 20, 28) + _p(f"금요일 퀴즈, {n}문제예요.", 6))
+
+
 def body(d, site):
     d = smart(d)
     out = [_header(d, site), _pick(d, site)] + [_item(it, d, site) for it in d["items"]]
     if d.get("quiz"):
-        out.append(nl._e_block(nl._quiz_block(d, site)))
+        out.append(nl._e_block(_quiz(d, site)))
     if d.get("poll_result"):
         out.append(nl._e_block(nl._poll_result(d)))
     out.append(nl._e_block(nl._poll_block(d, site) if d.get("poll") else nl._question_h(d, site)))
