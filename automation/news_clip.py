@@ -48,6 +48,7 @@ frame — 가로 영상을 세로 화면에 채우는 법. 말하는 사람이 �
            같은 영상에서도 쓴다 — 소리는 문장 첫머리부터, 그림은 주인공이 화면에 들어온 순간부터 시작하고 싶을 때(얼굴이 안 보이는 해설만).
   "out":   0.08  구간 끝에서 소리를 줄이는 시간(기본 0.2초) — 끝말 바로 뒤에 다음 사람 말이 붙어 있을 때 짧게.
   맨 위 "lift": 26  영상이 둘 이상일 때 작은 소리를 키우는 한도(dB, 기본 10). 잡음이 없는 방송끼리 크기 차이가 클 때만 — 만들 때 남은 차이를 알려 준다.
+  구간 "up": 2.5    같은 영상 안에서 이 대사만 작을 때 그 구간만 키운다(0~10dB).
   "cards": [{"html": "<span class=a>5억 9,478만</span><br>가구 평균 자산", "a": 10.0, "z": 12.5}]
            a~z 동안 그림 위에 숫자를 반투명으로 얹는다(밑 영상이 비쳐 움직임이 남는다). 3초 안쪽 권장.
            "full": true 는 시간이 건너뛴 자리('9분 뒤')에 — 그림 전체를 고르게 어둡게 하고 큰 글자 한마디. 1.2초 안쪽.
@@ -191,6 +192,8 @@ def check_spec(spec, caption=""):
             tip.append(f"{i}번 구간에 frame 이 없어 원본 전체(wide)로 넣어요 — 한 사람이 말하면 one + fx, 좌우로 나뉜 화면이면 two")
         if sg.get("snd") is not None and not (isinstance(sg["snd"], dict) and sg["snd"].get("src") and isinstance(sg["snd"].get("ss"), (int, float))):
             bad.append(f"{i}번 구간: snd 에는 src(녹음 주소)와 ss(시작 초)를 적어요")
+        if not 0 <= float(sg.get("up", 0)) <= 10:
+            bad.append(f"{i}번 구간: 소리 키우기(up)는 0~10dB 사이예요")
         for c in sg.get("cuts") or []:
             if not 0.25 <= float(c.get("slow", 1)) <= 1:
                 bad.append(f"{i}번 구간: 다시보기 속도(slow)는 0.25~1 사이예요 — 더 느리면 멈춘 화면처럼 보여요")
@@ -370,12 +373,19 @@ def source_gain(spec, tmp):
         m = re.findall(r"I:\s+(-?[\d.]+) LUFS", log)
         if m and float(m[-1]) > -60:
             lv.setdefault(key, []).append((du, float(m[-1])))
-    mean, lift = {k: sum(d * v for d, v in x) / sum(d for d, _ in x) for k, x in lv.items()}, float(spec.get("lift", 10))
+    mean, lift = {k: speech_mean(x) for k, x in lv.items()}, float(spec.get("lift", 10))
     up, top = level_up(mean, lift), max(mean.values(), default=0)
     for k, v in mean.items():
         if top - v - up.get(k, 0) > 3:
             print(f"  · ⚠ 소리가 {top - v - up.get(k, 0):.0f}dB 작은 영상이 남아요 — 잡음을 들어 보고 lift 를 {top - v:.0f} 으로: {k[-60:]}")
     return up
+
+
+def speech_mean(x):
+    """[(길이, 음량)] → 말이 있는 구간만의 평균. 무전 잡음만 나는 구간까지 넣었더니 그 영상이 작은 줄 알고 통째로 9dB 키워, 다른 영상의 대사가 묻혔다(2026-12-28 달 편)."""
+    top = max(v for _, v in x)
+    x = [(d, v) for d, v in x if v > top - 12]
+    return sum(d * v for d, v in x) / sum(d for d, _ in x)
 
 
 def level_up(mean, lift=10.0):
@@ -555,7 +565,7 @@ def build(spec, out):
                 put(p, SUB_Y[f], a, z)
         if spec.get("mark"):
             put(tmp / "mark.png", _mark_y(f))
-        up, gone = louder.get(snd_of(spec, sg)[0]), float(sg.get("out", 0.2))
+        up, gone = (louder.get(snd_of(spec, sg)[0]) or 0) + float(sg.get("up", 0)), float(sg.get("out", 0.2))
         filt += (f";[{last}]format=yuv420p[vo];[{voice}]atrim=start={vs:.3f}:duration={du:.3f},asetpts=PTS-STARTPTS,"
                  + (f"volume={up}dB,alimiter=limit=0.95:level=0," if up else "")
                  + ("" if joined(si - 1, si) else "afade=t=in:st=0:d=0.05,")

@@ -1,0 +1,268 @@
+{
+ "src": "https://apollojournals.org/alsj/a17/a17v.1445023.mpg",
+ "title": "달에서 넘어진 이 우주복<br><span class=a>만든 회사의 본업은?</span>",
+ "source": "NASA 아폴로 17호 중계(1972) · 퍼블릭 도메인 · 번역 EDIT H",
+ "promo": "1972.12 나사 달 탐사 실제 화면",
+ "prep": "달 화면(MPG 둘)은 crop=314:214:18:12, 1966년 화면은 crop=628:471:6:4 로 검은 테두리를 자르고 960x720 으로 키운 사본에서 만들었다(fx·cy·w 는 그 사본 기준)",
+ "segs": [
+  {
+   "src": "https://apollojournals.org/alsj/a17/a17v.1445023.mpg",
+   "ss": 64.0,
+   "du": 2.2,
+   "frame": "film",
+   "cuts": [
+    {
+     "src": "https://apollojournals.org/alsj/a17/a17v.1445023.mpg",
+     "ss": 64.0,
+     "a": 0,
+     "z": 2.2,
+     "fx": 0.42,
+     "cy": 0.57,
+     "w": 0.84
+    }
+   ],
+   "subs": [
+    {
+     "who": "EDIT H",
+     "html": "1972년 12월, 달에서<br>우주인이 <span class=a>넘어졌어요</span>",
+     "a": 0,
+     "z": 2.2
+    }
+   ]
+  },
+  {
+   "src": "https://apollojournals.org/alsj/a17/a17v.1445023.mpg",
+   "ss": 66.2,
+   "du": 3.72,
+   "frame": "film",
+   "snd": {
+    "src": "https://apollojournals.org/alsj/a17/a17v.1445023.mpg",
+    "ss": 91.86
+   },
+   "cuts": [
+    {
+     "src": "https://apollojournals.org/alsj/a17/a17v.1445023.mpg",
+     "ss": 66.2,
+     "a": 0,
+     "z": 3.72,
+     "fx": 0.42,
+     "cy": 0.57,
+     "w": 0.84
+    }
+   ],
+   "subs": [
+    {
+     "who": "관제 센터",
+     "html": "진, 가서 저 <span class=a>춤꾼</span> 좀<br>도와줄래요?",
+     "a": 0,
+     "z": 3.72
+    }
+   ]
+  },
+  {
+   "src": "https://apollojournals.org/alsj/a17/a17v.1445023.mpg",
+   "ss": 96.25,
+   "du": 3.36,
+   "frame": "film",
+   "snd": {
+    "src": "https://apollojournals.org/alsj/a17/a17v.1445023.mpg",
+    "ss": 104.43
+   },
+   "cuts": [
+    {
+     "src": "https://apollojournals.org/alsj/a17/a17v.1445023.mpg",
+     "ss": 96.25,
+     "a": 0,
+     "z": 3.36,
+     "fx": 0.623,
+     "cy": 0.505,
+     "w": 0.86
+    }
+   ],
+   "subs": [
+    {
+     "who": "동료 진",
+     "html": "잭, 도와줄까?<br>내가 갈게",
+     "a": 0,
+     "z": 1.72
+    },
+    {
+     "who": "우주인 잭",
+     "html": "아니!<br><span class=a>도움 필요 없어</span>",
+     "a": 1.72,
+     "z": 3.36
+    }
+   ]
+  },
+  {
+   "src": "https://apollojournals.org/alsj/a17/a17v.1445023.mpg",
+   "ss": 84.15,
+   "du": 7.42,
+   "frame": "film",
+   "up": 1.5,
+   "snd": {
+    "src": "https://apollojournals.org/alsj/a17/a17v.1445404.mpg",
+    "ss": 141.9
+   },
+   "cuts": [
+    {
+     "src": "https://apollojournals.org/alsj/a17/a17v.1445023.mpg",
+     "ss": 84.15,
+     "a": 0,
+     "z": 2.55,
+     "fx": 0.462,
+     "cy": 0.527,
+     "w": 0.9
+    },
+    {
+     "src": "https://apollojournals.org/alsj/a17/a17v.1445404.mpg",
+     "ss": 5.0,
+     "a": 2.55,
+     "z": 4.9
+    },
+    {
+     "src": "https://apollojournals.org/alsj/a17/a17v.1445404.mpg",
+     "ss": 156.45,
+     "a": 4.9,
+     "z": 7.42
+    }
+   ],
+   "subs": [
+    {
+     "who": "관제 센터",
+     "html": "알려 드립니다<br>여기 전화통에 <span class=a>불이 났어요</span>",
+     "a": 0,
+     "z": 3.95
+    },
+    {
+     "who": "관제 센터",
+     "html": "휴스턴 <span class=a>발레 재단</span>인데<br>다음 시즌에 모시고 싶대요",
+     "a": 3.95,
+     "z": 7.42
+    }
+   ]
+  },
+  {
+   "src": "https://apollojournals.org/alsj/a17/a17v.1445404.mpg",
+   "ss": 158.97,
+   "du": 1.12,
+   "frame": "film",
+   "snd": {
+    "src": "https://apollojournals.org/alsj/a17/a17v.1445404.mpg",
+    "ss": 152.86
+   },
+   "cuts": [
+    {
+     "src": "https://apollojournals.org/alsj/a17/a17v.1445404.mpg",
+     "ss": 158.97,
+     "a": 0,
+     "z": 1.12,
+     "fx": 0.66,
+     "cy": 0.57,
+     "w": 0.74
+    }
+   ],
+   "subs": [
+    {
+     "who": "우주인 잭",
+     "html": "당연히 그래야죠",
+     "a": 0,
+     "z": 1.12
+    }
+   ]
+  },
+  {
+   "src": "https://apollojournals.org/alsj/a17/a17v.1445404.mpg",
+   "ss": 160.09,
+   "du": 5.55,
+   "frame": "film",
+   "cuts": [
+    {
+     "src": "https://apollojournals.org/alsj/a17/a17v.1445404.mpg",
+     "ss": 160.09,
+     "a": 0,
+     "z": 5.55,
+     "fx": 0.66,
+     "cy": 0.57,
+     "w": 0.74
+    }
+   ],
+   "subs": [
+    {
+     "who": "EDIT H",
+     "html": "그러더니 한 발로<br><span class=a>발레</span>를 보여 줘요",
+     "a": 0,
+     "z": 2.9
+    },
+    {
+     "who": "EDIT H",
+     "html": "<span class=a>또</span> 넘어졌고요",
+     "a": 2.9,
+     "z": 4.85
+    },
+    {
+     "who": "우주인 잭",
+     "html": "<span class=a>어때요?</span>",
+     "a": 4.85,
+     "z": 5.55
+    }
+   ]
+  },
+  {
+   "src": "https://archive.org/download/JSC272_Lunar_Space_Suits.wmv/TSR-108673-734580.mp4",
+   "ss": 206.45,
+   "du": 2.5,
+   "frame": "film",
+   "snd": {
+    "src": "https://apollojournals.org/alsj/a17/a17v.1445023.mpg",
+    "ss": 71.0
+   },
+   "cuts": [
+    {
+     "src": "https://archive.org/download/JSC272_Lunar_Space_Suits.wmv/TSR-108673-734580.mp4",
+     "ss": 206.45,
+     "a": 0,
+     "z": 2.5,
+     "credit": "1966년 비행기 안 우주복 시험"
+    }
+   ],
+   "subs": [
+    {
+     "who": "EDIT H",
+     "html": "나사는 이럴 줄 알고<br><span class=a>넘어지는 시험</span>도 했어요",
+     "a": 0,
+     "z": 2.5
+    }
+   ]
+  },
+  {
+   "src": "https://apollojournals.org/alsj/a17/a17v.1445404.mpg",
+   "ss": 114.5,
+   "du": 2.9,
+   "frame": "film",
+   "snd": {
+    "src": "https://apollojournals.org/alsj/a17/a17v.1445023.mpg",
+    "ss": 73.5
+   },
+   "subs": [
+    {
+     "who": "EDIT H",
+     "html": "이 우주복 만든 회사의<br>본업은 <span class=a>브래지어</span>였어요",
+     "a": 0,
+     "z": 2.9
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "얼마나 잘 움직이는지<br><span class=a>미식축구로 보여 줬대요</span>",
+  "small": "마지막 아폴로용 우주복을 두고 또 경쟁이 붙자<br>사람에게 우주복을 입혀 몇 시간씩<br>미식축구를 시키고 영상을 찍었어요."
+ },
+ "cover": {
+  "seg": 1,
+  "ss": 65.42,
+  "fx": 0.36,
+  "cy": 0.6,
+  "w": 0.7
+ }
+}

@@ -6121,6 +6121,9 @@ def t_news_clip():
     expect(any("snd" in x for x in nc.check_spec({**base, "segs": [{**pod, "snd": {"src": "p.mp3"}}]})[0])
            and any("slow" in x for x in nc.check_spec({**base, "segs": [{**pod, "cuts": [{"src": "b.mp4", "a": 0, "z": 1, "slow": 0.1}]}]})[0]), "시작 초가 없는 녹음이나 너무 느린 다시보기를 못 잡는다")
     expect(nc.level_up({"a": -14, "b": -40}, 28) == {"b": 26} and nc.level_up({"a": -14, "b": -40}) == {"b": 10.0}, "소리 키우는 한도(lift)가 어긋난다")
+    # 말 없이 잡음만 나는 구간은 음량 평균에서 뺀다(12/28 달 편 — 넣었더니 그 영상만 9dB 커졌다), 한 대사만 작으면 up
+    expect(abs(nc.speech_mean([(2, -41), (4, -20), (3, -19), (5, -40.6)]) + 19.571) < 0.01 and nc.speech_mean([(3, -30)]) == -30, "말 없는 구간까지 음량 평균에 넣는다")
+    expect(nc.check_spec({**base, "segs": [{**base["segs"][0], "up": 2.5}]}) == ([], []) and any("up" in x for x in nc.check_spec({**base, "segs": [{**base["segs"][0], "up": 20}]})[0]), "구간 소리 키우기(up) 한도를 못 잡는다")
     st = {"frame": "stack", "boxes": [{"cx": .4, "cy": .3, "w": .4, "h": 500, "blur": [[.1, .1, .2, .1]]}, {"cx": .7, "cy": .5, "w": .3, "h": 360}]}
     expect(nc.check_spec({**base, "segs": [{**base["segs"][0], **st}]})[0] == [] and nc.check_spec({**base, "segs": [{**base["segs"][0], "frame": "stack"}]})[0], "두 곳 쌓기(stack) 원고 점검이 어긋난다")
     raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30:d=0.1", "-filter_complex", nc._shot(st, "0:v"), "-map", "[shot]",
