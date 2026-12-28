@@ -151,22 +151,34 @@ def asked(msg, me):
 
 
 _LOGGED = re.compile(r"\bSubmitted (?:at )?(\d{1,2}:\d{2} [AP]M) - (\d{1,2} [A-Z][a-z]+ \d{4})")
-_STAMP = re.compile(r"(?m)^(?:un)?subscribed_at:\s*(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)\s*$")
+_ISO = r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)"
+_STAMP = re.compile(rf"(?m)^(?:un)?subscribed_at:\s*{_ISO}\s*$")
+_PRESSED = re.compile(rf"(?m)^pressed_between:\s*{_ISO}/{_ISO}\s*$")
+
+
+def _time(text, fmt):
+    """글자 → 시각. 폼은 누구나 아무 값이나 넣어 보낼 수 있으니 틀린 날짜면 멈추지 않고 None."""
+    try:
+        return dt.datetime.strptime(text, fmt)
+    except ValueError:
+        return None
 
 
 def _asked_at(msg, kind, got):
-    """(신청을 낸 분, 폼이 적은 시각). 둘 다 UTC.
-    폼 알림은 늦게 올 수 있어 온 시각이 아니라 알림 끝에 접수처가 적은 시각('Submitted 04:41 PM - 27 December 2026')을 쓴다. 독자가 직접 쓴 메일은 Gmail 이 받은 시각(got).
-    폼이 적은 시각은 신청한 기기의 시계라 틀릴 수 있다. 두 폼에 같이 보낸 신청은 이 값이 1000분의 1초까지 같다."""
-    got, text = got.strftime("%Y-%m-%dT%H:%M"), _plain(msg) if _who(msg).endswith(_SKIP_DOMAINS) else ""
-    stamp = (_STAMP.findall(text) or [None])[-1]
-    try:
-        at = dt.datetime.strptime(" ".join(_LOGGED.findall(text)[-1]), "%I:%M %p %d %B %Y").strftime("%Y-%m-%dT%H:%M")
-    except (IndexError, ValueError):
-        at = ""
+    """(접수처가 적은 분, 폼이 적은 시각, 받은 시각, 서버 시계로 잰 때). 모두 UTC.
+    접수처는 알림 끝에 신청을 받은 분을 적는다('Submitted 04:41 PM - 27 December 2026') — 알림이 늦게 와도 이 값은 그대로다. 독자가 직접 쓴 메일은 Gmail 이 받은 시각(got)뿐이다.
+    폼이 적은 시각은 신청한 기기의 시계라 틀릴 수 있다. 두 폼에 같이 보낸 신청은 이 값이 1000분의 1초까지 같다.
+    서버 시계로 잰 때(assets/clock.js)는 (이보다 이르지 않다, 이보다 늦지 않다)이다. 받은 시각보다 늦을 수는 없다. 못 쟀거나, 폭이 1분을 넘거나, 접수처가 적은 분과 1분 넘게 어긋나면 쓰지 않는다(None)."""
+    text = _plain(msg) if _who(msg).endswith(_SKIP_DOMAINS) else ""
+    iso, minute = "%Y-%m-%dT%H:%M:%S.%f%z", dt.timedelta(minutes=1)
+    stamp = _time((_STAMP.findall(text) or [""])[-1], iso)
+    low, high = (_time(t, iso) for t in (_PRESSED.findall(text) or [("", "")])[-1])
+    at = _time(" ".join((_LOGGED.findall(text) or [""])[-1]) + " +0000", "%I:%M %p %d %B %Y %z")
     if not at or at > got:   # 접수처가 안 적었거나 받은 시각보다 나중으로 적었다(다른 시간대) — 해지는 받은 시각, 구독은 폼이 적은 시각으로 본다
-        at = min(got, stamp[:16]) if stamp and kind == "sub" else got
-    return at, stamp
+        at = min(got, stamp) if stamp and kind == "sub" else got
+    at = at.replace(second=0, microsecond=0)
+    fits = low and high and low <= high < low + minute and at - minute <= high and low < at + minute
+    return at, stamp, got, (min(low, got), min(high, got)) if fits else None
 
 
 def _search(imap, crit):
@@ -186,7 +198,7 @@ def _fetch(imap, uid, what):
 
 
 def _open(imap, uid, me):
-    """메일 한 통 → (uid, 'sub'|'unsub', 주소, 신청을 낸 분, 폼이 적은 시각). 신청이 아니면 None."""
+    """메일 한 통 → (uid, 'sub'|'unsub', 주소, 접수처가 적은 분, 폼이 적은 시각, 받은 시각, 서버 시계로 잰 때). 신청이 아니면 None."""
     head = _fetch(imap, uid, "(BODY.PEEK[HEADER.FIELDS (SUBJECT)])")
     if not head or not mail_kind(_subject(email.message_from_bytes(head[0][1]))):
         return None
@@ -211,33 +223,61 @@ def _handled(imap, me, last):
     return [e for e in (_open(imap, u, me) for u in found) if e]
 
 
-def _later(d, e):
-    """d 를 e 보다 나중에 낸 신청으로 볼까. 해지(e)는 접수처 시각과 기기 시각이 모두 그렇다고 할 때만 지난 신청으로 본다 — 가릴 수 없으면 해지를 따른다."""
-    (_, kind, _, at, stamp), (_, _, _, at_d, stamp_d) = e, d
-    if kind == "unsub":
-        return at <= at_d and stamp < stamp_d if stamp and stamp_d else at < at_d
-    return (at, stamp) < (at_d, stamp_d) if stamp and stamp_d else at <= at_d
+def _order(sub, unsub):
+    """해지한 뒤에 다시 구독한 것이 확실하면 1, 그 전에 낸 구독이 확실하면 -1, 가릴 수 없으면 0(해지를 따른다).
+    구독을 서버 시계로 쟀으면 그것으로 가린다. 해지도 쟀으면 두 폭이 겹치지 않을 때, 답장이나 못 잰 해지는 그 메일을 받은 뒤에 구독했을 때 확실하다.
+    못 쟀으면 셋을 같이 본다 — 접수처가 적은 분, 기기 시계, 온 순서. 기기 시계는 틀릴 수 있고 알림은 늦게 올 수 있어 하나만 믿으면 해지를 놓친다(2026-12-28 재검수).
+    - 접수처가 2분 이상 뒤로 적었으면: 기기 시계나 온 순서 하나가 더 그렇다고 하면 된다. 온 순서는 구독 알림이 제때(2분 안) 왔고, 온 간격이 접수처가 적은 간격의 절반은 넘을 때만 친다(접수처가 시간대를 바꿔 적을 때를 막는다).
+    - 바로 다음 분이면: 기기 시계도 그렇다고 해야 한다. 접수처가 몇 초 늦게 적으면 분이 넘어가고, 그 알림은 늦게 온다.
+    - 같은 분이면: 기기 시계로 잰 간격과 알림이 온 간격이 서로 맞아야 한다(어긋난 폭이 간격보다 작고, 둘 다 2분 안). 답장은 온 시각뿐이라 가릴 수 없다."""
+    (at, stamp, got, span), (at_u, stamp_u, got_u, span_u) = sub[3:], unsub[3:]
+    none, minute = dt.timedelta(0), dt.timedelta(minutes=1)
+    low_u, high_u = span_u or (at_u - minute, got_u + dt.timedelta(seconds=1))   # 해지를 낸 때(받은 시각은 초까지만 적혀 1초 넉넉하게)
+    if span and (span_u or not stamp_u or span[0] > high_u):
+        return 1 if span[0] > high_u else -1 if span[1] < low_u else 0
+    clock, came = (stamp or at) - (stamp_u or got_u), got - got_u   # 기기 시계로 잰 간격, 알림이 온 간격
+    if at > at_u:
+        after = clock > none or minute < at - at_u < 2 * came and got - at < 2 * minute
+    else:
+        after = at == at_u and stamp_u is not None and max(clock, came) < 2 * min(clock, came, minute)
+    return 1 if after else -1 if at < at_u - minute else 0
 
 
 def latest_only(new, done=()):
-    """새 신청(new)을 [(uid, 뜻, 주소)]로. 건너뛸 것은 뜻을 'skip' 으로 바꾼다 — 같은 신청의 두 번째 알림이거나, 그 뒤에 반대로 신청한 것(done 은 이미 반영한 신청).
-    수신 거부는 두 폼에 같이 보내 알림이 따로 온다(2026-12-28~). 하나를 반영하고 다시 구독한 뒤에 나머지가 늦게 오면, 온 순서로는 그 구독이 지워진다."""
+    """새 신청(new)을 [(uid, 뜻, 주소)]로. 그 사람이 낸 모든 해지보다 확실히 나중인 구독이 있을 때만 구독이고, 아니면 해지다(done 은 이미 반영한 신청).
+    같은 신청의 두 번째 알림과 지난 신청은 뜻을 'skip' 으로 바꾼다. 수신 거부는 두 폼에 같이 보내 알림이 따로 온다(2026-12-28~) —
+    하나를 반영하고 다시 구독한 뒤에 나머지가 늦게 오면, 온 순서로는 그 구독이 지워진다.
+    해지보다 나중인지 가릴 수 없는 구독은 'hold' 로 따로 알린다 — 명단에는 넣지 않지만 말없이 버리지도 않는다."""
     def key(e):   # 폼이 적은 시각까지 같으면 한 번의 신청(그 시각이 없으면 저마다 다른 신청)
         return e[1:3] + (e[4] or e[0],)
     asks = {}
-    for e in [*done, *new]:   # 알림이 여럿이면 접수 시각이 가장 이른 것으로 견준다
-        if key(e) not in asks or e[3] < asks[key(e)][3]:
-            asks[key(e)] = e
+    for e in [*done, *new]:   # 알림이 여럿이면 접수·도착 시각이 가장 이른 것으로 견준다
+        old = asks.get(key(e), e)
+        asks[key(e)] = (*e[:3], min(old[3], e[3]), e[4], min(old[5], e[5]), old[6] or e[6])
+
+    def order(s):
+        return min((_order(s, u) for u in asks.values() if u[1:3] == ("unsub", s[2])), default=1)
+    subs = {key(s): order(s) for s in asks.values() if s[1] == "sub"}
+    back, unsure = ({k[1] for k, o in subs.items() if o == want} for want in (1, 0))   # 지금 구독하려는 것이 확실한 주소, 그럴 수도 있는 주소
+
+    def verdict(e):
+        if e[1] == "sub" and subs[key(e)] == 1:
+            return "sub"
+        if e[2] in back:
+            return "skip"
+        return "unsub" if e[1] == "unsub" else "hold" if subs[key(e)] == 0 else "skip"
     seen, out = {key(e) for e in done}, []
     for e in new:
-        past = any(d[2] == e[2] and d[1] != e[1] and _later(d, asks[key(e)]) for d in asks.values())
-        out.append((e[0], "skip" if past or key(e) in seen else e[1], e[2]))
+        kind = "skip" if key(e) in seen else verdict(e)
+        out.append((e[0], kind, e[2]))
+        if kind == "unsub" and e[2] in unsure:   # 다시 구독한 것부터 반영했는데 해지 알림이 늦게 왔을 수도 있다
+            out.append((e[0], "hold", e[2]))
         seen.add(key(e))
-    return sorted(out, key=lambda e: e[1] == "unsub")   # 같은 주소는 뒤엣것이 이긴다(apply_events) — 앞뒤를 가릴 수 없으면 해지
+    return out
 
 
 def read_events(imap, me, state, since=None):
-    """마지막으로 읽은 UID 뒤의 신청 [(uid, 'sub'|'unsub'|'skip', 주소)]와 새 상태.
+    """마지막으로 읽은 UID 뒤의 신청 [(uid, 'sub'|'unsub'|'skip'|'hold', 주소)]와 새 상태.
     상태가 없고 since 도 없으면(첫 실행) 지금의 마지막 UID 를 기준점으로만 잡고 아무것도 처리하지 않는다."""
     imap.select("INBOX", readonly=True)
     typ, uv = imap.response("UIDVALIDITY")
@@ -271,7 +311,7 @@ def apply_events(entries, events):
     """(새 항목 목록, 추가된 주소, 제거된 주소). 같은 주소는 뒤엣것이 이긴다."""
     final = {}
     for _, kind, a in events:
-        if kind != "skip":
+        if kind in ("sub", "unsub"):
             final[a] = kind
     present = {_addr(e) for e in entries}
     removes = {a for a, k in final.items() if k == "unsub" and a in present}
@@ -479,9 +519,11 @@ def main():
     finally:
         imap.logout()
     n_sub, n_unsub, n_skip = (sum(1 for _, k, _ in events if k == kind) for kind in ("sub", "unsub", "skip"))
+    n_hold = len({a for _, k, a in events if k == "hold"})
     if not state and not args.since:
         notice("첫 실행 — 지금 시점을 기준점으로 잡았습니다(이후 들어오는 신청부터 자동 반영)")
-    notice(f"새 알림: 구독 신청 {n_sub}건 · 수신 거부 {n_unsub}건" + (f" · 겹치거나 지난 알림 {n_skip}건은 건너뜀" if n_skip else ""))
+    notice(f"새 알림: 구독 신청 {n_sub}건 · 수신 거부 {n_unsub}건" + (f" · 겹치거나 지난 알림 {n_skip}건은 건너뜀" if n_skip else "")
+           + (f" · 해지와 앞뒤를 가릴 수 없는 구독 신청 {n_hold}건은 해지로 둠, 받은편지함에서 확인 필요" if n_hold else ""))
     if not events:
         if not args.dry_run and should_record(state, new_state):
             STATE.write_text(json.dumps(new_state) + "\n", encoding="utf-8")

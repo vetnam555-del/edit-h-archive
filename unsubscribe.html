@@ -102,6 +102,7 @@
       <input type="hidden" name="_subject" value="[EDIT H] 수신 거부 신청">
       <input type="hidden" name="_format" value="plain">
       <input type="hidden" name="unsubscribed_at" id="unsubscribed_at">
+      <input type="hidden" name="pressed_between" id="pressed_between">
       <input type="hidden" name="message" id="message" value="EDIT H 뉴스레터를 그만 받을게요. 이 주소를 발송 목록에서 빼 주세요.">
       <button type="submit" id="submitBtn">그만 받기</button>
       <p class="error" id="errorMsg" role="alert" hidden>신청을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요. 계속 안 되면 makefair@naver.com으로 알려 주세요.</p>
@@ -114,7 +115,7 @@
     </div>
 
     <p class="note">지난 호는 구독하지 않아도 <a href="index.html#archive">아카이브</a>에서 볼 수 있어요. 다시 받고 싶을 땐 <a href="subscribe.html?ref=web">구독 페이지</a>에서 신청해 주세요.</p>
-    <p class="note">주소와 이유는 Formspree로 받아 발송 목록에서 빼고 뉴스레터를 고치는 데만 써요. 신청 기록까지 지우고 싶으면 makefair@naver.com으로 알려 주세요.</p>
+    <p class="note">주소와 이유, 신청 시각은 Formspree로 받아 발송 목록에서 빼고 뉴스레터를 고치는 데만 써요. 신청 기록까지 지우고 싶으면 makefair@naver.com으로 알려 주세요.</p>
   </div>
 </main>
 
@@ -129,6 +130,7 @@
   </div>
 </footer>
 
+<script src="assets/clock.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -141,6 +143,7 @@
     e.preventDefault();
     if (!form.reportValidity()) return;
     $('unsubscribed_at').value = new Date().toISOString();
+    $('pressed_between').value = window.EdithClock ? EdithClock() : '';   // 서버 시계로 잰 때(assets/clock.js)
     // 접수처(Formspree)가 '접수했다'고 답했는데 알림이 안 올 때가 있다. 2026-12-28 시험에서 이 폼은 10건 중 4건이 그랬고 구독 폼은 4건 모두 왔다(까닭은 아직 모른다).
     // 그래서 보낸 시각을 적어 매번 다른 글로, 구독 폼에도 같이 보낸다. 둘 다 와도 한 번만 빠지고, 하나가 늦게 와도 그 뒤에 다시 구독한 것은 지우지 않는다(sync_subscribers.latest_only)
     $('message').value = note + ' ' + new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'medium' }) + '에 보냈어요.';
