@@ -169,14 +169,14 @@ SLACK = dt.timedelta(seconds=2)   # 메일함이 적은 받은 시각보다 실�
 
 
 def _asked_at(msg, kind, got):
-    """(같은 신청인지 알아보는 값, 이보다 이르지 않다, 이보다 늦지 않다, 어느 해지에 이어 낸 구독인가). 시각은 모두 UTC. got 은 메일함이 적은 받은 시각.
+    """(그 신청의 번호와 적힌 시각들, 이보다 이르지 않다, 이보다 늦지 않다, 어느 번호의 해지에 이어 낸 구독인가). 시각은 모두 UTC. got 은 메일함이 적은 받은 시각.
     어느 신청이든 그 메일을 받기 전에 냈다. 그보다 좁게는 증거가 서로 맞을 때만 잡고, 어긋나면 어느 쪽이 맞는지 고르지 않고 넓힌다 — 넘겨짚으면 해지한 분을 다시 넣는다(2026-12-28 재검수).
     - 서버 시계로 잰 때(assets/clock.js)가 접수처가 알림 끝에 적은 분('Submitted 04:41 PM - 27 December 2026')과 1분 안으로 맞으면 잰 폭. 어긋나면 둘 다 품게 넓힌다.
     - 못 쟀으면 늦은 쪽은 받은 때까지다. 접수처가 적은 분이나 기기 시계로 당겨 잡으면, 둘이 몇 초만 이르게 적혀도 그 앞의 구독이 이긴다.
       알림이 하루 가까이 늦었을 때만, 접수처가 적은 분과 기기 시계 가운데 늦은 쪽의 14시간 뒤에서 자른다(시간대가 달라도 그 안이고, 한쪽이 날짜를 틀려도 된다).
     - 못 쟀으면 이른 쪽은 접수처가 적은 분의 14시간 앞. 접수처와 기기 시계가 2분 안으로 맞고 알림도 10분 안에 왔을 때만 둘 중 이른 쪽의 2분 앞까지 좁힌다.
     - 독자가 직접 쓴 메일은 받은 시각뿐이다. 해지는 10분, 구독은 14시간까지 늦게 왔을 수 있다고 본다.
-    같은 신청인지는 화면이 뽑은 번호로 본다(수신 거부 한 번을 두 폼에 같이 보낸다). 시각은 다른 신청끼리도 똑같이 적힐 수 있다. 번호를 싣기 전의 화면에서 낸 신청만 기기 시계로 본다."""
+    번호는 화면이 누를 때마다 새로 뽑는다. 답장이나 번호를 싣기 전의 화면에서 낸 신청에는 없다(None)."""
     minute, zone, late = dt.timedelta(minutes=1), dt.timedelta(hours=14), got + SLACK
     if not _who(msg).endswith(_SKIP_DOMAINS):
         return None, got - (10 * minute if kind == "unsub" else zone), late, None
@@ -185,7 +185,7 @@ def _asked_at(msg, kind, got):
     low, high = (_time(t, iso) for t in (_PRESSED.findall(text) or [("", "")])[-1])
     after = (_AFTER.findall(text) or [None])[-1]
     at = _time(" ".join((_LOGGED.findall(text) or [""])[-1]) + " +0000", "%I:%M %p %d %B %Y %z")
-    press = (_PRESS.findall(text) or [device])[-1]
+    press = next(((x, device, low, high) for x in _PRESS.findall(text)[-1:]), None)
     if at and at > got + zone:   # 어느 시간대로 봐도 받은 뒤다. 안 적힌 것으로 본다
         at = None
     timed = low and high and low <= min(high, late) and high < low + minute
@@ -244,12 +244,15 @@ def _handled(imap, me, last):
     return [e for e in (_open(imap, u, me) for u in found) if e]
 
 
+def _same(a, b):
+    """한 번의 신청이 알림 둘로 온 것인가(수신 거부는 두 폼에 같이 보낸다). 두 폼에 보낸 글은 글자까지 같으니, 번호가 같고 함께 적힌 시각도 서로 다르지 않아야 한다.
+    번호가 없으면 저마다 다른 신청으로 본다 — 늦게 온 둘째 알림과 시계가 다른 기기로 한 새 해지가 글자까지 똑같을 수 있어, 묶으면 새 해지를 건너뛴다."""
+    return a[1:3] == b[1:3] and a[3] and b[3] and a[3][0] == b[3][0] and all(x == y for x, y in zip(a[3], b[3]) if x and y)
+
+
 def _order(sub, unsub):
-    """해지한 뒤에 다시 구독한 것이 확실하면 1, 그 전에 낸 구독이 확실하면 -1, 가릴 수 없으면 0(해지를 따른다).
-    해지를 마친 화면에서 이어 낸 구독은 시계를 볼 것 없이 그 해지보다 나중이다."""
-    (_, low, high, after), (press, low_u, high_u, _) = sub[3:], unsub[3:]
-    if after and after == press:
-        return 1
+    """해지한 뒤에 다시 구독한 것이 확실하면 1, 그 전에 낸 구독이 확실하면 -1, 가릴 수 없으면 0(해지를 따른다)."""
+    (low, high), (low_u, high_u) = sub[4:6], unsub[4:6]
     return 1 if low > high_u else -1 if high < low_u else 0
 
 
@@ -258,31 +261,33 @@ def latest_only(new, done=()):
     같은 신청의 두 번째 알림과 지난 신청은 뜻을 'skip' 으로 바꾼다. 수신 거부는 두 폼에 같이 보내 알림이 따로 온다(2026-12-28~) —
     하나를 반영하고 다시 구독한 뒤에 나머지가 늦게 오면, 온 순서로는 그 구독이 지워진다.
     해지보다 나중인지 가릴 수 없는 구독은 'hold' 로 따로 알린다 — 명단에는 넣지 않지만 말없이 버리지도 않는다."""
-    def key(e):   # 번호가 같으면 한 번의 신청(번호도 기기 시각도 없으면 저마다 다른 신청)
-        return e[1:3] + (e[3] or e[0],)
-    asks = {}
-    for e in [*done, *new]:   # 알림이 여럿이면 이른 쪽도 늦은 쪽도 가장 이른 것으로 견준다
-        old = asks.get(key(e), e)
-        asks[key(e)] = (*e[:4], min(old[4], e[4]), min(old[5], e[5]), e[6])
+    ask, asks = {}, {}   # 알림마다 어느 신청인가(처음 온 알림의 uid 로 부른다), 신청마다 견줄 값
+    for e in [*done, *new]:
+        k = ask[e[0]] = next((k for k, a in asks.items() if _same(a, e)), e[0])
+        old = asks.get(k, e)   # 알림이 여럿이면 이른 쪽도 늦은 쪽도 가장 이른 것으로 견준다
+        asks[k] = (*old[:4], min(old[4], e[4]), min(old[5], e[5]), old[6])
 
     def order(s):
-        return min((_order(s, u) for u in asks.values() if u[1:3] == ("unsub", s[2])), default=1)
-    subs = {key(s): order(s) for s in asks.values() if s[1] == "sub"}
-    back, unsure = ({k[1] for k, o in subs.items() if o == want} for want in (1, 0))   # 지금 구독하려는 것이 확실한 주소, 그럴 수도 있는 주소
+        offs = [u for u in asks.values() if u[1:3] == ("unsub", s[2])]
+        linked = [u for u in offs if s[6] and u[3] and u[3][0] == s[6]]
+        # 해지를 마친 화면에서 이어 낸 구독은 한 단계 올려 본다: 시각으로 가릴 수 없어도 그 해지보다 나중이다. 시각이 확실히 앞이면 기록이 어긋난 것이라 가릴 수 없고, 그 번호의 해지가 둘이면 올리지 않는다
+        return min((min(1, _order(s, u) + (linked == [u])) for u in offs), default=1)
+    subs = {k: order(s) for k, s in asks.items() if s[1] == "sub"}
+    back, unsure = ({asks[k][2] for k, o in subs.items() if o == want} for want in (1, 0))   # 지금 구독하려는 것이 확실한 주소, 그럴 수도 있는 주소
 
     def verdict(e):
-        if e[1] == "sub" and subs[key(e)] == 1:
+        if e[1] == "sub" and subs[ask[e[0]]] == 1:
             return "sub"
         if e[2] in back:
             return "skip"
-        return "unsub" if e[1] == "unsub" else "hold" if subs[key(e)] == 0 else "skip"
-    seen, out = {key(e) for e in done}, []
+        return "unsub" if e[1] == "unsub" else "hold" if subs[ask[e[0]]] == 0 else "skip"
+    seen, out = {ask[e[0]] for e in done}, []
     for e in new:
-        kind = "skip" if key(e) in seen else verdict(e)
+        kind = "skip" if ask[e[0]] in seen else verdict(e)
         out.append((e[0], kind, e[2]))
         if kind == "unsub" and e[2] in unsure:   # 다시 구독한 것부터 반영했는데 해지 알림이 늦게 왔을 수도 있다
             out.append((e[0], "hold", e[2]))
-        seen.add(key(e))
+        seen.add(ask[e[0]])
     return out
 
 

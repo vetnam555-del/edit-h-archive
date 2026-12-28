@@ -321,6 +321,7 @@
   }
   $('ref').value = ref;
   var after = /^[a-z0-9]{12,40}$/.test(q.get('after')) ? q.get('after') : '';   // 수신 거부를 마친 화면에서 이어 왔으면 그 해지의 번호
+  if (after) document.querySelectorAll('a[href^="index.html"]').forEach(function (a) { var u = new URL(a.href); u.searchParams.set('after', after); a.href = u; });   // 첫 화면으로 돌아가 신청해도 이어진다
 
   // 방문 수(assets/visit.js) — 집계 코드가 비어 있으면 아무것도 보내지 않는다
   var hit = V ? V.counter('sub', ref) : function () {};

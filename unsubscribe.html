@@ -155,7 +155,7 @@
       body.append('pressed_between', pressed);   // 서버 시계로 잰 때(assets/clock.js). 못 쟀으면 빈 값
       Promise.all([post(form.action), post(form.dataset.also)]).then(function (got) {
         if (!got[0] && !got[1]) { err.hidden = false; btn.disabled = false; btn.textContent = '그만 받기'; return; }
-        // 이 화면에서 이어 다시 구독하면 어느 해지 뒤인지 신청에 같이 적는다. 시각을 못 재도 순서를 안다(sync_subscribers._order)
+        // 이 화면에서 이어 다시 구독하면 어느 해지 뒤인지 신청에 같이 적는다. 시각을 못 재도 순서를 안다(sync_subscribers.latest_only)
         document.querySelectorAll('a[href^="index.html"], a[href^="subscribe.html"]').forEach(function (a) { var u = new URL(a.href); u.searchParams.set('after', id); a.href = u; });
         form.hidden = true; $('lead').hidden = true; ok.hidden = false; ok.focus({ preventScroll: true });
       });
