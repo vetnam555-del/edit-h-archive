@@ -2022,13 +2022,14 @@ async function press(o){   // 01:00 에서 open 밀리초에 페이지를 열고
   let t=zero+o.open, slept=0, moved=0; const opened=t, asks=[], jobs=[], on={}, win={}, said=[], coarse=x=>o.coarse?Math.floor(x/o.coarse)*o.coarse:x;
   const later=(fn,ms)=>{jobs.push([t+ms,fn]); jobs.sort((a,b)=>a[0]-b[0]);};
   const until=async end=>{for(await settle();jobs.length&&jobs[0][0]<=end;await settle()){const [when,fn]=jobs.shift(); t=Math.max(t,when); try{fn();}catch(e){if(o.fail!=='throw')throw e;}} t=end;};
-  class Clock extends D{} Clock.now=()=>Math.floor(coarse(t+(o.skew||0)+moved));
+  const page={hidden:false,addEventListener:(k,f)=>{on[k]=f;}}; class Clock extends D{} Clock.now=()=>Math.floor(coarse(t+(o.skew||0)+moved));
   const site=(url,opt)=>{const [up,down]=o.trip, n=asks.push([url,opt.method,opt.cache,opt.referrerPolicy]); if(o.fail==='throw')throw Error('x');
     return new Promise((ok,no)=>{if(o.fail==='wait')return; if(o.fail==='reject'||n<=(o.lost||0))return later(no,up+down);
       const date=new D(Math.floor((t+up)/1000)*1000).toUTCString(); later(()=>ok({headers:{get:()=>o.fail==='none'||n<=(o.bare||0)?null:date}}),up+down);});};
-  new Function('window','fetch','performance','Date','setTimeout','document',src)(win,site,{now:()=>coarse((t-opened-slept)*(1+(o.drift||0)))},Clock,later,{hidden:false,addEventListener:(k,f)=>{on[k]=f;}});
+  new Function('window','fetch','performance','Date','setTimeout','document',src)(win,site,{now:()=>coarse((t-opened-slept)*(1+(o.drift||0)))},Clock,later,page);
   if(o.at){await until(zero+o.at); slept=o.sleep||0; t+=slept; moved=o.moved||0; if(o.wake)on.visibilitychange(); if(o.touch)on.focusin();}   // at 에 잠들었다 깨거나, 기기 시각을 다시 맞추거나, 이메일 칸을 누른다
-  await until(zero+o.tap); const tap=t; win.EdithClock(text=>said.push([text,t-tap])); await until(tap+9000);
+  await until(zero+o.tap); const tap=t; win.EdithClock(text=>said.push([text,t-tap]));
+  if(o.leave){await until(tap+o.leave); page.hidden=true; on.visibilitychange(); await until(tap+4000); page.hidden=false; on.visibilitychange();} await until(tap+9000);   // 누르고 leave 밀리초 뒤에 화면을 떠났다 돌아온다
   const [text,wait]=said[0], at=text.split('/').map(D.parse); return {text,wait,times:said.length,asks:asks,before:tap-at[0],after:at[1]-tap};}
 Promise.all(JSON.parse(process.argv[2]).map(press)).then(r=>console.log(JSON.stringify(r)));"""
     hour, opens, fast = 3600_000, (0, 1, 500, 999.9), ((0, 0), (10, 10), (0, 40))
@@ -2040,9 +2041,11 @@ Promise.all(JSON.parse(process.argv[2]).map(press)).then(r=>console.log(JSON.str
         (12, {"at": 5000, "sleep": hour, "moved": -hour, "wake": 1}))]
     odd += [dict(open=0, tap=6 * hour, trip=(10, 10), drift=d) for d in (5e-5, -5e-5)]   # 여섯 시간 열어 둔 탭: performance 가 1초 남짓 빠르거나 느려진다
     odd += [dict(open=901, tap=2401, trip=(99, 0), skew=90_099, coarse=100), *(dict(open=0, tap=9000, trip=(10, 10), **x) for x in ({"lost": 2}, {"bare": 1}))]   # 뭉갠 시계가 앞뒤로 가장 크게 어긋날 때 · 답을 두 번 놓침 · 답 하나에 시각이 없음
+    odd += [dict(open=0, tap=9000, trip=(10, 10), asks=8, leave=300)]   # 이미 쟀으면 떠나도 두 번 보내지 않는다
     odd += [dict(open=0, tap=9000, trip=trip, lost=n, asks=8) for trip in ((10, 10), (800, 800)) for n in (4, 5)]   # 페이지를 열 때 하나도 못 읽었으면 누를 때 다시 잰다
-    none = [dict(open=0, tap=9000, trip=(10, 10), asks=8, none=1, **x) for x in (*({"fail": f} for f in ("throw", "reject", "wait", "none")), {"lost": 8})]
-    none += [dict(open=0, tap=30, trip=(1500, 900), asks=8, none=1)]   # 답이 2.4초 걸려 기다리다 말고 보낸 뒤에 온다 — 두 번 보내면 안 된다
+    none = [dict(open=0, tap=9000, trip=(10, 10), asks=8, none=2000, **x) for x in (*({"fail": f} for f in ("throw", "reject", "wait", "none")), {"lost": 8})]
+    none += [dict(open=0, tap=9000, trip=(10, 10), asks=12, none=300, leave=300, fail="wait")]   # 다시 재는 사이 화면을 떠나면 그때 보낸다(뒤로 간 화면은 멈춰 2초 뒤가 안 올 수 있다)
+    none += [dict(open=0, tap=30, trip=(1500, 900), asks=8, none=2000)]   # 답이 2.4초 걸려 기다리다 말고 보낸 뒤에 온다 — 두 번 보내면 안 된다
     # 두 신청을 각각 다른 페이지에서 낸다. 앞에 낸 것, 뒤에 낸 것 → (누른 때, 연 때, 오가는 데 걸린 때). 여는 때는 그 초의 처음이거나 끝
     begins, shut = (0, 999), ((0, 90), (0, 130))
     stay = [((a, edge - 15000, shut[0]), (a + gap, edge_u - 12000, shut[1])) for gap in (100, 200, 300, 400, 500, 1000, 2000, 5000) for a in range(5050, 6000, 100) for edge in begins for edge_u in begins]
@@ -2061,9 +2064,9 @@ Promise.all(JSON.parse(process.argv[2]).map(press)).then(r=>console.log(JSON.str
         asks = case.get("asks", 8 if there > wait else 4)
         expect(g["times"] == 1 and len(g["asks"]) == asks, f"신청을 한 번만 보내지 않거나, 서버 시각을 {asks}번 묻지 않는다: {case} → {g}")
         if case.get("none"):
-            expect(g["text"] == "" and g["wait"] == 2000, f"못 쟀는데 값을 적거나, 2초만 기다리고 보내지 않는다: {case} → {g}")
+            expect(g["text"] == "" and g["wait"] == case["none"], f"못 쟀는데 값을 적거나, 2초(화면을 떠나면 그때)까지만 기다리고 보내지 않는다: {case} → {g}")
             continue
-        again = there > wait or "asks" in case and not (case.get("touch") or case.get("wake") and asks == 8 or asks == 4)   # 누를 때 다시 잰다
+        again = there > wait or "asks" in case and not (case.get("touch") or case.get("leave") or case.get("wake") and asks == 8 or asks == 4)   # 누를 때 다시 잰다
         expect(0 < g["wait"] <= there + 250 * max(0, case.get("lost", 0) - 4) if again else g["wait"] == 0, f"이미 쟀는데 기다리게 하거나, 첫 답이 왔는데 더 기다린다: {case} → {g}")
         whole = wait > 750 + there and not again and not any(case.get(k) for k in ("coarse", "moved", "lost", "bare"))   # 네 번을 다 읽고 눌렀다
         wide = (460 if whole else 1450) + there + abs(case.get("drift", 0)) * wait
