@@ -16,7 +16,8 @@
     if (!date) return '';
     var t = now(), iso = function (ms) { return new Date(ms).toISOString(); };
     try {
-      return iso(date + Math.min(t[0] - got[0], t[1] - got[1])) + '/' + iso(date + 1000 + Math.max(t[0] - asked[0], t[1] - asked[1]));
+      // 글자로 적으면 1000분의 1초 아래가 버려지니 늦은 쪽은 올려서 적는다
+      return iso(date + Math.min(t[0] - got[0], t[1] - got[1])) + '/' + iso(Math.ceil(date + 1000 + Math.max(t[0] - asked[0], t[1] - asked[1])));
     } catch (e) { return ''; }
   };
 })(window);

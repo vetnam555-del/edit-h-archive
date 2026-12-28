@@ -168,7 +168,8 @@ def _asked_at(msg, kind, got):
     """(접수처가 적은 분, 폼이 적은 시각, 받은 시각, 서버 시계로 잰 때). 모두 UTC.
     접수처는 알림 끝에 신청을 받은 분을 적는다('Submitted 04:41 PM - 27 December 2026') — 알림이 늦게 와도 이 값은 그대로다. 독자가 직접 쓴 메일은 Gmail 이 받은 시각(got)뿐이다.
     폼이 적은 시각은 신청한 기기의 시계라 틀릴 수 있다. 두 폼에 같이 보낸 신청은 이 값이 1000분의 1초까지 같다.
-    서버 시계로 잰 때(assets/clock.js)는 (이보다 이르지 않다, 이보다 늦지 않다)이다. 받은 시각보다 늦을 수는 없다. 못 쟀거나, 폭이 1분을 넘거나, 접수처가 적은 분과 1분 넘게 어긋나면 쓰지 않는다(None)."""
+    서버 시계로 잰 때(assets/clock.js)는 (이보다 이르지 않다, 이보다 늦지 않다)이다. 못 쟀거나, 폭이 1분을 넘거나, 접수처가 적은 분과 1분 넘게 어긋나면 쓰지 않는다(None).
+    이른 쪽은 받은 시각으로 자른다. 늦은 쪽은 자르지 않는다 — 메일함은 받은 시각의 초 아래를 버려서, 그 값으로 자르면 해지가 실제보다 이르게 보여 바로 앞의 구독이 이긴다(2026-12-28 재검수)."""
     text = _plain(msg) if _who(msg).endswith(_SKIP_DOMAINS) else ""
     iso, minute = "%Y-%m-%dT%H:%M:%S.%f%z", dt.timedelta(minutes=1)
     stamp = _time((_STAMP.findall(text) or [""])[-1], iso)
@@ -178,7 +179,7 @@ def _asked_at(msg, kind, got):
         at = min(got, stamp) if stamp and kind == "sub" else got
     at = at.replace(second=0, microsecond=0)
     fits = low and high and low <= high < low + minute and at - minute <= high and low < at + minute
-    return at, stamp, got, (min(low, got), min(high, got)) if fits else None
+    return at, stamp, got, (min(low, got), high) if fits else None
 
 
 def _search(imap, crit):
