@@ -15,6 +15,7 @@
 """
 import argparse
 import datetime as dt
+import fnmatch
 import hashlib
 import json
 import os
@@ -275,6 +276,20 @@ def others_posted():
     return out
 
 
+def tell(key, title, why=""):
+    """올린 링크(why 가 있으면 못 올린 이유)를 운영자 메일로. 메일이 안 가도 게시는 계속한다.
+    못 올렸을 때 — 봇이 다시 부른 실행은 실패해도 alerts.yml 이 돌지 않아 여기서 알리고, 사람·세션이 부른 실행은 alerts.yml 이 알리므로 겹치지 않게 넘어간다."""
+    try:
+        import alert
+        if not why:
+            return alert.mail_reel(key, title)
+        if os.environ.get("GITHUB_TRIGGERING_ACTOR") == "github-actions[bot]":
+            return alert.send_mail(f"{alert.SUBJECT} · 릴스를 못 올렸어요", f"{title}\n이유: {why}\n\n남은 릴스는 이어서 올려요. 이 편은 13:05 릴스 세션이 다른 칸으로 옮겨요.")
+    except Exception as e:   # noqa: BLE001 — 알림 때문에 게시가 멈추면 안 된다
+        print(f"::warning::릴스 메일을 보내지 못했어요 — {type(e).__name__}: {e}")
+    return None
+
+
 def chain(max_min=290, skip=(), horizon_h=9):
     """다음 예약까지 기다렸다 올리고, 남은 칸이 있으면 이어서. 작업 하나의 제한(6시간)이 가까우면 자기를 다시 부르고 끝난다."""
     end, skip, told = now_kst() + dt.timedelta(minutes=max_min), set(skip), None
@@ -296,6 +311,7 @@ def chain(max_min=290, skip=(), horizon_h=9):
             print(f"::error::릴스 {x['key']} — 앞 게시물과 30분을 띄우면 너무 늦어 오늘은 올리지 않아요")
             skip.add(x["key"])
             again()
+            tell(x["key"], x["title"], "앞 게시물과 30분을 띄우면 너무 늦어요")
             return 1
         if now < at:
             if now >= end:
@@ -313,7 +329,9 @@ def chain(max_min=290, skip=(), horizon_h=9):
             print(f"::error::릴스 {x['key']} 를 못 올렸어요 — {why}")
             skip.add(x["key"])
             again()      # 남은 편은 새 실행이 맡고, 이 실행은 실패로 끝나 알림 메일이 바로 간다
+            tell(x["key"], x["title"], why)
             return 1
+        tell(x["key"], x["title"])
 
 
 def wake(horizon_h=9):
@@ -460,10 +478,21 @@ def tidy(days=1, since=None, now=None):
     return gone
 
 
+def unpublished():
+    """공개 사이트에 올리지 않는 파일 꼴 — _config.yml 의 exclude(카드 그림 원본, 12/28~)."""
+    try:
+        t = (ROOT / "_config.yml").read_text(encoding="utf-8")
+    except OSError:
+        return []
+    return re.findall(r'^\s*-\s*"([^"]+)"', t.split("\nexclude:", 1)[-1], re.M)
+
+
 def site_mb():
-    """공개 사이트(저장소 main) 크기 MB — 못 재면 None."""
+    """공개 사이트(저장소 main 에서 unpublished 를 뺀 것) 크기 MB — 못 재면 None."""
     r = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "-r", "-l", "HEAD"], capture_output=True, text=True)
-    n = [int(m) for m in re.findall(r"^\S+ blob \S+\s+(\d+)\t", r.stdout, re.M)]
+    pats = unpublished()
+    n = [int(size) for size, path in re.findall(r"^\S+ blob \S+\s+(\d+)\t(.*)$", r.stdout, re.M)
+         if not any(fnmatch.fnmatchcase(path, p) for p in pats)]
     return round(sum(n) / 1e6) if n else None
 
 
@@ -486,13 +515,13 @@ def plan(days=3, now=None):
     L += ["", "다음 세 편의 형식(제안): " + " · ".join(next_kinds(table(), now=now))]
     mb = site_mb()
     if mb:
-        L.append(f"사이트 크기 {mb:,}MB" + (" — 1GB 를 넘겨 배포가 실패할 수 있어요. tidy 를 돌리고, 1,500MB 를 넘으면 운영자에게 알린다" if mb > 1000 else ""))
+        L.append(f"사이트 크기 {mb:,}MB" + (" — 1GB 를 넘겨 배포가 실패할 수 있어요. tidy 를 돌리고, 그래도 넘으면 보고 첫머리에 적는다" if mb > 1000 else ""))
     return L
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="릴스 하루 세 편")
-    ap.add_argument("cmd", choices=["plan", "book", "cancel", "results", "tidy", "wake", "chain"])
+    ap.add_argument("cmd", choices=["plan", "book", "cancel", "results", "tidy", "wake", "chain", "link"])
     ap.add_argument("key", nargs="?")
     ap.add_argument("--date")
     ap.add_argument("--slot", choices=NAMES)
@@ -505,6 +534,8 @@ def main(argv=None):
         print("\n".join(plan()))
     elif a.cmd == "results":
         print(results())
+    elif a.cmd == "link":      # 올라간 릴스 하나의 링크 메일만(reels.yml 의 link 입력 — 시험·다시 보내기)
+        return 0 if tell(a.key, "") else 1
     elif a.cmd == "tidy":
         gone = tidy(since=a.since)
         print(f"영상 파일 {len(gone)}편 · {sum(n for _, n in gone) / 1e6:.0f}MB 뺌" + "".join(f"\n  {k}" for k, _ in gone))

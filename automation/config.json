@@ -136,7 +136,7 @@
     "keep_jpeg_days": 14
   },
   "reels": {
-    "_note": "인스타 릴스 하루 세 편(2026-12-29~, 운영자 12/28). 시각은 automation/reviews/2026-12-28-reels-3x/REPORT.md 의 숫자로 정했다. from 부터 하고, 쉬려면 until 에 마지막 날을 적는다. gap_min 은 릴스끼리 띄우는 최소 분(가까이 올린 네 번 모두 한 편은 264회 이하였다), late_min 은 늦게라도 올리는 한도. 만들기 routines/reels.md · 게시 reels.yml · 도구 reels.py.",
+    "_note": "인스타 릴스 하루 세 편(2026-12-29~, 운영자 12/28). 시각은 automation/reviews/2026-12-28-reels-3x/REPORT.md 의 숫자로 정했다. from 부터 하고, 쉬려면 until 에 마지막 날을 적는다. gap_min 은 릴스끼리 띄우는 최소 분(가까이 올린 네 번 모두 한 편은 264회 이하였다), late_min 은 늦게라도 올리는 한도. link_mail_until 은 릴스가 올라갈 때마다 링크를 운영자 메일로 보내는 마지막 날(빈 값이면 계속 — alert.reel_link). 만들기 routines/reels.md · 게시 reels.yml · 도구 reels.py.",
     "from": "2026-12-29",
     "until": "",
     "slots": {
@@ -149,7 +149,8 @@
       "일": ["10:00", "13:30", "21:00"]
     },
     "gap_min": 180,
-    "late_min": 120
+    "late_min": 120,
+    "link_mail_until": "2026-12-29"
   },
   "visit_counter": {
     "goatcounter": "",

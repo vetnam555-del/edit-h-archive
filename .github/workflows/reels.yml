@@ -1,6 +1,6 @@
 # EDIT H 릴스 하루 세 편 — 예약표(automation/reels/queue.json)를 보고 제시간에 올린다(2026-12-29~, 운영자 12/28 '릴스를 하루에 3개씩').
 # Claude 토큰을 쓰지 않는다. 만드는 일은 하루 한 번 작업 세션(automation/routines/reels.md)이 하고, 여기서는 기다렸다가
-# ① 공개된 영상이 검수한 그 파일인지 보고 ② post-instagram.yml(only=news)을 부르고 ③ 올라갔는지 기록으로 확인한다(automation/reels.py chain).
+# ① 공개된 영상이 검수한 그 파일인지 보고 ② post-instagram.yml(only=news)을 부르고 ③ 올라갔는지 기록으로 확인한 뒤 ④ 링크를 운영자 메일로 보낸다(automation/reels.py chain).
 # GitHub 예약(cron)은 몇 시간씩 늦어서, 예약표·새 호 푸시 때 시작해 그 자리에서 기다린다. 작업 하나가 길어지면 자기를 다시 부른다.
 # 못 올린 편이 있으면 이 실행이 실패로 끝나 알림 메일이 가고(alerts.yml), 남은 편은 새 실행이 맡는다.
 name: EDIT H reels chain
@@ -22,10 +22,14 @@ on:
       skip:
         description: "건너뛸 키(쉼표) — 앞 실행에서 못 올린 편. 보통 비워 둔다"
         required: false
+      link:
+        description: "이미 올라간 릴스의 키 — 링크 메일만 다시 보내고 끝낸다(게시하지 않음)"
+        required: false
 
 permissions:
   contents: read
   actions: write   # post-instagram.yml 과 자기 자신을 workflow_dispatch 로 부른다
+  issues: write    # 링크·실패 메일을 못 보내면 GitHub 이슈로 대신(alert.post_issue)
 
 concurrency:
   group: reels-chain
@@ -44,4 +48,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SKIP: ${{ inputs.skip }}
-        run: python3 automation/reels.py chain --skip "$SKIP"
+          LINK: ${{ inputs.link }}
+          # 올라간 릴스의 링크와 못 올린 이유를 운영자 메일로(reels.tell, 12/28 운영자 '릴스도 올라가면 링크 보내줘')
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$LINK" ]; then python3 automation/reels.py link "$LINK"
+          else python3 automation/reels.py chain --skip "$SKIP"; fi
