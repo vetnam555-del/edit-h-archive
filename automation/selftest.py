@@ -5675,6 +5675,19 @@ def t_weekday_boxes():
             expect("이번 주 5문제" not in got, f"{on}: 편지 양식 퀴즈에 옛 칩이 다시 나온다(구분선에 붙어 그려진다)")
 
 
+def t_no_daily_promise():
+    """구독 안내에서 '매일'을 뺀다 — 만들지 못한 날은 쉰다(12/24~). 인스타 카드와 캡션은 저장 시험(E36)이 끝난 다음 호부터라, 시험 날짜를 늘리면 함께 늦춰진다."""
+    from edith import cards, common, content, site
+    end = parse_date(common.SAVE_AB_UNTIL)
+    d = content.load("2026-12-27")
+    for i in (-1, 0, 1, 2, 3):   # 문구 두 가지를 날마다 번갈아 쓴다
+        day = (end + dt.timedelta(days=i)).isoformat()
+        for line in (site._cta_up(dict(d, date=day)), cards.follow_line(dict(d, date=day), "8시", 10)):
+            expect("아침 8시" in line and ("매일" in line) == (i <= 0), f"{day} 구독 안내가 {'그대로여야' if i <= 0 else '매일을 빼야'} 한다: {line}")
+    for f in ("article_reel.py", "hook_reel.py", "window_reel.py", "evening_cards.py"):
+        expect("매일 아침" not in (AUTOMATION / f).read_text(encoding="utf-8"), f"{f} 이 '매일 아침'을 약속한다")
+
+
 def t_friday_quiz():
     """2026-11-27~ 금요일 '이번 주 퀴즈' — 메일 1번 문제 버튼 → quiz/{날짜}.html(정답·풀이·2~5번)."""
     from edith import content as content_mod, newsletter, quiz
@@ -7167,6 +7180,7 @@ def main():
     check("뉴스레터 시세판·평가 버튼·맨 위 전달 상자 뺌(11/22~)", t_nl_plus)
     check("H 말풍선(질문·맺음말, 11/22~)·월요일 이번 주 일정(11/23~)", t_h_voice_week)
     check("금요일 이번 주 퀴즈(11/27~)", t_friday_quiz)
+    check("구독 안내의 '매일' 빼기(카드·캡션은 1/6~)", t_no_daily_promise)
     check("빠진 요일 칸 알림 — 월요일 일정·금요일 퀴즈(12/29~)", t_weekday_boxes)
     check("트렌드·업계지 소스(12/01~)", t_fetch_trends)
     check("힉스필드 연동 계정 전체 한 달 1,500(11/22~, 11/27~ 계정 기준)", t_higgsfield_budget)

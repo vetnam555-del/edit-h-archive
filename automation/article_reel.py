@@ -51,7 +51,7 @@ def build(spec, base, out):
                                f"<div style='margin-top:16px;font-weight:900;font-size:76px;line-height:1.18;letter-spacing:-0.045em;word-break:keep-all'>{e['big']}</div>"
                                f"<div style='margin-top:30px;font-weight:600;font-size:36px;line-height:1.5;color:#CFCAC0;word-break:keep-all'>{e['small']}</div>"
                                f"<div style='margin-top:44px;border-top:2px solid #fff;padding-top:26px;font-weight:800;font-size:34px;line-height:1.45'>"
-                               f"매일 아침 8시, 꼭 알아야 할 10가지<br><span style='color:#8E8A82;font-size:27px;font-weight:600'>프로필 링크에서 무료 구독</span></div></div>",
+                               f"아침 8시, 꼭 알아야 할 10가지<br><span style='color:#8E8A82;font-size:27px;font-weight:600'>프로필 링크에서 무료 구독</span></div></div>",
                          nc.BG), 1920, tmp / "end.png"))
     nc.render(jobs, tmp)
 

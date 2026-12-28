@@ -24,7 +24,7 @@ import base64
 import mimetypes
 import re
 
-from .common import ROOT, SENSE_FROM, card_height, dive_on, esc as _esc, latest_source_date, load_config, parse_date, plain_on, save_ab_day, send_time_ko, send_time_on
+from .common import ROOT, SENSE_FROM, card_height, daily_word, dive_on, esc as _esc, latest_source_date, load_config, parse_date, plain_on, save_ab_day, send_time_ko, send_time_on
 
 W, H = 1080, 1350
 TEXT, SUB, MUTED = "#282F38", "#555558", "#939393"
@@ -1086,7 +1086,7 @@ FOLLOW_LINE_V3_FROM = "2026-11-23"   # 11/22 운영자 '꼭 2030이 아니더라
 
 def follow_line(d, when, n):
     if str(d["date"])[:10] >= FOLLOW_LINE_V3_FROM:
-        return f"매일 아침 {when}, 경제부터 트렌드까지 꼭 알아야 할 소식 {n}가지"
+        return f"{daily_word(d['date'])}아침 {when}, 경제부터 트렌드까지 꼭 알아야 할 소식 {n}가지"
     if str(d["date"])[:10] >= FOLLOW_LINE_V2_FROM:
         return f"매일 아침 {when}, 경제부터 트렌드까지 2030이 알아야 할 소식 {n}가지"
     return f"매일 아침 {when}, 2030 직장인의 돈·일·소비 뉴스 {n}가지"
