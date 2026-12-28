@@ -5686,6 +5686,8 @@ def t_send_exclude():
     expect(cfg["exclude_sha256"] and all(re.fullmatch(r"[0-9a-f]{64}", m) for m in cfg["exclude_sha256"]), "제외할 주소의 꼴이 해시가 아니다")
     sha = lambda s: hashlib.sha256(s.encode()).hexdigest()
     fake = {"email": {"exclude_contains_sha256": [sn.contains_mark("QzQ"), sn.contains_mark("long.mark")], "exclude_sha256": [sha("whole@a.kr"), sha("dom.co.kr"), sha("label")]}}
+    expect(sn.contains_mark("QzQ") == "3:49c83d036afbbc9a23a1b1e490850aef728f83f98f4fe90eb7d835949634e028",
+           "해시 만드는 법이 바뀌었다 — config 의 exclude_contains_sha256 도 새로 적지 않으면 제외가 말없이 풀린다")
     out = ["qzq@a.kr", "a@qzq.kr", "aQZQ@a.kr", "a.b@mail.xqzqx.com", "a@b.qzq", "qzq", "x@LONG.mark.kr", "Whole@A.kr", "a@dom.co.kr", "a@mail.label.com"]
     keep = ["qz.q@a.kr", "qzz@a.kr", "q@zq.kr", "long@mark.kr", "whole@ab.kr", "awhole@a.kr", "a@sub.dom.co.kr", "a@labels.com", "label@a.kr", "a@b.c", "qz"]
     with mock.patch.object(sn, "load_config", lambda: fake):
