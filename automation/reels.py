@@ -437,8 +437,8 @@ def gate(day=None, cfg=None):
     return ""
 
 
-def tidy(days=3, since=None, now=None):
-    """올린 지 사흘 지난 릴스의 영상 파일만 뺀다 — 인스타에 그대로 있고 지난 커밋에서 되살릴 수 있다. 표지·캡션·원고는 기록으로 남긴다.
+def tidy(days=1, since=None, now=None):
+    """올린 지 하루 지난 릴스의 영상 파일만 뺀다 — 인스타에 그대로 있고 지난 커밋에서 되살릴 수 있다. 표지·캡션·원고는 기록으로 남긴다.
     공개 사이트가 1GB 를 넘어 배포 경고가 떴다(12/28 — 메일 사진·카드도 여기서 나간다). 세 편 시작(12/29) 전 영상은 운영자가 정한 뒤 since 로."""
     import collect_metrics as cm
     now, since, gone = now or now_kst(), since or settings().get("from", "9999"), []

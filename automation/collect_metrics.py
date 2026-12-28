@@ -301,7 +301,7 @@ LENGTHS = Path(__file__).resolve().parent / "reels" / "lengths.json"   # 뺀 영
 
 def _clip_seconds(key):
     """뉴스 영상 릴스 길이(초) — instagram/{key}/news_reel.mp4 의 mvhd 상자에서(ffprobe 없이). 없거나 못 읽으면 None.
-    올린 지 사흘 지난 영상 파일은 뺀다(reels.py tidy, 12/28~) — 그때 적어 둔 길이를 쓴다. 없으면 끝까지 본 비율이 사라진다."""
+    올린 영상 파일은 하루 뒤에 뺀다(reels.py tidy, 12/28~) — 그때 적어 둔 길이를 쓴다. 없으면 끝까지 본 비율이 사라진다."""
     f = INSTAGRAM_DIR / key / "news_reel.mp4"
     try:
         data = f.read_bytes()

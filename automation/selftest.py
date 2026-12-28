@@ -6261,11 +6261,11 @@ def t_reels():
         for n, f in keep.items():
             setattr(R, n, f)
         R.time.sleep = slept
-    # 정리 — 올린 지 사흘 지난 영상 파일만, 세 편을 시작한 날부터. 길이를 적고 지우며 표지·원고는 남긴다
+    # 정리 — 올린 지 하루 지난 영상 파일만, 세 편을 시작한 날부터. 길이를 적고 지우며 표지·원고는 남긴다
     import collect_metrics as cm
     keep = R.ROOT, R.posted, cm.INSTAGRAM_DIR, cm.LENGTHS
     with tempfile.TemporaryDirectory() as tmp:
-        up = {"2026-12-27-news3": 9, "2026-12-29-news3": 9, "2026-12-29-news4": 9, "2027-01-03-news2": 1, "2027-01-04-news2": None}   # 올린 지 며칠
+        up = {"2026-12-27-news3": 9, "2026-12-29-news3": 9, "2026-12-29-news4": 9, "2027-01-03-news2": 2, "2027-01-04-news3": 1, "2027-01-04-news2": None}   # 올린 지 며칠
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=160x284:r=10:d=2", "-pix_fmt", "yuv420p", f"{tmp}/v.mp4"], check=True)
         for k in up:
             (Path(tmp) / "instagram" / k).mkdir(parents=True)
@@ -6279,7 +6279,7 @@ def t_reels():
         finally:
             R.ROOT, R.posted, cm.INSTAGRAM_DIR, cm.LENGTHS = keep
         left = sorted(f.parent.name for f in Path(tmp).glob("instagram/*/news_reel.mp4"))
-        expect(gone == ["2026-12-29-news3"] and len(left) == 4 and len(list(Path(tmp).glob("instagram/*/spec.json"))) == 5, f"빼면 안 되는 영상을 뺐다: {gone} 남음 {left}")
+        expect(gone == ["2026-12-29-news3", "2027-01-03-news2"] and len(left) == 4 and len(list(Path(tmp).glob("instagram/*/spec.json"))) == 6, f"빼면 안 되는 영상을 뺐다: {gone} 남음 {left}")
         expect(before and before == after, f"영상을 뺀 뒤 길이가 사라진다: {before} → {after}")
     # 깨우기 — 오늘 올릴 편이 남았는데 기다리는 실행이 없을 때만 부른다
     keep = {n: getattr(R, n) for n in ("now_kst", "load_queue", "posted", "_gh")}
