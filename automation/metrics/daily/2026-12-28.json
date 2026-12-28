@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-28T13:41+09:00",
+ "collected_at": "2026-12-28T19:34+09:00",
  "issues": {
   "2026-12-28": {
    "title": "AI가 고른 도시락에, 우리 상품은 들어갈까",
@@ -349,17 +349,17 @@
   }
  },
  "instagram": {
-  "followers": 178,
+  "followers": 179,
   "media": 209,
   "insights": true,
   "posts": {
    "2026-12-17": {
     "likes": 0,
     "comments": 0,
-    "reach": 6,
+    "reach": 7,
     "saved": 0,
     "shares": 0,
-    "views": 28,
+    "views": 30,
     "ai_label": false,
     "profile_visits": 0,
     "follows": 0,
@@ -379,10 +379,10 @@
    "2026-12-18": {
     "likes": 0,
     "comments": 0,
-    "reach": 17,
+    "reach": 18,
     "saved": 0,
     "shares": 0,
-    "views": 50,
+    "views": 52,
     "profile_visits": 0,
     "follows": 0,
     "story": {
@@ -401,10 +401,10 @@
    "2026-12-19": {
     "likes": 0,
     "comments": 0,
-    "reach": 11,
+    "reach": 12,
     "saved": 0,
     "shares": 0,
-    "views": 36,
+    "views": 38,
     "ai_label": false,
     "profile_visits": 0,
     "follows": 0,
@@ -476,7 +476,7 @@
     "reach": 75,
     "saved": 0,
     "shares": 2,
-    "views": 121,
+    "views": 122,
     "ai_label": false,
     "profile_visits": 0,
     "follows": 0
@@ -484,10 +484,10 @@
    "2026-12-25": {
     "likes": 1,
     "comments": 0,
-    "reach": 10,
+    "reach": 12,
     "saved": 0,
     "shares": 0,
-    "views": 17,
+    "views": 20,
     "ai_label": false,
     "profile_visits": 0,
     "follows": 0
@@ -495,10 +495,10 @@
    "2026-12-26": {
     "likes": 0,
     "comments": 0,
-    "reach": 11,
+    "reach": 13,
     "saved": 0,
     "shares": 0,
-    "views": 21,
+    "views": 23,
     "ai_label": false,
     "profile_visits": 0,
     "follows": 0
@@ -506,10 +506,10 @@
    "2026-12-27": {
     "likes": 2,
     "comments": 1,
-    "reach": 17,
+    "reach": 20,
     "saved": 0,
     "shares": 0,
-    "views": 51,
+    "views": 57,
     "ai_label": false,
     "profile_visits": 1,
     "follows": 0
@@ -517,42 +517,54 @@
    "2026-12-28": {
     "likes": 0,
     "comments": 0,
-    "reach": 6,
+    "reach": 10,
     "saved": 0,
     "shares": 0,
-    "views": 19,
+    "views": 28,
     "ai_label": true,
     "profile_visits": 0,
-    "follows": 0
+    "follows": 0,
+    "story": {
+     "reach": 0,
+     "views": 0,
+     "replies": 0,
+     "frames": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
    }
   },
-  "stories_today": 0,
+  "stories_today": 5,
   "evening": {
    "2026-12-17-evening": {
     "likes": 0,
     "comments": 0,
-    "reach": 15,
+    "reach": 16,
     "saved": 0,
     "shares": 0,
-    "views": 33,
+    "views": 34,
     "at": "2026-12-17T18:37:57+09:00"
    },
    "2026-12-19-evening": {
     "likes": 1,
     "comments": 0,
-    "reach": 18,
+    "reach": 19,
     "saved": 0,
     "shares": 1,
-    "views": 54,
+    "views": 55,
     "at": "2026-12-19T18:34:20+09:00"
    },
    "2026-12-23-evening": {
     "likes": 2,
     "comments": 0,
-    "reach": 75,
+    "reach": 76,
     "saved": 0,
     "shares": 1,
-    "views": 117,
+    "views": 119,
     "at": "2026-12-23T18:36:44+09:00"
    }
   },
@@ -563,7 +575,7 @@
     "reach": 1847,
     "saved": 1,
     "shares": 0,
-    "views": 883,
+    "views": 884,
     "avg_watch_s": 25.5,
     "seconds": 32.0,
     "at": "2026-12-18T08:31:49+09:00"
@@ -571,10 +583,10 @@
    "2026-12-19-news1": {
     "likes": 14,
     "comments": 0,
-    "reach": 2580,
+    "reach": 2584,
     "saved": 4,
     "shares": 3,
-    "views": 3010,
+    "views": 3013,
     "avg_watch_s": 13.8,
     "seconds": 28.6,
     "at": "2026-12-19T08:59:33+09:00"
@@ -585,7 +597,7 @@
     "reach": 1205,
     "saved": 0,
     "shares": 0,
-    "views": 1448,
+    "views": 1449,
     "avg_watch_s": 13.6,
     "seconds": 37.5,
     "at": "2026-12-23T16:35:15+09:00"
@@ -593,32 +605,32 @@
    "2026-12-23-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 143,
+    "reach": 144,
     "saved": 0,
     "shares": 0,
-    "views": 153,
-    "avg_watch_s": 6.9,
+    "views": 154,
+    "avg_watch_s": 7.0,
     "seconds": 39.3,
     "at": "2026-12-23T17:10:02+09:00"
    },
    "2026-12-24-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 137,
+    "reach": 138,
     "saved": 0,
     "shares": 0,
-    "views": 164,
-    "avg_watch_s": 14.2,
+    "views": 165,
+    "avg_watch_s": 14.1,
     "seconds": 33.5,
     "at": "2026-12-25T11:20:57+09:00"
    },
    "2026-12-25-news2": {
     "likes": 17,
     "comments": 0,
-    "reach": 2835,
+    "reach": 2843,
     "saved": 4,
     "shares": 1,
-    "views": 3843,
+    "views": 3852,
     "avg_watch_s": 16.9,
     "seconds": 33.7,
     "at": "2026-12-25T12:25:06+09:00"
@@ -630,70 +642,81 @@
    "2026-12-25-news3b": {
     "likes": 0,
     "comments": 0,
-    "reach": 6,
+    "reach": 7,
     "saved": 0,
     "shares": 0,
-    "views": 13,
-    "avg_watch_s": 14.2,
+    "views": 14,
+    "avg_watch_s": 13.0,
     "seconds": 34.6,
     "at": "2026-12-25T23:16:09+09:00"
    },
    "2026-12-26-news4": {
     "likes": 4,
     "comments": 0,
-    "reach": 1212,
+    "reach": 1214,
     "saved": 1,
     "shares": 0,
-    "views": 1463,
-    "avg_watch_s": 14.2,
+    "views": 1466,
+    "avg_watch_s": 14.3,
     "seconds": 30.8,
     "at": "2026-12-26T22:13:09+09:00"
    },
    "2026-12-27-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 187,
+    "reach": 193,
     "saved": 0,
     "shares": 0,
-    "views": 264,
+    "views": 275,
     "avg_watch_s": 15.2,
     "seconds": 22.7,
     "at": "2026-12-27T17:48:08+09:00"
    },
    "2026-12-27-news3": {
-    "likes": 16,
+    "likes": 23,
     "comments": 0,
-    "reach": 4507,
-    "saved": 9,
+    "reach": 5921,
+    "saved": 10,
     "shares": 5,
-    "views": 5921,
-    "avg_watch_s": 19.7,
+    "views": 7781,
+    "avg_watch_s": 19.9,
     "seconds": 33.2,
     "at": "2026-12-27T19:31:33+09:00"
    },
    "2026-12-28-news2": {
     "likes": 6,
     "comments": 0,
-    "reach": 1003,
+    "reach": 1068,
     "saved": 1,
     "shares": 0,
-    "views": 1212,
-    "avg_watch_s": 11.0,
+    "views": 1227,
+    "avg_watch_s": 11.2,
     "seconds": 32.2,
     "at": "2026-12-28T12:30:02+09:00"
+   },
+   "2026-12-28-news3": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 0,
+    "saved": 0,
+    "shares": 0,
+    "views": 0,
+    "avg_watch_s": 0.0,
+    "seconds": 31.4,
+    "at": "2026-12-28T19:30:40+09:00"
    }
   },
   "account": {
    "days": 7,
    "reach": {
-    "FOLLOWER": 50,
-    "NON_FOLLOWER": 11188
+    "FOLLOWER": 49,
+    "NON_FOLLOWER": 12690
    },
    "follows_and_unfollows": {
-    "FOLLOWER": 7,
+    "FOLLOWER": 6,
     "NON_FOLLOWER": 1
    },
-   "accounts_engaged": 93
+   "accounts_engaged": 100
   }
  },
  "mail": {
