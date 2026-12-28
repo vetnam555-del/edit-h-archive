@@ -6200,6 +6200,27 @@ def t_reels():
                       ("같은 날 같은 형식", ask({"kind": "시연"}, at(4, 19, 30))), ("숫자 없는 까닭", ask({"why": "재미있어 보여서"})), ("출처 없음", ask({"proof": []})),
                       ("새벽", ask({}, at(6, 2))), ("모르는 형식", ask({"kind": "그냥"})), ("이미 올림", ask({}, ln=[(at(4, 12, 30), "new", True)]))):
         expect(len(bad) == 1, f"예약 전 검사가 '{name}'을(를) 못 막는다: {bad}")
+    # 예약(book) 전체를 진짜 영상 검수로 — 12/28 첫 예약에서 검수 결과를 잘못 읽어 멈췄다(가짜 검수로만 시험했다)
+    keep = {n: getattr(R, n) for n in ("ROOT", "now_kst", "load_queue", "save_queue", "timeline")}
+    with tempfile.TemporaryDirectory() as tmp:
+        saved = []
+        R.ROOT, R.now_kst, R.load_queue, R.save_queue, R.timeline = Path(tmp), lambda: at(4, 13), lambda path=None: [], saved.append, lambda *a: []
+        try:
+            for name, pic in (("new-ok", "testsrc2=s=1080x1920:r=30:d=6"), ("new-stop", "color=c=gray:s=1080x1920:r=30:d=6")):
+                f = Path(tmp) / "instagram" / name
+                f.mkdir(parents=True)
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", pic, "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000", "-af", "loudnorm=I=-14:TP=-1.5,aresample=48000",
+                                "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-t", "6", str(f / "news_reel.mp4")], check=True)
+                (f / "reel_cover.jpg").write_bytes(b"x")
+                (f / "caption.txt").write_text("기름값이 싼 까닭이 있어요", encoding="utf-8")
+                (f / "spec.json").write_text(json.dumps({"src": "a.mp4", "title": "기름값이<br>싼 까닭", "segs": [{"ss": 0, "du": 4, "frame": "wide", "subs": [{"html": "기름값", "a": 0, "z": 4}]}],
+                                                         "end": {"big": "끝"}, "topic": {k: v for k, v in good.items() if k != "src"}}, ensure_ascii=False), encoding="utf-8")
+            ok, stop = R.book("new-ok", "2027-01-05", "점심"), R.book("new-stop", "2027-01-05", "점심")
+        finally:
+            for n, v in keep.items():
+                setattr(R, n, v)
+    expect(ok == [] and saved and saved[0][0]["key"] == "new-ok" and len(saved[0][0]["sha"]) == 16, f"멀쩡한 편을 예약하지 못한다: {ok}")
+    expect(any("영상 검수" in x and "멈춤" in x for x in stop) and len(saved) == 1, f"멈춘 영상을 예약한다: {stop}")
     # 사슬 — 가짜 시계
     items = [dict(key="k1", at=at(5, 8, 40).isoformat(), slot="아침", sha="1", title="하나"), dict(key="k2", at=at(5, 12, 30).isoformat(), slot="점심", sha="2", title="둘"),
              dict(key="s1", at=at(5, 16, 30).isoformat(), slot="저녁", sha="3", title="세션이 올림", by="session"), dict(key="k3", at=at(6, 8, 40).isoformat(), slot="아침", sha="4", title="다음 날")]

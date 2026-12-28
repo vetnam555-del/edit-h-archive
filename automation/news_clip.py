@@ -224,7 +224,7 @@ def check_spec(spec, caption=""):
             bad.append(f"{name} — {' / '.join(hit[:4])}")
     dur = sum(float(x["du"]) for x in segs) + END_SEC
     if dur > 40:
-        tip.append(f"{dur:.0f}초예요 — 40초를 넘긴 두 편은 9%·27%만 보고 나갔어요(30초 안팎 세 편은 40%·48%·82%). 가장 센 대목만 남겨요")
+        tip.append(f"{dur:.0f}초예요 — 40초를 넘긴 두 편은 9%·27%만 보고 나갔어요(30초 안팎 세 편은 40%·48%·82%). 새 이야기가 끝까지 이어질 때만 길게 두고(reels/PLAYBOOK.md 3절), 아니면 가장 센 대목만 남겨요")
     return bad, tip
 
 

@@ -174,7 +174,7 @@ def book(key, day, slot, ok="운영자 12/28 '릴스를 하루에 3개씩 만들
     bad += problems(key, at, topic, timeline(rest))
     spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
     bad += news_clip.check_spec(spec, (folder / "caption.txt").read_text(encoding="utf-8"))[0]
-    bad += [f"영상 검수: {m}" for m in check_reel.check(folder / "news_reel.mp4")[0]]
+    bad += [f"영상 검수: {m}" for m in check_reel.check(str(folder / "news_reel.mp4"))[1]]
     if bad:
         return bad
     rest.append({"key": key, "at": at.isoformat(timespec="minutes"), "slot": slot, "sha": sha16(folder / "news_reel.mp4"),
