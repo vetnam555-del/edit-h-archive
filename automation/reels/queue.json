@@ -1,0 +1,35 @@
+{
+ "_note": "릴스 예약표 — automation/reels.py book·cancel 로만 고친다. 올렸는지는 ig_posted/{키}.json 이 말한다. hold 가 있으면 올리지 않는다.",
+ "items": [
+  {
+   "key": "2026-12-28-news3",
+   "at": "2026-12-28T19:30+09:00",
+   "slot": "저녁",
+   "sha": "fa527a9282dbc024",
+   "title": "달에서 넘어진 이 우주복 만든 회사의 본업은?",
+   "kind": "물건",
+   "by": "session",
+   "ok": "운영자 승인 — routines/post_reel.md 표"
+  },
+  {
+   "key": "2026-12-29-news2",
+   "at": "2026-12-29T12:30+09:00",
+   "slot": "점심",
+   "sha": "7731ddaacbd71c95",
+   "title": "국회에서 춤춘 로봇 나갈 땐 길을 잃었나?",
+   "kind": "국내",
+   "by": "session",
+   "ok": "운영자 승인 — routines/post_reel.md 표"
+  },
+  {
+   "key": "2026-12-30-news2",
+   "at": "2026-12-30T12:30+09:00",
+   "slot": "점심",
+   "sha": "a484798179151e9c",
+   "title": "무한 스크롤에 과징금 2조 7천억",
+   "kind": "말문",
+   "by": "session",
+   "ok": "운영자 승인 — routines/post_reel.md 표"
+  }
+ ]
+}

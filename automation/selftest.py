@@ -6177,6 +6177,85 @@ def t_news_clip():
     return "원고 점검 10가지 · 구간별 원본·소리 맞추기 · 따라가기·느린 다시보기·녹음 목소리 · 한 사람 가운데·두 사람 위아래·전체 화면·옛날 필름(4:3) · 화면 바뀜 찾기"
 
 
+def t_reels():
+    """릴스 하루 세 편(12/29~, 운영자 12/28) — 시간표·예약 전 검사·올리는 사슬(가짜 시계로 하루를 돌려 본다)·성과 비교."""
+    import datetime as dt
+    import reels as R
+    from edith.common import load_config
+    cfg = load_config()
+    s, tz = cfg["reels"], R.now_kst().tzinfo
+    for i in range(7):      # 월~일
+        day = (dt.date(2027, 1, 4) + dt.timedelta(days=i)).isoformat()
+        t = [a for _, a in R.slots(day, cfg)]
+        expect(len(t) == 3 and all((b - a).total_seconds() / 60 >= s["gap_min"] for a, b in zip(t, t[1:])), f"{day} 세 칸이 {s['gap_min']}분씩 떨어져 있지 않다")
+        expect(all(a.hour >= 8 for a in t), f"{day} 제작 시간(06:30~08:00)이나 새벽에 칸이 있다")
+    # 예약 전 검사
+    at = lambda d, h, m=0: dt.datetime(2027, 1, d, h, m, tzinfo=tz)   # noqa: E731
+    good = dict(kind="이유", open="장면", who=["코스트코"], story="기름값이 싼 까닭", why="쇼츠 21만 회", proof=["https://x.y"], src=["a.mp4"])
+    other = {"old": dict(kind="시연", open="장면", who=["누텔라"], src=["b.mp4"])}
+    line = [(at(4, 12, 30), "old", True)]
+    ask = lambda t, a=at(5, 12, 30), o=other, ln=line: R.problems("new", a, {**good, **t}, ln, cfg, at(4, 13), o.get)   # noqa: E731
+    expect(ask({}) == [], f"괜찮은 편을 막는다: {ask({})}")
+    for name, bad in (("같은 회사", ask({"who": ["누텔라"]})), ("같은 원본", ask({"src": ["b.mp4"]})), ("가까운 시각", ask({}, at(4, 14))),
+                      ("같은 날 같은 형식", ask({"kind": "시연"}, at(4, 19, 30))), ("숫자 없는 까닭", ask({"why": "재미있어 보여서"})), ("출처 없음", ask({"proof": []})),
+                      ("새벽", ask({}, at(6, 2))), ("모르는 형식", ask({"kind": "그냥"})), ("이미 올림", ask({}, ln=[(at(4, 12, 30), "new", True)]))):
+        expect(len(bad) == 1, f"예약 전 검사가 '{name}'을(를) 못 막는다: {bad}")
+    # 사슬 — 가짜 시계
+    items = [dict(key="k1", at=at(5, 8, 40).isoformat(), slot="아침", sha="1", title="하나"), dict(key="k2", at=at(5, 12, 30).isoformat(), slot="점심", sha="2", title="둘"),
+             dict(key="s1", at=at(5, 16, 30).isoformat(), slot="저녁", sha="3", title="세션이 올림", by="session"), dict(key="k3", at=at(6, 8, 40).isoformat(), slot="아침", sha="4", title="다음 날")]
+    names = ("now_kst", "_pull", "load_queue", "posted", "others_posted", "post_one", "_gh")
+    keep, slept = {n: getattr(R, n) for n in names}, R.time.sleep
+
+    def day(start, fail=(), skip=(), busy=()):
+        clock, done, calls = [start], [], []
+        R.now_kst, R._pull, R.load_queue = lambda: clock[0], lambda: None, lambda path=None: items
+        R.posted = lambda k, root=None: {"id": "1"} if k in [d for _, d in done] else None
+        R.others_posted = lambda: list(busy)
+        R._gh = lambda *a: calls.append(a) or {}
+
+        def post(x):
+            if x["key"] in fail:
+                return "못 올림"
+            done.append((clock[0].strftime("%d %H:%M"), x["key"]))
+            return ""
+        R.post_one = post
+
+        def tick(sec):
+            clock[0] += dt.timedelta(seconds=sec)
+        R.time.sleep = tick
+        code = R.chain(290, skip)
+        return code, done, calls, clock[0]
+    try:
+        code, done, calls, end = day(at(5, 7, 25))
+        expect(code == 0 and done == [("05 08:38", "k1")] and len(calls) == 1 and end == at(5, 12, 15), f"아침 사슬이 08:40 편만 올리고 이어받을 실행을 부르지 않는다: {done} {calls} {end}")
+        code, done, calls, end = day(at(5, 12, 15), skip=["k1"])
+        expect(code == 0 and done == [("05 12:28", "k2")] and not calls, f"이어받은 사슬이 12:30 편을 올리고 끝나지 않는다(세션이 올릴 편을 건드렸나): {done} {calls}")
+        code, done, calls, _ = day(at(5, 7, 25), fail=["k1"])
+        expect(code == 1 and not done and len(calls) == 1 and "inputs[skip]=k1" in calls[0], f"못 올린 편을 빼고 남은 편을 새 실행에 넘기지 않는다: {calls}")
+        code, done, *_ = day(at(5, 8, 30), busy=[at(5, 8, 20)])
+        expect(done[0] == ("05 08:51", "k1"), f"다른 게시물과 31분을 띄우지 않는다: {done}")
+        code, done, calls, _ = day(at(5, 10, 31), skip=["k2"])
+        expect(not done and not calls and code == 0, f"두 시간 넘게 늦은 편을 올리려 한다: {done}")
+    finally:
+        for n, f in keep.items():
+            setattr(R, n, f)
+        R.time.sleep = slept
+    # 성과 비교 — 하루 뒤 값, 밀린 편 빼기
+    snap = lambda a, *v: [(a + dt.timedelta(hours=h), dict(at=a.isoformat(), views=n, reach=n, seconds=30, avg_watch_s=15, saved=1, shares=1)) for h, n in v]   # noqa: E731
+    rows = R.table({"a": snap(at(2, 8, 40), (5, 100), (26, 900), (99, 5000)), "b": snap(at(3, 12, 30), (24, 2000)), "c": snap(at(3, 13, 30), (24, 90))}, lambda k: dict(kind="이유", open="장면", title=k))
+    expect([r["views"] for r in rows] == [900, 2000, 90] and [r["pushed"] for r in rows] == [False, False, True], f"하루 뒤 값·밀린 편을 잘못 고른다: {rows}")
+    expect(R.group(R.fair(rows), lambda r: r["kind"]) == [("이유", 2, 1450, 4)], "밀린 편이 비교에 들어간다")
+    # 예약표와 워크플로
+    wf = (ROOT / ".github" / "workflows" / "reels.yml").read_text(encoding="utf-8")
+    expect("reels.py chain" in wf and "cancel-in-progress: false" in wf and "actions: write" in wf, "reels.yml 이 사슬을 부르지 않는다")
+    expect("- EDIT H reels chain" in (ROOT / ".github" / "workflows" / "alerts.yml").read_text(encoding="utf-8"), "릴스 게시가 실패해도 알림이 가지 않는다")
+    todo = R.pending(R.load_queue())
+    for x in todo:
+        f = ROOT / "instagram" / x["key"] / "news_reel.mp4"
+        expect(f.exists() and R.sha16(f) == x["sha"], f"예약표 {x['key']} 의 영상이 검수한 파일과 다르다 — 다시 book")
+    return f"예약 {len(todo)}편"
+
+
 def t_find_clips():
     """릴스 영상 찾기(12/26~, 운영자 12/25 '영상 소스범위를 완전 넓혀서') — 조건이 걸린 영상을 빼는지, 날짜·주소를 맞게 읽는지. 인터넷은 쓰지 않는다."""
     import find_clips as fc
@@ -6807,6 +6886,7 @@ def main():
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
     check("뉴스 클립 릴스 — 꽉 찬 화면·첫 3초 안내(12/24~)", t_news_clip)
+    check("릴스 하루 세 편 — 시간표·중복·게시 사슬·성과 비교(12/29~)", t_reels)
     check("릴스 영상 찾기 — 조건 걸린 영상 빼기·청문회 날짜(12/26~)", t_find_clips)
     check("국회 영상 찾기 — 회의 목록에서 영상 주소 만들기(12/28~)", t_find_assembly)
     check("세로 스토리 검수 — 크기·글자 자리(12/23~)", t_story_plain)

@@ -1,0 +1,47 @@
+# EDIT H 릴스 하루 세 편 — 예약표(automation/reels/queue.json)를 보고 제시간에 올린다(2026-12-29~, 운영자 12/28 '릴스를 하루에 3개씩').
+# Claude 토큰을 쓰지 않는다. 만드는 일은 하루 한 번 작업 세션(automation/routines/reels.md)이 하고, 여기서는 기다렸다가
+# ① 공개된 영상이 검수한 그 파일인지 보고 ② post-instagram.yml(only=news)을 부르고 ③ 올라갔는지 기록으로 확인한다(automation/reels.py chain).
+# GitHub 예약(cron)은 몇 시간씩 늦어서, 예약표·새 호 푸시 때 시작해 그 자리에서 기다린다. 작업 하나가 길어지면 자기를 다시 부른다.
+# 못 올린 편이 있으면 이 실행이 실패로 끝나 알림 메일이 가고(alerts.yml), 남은 편은 새 실행이 맡는다.
+name: EDIT H reels chain
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "automation/reels/queue.json"
+      - "20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].html"
+  schedule:                 # 새 호가 없는 날(쉬는 날·제작이 멈춘 날)의 예비 — 할 일이 없으면 바로 끝난다
+    - cron: "13 17 * * *"   # KST 02:13
+    - cron: "43 19 * * *"   # KST 04:43
+    - cron: "13 22 * * *"   # KST 07:13
+    - cron: "13 1 * * *"    # KST 10:13
+    - cron: "13 6 * * *"    # KST 15:13
+  workflow_dispatch:
+    inputs:
+      skip:
+        description: "건너뛸 키(쉼표) — 앞 실행에서 못 올린 편. 보통 비워 둔다"
+        required: false
+
+permissions:
+  contents: read
+  actions: write   # post-instagram.yml 과 자기 자신을 workflow_dispatch 로 부른다
+
+concurrency:
+  group: reels-chain
+  cancel-in-progress: false
+
+jobs:
+  chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: automation
+      - name: Wait and post
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SKIP: ${{ inputs.skip }}
+        run: python3 automation/reels.py chain --skip "$SKIP"

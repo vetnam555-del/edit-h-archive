@@ -1,0 +1,66 @@
+# 지금 터지는 쇼츠를 보는 채널 (reel_radar.py) — 한 줄에 유튜브 핸들 하나. 조회수를 우리와 견주지 않고 '그 채널 평소의 몇 배인가'를 본다.
+# 뺀 것: NATV 국회방송·유럽의회(광고로 민 것으로 보이는 큰 숫자가 섞인다) · 48편이 안 되는 채널
+# ── 국내 뉴스·정보
+14FMBC
+jtbc_news
+SBSnews8
+MBCNEWS11
+ytnnews24
+yonhapnewstv23
+channelA-news
+mbn
+SUBUSUNEWS
+KLAB
+KTV_korea
+wikitree
+EBSDocumentary
+# ── 국내 돈·일·브랜드
+syukaworld
+moneygraphy
+understanding.
+3protv
+ttimestv
+소비더머니
+workman
+esquirekorea
+MKeconomy_TV
+# ── 국내 상식·실험
+geekble_kr
+1분미만
+지식한입
+이과형
+사물궁이
+# ── 해외 경제·장사
+WSJ
+CNBC
+CNBCMakeIt
+BusinessInsider
+insider
+FoxBusiness
+cheddar
+slidebean
+colinandsamir
+ConsumerReports
+sambucha
+# ── 해외 자료·옛 영상(쓸 수 있는 원본과 이어진다)
+britishpathe
+BBCArchive
+PeriscopeFilm
+usnationalarchives
+HISTORY
+SmithsonianChannel
+NASA
+cspan
+usarmy
+# ── 해외 뉴스·상식
+Vox
+TEDEd
+nowthis
+guardiannews
+NBCNews
+CBSNews
+PBSNewsHour
+AssociatedPress
+Reuters
+TheDailyShow
+zackdfilms
