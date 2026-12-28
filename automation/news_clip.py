@@ -148,6 +148,11 @@ def src_of(spec, sg):
     return sg.get("src") or spec["src"]
 
 
+def cut_src(spec, sg, c):
+    """그림만 바꾸는 대목(cuts)의 원본 — 안 적으면 그 구간의 원본(12/28 원고에 빠뜨려 만들다 멈췄다)."""
+    return str(c.get("src") or src_of(spec, sg))
+
+
 def snd_of(spec, sg):
     """이 구간의 말소리 (원본, 시작 초) — snd 를 적었으면 그 녹음, 아니면 그림과 같은 원본."""
     return (sg["snd"]["src"], float(sg["snd"]["ss"])) if sg.get("snd") else (src_of(spec, sg), float(sg["ss"]))
@@ -533,7 +538,7 @@ def build(spec, out):
         last = "shot"
         for ci, c in enumerate(sg.get("cuts", [])):   # 그림만 바꾸기 — 소리는 [0:a] 그대로
             a, z, rate = float(c["a"]), float(c["z"]), float(c.get("slow", 1))
-            ins += ["-ss", f"{float(c.get('ss', 0)):.3f}", "-t", f"{(z - a) * rate + 0.5:.3f}", "-i", str(c["src"])]
+            ins += ["-ss", f"{float(c.get('ss', 0)):.3f}", "-t", f"{(z - a) * rate + 0.5:.3f}", "-i", cut_src(spec, sg, c)]
             near, slow = _cut_crop(c, w, h, (z - a) * rate), _slow(rate)   # 자른 자리는 화면보다 작아 먼저 늦추는 게 빠르다
             filt += (f";[{i}:v]setpts=PTS-STARTPTS,{near}{slow if near else ''}scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},"
                      f"{'' if near else slow}setsar=1,fps=30,"

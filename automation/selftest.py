@@ -6118,6 +6118,7 @@ def t_news_clip():
     expect(nc._slow(1) == "" and 27 <= n <= 31, f"느린 다시보기가 두 배로 늘어나지 않는다({n}장)")
     pod = {**base["segs"][0], "snd": {"src": "p.mp3", "ss": 812.5}}
     expect(nc.snd_of(base, pod) == ("p.mp3", 812.5) and nc.snd_of(base, base["segs"][0]) == ("a.mp4", 0.0) and nc.check_spec({**base, "segs": [pod]}) == ([], []), "녹음 목소리(snd)를 잘못 고른다")
+    expect(nc.cut_src(base, base["segs"][0], {"ss": 1}) == "a.mp4" and nc.cut_src(base, base["segs"][0], {"src": "b.mp4", "ss": 1}) == "b.mp4", "그림만 바꾸는 대목에 원본을 안 적으면 구간의 원본을 쓰지 않는다(12/28 로봇 편이 만들다 멈췄다)")
     expect(any("snd" in x for x in nc.check_spec({**base, "segs": [{**pod, "snd": {"src": "p.mp3"}}]})[0])
            and any("slow" in x for x in nc.check_spec({**base, "segs": [{**pod, "cuts": [{"src": "b.mp4", "a": 0, "z": 1, "slow": 0.1}]}]})[0]), "시작 초가 없는 녹음이나 너무 느린 다시보기를 못 잡는다")
     expect(nc.level_up({"a": -14, "b": -40}, 28) == {"b": 26} and nc.level_up({"a": -14, "b": -40}) == {"b": 10.0}, "소리 키우는 한도(lift)가 어긋난다")
@@ -6214,6 +6215,17 @@ def t_find_clips():
     expect(any("%ED%8B%B1%ED%86%A1" in u for u in links.values()) and not any(h in " ".join([fc.EU_API, *[u for u, _ in fc.SENATE.values()]]) for h in ("youtube", "nanuri", "gongu", "voakorea", "coverr")),
            "자동 검색을 막은 곳을 두드리거나 한국어 링크가 깨졌다")
     return "유럽연합 조건·원래 목소리 · 청문회 날짜·주소 · 옛 필름·위키미디어 조건 · 자막 되풀이"
+
+
+def t_find_assembly():
+    """국회 영상 주소(12/28~, 운영자 컴퓨터 없이) — 달력에 적힌 회의에서 실제로 열렸던 주소가 그대로 나오는지. 인터넷은 쓰지 않는다."""
+    import find_assembly as fa
+    audit = {"xdate": "20261006", "xcode": "56", "xcgcd": "DCM00005622439A101", "xname": "과방위", "xdesc": "10:00"}
+    plain = {"xdate": "20261207", "xcode": "37", "xcgcd": "DCM000037224391301", "xname": "국방위", "xdesc": "14:00"}
+    expect(fa.address(audit) == "https://m.webcast.go.kr/vod/_definst_/FULL/2026/gwabang/DHP5622439A1_01_202610061000.mp4", f"국정감사 영상 주소가 어긋난다: {fa.address(audit)}")
+    expect(fa.address(plain, 2) == "https://m.webcast.go.kr/vod/_definst_/FULL/2026/gukbang/DHP372243913_02_202612071400.mp4", f"정회 뒤 영상 주소가 어긋난다: {fa.address(plain, 2)}")
+    expect(fa.address({**plain, "xcode": "10"}) is None and fa.address({**plain, "xdesc": "본회의 산회 직후"}) is None, "폴더나 시각을 모르는 회의의 주소를 지어낸다")
+    return "국정감사·상임위 주소 · 정회 뒤 영상 · 모르는 회의는 주소를 지어내지 않음"
 
 
 def t_check_reel():
@@ -6796,6 +6808,7 @@ def main():
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
     check("뉴스 클립 릴스 — 꽉 찬 화면·첫 3초 안내(12/24~)", t_news_clip)
     check("릴스 영상 찾기 — 조건 걸린 영상 빼기·청문회 날짜(12/26~)", t_find_clips)
+    check("국회 영상 찾기 — 회의 목록에서 영상 주소 만들기(12/28~)", t_find_assembly)
     check("세로 스토리 검수 — 크기·글자 자리(12/23~)", t_story_plain)
     check("게시 직전 공개 영상이 새 버전인지(12/11~)", t_wait_public_size)
     check("메일 양식 B(12/04~)", t_mail_b)

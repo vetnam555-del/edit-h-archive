@@ -3,9 +3,7 @@
 
   python3 automation/fetch_assembly_hls.py <스트림 기본 주소> <시작초> <길이초> <저장.mp4>
 
-스트림 기본 주소는 w3.assembly.go.kr/main/service/movie.do?cmd=fileInfo&mc=..&ct1=..&ct2=..&ct3=..&no=<발언 번호>&wv=0 의
-filePath["720p"] 에서 "/playlist.m3u8" 를 뗀 것(https: 붙여서), 시작초는 startFrame/1e6. w3.assembly.go.kr 는 클라우드에서 막혀
-운영자 컴퓨터(Remote Control)로 묻고, m.webcast.go.kr 스트림은 클라우드에서 바로 받힌다. RUNBOOK_NEWS_CLIP \"국회 영상회의록\"."""
+스트림 기본 주소는 automation/find_assembly.py 가 회의 날짜·위원회로 찾아 준다(2026-12-28~ 클라우드에서 바로). RUNBOOK_NEWS_CLIP "국회 영상회의록"."""
 import sys, re, subprocess, urllib.request, os, tempfile
 base, start, dur, out = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), sys.argv[4]
 H = {"Referer": "https://w3.assembly.go.kr/", "User-Agent": "Mozilla/5.0"}
