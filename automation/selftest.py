@@ -1985,6 +1985,150 @@ console.log(JSON.stringify({off:run('','vetnam555-del.github.io',false),local:ru
     return f"집계 {'켜짐' if code else '꺼짐(코드 없음)'}"
 
 
+def t_server_clock():
+    """신청한 때를 서버 시계로(2026-12-28~, assets/clock.js): 적은 두 시각 사이에 실제로 누른 때가 늘 들고, 못 재면 빈 값이고 신청은 그대로 간다. 세 페이지가 폼마다 꼭 한 번 싣는다.
+    그 값으로 구독 직후의 해지는 지키고 해지 직후의 재구독은 살리는지도 본다."""
+    import email
+    import itertools
+    import sync_subscribers as ss
+    for name in ("index.html", "subscribe.html", "unsubscribe.html"):
+        page = (ROOT / name).read_text(encoding="utf-8")
+        expect(name == "unsubscribe.html" or "다음 날 아침에도 없으면 한 번 더 신청하거나" in page, f"{name}: 앞뒤를 가릴 수 없어 빠진 재구독을 되살릴 길(한 번 더 신청)이 안 적혀 있다")
+        expect(page.find('src="assets/clock.js"') in range(1, page.rindex("<script>")), f"{name}: 신청한 때를 재는 clock.js 를 스크립트보다 먼저 부르지 않는다")
+    script = """
+const fs=require('fs'), settle=()=>new Promise(r=>setTimeout(r,0)), pages=process.argv.slice(1), mark='2026-12-28T01:00:05.300Z/2026-12-28T01:00:05.900Z', site='https://edith.test/';
+async function press(name,how,search='',hops=2){   // search 를 단 주소로 열어 신청 단추를 누르고, 번호가 붙은 링크를 따라 다음 화면에서도 누른다. how: ok 재고 나서 값이 옴 · blank 못 잼 · none clock.js 를 못 불러옴 · refused 접수처가 거절해 한 번 더 누름
+  const html=fs.readFileSync(name,'utf8'), code=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')), by={}, sent=[], early=[]; let ready;
+  const box=html.slice(html.indexOf('<form'),html.indexOf('</form>')), attr=(tag,k)=>(tag.match(new RegExp(' '+k+'="([^"]*)"'))||[])[1];
+  const $=id=>by[id]=by[id]||{value:'',dataset:{},addEventListener(k,f){this['on'+k]=f;},focus(){},reportValidity:()=>true};
+  const open=box.slice(0,box.indexOf('>')), form=$(attr(open,'id')), fields=box.match(/<(input|textarea)[^>]*>/g).map(x=>[attr(x,'name'),attr(x,'id'),attr(x,'value')||'']);
+  Object.assign(form,{action:attr(open,'action')}).dataset.also=attr(open,'data-also'); fields.forEach(([,id,v])=>{if(id)$(id).value=v;}); $('okGift'); $('errorMsg').hidden=true;
+  class Form{constructor(){this.rows=fields.map(([k,id,v])=>[k,id?$(id).value:v]);} append(k,v){this.rows.push([k,v]);}}
+  const links=html.match(/<a [^>]*href="[^"]*"/g).map(x=>attr(x,'href')).map(raw=>({raw,href:new URL(raw,site).href})), ways=()=>links.map(a=>new URL(a.href,site).href);   // 브라우저처럼 href 를 읽으면 온 주소다
+  const all=s=>links.filter(a=>s.split(', ').some(x=>x.startsWith('a[href^="')&&a.raw.startsWith(x.slice(9,-2))));
+  const post=(url,o)=>o&&o.method==='POST'?(sent.push([url,o.body]),Promise.resolve({ok:how!=='refused'||early.length>1})):new Promise(()=>{});
+  const clock=how==='none'?undefined:f=>{ready=f;}, doc={getElementById:$,querySelector:()=>null,querySelectorAll:all,referrer:''};
+  new Function('window','document','location','localStorage','fetch','FormData','EdithClock',code)({EdithClock:clock,matchMedia:()=>({matches:true})},doc,{search},{getItem:()=>null,setItem(){}},post,Form,clock);
+  do{ $('email').value='b@example.com'; form.onsubmit({preventDefault(){}}); await settle(); early.push([sent.length,$('submitBtn').disabled,ways().some(x=>/after=/.test(x))]); if(ready)ready(how==='blank'?'':mark); await settle(); }while(!$('errorMsg').hidden&&early.length<2);
+  const next=[...new Set(ways())].filter(x=>hops&&/after=/.test(x)).map(x=>new URL(x)).map(u=>press(pages.find(p=>p.endsWith(u.pathname)),'ok',u.search,hops-1));
+  return {name:name.split('/').pop(),how,urls:[form.action,form.dataset.also].filter(Boolean),early,sent:sent.map(([u,b])=>[u,b.rows]),done:$('successMsg').hidden===false&&form.hidden,ways:links.map((a,i)=>[a.raw,ways()[i]]),next:await Promise.all(next)};}
+Promise.all([...pages.flatMap(n=>['ok','blank','none','refused'].map(h=>press(n,h))),...pages.slice(0,2).flatMap(n=>['2026%0Aemail:x','abc','a'.repeat(41)].map(x=>press(n,'ok','?after='+x)))]).then(r=>console.log(JSON.stringify(r)));"""
+    proc = subprocess.run(["node", "-e", script, *(str(ROOT / n) for n in ("index.html", "subscribe.html", "unsubscribe.html"))], capture_output=True, text=True)
+    expect(proc.returncode == 0, f"신청 화면의 스크립트 실행 실패: {proc.stderr[-300:]}")
+    mark, *pressed = "2026-12-28T01:00:05.300Z/2026-12-28T01:00:05.900Z", *json.loads(proc.stdout)
+    pressed, junk, numbers = pressed[:12], pressed[12:], []
+    for g in junk:
+        expect("after_unsub" not in dict(g["sent"][0][1]) and not g["next"], f"{g['name']}: 주소에 적힌 아무 글이나 신청에 싣거나 다음 화면으로 넘긴다")
+    for name in ("index.html", "subscribe.html"):
+        expect("이어 신청하면 어느 거부 신청 뒤에 낸 것인지도 같이 받아요" in (ROOT / name).read_text(encoding="utf-8"), f"{name}: 어느 해지에 이어 낸 신청인지 같이 받는다고 알리지 않는다")
+    for g in pressed:
+        name, times = g["name"], 1 + (g["how"] == "refused")
+        expect(len(g["urls"]) == 1 + (name == "unsubscribe.html") and [u for u, _ in g["sent"]] == g["urls"] * times and g["done"], f"{name}({g['how']}): 폼마다 한 번씩 보내지 않는다 {g}")
+        expect(g["early"] == [[len(g["urls"]) * (k if g["how"] != "none" else 1), True, g["how"] == "none" and name == "unsubscribe.html"] for k in range(times)],
+               f"{name}({g['how']}): 재는 동안 먼저 보내거나, 단추를 또 누를 수 있거나, 해지가 되기 전에 다시 구독하는 링크부터 바꾼다 {g['early']}")
+        mine = {dict(rows)["press_id"] for _, rows in g["sent"]}
+        expect(len(mine) == times, f"{name}({g['how']}): 한 번 누른 신청이 폼마다 다른 번호로 가거나, 다시 눌러도 같은 번호로 간다 {mine}")
+        numbers += mine
+        for _, rows in g["sent"]:
+            expect(len(rows) == len(dict(rows)) and "after_unsub" not in dict(rows) and dict(rows)["pressed_between"] == (mark if g["how"] in ("ok", "refused") else "") and dict(rows)["email"] == "b@example.com",
+                   f"{name}({g['how']}): 신청에 잰 때가 안 실리거나 두 번 실린다 — 곧바로 다시 구독한 것을 가릴 수 없다 {rows}")
+        if name == "unsubscribe.html":   # 해지를 마친 화면에서 첫 화면이나 구독 페이지로 이어 가 다시 구독하면, 받아들여진 해지의 번호가 신청에 실린다
+            off = dict(rows)["press_id"]
+            expect(ss._PRESS.findall(f"press_id:\n{off}\n") == ss._AFTER.findall(f"after_unsub:\n{off}\n") == [off], f"{name}: 구독 반영이 못 읽는 번호를 싣는다 {off}")
+            for raw, way in g["ways"]:
+                path, _, spot = raw.partition("#")
+                ours = f"{'&' if '?' in path else '?'}after={off}" if path.startswith(("index.html", "subscribe.html")) else ""
+                expect(way == (raw if "//" in raw else f"https://edith.test/{path}{ours}{'#' * bool(spot)}{spot}"), f"{name}({g['how']}): 해지를 마친 화면의 링크가 이상하다 {raw} → {way}")
+            back = [*g["next"], *(x for y in g["next"] for x in y["next"])]   # 첫 화면과 구독 페이지 사이를 오간 것까지
+            expect({x["name"] for x in g["next"]} == {"index.html", "subscribe.html"} and all(x["next"] for x in g["next"]), f"{name}({g['how']}): 해지를 마친 화면에서 첫 화면과 구독 페이지로 이어 가거나 둘 사이를 오가면 번호가 끊긴다")
+            for x in back:
+                expect([v for k, v in x["sent"][0][1] if k == "after_unsub"] == [off] and x["done"], f"{name}({g['how']}) → {x['name']}: 이어서 다시 구독해도 어느 해지 뒤인지 안 실린다 {x['sent']}")
+            numbers += [dict(x["sent"][0][1])["press_id"] for x in back]
+        else:
+            expect(not g["next"], f"{name}: 해지와 상관없는 신청에 해지의 번호를 넘긴다")
+    expect(len(set(numbers)) == len(numbers), "다른 신청이 같은 번호로 간다")
+    script = """
+const src=require('fs').readFileSync(process.argv[1],'utf8'), D=Date, zero=D.parse('2026-12-28T01:00:00Z'), settle=()=>new Promise(r=>setImmediate(r));
+async function press(o){   // 01:00 에서 open 밀리초에 페이지를 열고 tap 밀리초에 누른다. 진짜 시각 t 를 따로 두고, 기기 시계는 skew 만큼 틀리게, 잠든 동안 performance 는 멈추게 한다. 다시 재느라 늦게 부를 수 있어 9초 뒤까지 본다
+  let t=zero+o.open, slept=0, moved=0; const opened=t, asks=[], jobs=[], on={}, win={}, said=[], coarse=x=>o.coarse?Math.floor(x/o.coarse)*o.coarse:x;
+  const later=(fn,ms)=>{jobs.push([t+ms,fn]); jobs.sort((a,b)=>a[0]-b[0]);};
+  const until=async end=>{for(await settle();jobs.length&&jobs[0][0]<=end;await settle()){const [when,fn]=jobs.shift(); t=Math.max(t,when); try{fn();}catch(e){if(o.fail!=='throw')throw e;}} t=end;};
+  const page={hidden:false,addEventListener:(k,f)=>{on[k]=f;}}; class Clock extends D{} Clock.now=()=>Math.floor(coarse(t+(o.skew||0)+moved));
+  const site=(url,opt)=>{const [up,down]=o.trip, n=asks.push([url,opt.method,opt.cache,opt.referrerPolicy]); if(o.fail==='throw')throw Error('x');
+    return new Promise((ok,no)=>{if(o.fail==='wait')return; if(o.fail==='reject'||n<=(o.lost||0))return later(no,up+down);
+      const date=new D(Math.floor((t+up)/1000)*1000).toUTCString(); later(()=>ok({headers:{get:()=>o.fail==='none'||n<=(o.bare||0)?null:date}}),up+down);});};
+  new Function('window','fetch','performance','Date','setTimeout','document',src)(win,site,{now:()=>coarse((t-opened-slept)*(1+(o.drift||0)))},Clock,later,page);
+  if(o.at){await until(zero+o.at); slept=o.sleep||0; t+=slept; moved=o.moved||0; if(o.wake)on.visibilitychange(); if(o.touch)on.focusin();}   // at 에 잠들었다 깨거나, 기기 시각을 다시 맞추거나, 이메일 칸을 누른다
+  await until(zero+o.tap); const tap=t; win.EdithClock(text=>said.push([text,t-tap]));
+  if(o.leave){await until(tap+o.leave); page.hidden=true; on.visibilitychange(); await until(tap+4000); page.hidden=false; on.visibilitychange();} await until(tap+9000);   // 누르고 leave 밀리초 뒤에 화면을 떠났다 돌아온다
+  const [text,wait]=said[0], at=text.split('/').map(D.parse); return {text,wait,times:said.length,asks:asks,before:tap-at[0],after:at[1]-tap};}
+Promise.all(JSON.parse(process.argv[2]).map(press)).then(r=>console.log(JSON.stringify(r)));"""
+    hour, opens, fast = 3600_000, (0, 1, 500, 999.9), ((0, 0), (10, 10), (0, 40))
+    usual = [dict(open=o, tap=o + wait, trip=trip, skew=skew, coarse=coarse) for o in opens for trip in (*fast, (150, 700), (900, 50)) for wait in (30, 1500, 9000.6) for skew, coarse in ((.2, 0), (-hour, 0), (90_000, 100))]
+    # asks: 시각을 물어야 하는 횟수. 처음 4 + 잠들었다 깨거나 처음에 못 재고 칸을 누르면 4 + 누를 때 못 쟀거나 두 시계가 어긋나 있으면 4
+    odd = [dict(open=0, tap=x["at"] + x.get("sleep", 0) + 2000, trip=(10, 10), asks=n, **x) for n, x in (
+        *((4, {"at": 400, "moved": moved}) for moved in (hour, -hour)), (8, {"at": 5000, "sleep": hour, "wake": 1}), (8, {"at": 5000, "sleep": hour, "moved": hour, "wake": 1}),
+        (8, {"at": 5000, "lost": 4, "touch": 1}), (4, {"at": 5000, "touch": 1}), *((8, {"at": 5000, "moved": moved}) for moved in (hour, -hour)), (8, {"at": 5000, "sleep": hour}),
+        (12, {"at": 5000, "sleep": hour, "moved": -hour, "wake": 1}))]
+    odd += [dict(open=0, tap=6 * hour, trip=(10, 10), drift=d) for d in (5e-5, -5e-5)]   # 여섯 시간 열어 둔 탭: performance 가 1초 남짓 빠르거나 느려진다
+    odd += [dict(open=901, tap=2401, trip=(99, 0), skew=90_099, coarse=100), *(dict(open=0, tap=9000, trip=(10, 10), **x) for x in ({"lost": 2}, {"bare": 1}))]   # 뭉갠 시계가 앞뒤로 가장 크게 어긋날 때 · 답을 두 번 놓침 · 답 하나에 시각이 없음
+    odd += [dict(open=0, tap=9000, trip=(10, 10), asks=8, leave=300)]   # 이미 쟀으면 떠나도 두 번 보내지 않는다
+    odd += [dict(open=0, tap=9000, trip=trip, lost=n, asks=8) for trip in ((10, 10), (800, 800)) for n in (4, 5)]   # 페이지를 열 때 하나도 못 읽었으면 누를 때 다시 잰다
+    none = [dict(open=0, tap=9000, trip=(10, 10), asks=8, none=2000, **x) for x in (*({"fail": f} for f in ("throw", "reject", "wait", "none")), {"lost": 8})]
+    none += [dict(open=0, tap=9000, trip=(10, 10), asks=12, none=300, leave=300, fail="wait")]   # 다시 재는 사이 화면을 떠나면 그때 보낸다(뒤로 간 화면은 멈춰 2초 뒤가 안 올 수 있다)
+    none += [dict(open=0, tap=30, trip=(1500, 900), asks=8, none=2000)]   # 답이 2.4초 걸려 기다리다 말고 보낸 뒤에 온다 — 두 번 보내면 안 된다
+    # 두 신청을 각각 다른 페이지에서 낸다. 앞에 낸 것, 뒤에 낸 것 → (누른 때, 연 때, 오가는 데 걸린 때). 여는 때는 그 초의 처음이거나 끝
+    begins, shut = (0, 999), ((0, 90), (0, 130))
+    stay = [((a, edge - 15000, shut[0]), (a + gap, edge_u - 12000, shut[1])) for gap in (100, 200, 300, 400, 500, 1000, 2000, 5000) for a in range(5050, 6000, 100) for edge in begins for edge_u in begins]
+    slow = ((0, 1000), (1000, 0), (50, 50))   # 응답이 1초씩 걸리면 폭이 1.5초라 3초는 떨어져야 가린다
+    come = [((a, edge - 15000, trip), (a + gap, edge_u - 12000, trip_s)) for gap, trips in ((1000, slow[2:]), (3000, slow), (5000, slow)) for a in (5000, 5400, 5999) for edge in begins for edge_u in begins for trip in trips for trip_s in trips]
+    # 재검수에서 받은 것: 해지 페이지의 응답이 3.6초 걸려 폭이 넓지만, 재구독하기 2초 넘게 전에 해지 알림이 와 있다. 페이지를 여는 때를 고루 바꾼다
+    known = [((at, edge - 12000, trip), (back, edge_u - 15000, (0, down))) for at, trip, back, down in ((5300, (0, 140), 6500, 300), (5100, (3000, 600), 9000, 100), (5100, (3000, 600), 9000, 350), (5100, (3000, 600), 10500, 350), (5100, (3000, 600), 8200, 100))
+             for edge in range(0, 1000, 250) for edge_u in range(0, 1000, 250)]
+    taps = sorted({p for pair in stay + come + known for p in pair})
+    cases = [*usual, *odd, *none, *(dict(tap=tap, open=o, trip=trip) for tap, o, trip in taps)]
+    proc = subprocess.run(["node", "-e", script, str(ROOT / "assets" / "clock.js"), json.dumps(cases)], capture_output=True, text=True)
+    expect(proc.returncode == 0, f"clock.js 실행 실패: {proc.stderr[-300:]}")
+    got = json.loads(proc.stdout)
+    for case, g in zip(cases, got):
+        there, wait = sum(case["trip"]), case["tap"] - case["open"]
+        asks = case.get("asks", 8 if there > wait else 4)
+        expect(g["times"] == 1 and len(g["asks"]) == asks, f"신청을 한 번만 보내지 않거나, 서버 시각을 {asks}번 묻지 않는다: {case} → {g}")
+        if case.get("none"):
+            expect(g["text"] == "" and g["wait"] == case["none"], f"못 쟀는데 값을 적거나, 2초(화면을 떠나면 그때)까지만 기다리고 보내지 않는다: {case} → {g}")
+            continue
+        again = there > wait or "asks" in case and not (case.get("touch") or case.get("leave") or case.get("wake") and asks == 8 or asks == 4)   # 누를 때 다시 잰다
+        expect(0 < g["wait"] <= there + 250 * max(0, case.get("lost", 0) - 4) if again else g["wait"] == 0, f"이미 쟀는데 기다리게 하거나, 첫 답이 왔는데 더 기다린다: {case} → {g}")
+        whole = wait > 750 + there and not again and not any(case.get(k) for k in ("coarse", "moved", "lost", "bare"))   # 네 번을 다 읽고 눌렀다
+        wide = (460 if whole else 1450) + there + abs(case.get("drift", 0)) * wait
+        expect(g["text"] and min(g["before"], g["after"]) >= 0 and g["before"] + g["after"] <= wide and ss._PRESSED.search(f"pressed_between:\n{g['text']}\n"), f"적은 두 시각 사이에 누른 때가 없거나 폭이 넓다: {case} → {g}")
+    expect(all(a == ["manifest.json", "HEAD", "no-store", "no-referrer"] for g in got for a in g["asks"]), "묵은 답을 받거나, 받는 사람 이메일이 든 페이지 주소를 같이 보낸다")
+
+    def heard(kind, tap, late, text):
+        """tap 에 누른 신청의 알림이 late 밀리초 뒤에 왔을 때 읽은 것. 메일함은 받은 시각의 초 아래를 버린다."""
+        sent, at = (dt.datetime(2026, 12, 28, 1, tzinfo=dt.timezone.utc) + dt.timedelta(milliseconds=x) for x in (tap, (tap + late) // 1000 * 1000))
+        msg = email.message_from_string(f"From: noreply@formspree.io\n\n{'un' * (kind == 'unsub')}subscribed_at:\n{sent:%Y-%m-%dT%H:%M:%S}.{tap % 1000:03d}Z\n\npressed_between:\n{text}\n\nSubmitted {sent:%I:%M %p - %d %B %Y}\n")
+        return (tap + late, kind, "b@example.com", *ss._asked_at(msg, kind, at))
+
+    def read(*batches):
+        """알림을 이 차례로 읽으면 끝에 (명단에 있나, 가릴 수 없다고 남겼나)."""
+        on, held, done = None, False, []
+        for new in batches:
+            for _, k, _ in ss.latest_only(new, done):
+                on, held = {"sub": True, "unsub": False}.get(k, on), held or k == "hold"
+            done += new
+        return on, held
+    text = dict(zip(taps, (g["text"] for g in got[-len(taps):])))
+    for pairs, first, then, lates in ((stay, "sub", "unsub", ((9000, x) for x in (500, 600, 800, 1000, 1500, -500))), (come, "unsub", "sub", ((500, 900), (700, 500), (3700, 500))), (known, "unsub", "sub", ((700, 1000),))):   # -500: 메일함 시계가 1초 느릴 때
+        for late, (p, q), known_p, known_q in itertools.product(list(lates), pairs, (1, 0), (1, 0)):   # 메일함이 적은 초로 해지를 앞당겨 보면 0.1~0.3초 앞의 구독이 이겼다(2026-12-28 재검수에서 400가지 가운데 9가지)
+            a, b = heard(first, p[0], late[0], text[p] * known_p), heard(then, q[0], late[1], text[q] * known_q)   # 0 = 못 잰 쪽
+            ends = {read(*batches) for batches in ([[a, b]], [[b, a]], [[a], [b]], [[b], [a]])}
+            fine = [{(then == "sub", False)}] + [{(False, True)}] * (then == "unsub" or not (known_p and known_q))   # 뜻대로 됨. 해지가 나중이거나 못 쟀으면 해지로 두고 로그에 남겨도 된다
+            expect(ends in fine,
+                   f"{(q[0] - p[0]) / 1000}초 뒤에 {'다시 구독' if then == 'sub' else '해지'}했는데 거꾸로 읽는다: {p} {text[p] * known_p} → {q} {text[q] * known_q}, 알림 {late}밀리초 뒤 {ends}")
+    return f"누른 때를 늘 품음 {len(usual + odd)}가지 · 구독 직후의 해지 {len(stay) * 6}가지 · 해지 1초 뒤의 재구독 {len(come) * 3 + len(known)}가지(저마다 한쪽·양쪽을 못 쟀을 때까지) · 누를 때 못 쟀으면 다시 재고 2초 뒤에는 빈 값으로 · 세 페이지가 폼마다 한 번씩"
+
+
 def t_gift():
     """구독 선물(E5): 페이지가 데이터와 맞고(build_gift.py 를 다시 돌렸는지), 기간 안의 환영 메일에 링크가 들어가는지."""
     import build_gift
@@ -2677,6 +2821,7 @@ def t_sync_flow():
     다른 작업이 끝날 때마다 돌게 한 것(2026-12-28~)이 실제 있는 작업 이름이고, 서로를 끝없이 부르지 않는지도 본다."""
     import email
     import imaplib
+    import itertools
     import smtplib
     import collect_metrics
     import post_instagram
@@ -2684,7 +2829,9 @@ def t_sync_flow():
 
     class Box:
         def __init__(self, mails):
-            self.mails = mails   # {번호: (제목, 주소[, 본문[, 받은 시각]])}. 폼 알림은 접수처가 보내고 주소는 Reply-To, 나머지는 그 주소가 보낸 메일. 통째로 bytes 도 된다
+            self.upcoming = max(mails) + 1
+            past = dict.fromkeys(range(-99, 101), ("광고", "", "x", "20-Dec-2026 09:00:00 +0000"))   # 어느 신청보다도 먼저 받은 메일 200통(신청이 101번부터라 0과 음수도 쓴다)
+            self.mails = {u: m for u, m in {**past, **mails}.items() if m}   # {번호: (제목, 주소[, 본문[, 받은 시각]])}, 치운 메일은 None. 폼 알림은 접수처가 보내고 주소는 Reply-To, 나머지는 그 주소가 보낸 메일. 통째로 bytes 도 된다
 
         def __call__(self, *a, **k):
             return self
@@ -2697,7 +2844,7 @@ def t_sync_flow():
             return "OK", [b"1"]
 
         def response(self, name):
-            return name, [b"1"]
+            return name, [str({"UIDVALIDITY": 1, "UIDNEXT": self.upcoming}[name]).encode()]
 
         def raw(self, uid):
             if isinstance(self.mails[uid], bytes):
@@ -2762,95 +2909,455 @@ def t_sync_flow():
             expect(run(at, {90: ("x", ""), 100: (sub, "old@example.com"), 130: ("광고", "")}) == (at, None, []),
                    "새 신청이 없는데 위치를 다시 적는다(하루 스무 번 넘게 커밋이 쌓인다)")
             old = {100: (sub, "old@example.com")}
-            expect(run(at, old) == (at, None, []) and ss.read_events(Box(old), "me@example.com", at)[0] == [], "이미 반영한 신청을 다시 반영한다")
+            expect(run(at, old) == (at, None, []) and ss.read_events(Box(old), "me@example.com", at, set())[0] == [], "이미 반영한 신청을 다시 반영한다")
             expect(run(at, {100 + ss.MOVE_GAP: ("광고", "")})[0]["last_uid"] == 100 + ss.MOVE_GAP, "위치가 많이 밀려도 남기지 않는다(매번 읽을 메일이 늘어난다)")
             expect(run({**at, "login_alert": "2026-12-25"}, {101: ("광고", "")})[0] == {"uidvalidity": 1, "last_uid": 101},
                    "로그인이 풀린 뒤 막힘 표시가 남는다(같은 날 다시 막혀도 안 알린다)")
             state, listed, sent = run(at, {101: (sub, "new@example.com"), 102: (unsub, "b@example.com")})
             expect(state["last_uid"] == 102 and listed.split(",\n") == ["a@example.com", "new@example.com"] and sent == ["new@example.com"]
                    and secrets.get("SUBSCRIBERS_BACKUP") == env["SUBSCRIBERS"], f"신청·거부가 명단에 제대로 안 들어간다: {listed} · 환영 {sent}")
-            expect(run(at, {101: (sub, "oops@example.com"), 102: (unsub, "oops@example.com")}) == ({"uidvalidity": 1, "last_uid": 102}, None, []),
+            expect(run(at, {101: (sub, "oops@example.com"), 102: (unsub, "oops@example.com")}) == ({"uidvalidity": 1, "last_uid": 102, "held": [[101, 0]]}, None, []),
                    "신청하고 바로 거부한 주소를 명단에 넣거나 환영 메일을 보낸다")
             answer = "Re: 🍞 [EDIT H] 토스트 매출은 왜 뛰었을까"
             expect(run(at, {101: (answer, "나 <b@example.com>", "안녕하세요.\n수신 거부 부탁드려요!\n\n나의 iPhone에서 보냄\n\n> 오늘의 열 가지")})[1] == "a@example.com",
                    "뉴스레터에 '수신 거부'라고 답장해도 명단에서 안 빠진다(폼 알림이 안 왔을 때 남은 길)")
             talk = {101 + i: (answer, "b@example.com", s) for i, s in enumerate(("구독 취소!", "수신거부 버튼이 안 보여요", "좋았어요\n\n> 수신거부", "회사 계정에 올려요"))}
             expect(run(at, talk) == (at, None, []), "질문에 답한 독자를 명단에서 뺀다")
-            expect(ss.read_events(Box({101: (answer, "me@example.com", "수신 거부")}), "me@example.com", at)[0] == [], "운영자가 보낸 답장을 수신 거부로 읽는다")
+            expect(ss.read_events(Box({101: (answer, "me@example.com", "수신 거부")}), "me@example.com", at, set())[0] == [], "운영자가 보낸 답장을 수신 거부로 읽는다")
 
             # 해지 한 번이 두 폼에서 따로 오고 하나가 늦을 수 있다 — 온 순서가 아니라 낸 순서로(2026-12-28 검수). 본문은 실제로 온 알림과 같은 모양
             start = dt.datetime(2026, 12, 28, 1, 0, 10, tzinfo=dt.timezone.utc)
 
-            def form(kind, minute, late=0, sec=0, clock=0, logged=0, who="b@example.com"):
-                """minute 분(+sec 초)에 낸 신청이 late 분 늦게 온 알림. clock = 기기 시계가 틀린 초, logged = 접수처가 적는 시각의 시차(None 이면 안 적음)."""
+            def form(kind, minute, late=0, sec=0, clock=0, logged=0, who="b@example.com", timed=None, after=None):
+                """minute 분(+sec 초)에 낸 신청이 late 분 늦게 온 알림. clock = 기기 시계가 틀린 초, logged = 접수처가 적는 시각의 시차(None 이면 안 적음).
+                timed = 서버 시계로 잰 때(assets/clock.js) — 실제로 누른 때에서 앞뒤로 몇 초인가. after = 그 해지를 마친 화면에서 이어 낸 구독.
+                번호(press_id)는 누른 때마다 다르다. 같은 때의 알림 여럿은 한 번 누른 것이다."""
                 sent = start + dt.timedelta(minutes=minute, seconds=sec)
+                span = "/".join(f"{x:%Y-%m-%dT%H:%M:%S}.{x.microsecond // 1000:03d}Z" for x in (sent + dt.timedelta(seconds=y) for y in timed or ()))
                 line = "" if logged is None else f"Submitted {sent + dt.timedelta(hours=logged):%I:%M %p - %d %B %Y}\n"
                 body = (f"email:\n{who}\n\n\n{'un' * (kind == unsub)}subscribed_at:\n{(sent + dt.timedelta(seconds=clock)).strftime('%Y-%m-%dT%H:%M:%S.123Z')}\n\n\n"
-                        f"message:\n보냈어요.\n\n\n\n{line}---\n")
+                        f"press_id:\n{sent:%Y%m%d%H%M%S%f}{'un' * (kind == unsub)}sub\n\n\n" + (f"after_unsub:\n{number(after)}\n\n\n" if after else "")
+                        + f"pressed_between:\n{span}\n\n\nmessage:\n보냈어요.\n\n\n\n{line}---\n")
                 return kind, who, body, f"{sent + dt.timedelta(minutes=late):%d-%b-%Y %H:%M:%S +0000}"
+
+            def number(m):
+                return re.search(r"press_id:\n(\w+)", m[2])[1]
+
+            def older(m):
+                """번호와 잰 때를 싣기 전의 화면에서 낸 신청의 알림. 그 화면을 열어 둔 채 나중에 누를 수도 있다."""
+                return tuple(re.sub(r"press_id:\n\w+\n+|pressed_between:\n+", "", x) for x in m)
+
+            def numbered(m, like=None):
+                """번호만 바꾼 알림. like 와 같은 번호로, 없으면 번호 없이."""
+                return tuple(re.sub(r"press_id:\n\w+\n+", f"press_id:\n{number(like)}\n\n\n" if like else "", x) for x in m)
+
+            def bare(m):
+                """기기 시각이 안 적힌 알림."""
+                return tuple(x.replace("subscribed_at:", "x:") for x in m)
 
             def talks(minute, more=""):
                 return answer, "b@example.com", "수신 거부" + more, f"{start + dt.timedelta(minutes=minute):%d-%b-%Y %H:%M:%S +0000}"
 
-            def story(*runs):
-                """실행마다 새로 도착한 메일(None 이면 직전 메일을 보관함으로 치움) → 그때마다 b@example.com 이 명단에 있나. 읽은 위치도 늘 남아야 한다."""
+            greets = []
+
+            def story(*runs, known=True):
+                """실행마다 새로 도착한 메일 → 그때마다 b@example.com 이 명단에 있나. 읽은 위치도 늘 남아야 한다. 튜플이면 도착만 하고 아직 읽지 않은 것, 정수면 그만큼 앞에 온 메일을 치움(None 은 직전 것).
+                known=False 면 처음에는 명단에 없던 분이다. 환영 메일을 받았는지는 실행마다 greets 에 남긴다."""
                 state, mails, n, on = at, {}, 100, []
-                os.environ["SUBSCRIBERS"] = env["SUBSCRIBERS"]
+                greets.clear()
+                os.environ["SUBSCRIBERS"] = env["SUBSCRIBERS"] if known else "a@example.com"
                 for new in runs:
-                    if new is None:
-                        del mails[n]
+                    if new is None or isinstance(new, int):
+                        mails[n - (new or 0)] = None
                         continue
                     for m in new:
                         n += 1
                         mails[n] = m
-                    state, listed, _ = run(state, mails)
+                    if isinstance(new, tuple):
+                        continue
+                    state, listed, sent = run(state, mails)
                     os.environ["SUBSCRIBERS"] = listed or os.environ["SUBSCRIBERS"]
                     on.append("b@example.com" in os.environ["SUBSCRIBERS"])
-                    expect(state["last_uid"] == n and "a@example.com" in os.environ["SUBSCRIBERS"], "건너뛴 알림을 매번 다시 읽거나 다른 구독자가 사라졌다")
+                    greets.append("b@example.com" in sent)
+                    expect(state["last_uid"] == max(u for u, m in mails.items() if m) and "a@example.com" in os.environ["SUBSCRIBERS"], "건너뛴 알림을 매번 다시 읽거나 다른 구독자가 사라졌다")
                 os.environ["SUBSCRIBERS"] = env["SUBSCRIBERS"]
                 return on
+
+            def ends(mails):
+                """같은 알림을 나눌 수 있는 모든 방법으로 나눠 읽었을 때, 마지막에 b@example.com 이 명단에 있나."""
+                got, out = [ss._open(Box({101 + i: m}), 101 + i, "me@example.com") for i, m in enumerate(mails)], set()
+                for cuts in (c for k in range(len(got)) for c in itertools.combinations(range(1, len(got)), k)):
+                    entries, held = ["b@example.com"], []
+                    for i, j in zip((0, *cuts), (*cuts, len(got))):
+                        events, held = ss._recall(ss.latest_only(got[i:j], got[:i]), got[i:j], got[:i], held, set(entries))
+                        entries = ss.apply_events(entries, events)[0]
+                    out.add("b@example.com" in entries)
+                return out
             gone, back, twin, again = [form(unsub, 0)], [form(sub, 30)], [form(unsub, 0, late=60)], [form(unsub, 90)]
+            slow = [form(unsub, 0, sec=30, clock=-45, late=x / 60) for x in (1, 3)]
+            near, tight, wide = (-.5, 1.5), (-.12, .35), (-3600, 1.5)   # 서버 시계로 잰 폭: 넉넉한 것 · 네 번 다 읽은 것 · 기기가 한 시간 잠들었다 깬 뒤
+            split = form(sub, 0, sec=-4.7, late=2.7 / 60, timed=(-.1, 1)), form(unsub, 0, sec=-4.5, late=.45 / 60, timed=(-.15, 1))   # 5.3초에 구독, 5.5초에 해지. 해지 알림은 5.95초에 왔는데 메일함에는 5초로 적힌다
+            # 10초에 3초 빠른 기기로 구독했지만 못 쟀고, 14.5초에 3초 느린 다른 기기로 해지했다(쟀다). 알림은 해지 15.1초, 구독 17초, 해지 둘째 19.5초(2026-12-28 재검수에서 다시 구독으로 읽은 것)
+            lone, cut_off = form(sub, 0, clock=3, late=7 / 60), [form(unsub, 0, sec=4.5, clock=-3, late=x / 60, timed=(-.12, .35)) for x in (.6, 5)]
+
+            tardy = [form(unsub, 0, sec=49, late=x / 60, timed=tight) for x in (60.3, 64)]
+            # 못 잰 해지를 접수처도 기기도 몇 초 이르게 적어 앞의 분으로 넘어감. 1초 앞의 구독은 제대로 쟀다. 적힌 때로 당겨 잡으면 이 구독이 이긴다(2026-12-28 재검수에서 막힌 것)
+            early_by = lambda gap, by, clock, sec: ([form(sub, 0, sec=sec - gap, clock=clock, late=x / 60, timed=tight) for x in (gap + 5, 1)],
+                                                    [form(unsub, 0, sec=sec, clock=clock, logged=-by / 3600, late=x / 60) for x in (1, 3)])
+            # 5초에 해지하고 10초에 다시 구독했다(둘 다 쟀다). 해지 알림 둘 가운데 접수처가 2분 늦게 적은 것이 먼저 오면 앞뒤를 가릴 수 없고, 제때 적은 것까지 와야 가려진다(2026-12-28 재검수: 따로 읽으면 되살리지 못한 것)
+            slow_log, prompt = (form(unsub, 0, sec=-5, late=x / 60, logged=h, timed=tight) for x, h in ((121, 1 / 30), (136, 0)))
+            soon, blurred = form(sub, 0, timed=tight), form(unsub, 0, sec=-5, late=5 / 60)   # blurred: 같은 해지인데 잰 때만 빠진 첫 알림
+            other_off = [form(unsub, 0, sec=-20, late=x, logged=h, timed=tight) for x, h in ((6, .1), (7, 0))]   # 15초 앞서 한 다른 해지. 역시 늦게 적은 알림이 먼저 온다
+            eve = [form(unsub, 0, sec=47, late=2.3 / 60)], [form(sub, 0, sec=51, late=1.2 / 60, timed=tight)]   # 밤에 해지(못 잼)하고 4초 뒤 다시 구독(가릴 수 없어 해지로 둠)
+            shut = form(unsub, 0, sec=5)   # 못 잰 해지. 아래에서 그 화면에서 이어 다시 구독한다
+            relink, other = form(sub, 0, sec=10, after=shut), form(unsub, 0, sec=15, clock=-10)   # 이어 다시 구독한 것, 그 뒤 10초 느린 다른 기기로 한 새 해지. 두 해지에 적힌 기기 시각이 1000분의 1초까지 같다
+            same = [form(unsub, 0, sec=-5, timed=near), form(sub, 1, timed=near), form(unsub, 2, sec=-5, clock=-120, timed=near)]
+            # 앞의 해지와 번호도 기기 시각도 같게 적힌 새 해지. 잰 때가 앞의 알림이 온 뒤라 한 번에 낸 것일 수 없다(2026-12-28 재검수에서 놓친 것)
+            posed = numbered(form(unsub, 0, sec=15, clock=-10, timed=tight), shut)
+            # 10분 빠른 기기로 한 해지. 둘째 폼에 10분 늦게 접수된 같은 해지와, 번호가 같게 적힌 10분 뒤의 새 해지는 글자도 받은 때도 똑같다
+            ahead_off = form(unsub, 0, sec=5, clock=600)
+            either = form(unsub, 0, sec=5, clock=600, logged=1 / 6, late=10)
+            ahead_timed = form(unsub, 0, clock=300, late=10, timed=tight)
+            expect(either == numbered(form(unsub, 10, sec=5), ahead_off), "가릴 수 없다고 적은 두 알림이 서로 다르다")
+            aged = [older(form(unsub, 0, sec=-5)), same[1], older(form(unsub, 2, sec=-5, clock=-120))]   # 위와 같고 해지 둘은 번호를 싣기 전의 화면에서 냄(2026-12-28 재검수에서 놓친 것)
+            # 번호를 싣기 전의 화면에서는 늦게 온 둘째 알림과 시계가 느린 기기로 한 새 해지가 글자까지 똑같을 수 있다. 가릴 수 없어 해지를 따른다
+            unnumbered = {"해지 → 재구독 → 늦게 온 같은 해지 → 새 해지": [False, True, False, False], "재구독과 시각이 안 적힌 같은 해지가 한꺼번에": [False, False],
+                          "재구독 알림을 보관해 안 보일 때": [False, True, False], "접수처가 시각을 안 적을 때 늦게 온 같은 해지": [False, True, False],
+                          "한꺼번에 온 해지·재구독·시각이 안 적힌 같은 해지": [False], "시각이 안 적힌 겹친 알림을 건너뛴 뒤, 그 알림이 오기 전에 낸 새 해지": [False, True, False, False]}
+
+            def quick(timed=None):
+                """해지하고 1분 안에 다시 구독한 다섯 가지. 둘 다 쟀으면 되살리고, 못 쟀으면 가릴 수 없다 — 기기 시계와 온 순서로 어림하면 위의 해지를 놓친다."""
+                off, late_twin = [form(unsub, 0, timed=timed)], [form(unsub, 0, late=60, timed=timed)]
+                on = [form(sub, 0, sec=30, timed=timed)]
+                return ((off + on,), (off, on, late_twin), (off + on + late_twin,), ([form(unsub, 0, clock=-45, timed=timed), form(sub, 0, sec=35, clock=-45, timed=timed)],),
+                        (off, [form(sub, 0, sec=30, late=20 / 60, timed=timed)]))
             for name, runs, want in (
                     ("해지 → 재구독 → 늦게 온 같은 해지 → 새 해지", (gone, back, twin, again), [False, True, True, False]),
-                    ("첫 알림은 안 오고 나머지만 재구독 뒤에", (back, twin), [True, True]),
-                    ("재구독이 먼저, 그 전에 낸 해지가 나중에 한꺼번에", (back + twin,), [True]),
+                    ("첫 알림은 안 오고 나머지만 한 시간 늦게 재구독 뒤에", ([form(sub, 30, timed=near)], [form(unsub, 0, late=60, timed=near)]), [True, True]),
+                    ("위와 같고 한꺼번에", ([form(sub, 30, timed=near), form(unsub, 0, late=60, timed=near)],), [True]),
+                    ("위와 같고 못 쟀으면 해지를 언제 했는지 알 수 없어 해지", (back, twin), [True, False]),
+                    ("못 잰 해지의 알림이 5분 늦었으면 그사이 다시 구독했는지 가릴 수 없어 해지", ([form(sub, 3)], [form(unsub, 0, late=5)]), [True, False]),
                     ("재구독과 시각이 안 적힌 같은 해지가 한꺼번에", (gone, back + [form(unsub, 0, late=60, logged=None)]), [False, True]),
                     ("재구독 알림을 보관해 안 보일 때", (gone, back, None, twin), [False, True, True]),
                     ("접수처가 시각을 안 적을 때 늦게 온 같은 해지", (gone, back, [form(unsub, 0, late=60, logged=None)]), [False, True, True]),
-                    ("같은 1분 안에 해지하고 다시 구독, 첫 알림은 안 옴", ([form(sub, 0, sec=40)], twin), [True, True]),
+                    ("같은 1분 안에 해지하고 다시 구독, 첫 알림은 안 오고 나머지가 늦으면 가릴 수 없어 해지", ([form(sub, 0, sec=40)], twin), [True, False]),
+                    *((f"잰 신청: 같은 1분 안에 해지하고 다시 구독 {i}", runs, [False] * (len(runs) > 1) + [True] * max(1, len(runs) - 1)) for i, runs in enumerate(quick(near), 1)),
+                    *((f"못 잰 신청: 같은 1분 안에 해지하고 다시 구독하면 가릴 수 없어 해지 {i}", runs, [False] * len(runs)) for i, runs in enumerate(quick(), 1)),
+                    ("못 잰 구독 4.5초 뒤 다른 기기로 잰 해지, 알림은 해지·구독·해지 순서로 따로", ([cut_off[0]], [lone], [cut_off[1]]), [False, False, False]),
+                    ("위와 같고 한꺼번에", ([cut_off[0], lone, cut_off[1]],), [False]),
+                    ("위와 같고 구독 알림부터 옴", ([lone], cut_off), [True, False]),
+                    ("잰 구독 4.5초 뒤 다른 기기로 못 잰 해지, 구독 알림이 늦음", ([form(unsub, 0, sec=4.5, clock=-3, late=.6 / 60)], [form(sub, 0, clock=3, late=7 / 60, timed=near)]), [False, False]),
+                    ("못 재도 해지하고 3분 뒤면 다시 구독", (gone, [form(sub, 3)]), [False, True]),
+                    *((f"구독 {gap}초 뒤 해지했는데 못 쟀고, 접수처는 {by}초, 기기는 {-clock}초 이르게 적음({name})", runs, want)
+                      for gap in (1, 3) for by in (0, 3, 5, 8) for clock in (0, -4, -8) for sec in (51, 53, 55) for (on, soon), off in [early_by(gap, by, clock, sec)]
+                      for name, runs, want in (("한꺼번에", (off + [on],), [False]), ("해지부터", (off, [on]), [False, False]), ("구독부터", ([soon], off), [True, False]))),
+                    ("못 잰 구독 4초 뒤 해지했는데, 접수처는 구독을 73초 늦게 적고 기기도 2분 빠름", ([form(unsub, 0, sec=42, late=.05)], [form(sub, 0, sec=37, clock=120, logged=73 / 3600, late=91 / 60)]), [False, False]),
+                    ("못 잰 구독 1초 뒤 해지했는데, 접수처는 구독을 190초 늦게 적고 기기는 한 시간 빠름", ([form(unsub, 0, sec=41)], [form(sub, 0, sec=40, clock=3600, logged=190 / 3600, late=191 / 60)]), [False, False]),
+                    ("못 잰 구독 5초 뒤 해지했는데, 접수처는 구독을 130초 늦게 적고 기기는 10초 빠름", ([form(unsub, 0, sec=45, late=2 / 60)], [form(sub, 0, sec=40, clock=10, logged=130 / 3600, late=2.2)]), [False, False]),
+                    ("못 잰 구독 3초 뒤 해지했는데, 접수처는 구독을 355초 늦게 적고 기기는 175초 빠름", ([form(unsub, 0, sec=-2, late=2 / 60)], [form(sub, 0, sec=-5, clock=175, logged=355 / 3600, late=6)]), [False, False]),
+                    ("구독 3초 뒤 해지했는데 못 쟀고, 접수처도 기기도 해지를 3분 이르게 적음", ([form(sub, 0, sec=50, timed=tight)], [form(unsub, 0, sec=53, clock=-180, logged=-.05, late=2 / 60)]), [True, False]),
+                    ("밤에 다시 구독한 것이 보류됐는데, 아홉 시간 뒤 2분 느린 기기로 한 번 더 신청(또 못 잼)", (*eve, [form(sub, 540, sec=51, clock=-119, late=2 / 60)]), [False, False, True]),
+                    *((f"해지 알림이 {n}통 모두 25시간 뒤에 왔는데 하루 뒤 한 번 더 신청한 것({'잼' if timed else '못 잼'})은 그대로", (eve[1], [form(sub, 1440, sec=51, timed=timed)], [form(unsub, 0, sec=47, late=1500 + i) for i in range(n)]), [True] * 3)
+                      for n in (1, 2) for timed in (tight, None)),
+                    ("구독 10분 뒤 해지했는데 못 쟀고, 접수처는 다섯 시간 이르게 적고 알림도 열 시간 늦음", ([form(sub, 0, timed=near)], [form(unsub, 10, logged=-5, late=600)]), [True, False]),
+                    ("위와 같고 기기도 다섯 시간 느린데 알림은 바로 옴", ([form(sub, 0, timed=near)], [form(unsub, 10, clock=-18000, logged=-5)]), [True, False]),
+                    ("구독 1초 뒤 해지했는데 접수처와 기기가 모두 하루 이르게 적어도, 잰 값이 있으면 해지", ([form(sub, 0, sec=-1, timed=tight)], [form(unsub, 0, clock=-86400, logged=-24, timed=tight)]), [True, False]),
+                    ("구독 1초 뒤 해지했는데 접수처가 하루 이르게 적고 기기 시각은 안 적힘", ([form(sub, 0, sec=-1, timed=tight)], [bare(form(unsub, 0, logged=-24))]), [True, False]),
+                    # 해지를 마친 화면에서 이어 낸 구독은 시각을 못 재도, 시계가 틀려도 그 해지보다 나중이다
+                    ("못 잰 해지 1초 뒤 그 화면에서 이어 다시 구독(못 잼, 기기는 한 시간 느림)", ([shut], [form(sub, 0, sec=6, clock=-3600, after=shut)]), [False, True]),
+                    ("위와 같고 한꺼번에", ([shut, form(sub, 0, sec=6, after=shut)],), [True]),
+                    ("위와 같고 해지의 둘째 알림은 한 시간 뒤", ([shut], [form(sub, 0, sec=6, after=shut)], [form(unsub, 0, sec=5, late=60)]), [False, True, True]),
+                    *((f"못 잰 해지에 이어 다시 구독({how}), 해지 알림은 한 시간 뒤", ([form(sub, 0, sec=6, after=shut, **kw)], [form(unsub, 0, sec=5, late=60)]), [True, True]) for how, kw in
+                      (("못 잼", {}), ("잼", {"timed": near}), ("잰 값과 접수처가 적은 분이 어긋남", {"timed": near, "logged": 130 / 3600, "late": 2.5}), ("접수처가 시각을 안 적음", {"logged": None}))),
+                    ("잰 해지에 이어 곧바로 다시 구독", ([split[1]], [form(sub, 0, sec=-4.4, after=split[1])]), [False, True]),
+                    ("이어 다시 구독했고 잰 때도 해지보다 뒤", ([form(unsub, 0, timed=near)], [form(sub, 0, sec=20, timed=near, after=form(unsub, 0))]), [False, True]),
+                    ("이어 다시 구독하고 곧 답장으로 해지", ([shut], [form(sub, 0, sec=6, after=shut)], [talks(.5)]), [False, True, False]),
+                    ("이어 다시 구독하고 1초 뒤 다시 해지(못 잼), 구독 알림은 맨 뒤에", ([shut, form(unsub, 0, sec=7)], [form(sub, 0, sec=6, late=.5, after=shut)]), [False, False]),
+                    ("해지하고 같은 1분 안에, 전에 열어 둔 다른 해지의 화면에서 이어 구독하면 가릴 수 없어 해지", ([shut], [form(sub, 0, sec=6, after=form(unsub, -30))]), [False, False]),
+                    ("이어 다시 구독하고 다른 기기로 다시 해지, 두 해지에 적힌 기기 시각이 똑같음", ([shut], [relink], [other]), [False, True, False]),
+                    ("위와 같고 한꺼번에", ([shut, relink, other],), [False]),
+                    ("위와 같고 구독 알림이 맨 뒤에", ([shut], [other], [relink]), [False, False, False]),
+                    ("기기 시각이 똑같이 적힌 해지 둘 가운데 나중 것에 이어 다시 구독해도, 못 잰 앞의 해지와는 가릴 수 없어 해지", ([shut], [other], [form(sub, 0, sec=20, after=other)]), [False, False, False]),
+                    ("위와 같고 두 기기의 시계가 1분 안쪽으로 어긋남", ([form(unsub, 0, clock=55)], [form(sub, 3, clock=-55)]), [False, True]),
+                    ("위와 같고 두 기기의 시계가 한 시간씩 어긋나면 접수처가 적은 분만으로는 믿을 수 없어 해지", ([form(unsub, 0, clock=3600)], [form(sub, 3, clock=-3600)]), [False, False]),
+                    ("위와 같아도 쟀으면 다시 구독", ([form(unsub, 0, clock=3600, timed=near)], [form(sub, 3, clock=-3600, timed=near)]), [False, True]),
+                    ("같은 1분 안에 답장으로 해지하고 폼으로 다시 구독하면 가릴 수 없어 해지", ([talks(0)], [form(sub, 0, sec=40)]), [False, False]),
+                    ("위와 같고 화면 안내대로 다음 날 한 번 더 신청하면 다시 구독", ([talks(0)], [form(sub, 0, sec=40)], [form(sub, 1440)]), [False, False, True]),
+                    ("구독하고 같은 1분 안에 답장으로 해지, 구독 알림은 45초 빠른 기기에서 내고 5분 늦음", ([talks(0.5)], [form(sub, 0, sec=-5, clock=45, late=5)]), [False, False]),
+                    ("위와 같고 한꺼번에 읽음", ([talks(0.5), form(sub, 0, sec=-5, clock=45, late=5)],), [False]),
+                    ("구독하고 같은 1분 안에 폼으로 해지, 구독 알림은 45초 빠른 기기에서 내고 5분 늦음", ([form(unsub, 0, sec=30)], [form(sub, 0, sec=-5, clock=45, late=5)]), [False, False]),
+                    ("위와 같고 알림은 40초 늦음", ([form(unsub, 0, sec=30)], [form(sub, 0, sec=-5, clock=45, late=40 / 60)]), [False, False]),
+                    ("위와 같고 접수처가 시각을 안 적었고 알림은 5분 늦음", ([form(unsub, 0, sec=30)], [form(sub, 0, sec=-5, clock=45, late=5, logged=None)]), [False, False]),
+                    ("위와 같고 기기는 한 시간 빠르고 알림도 한 시간 늦음", ([form(unsub, 0, sec=30)], [form(sub, 0, sec=-5, clock=3600, late=60)]), [False, False]),
+                    ("같은 1분 안에 해지하고 다시 구독했는데 구독 알림이 5분 늦으면 가릴 수 없어 해지", (gone, [form(sub, 0, sec=30, late=5)]), [False, False]),
+                    ("다음 분에 다시 구독했는데 시계가 45초 느린 기기라 앞뒤를 가릴 수 없으면 해지", (gone, [form(sub, 0, sec=52, clock=-55)]), [False, False]),
+                    ("구독하고 같은 1분 안에 답장으로 해지, 구독 알림은 한 시간 늦음", ([talks(0.5)], [form(sub, 0, sec=5, late=60)]), [False, False]),
+                    ("구독하고 같은 1분 안에 45초 느린 다른 기기로 해지, 한꺼번에", ([form(sub, 0, sec=-5)] + slow,), [False]),
+                    ("구독하고 같은 1분 안에 45초 느린 다른 기기로 해지, 따로", ([form(sub, 0, sec=-5)], slow), [True, False]),
+                    ("8초 뒤 해지했는데 접수처가 구독을 12초 늦게 적어 분이 뒤바뀜", ([form(unsub, 0, sec=48), form(sub, 0, sec=40, late=13 / 60, logged=12 / 3600)],), [False]),
+                    ("8초 뒤 답장으로 해지했는데 접수처가 구독을 12초 늦게 적어 다음 분으로 넘어감", ([talks(0.8)], [form(sub, 0, sec=40, late=13 / 60, logged=12 / 3600)]), [False, False]),
+                    ("20초 뒤 다음 분에 해지했는데 구독 기기가 45초 빠르고 알림도 46초 늦음", ([form(unsub, 1)], [form(sub, 0, sec=40, clock=45, late=46 / 60)]), [False, False]),
+                    ("1분 안에 네 번 누르고 시계와 온 순서가 엉키면 해지", ([form(unsub, 0), form(sub, 0, sec=10), form(unsub, 0, sec=-5, late=25 / 60), form(sub, 0, sec=-2, late=32 / 60)],), [False]),
                     ("늦게 온 구독 알림 — 그 뒤 답장으로 해지함", ([talks(60)], [form(sub, 30, late=90)]), [False, False]),
+                    ("독자가 직접 쓴 구독 메일은 늦게 왔을 수 있어, 해지하고 20분 뒤에 와도 해지", (gone, [(sub + " 부탁드려요", "b@example.com", "x", talks(20)[3])]), [False, False]),
+                    ("위와 같고 다음 날 오면 다시 구독", (gone, [(sub + " 부탁드려요", "b@example.com", "x", talks(1440)[3])]), [False, True]),
                     ("기기 시계가 하루 느린 새 해지", (gone, back, [form(unsub, 90, clock=-86400)]), [False, True, False]),
                     ("접수처가 시각을 안 적은 새 해지", (gone, back, [form(unsub, 90, clock=-86400, logged=None)]), [False, True, False]),
-                    ("접수처가 한국 시각으로 적은 재구독 뒤 답장으로 해지", (gone, [form(sub, 30, logged=9)], [talks(90)]), [False, True, False]),
+                    ("접수처가 한국 시각으로 적은 재구독 뒤 답장으로 해지", (gone, [form(sub, 30, logged=9, timed=near)], [talks(90)]), [False, True, False]),
+                    ("위와 같고 못 쟀으면 어느 시간대인지 몰라 해지", (gone, [form(sub, 30, logged=9)], [talks(90)]), [False, False, False]),
+                    ("접수처가 늘 한국 시각으로 적어도, 해지하고 하루 뒤에 낸 구독은 못 재도 다시 구독", ([form(unsub, 0, logged=9)], [form(sub, 1440, logged=9)]), [False, True]),
                     ("접수처가 다섯 시간 이른 시간대로 적기 시작한 새 해지", (gone, back, [form(unsub, 90, logged=-5)]), [False, True, False]),
+                    ("접수처가 해지를 한국 시각으로 적고, 30분 뒤 다시 한 구독에는 시각을 안 적음", ([form(unsub, 0, logged=9, timed=near)], [form(sub, 30, logged=None, timed=near)]), [False, True]),
+                    ("위와 같고 못 쟀으면 기기 시계만으로는 믿을 수 없어 해지", ([form(unsub, 0, logged=9)], [form(sub, 30, logged=None)]), [False, False]),
+                    ("구독하고 40초 뒤 해지했는데 접수처가 해지를 다섯 시간 이르게 적고 구독 알림은 1분 늦음", ([form(unsub, 1, sec=20, logged=-5, late=0.2)], [form(sub, 0, sec=40, late=1)]), [False, False]),
+                    ("구독하고 4분 뒤 해지했는데 접수처가 구독을 한국 시각으로 적고 알림도 10시간 늦음", ([form(unsub, 4)], [form(sub, 0, late=600, logged=9)]), [False, False]),
+                    ("위와 같고 답장으로 해지, 한꺼번에", ([talks(4), form(sub, 0, late=600, logged=9)],), [False]),
                     ("시계가 2분 빠른 기기로 구독하고 같은 1분 안에 답장으로 해지", ([form(sub, 0, clock=120)], [talks(0.5)]), [True, False]),
-                    ("지난 날짜가 적힌 답장으로 해지", (gone, back, [talks(90, "\n\nSubmitted 01:00 AM - 1 January 2020")]), [False, True, False]),
-                    ("시계가 하루 느린 기기로 다시 구독", (gone, [form(sub, 30, clock=-86400)]), [False, True]),
-                    ("시각이 안 적힌 같은 해지까지 반영한 뒤 늦게 온 재구독", (gone + [form(unsub, 0, late=60, logged=None)], [form(sub, 30, late=120)]), [False, True]),
+                    ("지난 알림을 붙여 넣은 답장으로 해지", (gone, back, [talks(90, "\n\nunsubscribed_at:\n2020-01-01T01:00:00.000Z\n\nSubmitted 01:00 AM - 1 January 2020")]), [False, True, False]),
+                    ("시계가 하루 느린 기기로 다시 구독", (gone, [form(sub, 30, clock=-86400, timed=near)]), [False, True]),
+                    ("위와 같고 못 쟀으면 가릴 수 없어 해지", (gone, [form(sub, 30, clock=-86400)]), [False, False]),
+                    ("위와 같고 다음 날 한 번 더 신청하면 다시 구독", (gone, [form(sub, 30, clock=-86400)], [form(sub, 1470, clock=-86400)]), [False, False, True]),
+                    ("못 잰 구독 1초 뒤 해지했는데 접수처가 구독의 날짜를 하루 늦게 적고 기기 시각은 안 적힘", ([bare(form(sub, 0, logged=24))], [form(unsub, 0, sec=1)]), [True, False]),
+                    ("못 잰 구독 1초 뒤 해지했는데 접수처가 구독을 하루 밀려 처리하고 기기는 110초 빠름", ([form(unsub, 0, sec=1)], [form(sub, 0, clock=110, logged=24, late=1441)]), [False, False]),
+                    # 접수처가 신청을 1분 넘게 늦게 적으면 잰 폭과 어긋난다. 잰 폭을 버리고 접수처를 믿으면 해지한 분을 다시 넣는다(2026-12-28 재검수)
+                    *((f"구독 1초 뒤 해지했는데 접수처가 구독을 62초 늦게 적고 알림은 {late}초 늦음({'잼' if timed else '못 잼'}, {i})", runs, [False] * len(runs))
+                      for late in (122, 240, 719, 3600) for timed in (tight, None) for x in [form(sub, 0, sec=48, late=late / 60, logged=62 / 3600, timed=timed)]
+                      for i, runs in enumerate((([*tardy, x],), (tardy, [x]), ([tardy[0]], [x], [tardy[1]])), 1)),
+                    ("위와 같고 구독 알림이 먼저 옴", ([form(sub, 0, sec=48, late=63 / 60, logged=62 / 3600, timed=tight)], tardy), [True, False]),
+                    # 접수처 시계가 느려 해지를 실제보다 이르게 적으면, 적힌 분만 믿을 때 그 앞의 구독이 이긴다
+                    *((f"구독 30초 뒤 해지했는데 접수처가 해지를 {early}초 이르게 적고 알림은 {late}초 뒤({'잼' if timed else '못 잼'})",
+                       ([form(sub, 0, timed=tight)], [form(unsub, 0, sec=30, logged=-early / 3600, late=late / 60, timed=timed)]), [True, False]) for early in (62, 90, 200) for timed in (tight, None) for late in (2, 90)),
+                    ("구독 20초 뒤 시계가 55초 느린 다른 기기로 해지했는데 못 잼", ([form(sub, 0, timed=tight)], [form(unsub, 0, sec=20, clock=-55)]), [True, False]),
+                    ("접수처가 해지를 62초 늦게 적고 곧 알림이 왔는데, 8초 뒤 다시 구독", ([form(unsub, 0, sec=48, logged=62 / 3600, late=64 / 60, timed=tight)], [form(sub, 2, timed=tight)]), [False, True]),
+                    ("위와 같은 해지를 하고 3분 뒤 다시 구독했는데, 해지 알림은 그 뒤에 하나만 옴", ([form(sub, 4, timed=tight)], [form(unsub, 0, sec=48, logged=62 / 3600, late=5.5, timed=tight)]), [True, True]),
+                    # 시각을 못 쟀거나 틀리게 쟀는데 다른 증거까지 틀릴 때
+                    ("구독 40초 뒤 해지했는데, 10분 묵은 시각을 받아 적고 접수처도 다섯 시간 이르게 적음", ([form(sub, 0, timed=near)], [form(unsub, 0, sec=40, logged=-5, timed=(-600, -598))]), [True, False]),
+                    ("구독 1초 뒤 해지했는데, 못 잰 구독이 2초 뒤인 다음 분으로 적히고 기기도 45초 빠름", (tardy[:1], [form(sub, 0, sec=48, clock=45, logged=2 / 3600, late=20 / 60)], tardy[1:]), [False, False, False]),
+                    *((f"구독 1초 뒤 해지했는데, 못 잰 구독이 62초 늦게 적히고 기기는 {clock}초 빠름", (tardy, [form(sub, 0, sec=48, clock=clock, logged=62 / 3600, late=122 / 60)]), [False, False]) for clock in (3, 45, 200)),
+                    ("접수처가 한국 시각으로 적는데 9시간 빠른 기기로 구독하고 1분 뒤 해지, 구독 알림은 2분 늦음", ([form(unsub, 1, logged=9)], [form(sub, 0, clock=32400, late=2, logged=9)]), [False, False]),
+                    ("해지 5분 뒤 다시 구독했는데 접수처가 구독을 2분 늦게 적어도, 쟀으면 다시 구독", (gone, [form(sub, 5, logged=2 / 60, late=2.2, timed=near)]), [False, True]),
+                    ("구독 1초 뒤 해지했는데, 2분 빠른 시각을 받아 적은 구독이 2초 뒤인 다음 분으로 적힘", (tardy[:1], [form(sub, 0, sec=48, logged=2 / 3600, late=130 / 60, timed=(118, 120))], tardy[1:]), [False, False, False]),
+                    ("구독 20초 뒤 해지했는데, 못 잰 구독이 한국 시각으로 적히고 알림도 9시간 늦고 기기는 2분 빠름", ([form(unsub, 0, sec=20, timed=near)], [form(sub, 0, clock=120, logged=9, late=541)]), [False, False]),
+                    ("접수처가 한국 시각으로 적은 잰 해지 20초 뒤의 재구독, 해지 알림은 1분 늦음", ([form(unsub, 0, logged=9, late=1, timed=near)], [form(sub, 0, sec=20, logged=9, late=1, timed=near)]), [False, True]),
+                    ("기기 시각이 안 적힌 해지 두 번, 그 사이에 다시 구독", ([bare(form(unsub, 0))], [form(sub, 30)], [bare(form(unsub, 90))]), [False, True, False]),
+                    # 기기 시계가 120초 느린 다른 기기의 해지라 두 해지에 적힌 기기 시각이 1000분의 1초까지 같다 — 번호가 다르면 다른 신청이다
+                    ("기기 시각이 똑같이 적힌 해지 두 번, 그 사이에 다시 구독", ([same[0]], [same[1]], [same[2]]), [False, True, False]),
+                    ("위와 같고 한꺼번에", (same,), [False]),
+                    ("위와 같고 첫 해지의 둘째 알림이 5분 늦음(그것은 같은 신청)", ([same[0]], [same[1]], [form(unsub, 0, sec=-5, late=5, timed=near)], [same[2]]), [False, True, True, False]),
+                    *((f"기기 시각이 똑같이 적힌 해지 두 번, 그 사이에 다시 구독({how})", ([a], [x], [b]), [False, True, False]) for how, (a, x, b) in
+                      (("해지는 둘 다 번호를 싣기 전의 화면", aged), ("앞의 해지만", (*aged[:2], same[2])), ("뒤의 해지만", (*same[:2], aged[2])),
+                       ("잰 값은 있는데 번호가 없음", [numbered(m) for m in same]), ("번호까지 같게 적힘", (*same[:2], numbered(same[2], same[0]))))),
+                    ("번호를 싣기 전의 화면에서 해지 두 번, 그 사이에 다시 구독, 한꺼번에", (aged,), [False]),
+                    ("번호까지 같게 적힌 해지 두 번, 그 사이에 다시 구독했는데 나중 해지의 알림이 먼저 옴", ([numbered(same[2], same[0]), *same[1::-1]],), [False]),
+                    ("위와 같고 해지마다 알림이 두 통", ([aged[0], older(form(unsub, 0, sec=-5, late=.05))], [aged[1]], [aged[2], older(form(unsub, 2, sec=-5, clock=-120, late=.05))]), [False, True, False]),
+                    *((f"번호가 같게 적힌 새 해지, 구독은 앞의 해지에 이어 냄({i})", runs, [False, True, False][-len(runs):]) for i, runs in
+                      enumerate((([shut], [relink], [numbered(form(unsub, 0, sec=15), shut)]), ([shut, relink, numbered(form(unsub, 0, sec=15), shut)],)), 1)),
+                    *((f"앞의 해지와 번호도 기기 시각도 같게 적혔지만 그 알림이 온 뒤에 낸 새 해지(앞의 해지는 {how}, {i})", runs, [False, True, False][-len(runs):])
+                      for how, first in (("못 잼", shut), ("못 쟀고 기기 시각도 안 적힘", bare(shut))) for i, runs in enumerate((([first], [relink], [posed]), ([first, relink, posed],)), 1)),
+                    ("위와 같고 두 해지보다 확실히 뒤에 다시 구독", ([shut], [posed], [form(sub, 30, after=shut)]), [False, False, True]),
+                    *((f"한 해지의 알림 둘({how}), 이어 다시 구독, 그 뒤 번호만 같게 적힌 새 해지", ([a], [b], [relink], [numbered(form(unsub, 0, sec=15), shut)]), [False, False, True, False])
+                      for how, a, b in (("칸이 빠진 것이 먼저", bare(shut), form(unsub, 0, sec=5, late=2 / 60)), ("온전한 것이 먼저", shut, bare(form(unsub, 0, sec=5, late=2 / 60))))),
+                    ("해지, 재구독, 다음 날 하루 느린 기기로 한 새 해지(못 잼)인데 번호도 기기 시각도 앞의 해지와 같게 적힘", ([form(unsub, 0, timed=tight)], back, [numbered(form(unsub, 1500, clock=-90000), gone[0])]), [False, True, False]),
+                    ("5분 빠른 기기로 잰 해지, 재구독, 번호도 기기 시각도 같게 적힌 새 해지(못 잼)인데 새 해지의 알림이 먼저 옴", ([numbered(form(unsub, 5), ahead_timed), form(sub, 2, late=4, timed=tight), ahead_timed],), [False]),
+                    ("1초 남짓한 사이에 해지, 재구독, 번호도 기기 시각도 같게 적힌 새 해지. 폭은 겹쳐도 잰 값이 다르면 다른 신청", ([form(unsub, 0, sec=5, timed=(-.5, .4))], [form(sub, 0, sec=5.9, late=1 / 60, timed=(-.1, .3))],
+                      [numbered(form(unsub, 0, sec=6.1, clock=-1.1, late=1 / 60, timed=(-.9, .4)), form(unsub, 0, sec=5))]), [False, True, False]),
+                    ("10분 빠른 기기로 해지하고 5분 뒤 이어 다시 구독했는데, 늦게 온 같은 해지인지 새 해지인지 가릴 수 없으면 해지", ([ahead_off], [form(sub, 5, after=ahead_off)], [either]), [False, True, False]),
+                    ("이어 냈다고 적혔는데 잰 때는 그 해지보다 앞이면 기록이 어긋난 것이라 해지", ([form(unsub, 0, timed=tight)], [form(sub, 0, sec=-8, timed=tight, after=form(unsub, 0))]), [False, False]),
+                    ("같은 해지의 둘째 알림에 잰 때가 빠져 있어도 새 해지가 아님", ([form(unsub, 0, timed=near)], [form(sub, 1, timed=near)], [form(unsub, 0, late=60)]), [False, True, True]),
+                    ("이어 다시 구독했는데 같은 해지가 둘째 폼에는 10분 늦게 접수됨", ([shut], [relink], [form(unsub, 0, sec=5, logged=1 / 6, late=10.1)]), [False, True, True]),
+                    *((f"접수처가 늘 한국 시각으로 적는데 구독 8분 뒤 해지, 구독 알림은 {late}초 늦음({'잼' if timed else '못 잼'}, {i})", runs, [False] * len(runs))
+                      for late in (32394, 32994, 33600, 36000) for timed in (near, None) for off in [[form(unsub, 8, sec=10, late=x / 60, logged=9, timed=timed) for x in (1, 4)]]
+                      for x in [form(sub, 0, sec=-5, late=late / 60, logged=9, timed=timed)] for i, runs in enumerate((([*off, x],), (off, [x]), ([off[0]], [x], [off[1]])), 1)),
+                    ("접수처가 늦게 적은 해지 알림이 먼저 와서 보류한 재구독, 둘째 알림으로 순서가 확인되면 되살림", ([soon], [slow_log], [prompt]), [True, False, True]),
+                    ("위와 같고 앞의 둘은 한꺼번에", ([soon, slow_log], [prompt]), [False, True]),
+                    ("위와 같고 해지 알림이 셋이어도 한 번만", ([soon], [slow_log], [prompt], [form(unsub, 0, sec=-5, late=60, timed=tight)]), [True, False, True, True]),
+                    ("위와 같고 잰 때만 빠진 해지 알림이 먼저", ([soon], [blurred], [prompt]), [True, False, True]),
+                    ("보류한 재구독을 되살린 뒤 새로 해지", ([soon], [slow_log], [prompt], [form(unsub, 5, timed=tight)]), [True, False, True, False]),
+                    ("보류하는 사이 새로 해지했으면 둘째 알림이 와도 해지", ([soon], [slow_log], [form(unsub, 2, sec=-1, timed=tight)], [prompt]), [True, False, False, False]),
+                    ("위와 같고 새 해지가 둘째 알림과 한꺼번에", ([soon], [slow_log], [prompt, form(unsub, 1, late=2, timed=tight)]), [True, False, False]),
+                    ("위와 같고 답장으로 해지", ([soon], [slow_log], [talks(1.9)], [prompt]), [True, False, False, False]),
+                    # 되살리는 것은 지난 실행이 보류로 적어 둔 구독뿐이다. 받은편지함만 보고 짐작하면, 나중의 해지를 반영하고 그 알림을 보관했을 때 해지한 분을 다시 넣는다(2026-12-28 재검수에서 찾은 것)
+                    ("보류하는 사이 새로 해지하고 그 알림을 보관함으로 치운 뒤, 앞 해지의 둘째 알림이 옴", ([soon], [slow_log], [form(unsub, 1, timed=tight)], None, [prompt]), [True, False, False, False]),
+                    ("위와 같고 답장으로 해지", ([soon], [slow_log], [talks(1.5)], None, [prompt]), [True, False, False, False]),
+                    ("위와 같고 구독과 앞 해지를 한꺼번에 읽음", ([soon, slow_log], [form(unsub, 1, timed=tight)], None, [prompt]), [False, False, False]),
+                    ("위와 같고 그 뒤 또 다른 해지의 두 알림이 옴", ([soon], [slow_log], [form(unsub, 1, timed=tight)], None, [other_off[0]], [prompt], [other_off[1]]), [True, False, False, False, False, False]),
+                    ("나중의 해지를 반영하고 보관한 뒤에, 앞 해지의 알림 둘이 차례로 늦게 옴", ([soon], [form(unsub, 1, timed=tight)], None, [slow_log], [prompt]), [True, False, False, False]),
+                    ("보류하게 한 해지 알림을 보관하면 다시 견줄 수 없어 해지", ([soon], [slow_log], None, [prompt]), [True, False, False]),
+                    ("위와 같고 두 해지 가운데 하나만 보관", ([soon], [slow_log], [other_off[0]], None, [prompt]), [True, False, False, False]),
+                    ("보류한 뒤 다른 분의 신청만 읽은 실행이 끼어도 되살림", ([soon], [slow_log], [form(sub, 3, who="c@example.com")], [prompt]), [True, False, False, True]),
+                    ("보류하는 사이 한 번 더 구독한 것도 가릴 수 없었다가 함께 되살림", ([soon], [slow_log], [form(sub, 1, late=1, timed=tight)], [prompt]), [True, False, False, True]),
+                    ("시각이 안 적힌 같은 해지까지 반영한 뒤 늦게 온 재구독", (gone + [form(unsub, 0, late=60, logged=None)], [form(sub, 30, late=120, timed=near)]), [False, True]),
                     ("한꺼번에 온 해지·재구독·시각이 안 적힌 같은 해지", (gone + back + [form(unsub, 0, late=60, logged=None)],), [True]),
                     ("시각이 안 적힌 겹친 알림을 건너뛴 뒤, 그 알림이 오기 전에 낸 새 해지", (gone, back, [form(unsub, 0, late=60, logged=None)], [form(unsub, 45, late=30)]), [False, True, True, False]),
                     ("해지보다 먼저 냈지만 늦게 온, 시각이 안 적힌 구독", ([form(unsub, 30)], [form(sub, 0, late=60, logged=None)]), [False, False]),
                     ("해지보다 먼저 냈지만 늦게 온, 한국 시각으로 적힌 구독", ([form(unsub, 30)], [form(sub, 0, late=60, logged=9)]), [False, False]),
+                    ("위와 같고 구독 알림이 20시간 늦음", ([form(unsub, 30)], [form(sub, 0, late=1200, logged=None)]), [False, False]),
+                    ("위와 같고 기기 시각도 안 적힘", ([form(unsub, 30)], [bare(form(sub, 0, late=1200, logged=None))]), [False, False]),
                     ("시계가 하루 빠른 기기의 시각 없는 구독 뒤 답장으로 해지", ([form(sub, 0, clock=86400, logged=None)], [talks(30)]), [True, False]),
-                    ("두 시계가 어긋나 앞뒤를 가릴 수 없으면 해지", ([form(unsub, 0, clock=86400), form(sub, 30)],), [False]),
-                    ("다른 분이 나중에 낸 구독을 먼저 반영", ([form(sub, 120, who="c@example.com")], [form(unsub, 0, late=180)]), [True, False])):
+                    ("시계가 하루 빠른 기기로 해지하고 30분 뒤 다른 기기로 다시 구독", ([form(unsub, 0, clock=86400), form(sub, 30)],), [True]),
+                    ("다른 분이 나중에 낸 구독을 먼저 반영", ([form(sub, 120, who="c@example.com")], [form(unsub, 0, late=180)]), [True, False]),
+                    # 서버 시계로 잰 때가 있으면 그것으로 가린다(assets/clock.js) — 기기 시계, 온 순서, 접수처가 적은 분은 보지 않는다
+                    ("잰 신청: 해지하고 4초 뒤 다시 구독, 해지 알림은 3초 뒤", ([form(unsub, 0, late=3 / 60, timed=near), form(sub, 0, sec=4, late=1 / 60, timed=near)],), [True]),
+                    ("위와 같고 따로 읽음", ([form(unsub, 0, late=3 / 60, timed=near)], [form(sub, 0, sec=4, late=1 / 60, timed=near)]), [False, True]),
+                    ("잰 신청: 두 시간 빠른 기기로 해지하고 10초 뒤 한 시간 느린 기기로 다시 구독", ([form(unsub, 0, clock=7200, timed=near)], [form(sub, 0, sec=10, clock=-3600, late=5, timed=near)]), [False, True]),
+                    ("잰 신청: 구독하고 4초 뒤 해지, 구독은 한 시간 빠른 기기에서 내고 알림이 5분 늦음", ([form(unsub, 0, sec=4, timed=near)], [form(sub, 0, clock=3600, late=5, timed=near)]), [False, False]),
+                    ("잰 신청: 구독하고 4초 뒤 해지했는데 접수처가 구독을 다음 분으로 적음", ([form(unsub, 0, sec=49, timed=near), form(sub, 0, sec=45, clock=45, late=13 / 60, logged=12 / 3600, timed=near)],), [False]),
+                    ("잰 신청: 1초 사이라 폭이 겹치면 가릴 수 없어 해지", ([form(unsub, 0, late=2 / 60, timed=near), form(sub, 0, sec=1, late=2 / 60, timed=near)],), [False]),
+                    ("잰 신청: 구독하고 0.2초 뒤 해지, 해지 알림이 같은 초에 옴", ([split[1]], [split[0]]), [False, False]),
+                    ("위와 같고 한꺼번에", ([split[1], split[0]],), [False]),
+                    ("답장으로 해지하고 10초 뒤 잰 구독", ([talks(0)], [form(sub, 0, sec=10, clock=-60, timed=near)]), [False, True]),
+                    ("답장이 적힌 받은 시각 1.6초 뒤에 잰 구독은 가릴 수 없어 해지(실제로는 더 늦게 받았을 수 있다)", ([talks(0)], [form(sub, 0, sec=1.6, late=3 / 60, timed=(-.1, .1))]), [False, False]),
+                    ("위와 같고 2.5초 뒤면 다시 구독", ([talks(0)], [form(sub, 0, sec=2.5, late=3 / 60, timed=(-.1, .1))]), [False, True]),
+                    ("잰 구독을 하고 10초 뒤 답장으로 해지, 구독 알림은 5분 늦음", ([talks(0.5)], [form(sub, 0, sec=20, clock=60, late=5, timed=near)]), [False, False]),
+                    ("못 잰 해지라도 알림을 받은 뒤에 잰 구독", ([form(unsub, 0, clock=300, late=2 / 60)], [form(sub, 0, sec=10, timed=near)]), [False, True]),
+                    # 기기 시계가 접수처의 시간대와 똑같이 어긋나거나, 시각이 안 적힌 알림이 하루 늦을 때(2026-12-28 에 무작위로 찾은 것) — 기기 시계는 보지 않는다
+                    ("하루 빠른 기기로 구독하고 50분 뒤 해지, 구독 알림은 시각이 안 적힌 채 25시간 늦음", ([form(unsub, 50)], [form(sub, 0, clock=86400, late=1500, logged=None)]), [False, False]),
+                    ("접수처가 한국 시각으로 적는데 9시간 빠른 기기로 구독하고 1분 뒤 해지, 구독 알림은 10시간 늦음", ([form(unsub, 1, logged=9)], [form(sub, 0, clock=32400, late=600, logged=9)]), [False, False]),
+                    ("접수처가 다섯 시간 이르게 적는데 다섯 시간 느린 기기로 구독 1분 뒤 해지", ([form(sub, 0, logged=-5), form(unsub, 1, clock=-18000, logged=-5)],), [False]),
+                    ("받은 때보다 나중이라고 적은 구독 뒤의 해지", ([form(sub, 0, timed=(10 ** 9, 10 ** 9))], [form(unsub, 30, timed=near)]), [True, False]),
+                    ("받은 때보다 나중이라고 적은 해지 뒤의 재구독", ([form(unsub, 0, timed=(10 ** 9, 10 ** 9))], [form(sub, 30, timed=near)]), [False, True]),
+                    ("사이트가 10분 묵은 시각을 줬으면 쓰지 않음", ([form(sub, 0, timed=near)], [form(unsub, 0, sec=40, timed=(-600, -598))]), [True, False]),
+                    ("30초 빠른 시각을 받아 적은 구독, 20초 뒤 해지", ([form(sub, 0, late=1 / 60, timed=(28, 30))], [form(unsub, 0, sec=20, late=1 / 60, timed=near)]), [True, False]),
+                    ("30초 빠른 시각을 받아 적은 해지, 그 알림이 오고 20초 뒤 다시 구독", ([form(unsub, 0, late=1 / 60, timed=(28, 30))], [form(sub, 0, sec=20, late=1 / 60, timed=near)]), [False, True]),
+                    ("위와 같고 해지 알림이 30초 늦으면 가릴 수 없어 해지", ([form(unsub, 0, late=30 / 60, timed=(28, 30))], [form(sub, 0, sec=20, late=1 / 60, timed=near)]), [False, False]),
+                    ("2분 빠른 시각을 받아 적은 구독 뒤의 해지, 구독 알림은 5분 늦음", ([form(unsub, 1, timed=near)], [form(sub, 0, late=5, timed=(118, 120))]), [False, False]),
+                    ("앞뒤가 뒤집힌 값을 적은 구독 뒤의 해지, 구독 알림은 5분 늦음", ([form(unsub, 0, sec=20, timed=near)], [form(sub, 0, late=5, timed=(40, -1))]), [False, False]),
+                    ("잠들었다 깬 기기라 폭이 넓으면 쓰지 않음", ([form(unsub, 0, timed=near)], [form(sub, 30, timed=wide)]), [False, True])):
                 expect((on := story(*runs)) == want, f"{name}: 명단에 있어야 하는 때 {want}, 실제 {on}")
+                expect(None in runs or ends([m for new in runs for m in new]) == {want[-1]}, f"{name}: 같은 알림인데 몇 번에 나눠 읽느냐에 따라 명단이 달라진다")
+                if not re.search(r"after_unsub|between:\\n\d", str(runs)):
+                    want = unnumbered.get(name, want)
+                    expect((on := story(*(new and [older(m) for m in new] for new in runs))) == want, f"{name}(번호를 싣기 전의 화면): 명단에 있어야 하는 때 {want}, 실제 {on}")
+            # 되살릴 때의 환영 메일: 처음 넣는 것이면 보내고, 전에 넣으면서 이미 보냈으면 다시 보내지 않는다
+            tail = form(sub, 0, late=2.2, timed=tight), form(unsub, 0, sec=-5, late=5, timed=tight)   # 구독 알림이 slow_log 보다 늦게 왔을 때, 그 뒤의 둘째 해지 알림
+            later = form(sub, 0, sec=2, timed=tight)   # soon 을 내고 2초 뒤 한 번 더 신청
+            for name, runs, on, mail in (("구독부터 반영해 환영 메일이 이미 감", ([soon], [slow_log], [prompt]), [True, False, True], [True, False, False]),
+                                         ("늦게 적은 알림이 하나 더 낌", ([soon], [slow_log], [slow_log], [prompt]), [True, False, False, True], [True, False, False, False]),
+                                         ("구독과 늦게 적힌 해지를 한꺼번에 읽어 넣은 적이 없음", ([soon, slow_log], [prompt]), [False, True], [False, True]),
+                                         ("해지 알림이 먼저 와서 구독을 넣은 적이 없음", ([slow_log], [tail[0]], [tail[1]]), [False, False, True], [False, False, True]),
+                                         ("보류한 구독이 둘이고 그중 하나는 이미 넣었던 것", ([soon], [slow_log], [later], [prompt]), [True, False, False, True], [True, False, False, False]),
+                                         ("한 시간 전에 구독했던 분", ([form(sub, -60, timed=tight)], [slow_log], [tail[0]], [tail[1]]), [True, False, False, True], [True, False, False, True]),
+                                         ("다른 분은 전에 넣은 적이 있음", ([form(sub, -60, timed=tight, who="c@example.com")], [slow_log], [tail[0]], [tail[1]]), [False, False, False, True], [False, False, False, True]),
+                                         ("한 번 되살린 구독이 다른 해지 알림에 또 보류됐다가 되살아남", ([slow_log], [tail[0]], [tail[1]], *([m] for m in other_off)), [False, False, True, False, True], [False, False, True, False, False])):
+                expect((got := (story(*runs, known=False), list(greets))) == (on, mail), f"되살린 구독, {name}: 명단과 환영 메일이 {(on, mail)} 이어야 하는데 {got}")
+            # 보류 기록: 번호만 적고, 읽을 것이 없는 실행에서는 그대로 두고, 되살리면 지운다
+            box = {101: soon, 102: slow_log, 103: prompt, 104: tail[1]}
+            until = lambda n: {u: m for u, m in box.items() if u <= n}
+            noted = {"uidvalidity": 1, "last_uid": 102, "held": [[101, 1]]}
+            expect((got := run({**at, "last_uid": 101}, until(102))[0]) == noted, f"보류한 구독을 번호로 적어 두지 않는다: {got}")
+            ads = {u: ("광고", "") for u in range(103, 103 + ss.MOVE_GAP)}
+            expect((got := run(noted, {**until(102), **ads})[0]) == {**noted, "last_uid": 102 + ss.MOVE_GAP}, f"새 신청이 없던 실행이 보류 기록을 지운다: {got}")
+            for names, state, want in (("a@example.com", noted, ("a@example.com,\nb@example.com", [])), ("a@example.com, b@example.com", noted, (None, [])), ("a@example.com", {**at, "last_uid": 102}, (None, []))):   # 보통 · 명단만 고치고 끊긴 뒤 다시 읽음 · 기록이 없음
+                os.environ["SUBSCRIBERS"] = names
+                expect((got := run(state, until(103))) == ({"uidvalidity": 1, "last_uid": 103}, *want), f"명단 {names}, 기록 {state.get('held')}: 되살린 뒤의 기록·명단·환영 메일이 {want} 이어야 하는데 {got}")
+            os.environ["SUBSCRIBERS"] = "a@example.com"
+            stranger = form(sub, 9, who="c@example.com")
+            for what, last, mails, want in (("보류 기록을 버린 뒤에 새로 한 신청까지 보류로 적지 않는다", {"last_uid": 102}, {**until(102), 103: later}, [[103, 0]]),
+                                            ("다른 신청으로 이미 넣은 분의 가릴 수 없던 신청을 보류로 적는다", {}, {101: slow_log, 102: soon, 103: form(sub, 5, timed=tight)}, None),
+                                            ("보류할 때 구독자였나를 다음 실행에서 고쳐 적는다", {"last_uid": 102, "held": [[101, 1]]}, {101: soon, 102: slow_log, 103: other_off[0]}, [[101, 1]])):
+                expect((got := run({**at, **last}, mails)[0].get("held")) == want, f"{what}: {want} 이어야 하는데 {got}")
+            # 그 앞뒤로 온 메일이 하나라도 치워졌으면 되살리지 않는다. 치워진 것이 새 해지였을 수 있다. 위치만 옮기는 실행도 그 기록을 버린다
+            for state, more in ((noted, {**ads, 150: None}), ({**noted, "login_alert": "2026-12-28"}, {103: None, 104: ("광고", "")})):
+                expect((got := run(state, {**until(102), **more})[0]) == {"uidvalidity": 1, "last_uid": max(more)}, f"읽기 전에 치워진 메일이 있는데 위치만 옮기며 보류 기록을 남긴다: {got}")
+            for what, mails, want in (("뒤에 온 것", {103: None, 104: prompt}, None), ("맨 끝에 온 것", {103: prompt, 104: None}, None), ("보류하게 한 해지 알림", {102: None, 103: prompt}, None), ("구독 알림보다 200통 앞에 온 것", {-99: None, 103: prompt}, None), ("201통 앞에 온 것", {-100: None, 103: prompt}, "a@example.com,\nb@example.com")):
+                expect((got := run(noted, {**until(102), **mails})) == ({"uidvalidity": 1, "last_uid": max(u for u in mails if mails[u])}, want, []), f"{what}이 치워진 뒤 되살릴 구독이 {want} 이어야 하는데 {got}")
+            told, Box.response = Box.response, lambda self, name: (name, [b"1"] if name == "UIDVALIDITY" else [None])
+            expect(run(noted, until(103)) == ({"uidvalidity": 1, "last_uid": 103}, None, []), "메일함이 다음 번호를 알려 주지 않아 맨 끝에서 치워진 메일을 알 수 없는데 되살린다")
+            Box.response = told
+            expect(run(noted, {**until(102), 103: None, 104: form(sub, 3, who="a@example.com")})[0] == {"uidvalidity": 1, "last_uid": 104}, "치워진 메일이 있는데 다른 분의 신청을 읽으며 보류 기록을 남긴다")
+            # 해지 알림이 60일이 지나 안 읽히면 남은 구독이 확실해 보인다(여기서는 그 자리에 광고를 뒀다). 그분에게서 새로 온 알림이 없으면 순서가 확인된 것이 아니다
+            expect((got := run(noted, {101: soon, 102: ("광고", ""), 103: stranger})) == ({"uidvalidity": 1, "last_uid": 103}, "a@example.com,\nc@example.com", ["c@example.com"]), f"보류한 분의 새 알림도 없이 다른 분의 신청만 읽고 되살린다: {got}")
+            expect(run({**noted, "uidvalidity": 9}, until(103)) == ({"uidvalidity": 1, "last_uid": 103}, None, []), "메일함이 바뀌어 번호가 달라졌는데 옛 번호로 적은 보류 기록을 쓴다")
+            expect(run({**noted, "login_alert": "2026-12-28"}, until(102))[0] == noted, "로그인 막힘 표시를 지우면서 보류 기록도 지운다")
+            expect(run({**at, "last_uid": 103}, box)[1:] == (None, []), "손으로 뺀 분을, 이미 끝난 해지의 셋째 알림이 왔다고 다시 넣는다")
+            expect("held" not in (state := run({**at, "last_uid": 101}, until(102))[0]) and run(state, until(103))[1] is None, "손으로 뺀 분의 구독을 보류로 적어 두었다가 되살린다")
+            # 다시 구독한 뒤 20초에 또 해지했다. 그 알림을 어느 때 치웠든 나중에 온 첫 해지의 둘째 알림에 되살아나면 안 된다
+            final, last_reply, other_sub = form(unsub, 0, sec=20, timed=tight), talks(0.4), form(sub, 1, who="c@example.com", timed=tight)
+            expect((got := run(noted, {**until(102), 103: final})) == ({"uidvalidity": 1, "last_uid": 103}, None, []), f"보류한 뒤 확실히 나중에 한 해지가 왔는데 보류 기록을 지우지 않는다: {got}")
+            for name, runs, on in (("반영한 뒤 치움", ([soon], [slow_log], [final], None, [prompt]), [True, False, False, False]), ("첫 해지 알림보다 먼저 반영하고 치움", ([soon], [final], None, [slow_log], [prompt]), [True, False, False, False]),
+                                   ("구독 알림이 늦은 사이에 반영하고 치움", ([final], None, [soon, slow_log], [prompt]), [False, False, False]), ("읽기 전에 치움", ([soon], (final,), None, [slow_log], [prompt]), [True, False, False]),
+                                   ("첫 해지 알림과 함께 왔는데 읽기 전에 치움", ([soon], (slow_log, final), None, [stranger], [prompt]), [True, False, False]), ("둘째 알림 바로 뒤에 왔는데 읽기 전에 치움", ([soon], [slow_log], (prompt, final), None, []), [True, False, False]),
+                                   ("구독 알림이 늦은 사이에 왔는데 읽기 전에 치우고 다른 분의 신청이 옴", ((final,), None, [other_sub], [soon, slow_log], [prompt]), [True, False, False]), ("답장으로 한 해지를 반영한 뒤 치움", ([soon], [slow_log], [last_reply], None, [prompt]), [True, False, False, False]),
+                                   ("구독 알림이 늦은 사이에 답장으로 한 해지를 반영하고 치움", ([last_reply], None, [soon, slow_log], [prompt]), [False, False, False]),
+                                   ("구독 알림이 늦은 사이에 반영하고 치웠는데, 구독하기 전에 받은 다른 메일을 치웠다가 되돌려 놓음", ([final], None, (("광고", "", "x", "28-Dec-2026 00:58:00 +0000"),), [soon, slow_log], [prompt]), [False, False, False])):
+                expect((got := story(*runs)) == on, f"다시 구독하고 또 해지한 알림을 {name}: 명단에 있어야 하는 때 {on}, 실제 {got}")
+            os.environ["SUBSCRIBERS"] = env["SUBSCRIBERS"]
+            # 기록이 하나만 틀려서는 해지를 놓치지 않는다: 접수처가 적은 분, 기기 시계, 알림이 온 때를 하나씩 하루까지 틀리게 해 본다(구독 1초 뒤에 해지). 접수처가 신청을 통째로 밀려 처리하면 적은 분과 알림이 함께 늦는다
+            slips = [(kind, {name: x}) for name, xs in (("logged", (None, .02, .1, 1, 9, 24)), ("clock", (4, 45, 200, 3600, 86400)), ("late", (.5, 2, 9, 60, 600, 1500)))
+                     for x in (*xs, *(-x for x in xs if x and name != "late")) for kind in (sub, unsub)]
+            slips += [(kind, {"logged": h, "late": 60 * h + 1}) for h in (.02, .1, 1, 9, 24, 72) for kind in (sub, unsub)]
+            for kind, slip in slips:
+                for on, off in ((x, y) for x in (tight, None) for y in (tight, None, "답장")):
+                    if kind == unsub and off == "답장":
+                        continue
+                    pair = [(k, sec, {"late": 1 / 60, "timed": t, **(slip if k == kind else {})}) for k, sec, t in ((sub, 48, on), (unsub, 49, off))]
+                    mails = [m for _, m in sorted(((sec + 60 * f["late"], talks((sec + 1) / 60) if f["timed"] == "답장" else form(k, 0, sec=sec, **f)) for k, sec, f in pair), key=lambda x: x[0])]
+                    for runs in ([mails], [[m] for m in mails]):
+                        expect(not (got := story(*runs))[-1], f"구독 1초 뒤 해지했는데 기록 하나({'해지' if kind == unsub else '구독'} {slip})가 틀렸다고 해지를 놓친다(구독 {'잼' if on else '못 잼'}, 해지 {'답장' if off == '답장' else '잼' if off else '못 잼'}) {got}")
             odd = [f"From: b@example.com\r\nSubject: {s}\r\nContent-Type: text/plain; charset={label}\r\n\r\n".encode() + "수신 거부".encode(real)
                    for s, label, real in (("=?x-windows-949?Q?Re=3A_[EDIT_H]_=C5=E4=BD=BA=C6=AE?=", "x-windows-949", "cp949"), ("Re: [EDIT H] =?utf-8?Q?=ED=86?=", "undefined", "utf-8"),
                                           ("Re: [EDIT H] =?utf-8?B?a?=", "x-unknown", "utf-8"), ("Re: [EDIT H] =?undefined?Q?a?=", "idna", "cp949"))]
             expect([story([m]) for m in odd] == [[False]] * 4, "글자 이름표가 낯설거나 제목이 깨진 메일 한 통에 구독 반영이 멈추거나 해지를 놓친다")
-            twice = [(u, "unsub", "b@example.com", "2026-12-28T01:00", "2026-12-28T01:00:10.123Z") for u in (101, 102)]
-            expect([k for _, k, _ in ss.latest_only(twice)] == ["skip", "unsub"], "두 폼으로 온 해지 한 번을 로그에 두 건으로 적는다")
+            twice = [(u, "unsub", "b@example.com", ("a", start), start, start, None) for u in (101, 102)]
+            expect([k for _, k, _ in ss.latest_only(twice)] == ["unsub", "skip"], "두 폼으로 온 해지 한 번을 로그에 두 건으로 적는다")
+            mixed = [(u, kind, who, ("a", start), at, at, None) for u, kind, who, at in ((101, "unsub", "b@example.com", start), (102, "unsub", "c@example.com", start), (103, "sub", "b@example.com", start + dt.timedelta(hours=1)))]
+            expect([k for _, k, _ in ss.latest_only(mixed)] == ["skip", "unsub", "sub"], "번호가 같게 적혔다고 다른 분의 해지나 다시 구독한 것까지 한 번의 신청으로 본다")
+            crossed = [(u, kind, "b@example.com", ("a", start), start, start, None) for u, kind in ((101, "unsub"), (102, "sub"))]
+            expect([k for _, k, _ in ss.latest_only(crossed)] == ["unsub", "hold", "hold"], "번호가 같게 적혔다고 같은 때의 해지와 구독을 한 번의 신청으로 본다")
+            early_on = [(101, "unsub", "b@example.com", ("a",), start, start, None), *((u, "sub", "b@example.com", ("b",), start + dt.timedelta(hours=h), start + dt.timedelta(hours=2), None) for u, h in ((102, 1), (103, -14)))]
+            expect([k for _, k, _ in ss.latest_only(early_on)] == ["unsub", "hold", "hold", "skip"], "같은 구독의 알림 둘이 서로 어긋나는데, 해지보다 나중이라는 쪽만 믿는다")
 
-            class Busy(Box):
-                def uid(self, cmd, *args):
-                    return ("NO", [b"System Error"]) if cmd == "FETCH" else super().uid(cmd, *args)
-            try:
-                ss.read_events(Busy({101: (unsub, "b@example.com")}), "me@example.com", at)
-                passed = True
-            except imaplib.IMAP4.error:
-                passed = False
-            expect(not passed, "메일함이 읽기를 거절했는데 읽은 위치를 넘긴다(그 신청이 사라진다)")
+            def says(*mails, state=at):
+                """반영 로그 한 줄."""
+                ss.STATE.write_text(json.dumps(state) + "\n", encoding="utf-8")
+                imaplib.IMAP4_SSL, said = Box({101 + i: m for i, m in enumerate(mails)}), io.StringIO()
+                with contextlib.redirect_stdout(said):
+                    ss.main()
+                return next(line for line in said.getvalue().splitlines() if "새 알림" in line)
+            unclear = "앞뒤를 가릴 수 없는 구독 신청 1건은 해지로 둠"
+            early, twin_unsub = form(sub, 0, sec=1, late=2 / 60, timed=near), [form(unsub, 0, late=x / 60, timed=near) for x in (3, 9)]
+            revived = "해지로 뒀던 구독 신청 1건은 뒤에 온 알림으로 순서가 확인돼 되살림"
+            expect("되살림" not in (line := says(soon, slow_log, prompt, state=noted)) and "가릴 수 없는" not in line, f"그사이 손으로 넣어 이미 명단에 있는 분을 되살렸다고 적거나 확인하라고 한다: {line}")
+            os.environ["SUBSCRIBERS"] = "a@example.com"
+            expect("구독 신청 1건" in (line := says(soon, slow_log, prompt, form(sub, 3, timed=tight), state=noted)) and "되살림" not in line and hello[-1:] == ["b@example.com"], f"새로 구독한 분을 보류했던 구독이 되살아난 것으로 적거나 환영 메일을 빠뜨린다: {line} {hello}")
+            expect("가릴 수 없는" not in (line := says(soon, stranger, state={**at, "last_uid": 101})) and "구독 신청 1건" in line, f"손으로 뺀 분을 다른 분의 신청이 올 때마다 확인하라고 한다: {line}")
+            for mails, note in (((soon, slow_log, prompt), [101, 1]), ((slow_log, *tail), [102, 0])):   # 보류할 때 구독자였든 아니든 되살린 것은 로그에 남긴다
+                expect(revived in (line := says(*mails, state={**at, "last_uid": 102, "held": [note]})) and "가릴 수 없는" not in line and "구독 신청 0건 · 수신 거부 0건" in line, f"보류했던 구독을 되살리고 로그에 알리지 않는다: {line}")
+            # 알림만 보면 구독인데 명단에 없다: 그사이 온 메일이 치워졌을 때 · 명단만 고치고 끊긴 실행 뒤 다시 읽을 때
+            for mails, note in (((soon, None, tail[1]), {"held": [[101, 1]]}), ((soon, slow_log, prompt), {})):
+                expect(unclear in (line := says(*mails, state={**at, "last_uid": 101, **note})) and "되살림" not in line, f"알림과 명단이 어긋난 구독을 말없이 버리거나 그냥 넣는다: {line}")
+            os.environ["SUBSCRIBERS"] = env["SUBSCRIBERS"]
+            for mails in ((soon, slow_log), (form(unsub, 0), form(sub, 30)), (soon, slow_log, prompt, tail[1])):
+                expect("되살림" not in (line := says(*mails, state={**at, "last_uid": 99 + len(mails)})), f"되살린 것이 없는데 되살렸다고 적는다: {line}")
+            for mails, read in (([*twin_unsub, early], 0), ([early, *twin_unsub], 0), ([early, *twin_unsub], 1), ([*twin_unsub, early], 2)):   # read = 지난 실행에서 이미 읽은 메일 수
+                expect(unclear in says(*mails, state={**at, "last_uid": 100 + read}), "다시 구독한 것인지 가릴 수 없는 신청을 말없이 버린다")
+            for runs in (*quick(), ([cut_off[0], lone, cut_off[1]],)):
+                expect(unclear in says(*(m for run_ in runs for m in run_)), "못 재서 가릴 수 없는 재구독을 말없이 버린다")
+            expect(unclear in says(form(sub, 0, sec=8, timed=tight), form(unsub, 0, clock=112, logged=112 / 3600, late=114 / 60)), "못 잰 해지를 접수처도 기기도 112초 늦게 적었다고, 8초 뒤의 재구독을 말없이 버린다")
+            expect(unclear in says(ahead_off, form(sub, 5, after=ahead_off), either, state={**at, "last_uid": 102}), "늦게 온 같은 해지일 수도 있는 알림에 다시 구독한 분을 말없이 뺀다")
+            expect(unclear in says(talks(0), form(sub, 0, sec=-5, timed=near)), "답장은 보내고 몇 분 뒤에 올 수도 있는데, 받기 5초 전의 구독을 말없이 버린다")
+            expect(unclear in says(twin_unsub[0], early, form(unsub, 0, late=2.2, logged=2 / 60, timed=near)), "같은 해지의 둘째 알림을 접수처가 2분 늦게 적었다고, 가릴 수 없는 구독을 말없이 버린다")
+            for name, mails in (("구독하고 며칠 뒤 해지", [form(sub, 0, timed=near), form(unsub, 9000, timed=near)]), ("구독하고 4초 뒤 해지", [form(sub, 0, timed=near), form(unsub, 0, sec=4, timed=near)]),
+                                ("못 잰 구독 하루 뒤 답장으로 해지", [form(sub, 0), talks(1440)]), ("해지하고 하루 뒤 다시 구독", [form(unsub, 0), form(sub, 1440)]),
+                                ("가릴 수 없는 신청 뒤 확실히 다시 구독", [*twin_unsub, early, form(sub, 5, timed=near)])):
+                expect("가릴 수 없는" not in (line := says(*mails)), f"{name}: 확인할 것이 없는데 확인하라고 한다 — {line}")
+            expect(unclear in says(*tardy, form(sub, 0, sec=48, late=122 / 60, logged=62 / 3600, timed=tight)), "잰 폭과 접수처가 적은 분이 어긋나 가릴 수 없는 구독을 말없이 버린다")
+            cut, then, ahead = form(unsub, 0, late=3 / 60, timed=near), form(sub, 0, sec=4, late=1 / 60), form(sub, 0, sec=-1, clock=5, late=6 / 60)
+            expect(older(then) == older(ahead) and unclear in says(cut, then), "못 잰 구독은 해지 4초 뒤에 낸 것과, 5초 빠른 기기로 해지 1초 앞에 낸 것의 알림이 번호 말고는 글자까지 같다. 가릴 수 없으니 해지를 따르고 로그에 남긴다")
+            bad, fine = "2026-99-99T99:99:99.999Z", "2026-12-28T01:00:00.000Z"
+            junk = [(unsub, "b@example.com", f"unsubscribed_at:\n{bad}\n\npressed_between:\n{a}/{b}\n\nSubmitted 99:99 PM - 99 December 2026\n", "28-Dec-2026 01:00:00 +0000") for a, b in ((bad, fine), (fine, bad))]
+            expect([story([m]) for m in junk] == [[False]] * 2, "폼에 틀린 날짜를 넣어 보낸 신청 하나에 구독 반영이 멈추거나 해지를 놓친다")
+
+            for bad in ("SEARCH", "FETCH"):
+                class Busy(Box):
+                    def uid(self, cmd, *args):
+                        return ("NO", [b"System Error"]) if cmd == bad else super().uid(cmd, *args)
+                try:
+                    ss.read_events(Busy({101: (unsub, "b@example.com")}), "me@example.com", at, set())
+                    passed = True
+                except imaplib.IMAP4.error:
+                    passed = False
+                expect(not passed, f"메일함이 {bad} 를 거절했는데 읽은 위치를 넘긴다(그 신청이 사라진다)")
 
             class Inbox(Box):   # 성과 수집이 세는 쪽
                 def search(self, *a):
@@ -7132,6 +7639,7 @@ def main():
     check("구독 선물 카드 공제 계산기", t_card_calc)
     check("구독 선물 광고비 손익 계산기(2027-01-01~)", t_roas_calc)
     check("구독 길 방문 수(12/23~)", t_visit_counter)
+    check("신청한 때를 서버 시계로(12/28~)", t_server_clock)
     check("구독까지 단계·1/16 판정(12/27~)", t_funnel)
     check("발행 상태 — 메일·카드·스토리 따로(12/27~)", t_day_status)
     check("메일 제목·수신 거부 주소가 그대로 도착(12/27~)", t_mail_head)
