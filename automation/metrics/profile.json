@@ -1,14 +1,14 @@
 {
- "collected_at": "2026-12-29T07:48+09:00",
+ "collected_at": "2026-12-29T08:46+09:00",
  "days": 28,
  "metrics": {
   "profile_views": 143,
   "profile_links_taps": 0,
   "website_clicks": 4,
-  "views": 30395,
+  "views": 30407,
   "reach": 22040,
   "accounts_engaged": 181,
-  "total_interactions": 330
+  "total_interactions": 331
  },
  "errors": {},
  "name": "EDIT H | 마케터 실무·트렌드 뉴스레터",
@@ -16,9 +16,23 @@
  "website": "https://litt.ly/edit.h",
  "profile_picture_url": true,
  "followers_count": 177,
- "follows_count": 355,
- "media_count": 208,
+ "follows_count": 377,
+ "media_count": 210,
  "recent": [
+  {
+   "id": "18021284894750663",
+   "at": "2026-12-28T23:41:39+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/Dhgs-I_hQem/",
+   "caption": "마트에서 계획에 없던 걸 집어 들었다면, 72년 전 빵 장수의 비법이 통한 거예요 🍞"
+  },
+  {
+   "id": "18092942879303688",
+   "at": "2026-12-28T23:01:04+0000",
+   "type": "FEED",
+   "permalink": "https://www.instagram.com/p/DhgolFhicoq/",
+   "caption": "스타벅스가 새해 케이크를 처음 냈는데 양 모양이에요."
+  },
   {
    "id": "18125516297095873",
    "at": "2026-12-28T10:30:31+0000",
@@ -172,20 +186,6 @@
    "type": "FEED",
    "permalink": "https://www.instagram.com/p/DhHhodbEdML/",
    "caption": "신세계백화점 강남점, 올해 매출이 4조 원을 넘었대요 🛍️"
-  },
-  {
-   "id": "17876536830646729",
-   "at": "2026-12-18T23:59:27+0000",
-   "type": "REELS",
-   "permalink": "https://www.instagram.com/reel/DhG_OwRxXk6/",
-   "caption": "중국 가면 꺼지는 칩, 미국 상무장관 \"한 달 안에 규칙\" 엔비디아 이야기예요."
-  },
-  {
-   "id": "18125375107966537",
-   "at": "2026-12-18T23:01:08+0000",
-   "type": "FEED",
-   "permalink": "https://www.instagram.com/p/DhG4oA5FNXp/",
-   "caption": "카카오톡 선물하기, 올해 제일 많이 받은 사람은 '나'였대요 🎁"
   }
  ],
  "windows": {
@@ -205,7 +205,7 @@
    "to": "2027-01-15",
    "done": false,
    "metrics": {
-    "reach": 9540,
+    "reach": 9548,
     "profile_views": 20,
     "website_clicks": 0,
     "follows": 4
