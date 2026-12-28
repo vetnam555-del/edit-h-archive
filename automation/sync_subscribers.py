@@ -169,7 +169,7 @@ def _asked_at(msg, kind, got):
     접수처는 알림 끝에 신청을 받은 분을 적는다('Submitted 04:41 PM - 27 December 2026') — 알림이 늦게 와도 이 값은 그대로다. 독자가 직접 쓴 메일은 Gmail 이 받은 시각(got)뿐이다.
     폼이 적은 시각은 신청한 기기의 시계라 틀릴 수 있다. 두 폼에 같이 보낸 신청은 이 값이 1000분의 1초까지 같다.
     서버 시계로 잰 때(assets/clock.js)는 (이보다 이르지 않다, 이보다 늦지 않다)이다. 못 쟀거나, 폭이 1분을 넘거나, 접수처가 적은 분과 1분 넘게 어긋나면 쓰지 않는다(None).
-    이른 쪽은 받은 시각으로 자른다. 늦은 쪽은 자르지 않는다 — 메일함은 받은 시각의 초 아래를 버려서, 그 값으로 자르면 해지가 실제보다 이르게 보여 바로 앞의 구독이 이긴다(2026-12-28 재검수)."""
+    이른 쪽은 받은 시각으로 자른다. 늦은 쪽은 여기서 자르지 않는다 — 메일함은 받은 시각의 초 아래를 버려서, 그 값으로 자르면 해지가 실제보다 이르게 보여 바로 앞의 구독이 이긴다(2026-12-28 재검수). 견줄 때 여유(SLACK)를 두고 본다."""
     text = _plain(msg) if _who(msg).endswith(_SKIP_DOMAINS) else ""
     iso, minute = "%Y-%m-%dT%H:%M:%S.%f%z", dt.timedelta(minutes=1)
     stamp = _time((_STAMP.findall(text) or [""])[-1], iso)
@@ -229,7 +229,7 @@ SLACK = dt.timedelta(seconds=2)   # 메일함이 적은 받은 시각보다 실�
 
 def _order(sub, unsub):
     """해지한 뒤에 다시 구독한 것이 확실하면 1, 그 전에 낸 구독이 확실하면 -1, 가릴 수 없으면 0(해지를 따른다).
-    구독을 서버 시계로 쟀으면 그것으로 가린다. 해지도 쟀으면 두 폭이 겹치지 않을 때, 답장이나 못 잰 해지는 그 메일을 받은 뒤에 구독했을 때 확실하다.
+    구독을 서버 시계로 쟀으면 그것으로 가린다. 해지도 쟀으면 두 폭이 겹치지 않을 때 확실하고, 해지 메일을 받은 뒤에 구독한 것도 확실하다(답장과 못 잰 해지는 이것으로만 가린다).
     못 쟀으면 셋을 같이 본다 — 접수처가 적은 분, 기기 시계, 온 순서. 기기 시계는 틀릴 수 있고 알림은 늦게 올 수 있어 하나만 믿으면 해지를 놓친다(2026-12-28 재검수).
     - 접수처가 2분 이상 뒤로 적었으면: 기기 시계나 온 순서 하나가 더 그렇다고 하면 된다. 온 순서는 구독 알림이 제때(2분 안) 왔고, 온 간격이 접수처가 적은 간격의 절반은 넘을 때만 친다(접수처가 시간대를 바꿔 적을 때를 막는다).
     - 바로 다음 분이면: 기기 시계도 그렇다고 해야 한다. 접수처가 몇 초 늦게 적으면 분이 넘어가고, 그 알림은 늦게 온다.
@@ -237,6 +237,7 @@ def _order(sub, unsub):
     (at, stamp, got, span), (at_u, stamp_u, got_u, span_u) = sub[3:], unsub[3:]
     none, minute = dt.timedelta(0), dt.timedelta(minutes=1)
     low_u, high_u = span_u or (at_u - minute, got_u + SLACK)   # 해지를 낸 때
+    high_u = min(high_u, got_u + SLACK)   # 해지는 그 알림을 받기 전에 냈다
     if span and (span_u or not stamp_u or span[0] > high_u):
         return 1 if span[0] > high_u else -1 if span[1] < low_u else 0
     clock, came = (stamp or at) - (stamp_u or got_u), got - got_u   # 기기 시계로 잰 간격, 알림이 온 간격

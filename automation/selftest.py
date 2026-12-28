@@ -2020,8 +2020,10 @@ Promise.all(JSON.parse(process.argv[2]).map(press)).then(r=>console.log(JSON.str
     stay = [((a, edge - 15000, shut[0]), (a + gap, edge_u - 12000, shut[1])) for gap in (100, 200, 300, 400, 500, 1000, 2000, 5000) for a in range(5050, 6000, 100) for edge in begins for edge_u in begins]
     slow = ((0, 1000), (1000, 0), (50, 50))   # 응답이 1초씩 걸리면 폭이 1.5초라 3초는 떨어져야 가린다
     come = [((a, edge - 15000, trip), (a + gap, edge_u - 12000, trip_s)) for gap, trips in ((1000, slow[2:]), (3000, slow), (5000, slow)) for a in (5000, 5400, 5999) for edge in begins for edge_u in begins for trip in trips for trip_s in trips]
-    come += [((5300, -12000, (0, 140)), (6500, -15000, (0, 300))), *(((5100, -12000, (3000, 600)), (tap, -15000, (0, down))) for tap, down in ((9000, 100), (9000, 350), (10500, 350)))]   # 재검수에서 받은 것
-    taps = sorted({p for pair in stay + come for p in pair})
+    # 재검수에서 받은 것: 해지 페이지의 응답이 3.6초 걸려 폭이 넓지만, 재구독하기 2초 넘게 전에 해지 알림이 와 있다. 페이지를 여는 때를 고루 바꾼다
+    known = [((at, edge - 12000, trip), (back, edge_u - 15000, (0, down))) for at, trip, back, down in ((5300, (0, 140), 6500, 300), (5100, (3000, 600), 9000, 100), (5100, (3000, 600), 9000, 350), (5100, (3000, 600), 10500, 350))
+             for edge in range(0, 1000, 250) for edge_u in range(0, 1000, 250)]
+    taps = sorted({p for pair in stay + come + known for p in pair})
     cases = [*usual, *odd, *none, *(dict(tap=tap, open=o, trip=trip) for tap, o, trip in taps)]
     proc = subprocess.run(["node", "-e", script, str(ROOT / "assets" / "clock.js"), json.dumps(cases)], capture_output=True, text=True)
     expect(proc.returncode == 0, f"clock.js 실행 실패: {proc.stderr[-300:]}")
@@ -2044,12 +2046,12 @@ Promise.all(JSON.parse(process.argv[2]).map(press)).then(r=>console.log(JSON.str
         msg = email.message_from_string(f"From: noreply@formspree.io\n\n{'un' * (kind == 'unsub')}subscribed_at:\n{sent:%Y-%m-%dT%H:%M:%S}.{tap % 1000:03d}Z\n\npressed_between:\n{text}\n\nSubmitted {sent:%I:%M %p - %d %B %Y}\n")
         return (tap + late, kind, "b@example.com", *ss._asked_at(msg, kind, at))
     text = dict(zip(taps, (g["text"] for g in got[-len(taps):])))
-    for pairs, first, then, lates in ((stay, "sub", "unsub", ((9000, x) for x in (500, 600, 800, 1000, 1500))), (come, "unsub", "sub", ((500, 900), (700, 500), (3700, 500)))):
+    for pairs, first, then, lates in ((stay, "sub", "unsub", ((9000, x) for x in (500, 600, 800, 1000, 1500, -500))), (come, "unsub", "sub", ((500, 900), (700, 500), (3700, 500))), (known, "unsub", "sub", ((700, 1000),))):   # -500: 메일함 시계가 1초 느릴 때
         for late, (p, q) in itertools.product(list(lates), pairs):   # 메일함이 적은 초로 해지를 앞당겨 보면 0.1~0.3초 앞의 구독이 이겼다(2026-12-28 재검수에서 400가지 가운데 9가지)
             a, b = heard(first, p[0], late[0], text[p]), heard(then, q[0], late[1], text[q])
             ends = [("sub" in (kinds := [k for _, k, _ in ss.latest_only(new, done)]), "hold" in kinds) for new, done in (([a, b], ()), ([b, a], ()), ([b], [a]))]
             expect(ends == [(then == "sub", ends[0][1])] * 3 and not (then == "sub" and ends[0][1]), f"{(q[0] - p[0]) / 1000}초 뒤에 {'다시 구독' if then == 'sub' else '해지'}했는데 거꾸로 읽는다: {p} {text[p]} → {q} {text[q]}, 알림 {late}밀리초 뒤 {ends}")
-    return f"누른 때를 늘 품음 {len(usual + odd)}가지 · 구독 직후의 해지 {len(stay) * 5}가지 · 해지 1초 뒤의 재구독 {len(come) * 3}가지 · 못 재면 빈 값 · 세 페이지"
+    return f"누른 때를 늘 품음 {len(usual + odd)}가지 · 구독 직후의 해지 {len(stay) * 6}가지 · 해지 1초 뒤의 재구독 {len(come) * 3 + len(known)}가지 · 못 재면 빈 값 · 세 페이지"
 
 
 def t_gift():
@@ -2951,7 +2953,8 @@ def t_sync_flow():
                     ("받은 때보다 나중이라고 적은 해지 뒤의 재구독", ([form(unsub, 0, timed=(10 ** 9, 10 ** 9))], [form(sub, 30, timed=near)]), [False, True]),
                     ("사이트가 10분 묵은 시각을 줬으면 쓰지 않음", ([form(sub, 0, timed=near)], [form(unsub, 0, sec=40, timed=(-600, -598))]), [True, False]),
                     ("30초 빠른 시각을 받아 적은 구독, 20초 뒤 해지", ([form(sub, 0, late=1 / 60, timed=(28, 30))], [form(unsub, 0, sec=20, late=1 / 60, timed=near)]), [True, False]),
-                    ("30초 빠른 시각을 받아 적은 해지, 20초 뒤 다시 구독하면 가릴 수 없어 해지", ([form(unsub, 0, late=1 / 60, timed=(28, 30))], [form(sub, 0, sec=20, late=1 / 60, timed=near)]), [False, False]),
+                    ("30초 빠른 시각을 받아 적은 해지, 그 알림이 오고 20초 뒤 다시 구독", ([form(unsub, 0, late=1 / 60, timed=(28, 30))], [form(sub, 0, sec=20, late=1 / 60, timed=near)]), [False, True]),
+                    ("위와 같고 해지 알림이 30초 늦으면 가릴 수 없어 해지", ([form(unsub, 0, late=30 / 60, timed=(28, 30))], [form(sub, 0, sec=20, late=1 / 60, timed=near)]), [False, False]),
                     ("10분 빠른 시각을 받아 적은 구독 뒤의 해지, 구독 알림은 5분 늦음", ([form(unsub, 1, timed=near)], [form(sub, 0, late=5, timed=(598, 600))]), [False, False]),
                     ("앞뒤가 뒤집힌 값을 적은 구독 뒤의 해지, 구독 알림은 5분 늦음", ([form(unsub, 0, sec=20, timed=near)], [form(sub, 0, late=5, timed=(40, -1))]), [False, False]),
                     ("잠들었다 깬 기기라 폭이 넓으면 쓰지 않음", ([form(unsub, 0, timed=near)], [form(sub, 30, timed=wide)]), [False, True])):
