@@ -11,7 +11,8 @@
 1. 한 줄씩 따로: `git fetch origin main` → `git checkout main` → `git pull --ff-only origin main`.
 2. `python3 automation/reels.py plan` — 첫 줄이 **'쉼'이면 그 까닭 한 줄만 알리고 끝낸다**(오늘 뉴스레터가 못 나간 날은 남은 사용량을 뉴스레터에 쓴다).
    내일 칸이 이미 찼으면(운영 대화·어사이드가 만든 편) 빈 칸만 채운다. '놓친 편'이 있으면 `cancel` 하고 내일 빈 칸에 다시 `book` — 새로 만드는 것보다 먼저다.
-3. 도구 준비: `python3 automation/reel_kit.py setup`(받아쓰기) · `npm ls -g playwright ffmpeg` 이 없으면 AGENTS.md 5절.
+3. `python3 automation/reels.py wake` — 오늘 남은 편을 올릴 실행이 기다리고 있는지 보고, 없으면 부른다.
+4. 도구 준비: `python3 automation/reel_kit.py setup`(받아쓰기 — 새 컴퓨터에서 1분 20초) · `npm ls -g playwright ffmpeg` 이 없으면 AGENTS.md 5절.
 
 ## 1. 어제 숫자 읽기 (10분)
 1. `gh api -X POST repos/vetnam555-del/edit-h-archive/actions/workflows/collect-metrics.yml/dispatches -f ref=main` → 끝나면 `git pull`.

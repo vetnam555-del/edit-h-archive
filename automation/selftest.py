@@ -6261,6 +6261,19 @@ def t_reels():
         for n, f in keep.items():
             setattr(R, n, f)
         R.time.sleep = slept
+    # 깨우기 — 오늘 올릴 편이 남았는데 기다리는 실행이 없을 때만 부른다
+    keep = {n: getattr(R, n) for n in ("now_kst", "load_queue", "posted", "_gh")}
+    try:
+        R.load_queue, R.posted = lambda path=None: items, lambda k, root=None: None
+        for clock, status, want, n in ((at(5, 8, 20), "completed", "불렀어요", 1), (at(5, 8, 20), "in_progress", "기다리는 중", 0), (at(4, 20), "completed", "없어요", 0)):
+            calls = []
+            R.now_kst = lambda c=clock: c
+            R._gh = lambda *a, s=status, c=calls: ((c.append(a) or {}) if "-X" in a else {"workflow_runs": [{"id": 1, "status": s}]})
+            said = R.wake()
+            expect(want in said and len(calls) == n, f"깨우기가 틀렸다({clock:%d %H:%M} {status}): {said} {calls}")
+    finally:
+        for n, f in keep.items():
+            setattr(R, n, f)
     # 성과 비교 — 하루 뒤 값, 밀린 편 빼기
     snap = lambda a, *v: [(a + dt.timedelta(hours=h), dict(at=a.isoformat(), views=n, reach=n, seconds=30, avg_watch_s=15, saved=1, shares=1)) for h, n in v]   # noqa: E731
     rows = R.table({"a": snap(at(2, 8, 40), (5, 100), (26, 900), (99, 5000)), "b": snap(at(3, 12, 30), (24, 2000)), "c": snap(at(3, 13, 30), (24, 90))}, lambda k: dict(kind="이유", open="장면", title=k))
@@ -6275,6 +6288,29 @@ def t_reels():
         f = ROOT / "instagram" / x["key"] / "news_reel.mp4"
         expect(f.exists() and R.sha16(f) == x["sha"], f"예약표 {x['key']} 의 영상이 검수한 파일과 다르다 — 다시 book")
     return f"예약 {len(todo)}편"
+
+
+def t_reel_tools():
+    """터진 쇼츠 찾기(reel_radar)·받은 영상 보기(reel_kit) — 조회수 읽기, 채널 평소의 몇 배, 새로 는 편. 인터넷은 쓰지 않는다."""
+    import reel_kit as rk
+    import reel_radar as rr
+    nums = {"1.7만": 17000, "1,109만": 11090000, "960": 960, "1.1억": 110000000, "2.3M": 2300000, "조회수 없음": None}
+    expect({k: rr.number(k) for k in nums} == nums, f"조회수를 잘못 읽는다: {[(k, rr.number(k)) for k in nums]}")
+    lock = {"shortsLockupViewModel": {"accessibilityText": "고기, 고르는 법, 조회수 1.1만회 - Shorts 동영상 재생", "onTap": {"innertubeCommand": {"reelWatchEndpoint": {"videoId": "abc"}}}}}
+    got = rr.parse("<script>var ytInitialData = " + json.dumps({"x": [lock]}, ensure_ascii=False) + ";</script>")
+    expect(got == [("abc", "고기, 고르는 법", 11000)], f"쇼츠 목록을 잘못 읽는다: {got}")
+    hit = rr.breakouts({"ch": [(str(i), "보통", 1000) for i in range(25)] + [("hit", "터진 편", 150000)], "few": [("x", "편수 적음", 9000000)]}, 6, 100000)
+    expect([(round(r[0]), r[2], r[4]) for r in hit] == [(150, "ch", "hit")], f"채널 평소의 몇 배인지 잘못 센다: {hit}")
+    expect([len(rr.news(hit, m)[0]) for m in ({}, {"hit": {"views": 140000}}, {"hit": {"views": 100000}})] == [1, 0, 1], "새로 터졌거나 크게 는 편을 못 가린다")
+    with tempfile.TemporaryDirectory() as tmp:
+        v, buf = f"{tmp}/v.mp4", io.StringIO()
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=320x240:r=25:d=1.5", "-f", "lavfi", "-i", "color=c=white:s=320x240:r=25:d=1.5",
+                        "-filter_complex", "[0][1]concat=n=2:v=1:a=0", "-pix_fmt", "yuv420p", v], check=True)
+        with contextlib.redirect_stdout(buf):
+            rk.cuts(v, 0, 3)
+            rk.sheet(v, f"{tmp}/s.jpg", 0, 3, 0.5, 6)
+        expect(buf.getvalue().startswith("1번") and Path(f"{tmp}/s.jpg").stat().st_size > 1000, f"장면이 바뀐 자리를 못 찾는다: {buf.getvalue()}")
+    return "조회수 · 평소의 몇 배 · 새로 는 편 · 장면 바뀜"
 
 
 def t_find_clips():
@@ -6908,6 +6944,7 @@ def main():
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
     check("뉴스 클립 릴스 — 꽉 찬 화면·첫 3초 안내(12/24~)", t_news_clip)
     check("릴스 하루 세 편 — 시간표·중복·게시 사슬·성과 비교(12/29~)", t_reels)
+    check("터진 쇼츠 찾기·영상 보기 도구(12/28~)", t_reel_tools)
     check("릴스 영상 찾기 — 조건 걸린 영상 빼기·청문회 날짜(12/26~)", t_find_clips)
     check("국회 영상 찾기 — 회의 목록에서 영상 주소 만들기(12/28~)", t_find_assembly)
     check("세로 스토리 검수 — 크기·글자 자리(12/23~)", t_story_plain)

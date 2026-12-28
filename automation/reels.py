@@ -316,6 +316,22 @@ def chain(max_min=290, skip=(), horizon_h=9):
             return 1
 
 
+def wake(horizon_h=9):
+    """오늘 올릴 예약이 남았는데 기다리는 실행이 없으면 부른다 — 08:20 점검과 13:05 제작이 한 번씩(깃허브 예약은 몇 시간씩 늦는다)."""
+    now = now_kst()
+    left = [x for x in waiting(load_queue(), now) if when(x) - now <= dt.timedelta(hours=horizon_h)]
+    if not left:
+        return "오늘 더 기다릴 예약이 없어요"
+    nxt, wf = f"다음 {when(left[0]):%H:%M} {left[0]['title']}", f"repos/{REPO}/actions/workflows/reels.yml"
+    runs = _gh(f"{wf}/runs?per_page=10")
+    if runs is None:
+        return f"✗ 게시 실행을 못 봤어요 — {nxt}"
+    if any(r["status"] != "completed" for r in runs.get("workflow_runs", [])):
+        return f"✓ 게시 실행이 기다리는 중 — {nxt}"
+    return (f"✓ 기다리는 실행이 없어 불렀어요 — {nxt}" if _gh("-X", "POST", f"{wf}/dispatches", "-f", "ref=main") is not None
+            else f"✗ 게시 실행을 못 불렀어요 — {nxt}")
+
+
 # ── 성과 비교 ───────────────────────────────────────────────────
 def day_after(snaps, at):
     """[(잰 때, 숫자)] → 하루 뒤(20~50시간) 첫 값. 아직 하루가 안 됐으면 가장 새 값과 나이."""
@@ -443,7 +459,7 @@ def plan(days=3, now=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="릴스 하루 세 편")
-    ap.add_argument("cmd", choices=["plan", "book", "cancel", "results", "chain"])
+    ap.add_argument("cmd", choices=["plan", "book", "cancel", "results", "wake", "chain"])
     ap.add_argument("key", nargs="?")
     ap.add_argument("--date")
     ap.add_argument("--slot", choices=NAMES)
@@ -455,6 +471,8 @@ def main(argv=None):
         print("\n".join(plan()))
     elif a.cmd == "results":
         print(results())
+    elif a.cmd == "wake":
+        print(wake())
     elif a.cmd == "chain":
         return chain(a.max_min, [k for k in a.skip.split(',') if k])
     elif not a.key:
