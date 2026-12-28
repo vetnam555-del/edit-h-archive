@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-28T19:17+09:00",
+ "collected_at": "2026-12-28T19:34+09:00",
  "issues": {
   "2026-12-28": {
    "title": "AI가 고른 도시락에, 우리 상품은 들어갈까",
@@ -350,7 +350,7 @@
  },
  "instagram": {
   "followers": 179,
-  "media": 208,
+  "media": 209,
   "insights": true,
   "posts": {
    "2026-12-17": {
@@ -523,10 +523,22 @@
     "views": 28,
     "ai_label": true,
     "profile_visits": 0,
-    "follows": 0
+    "follows": 0,
+    "story": {
+     "reach": 0,
+     "views": 0,
+     "replies": 0,
+     "frames": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
    }
   },
-  "stories_today": 0,
+  "stories_today": 5,
   "evening": {
    "2026-12-17-evening": {
     "likes": 0,
@@ -661,12 +673,12 @@
     "at": "2026-12-27T17:48:08+09:00"
    },
    "2026-12-27-news3": {
-    "likes": 21,
+    "likes": 23,
     "comments": 0,
-    "reach": 5897,
+    "reach": 5921,
     "saved": 10,
     "shares": 5,
-    "views": 7723,
+    "views": 7781,
     "avg_watch_s": 19.9,
     "seconds": 33.2,
     "at": "2026-12-27T19:31:33+09:00"
@@ -681,13 +693,24 @@
     "avg_watch_s": 11.2,
     "seconds": 32.2,
     "at": "2026-12-28T12:30:02+09:00"
+   },
+   "2026-12-28-news3": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 0,
+    "saved": 0,
+    "shares": 0,
+    "views": 0,
+    "avg_watch_s": 0.0,
+    "seconds": 31.4,
+    "at": "2026-12-28T19:30:40+09:00"
    }
   },
   "account": {
    "days": 7,
    "reach": {
     "FOLLOWER": 49,
-    "NON_FOLLOWER": 12685
+    "NON_FOLLOWER": 12690
    },
    "follows_and_unfollows": {
     "FOLLOWER": 6,

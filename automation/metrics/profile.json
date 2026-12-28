@@ -1,12 +1,12 @@
 {
- "collected_at": "2026-12-28T19:17+09:00",
+ "collected_at": "2026-12-28T19:35+09:00",
  "days": 28,
  "metrics": {
   "profile_views": 140,
   "profile_links_taps": 0,
   "website_clicks": 4,
-  "views": 29763,
-  "reach": 21566,
+  "views": 29797,
+  "reach": 21581,
   "accounts_engaged": 177,
   "total_interactions": 323
  },
@@ -17,8 +17,15 @@
  "profile_picture_url": true,
  "followers_count": 179,
  "follows_count": 355,
- "media_count": 208,
+ "media_count": 209,
  "recent": [
+  {
+   "id": "18125516297095873",
+   "at": "2026-12-28T10:30:31+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/DhfShzfxKoJ/",
+   "caption": "달에서 넘어졌더니 지구에서 무전이 왔어요. 휴스턴 발레 재단이 다음 시즌에 모시고 싶어 한다고요 🩰"
+  },
   {
    "id": "17959206765295803",
    "at": "2026-12-28T03:29:54+0000",
@@ -179,13 +186,6 @@
    "type": "FEED",
    "permalink": "https://www.instagram.com/p/DhG4oA5FNXp/",
    "caption": "카카오톡 선물하기, 올해 제일 많이 받은 사람은 '나'였대요 🎁"
-  },
-  {
-   "id": "18164539822508855",
-   "at": "2026-12-17T23:31:42+0000",
-   "type": "REELS",
-   "permalink": "https://www.instagram.com/reel/DhEXSCPBm05/",
-   "caption": "위장전입은 왜 징역 3년까지일까요? 어제 합참의장 후보자 청문회에서 천하람 의원이 물었어요."
   }
  ],
  "windows": {
@@ -205,7 +205,7 @@
    "to": "2027-01-15",
    "done": false,
    "metrics": {
-    "reach": 9168,
+    "reach": 9171,
     "profile_views": 17,
     "website_clicks": 0,
     "follows": 2
