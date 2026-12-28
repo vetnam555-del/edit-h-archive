@@ -16,6 +16,7 @@
 | 08:05 | ~~그날 호가 없으면 예비 호(지난 이야기 다시 보기)를 대신 발행~~ — **2026-12-20~ 꺼짐**(`config.reserve_issue=false`, 운영자 '그럴때는 그냥 보내지마'). 그날은 아무것도 나가지 않는다 | `rewind.yml` |
 | 08:40 등 | 빠진 일 알림 메일 | `alerts.yml` |
 | 17:30~21:30 | 주간 특집(금)·저녁 게시(웹툰 — 이미지를 이어 붙인 릴스는 2026-11-13~ 올리지 않는다)·성과 수집 | `evening.yml` |
+| 월~목 08:40·12:30·19:30, 금 08:40·12:30·21:00, 토·일 10:00·13:30·21:00 | **릴스 하루 세 편**(2026-12-29~, 운영자 12/28) — 예약표 `automation/reels/queue.json` 을 보고 올린다. 만드는 일은 13:05 작업 세션(`automation/routines/reels.md`) | `reels.yml` |
 | 토 10:47 | 'WEEKLY EDIT' — 이번 주 소식 5개를 한 장에(인스타 피드 2장·스토리). Claude 루틴(`automation/routines/weekly_recap.md`, 2026-12-06~)이 `weekly_recap.py` 로 만들어 `post-instagram.yml` 로 올린다 | (루틴) |
 | 18:30 | ~~저녁 카드 게시~~ — **2026-12-23~ 쉼**(운영자 12/23 '네 가지 모두 진행' — 토큰이 떨어져 발행이 빠지지 않게. 저녁 카드 11개 도달 중간값 11명·저장 0). 스위치 `config.json` `routines.daily_until.evening`, 다시 할 때 `automation/routines/evening_pick.md` | (쉼) |
 | 09:17부터 하루 여섯 번(06~08시 빼고) | 업계지·종합지 유통면 RSS 를 '수집 창고'(`automation/trends/pool.json`, 48시간)에 모아 둠 — 아침 제작의 `fetch_trends.py` 가 합친다(2026-12-17~) | `trends-pool.yml` |
@@ -47,8 +48,8 @@
 
 ### 0-2. Claude 루틴은 매번 새 세션에서 (2026-11-12~)
 
-Claude 가 하는 일은 **매일 07:05 제작 · 08:20 점검, 토 10:47 WEEKLY EDIT, 일 21:00 주간(회고·개선 포함)** 이고, 그날 새로 뜬 작업 세션이 한다
-(2026-12-23~ 운영자 '네 가지 모두 진행' — 매일 14:10 개선 · 18:30 저녁 카드 · 22:00 회고는 쉰다. 토큰을 제작에 남겨 두려는 것이니 다시 늘리지 않는다).
+Claude 가 하는 일은 **매일 07:05 제작 · 08:20 점검 · 13:05 릴스 세 편(12/29~, 내일 것 만들기), 토 10:47 WEEKLY EDIT, 일 21:00 주간(회고·개선 포함)** 이고, 그날 새로 뜬 작업 세션이 한다
+(2026-12-23~ 운영자 '네 가지 모두 진행' — 매일 14:10 개선 · 18:30 저녁 카드 · 22:00 회고는 쉰다. 토큰을 제작에 남겨 두려는 것이니 다시 늘리지 않는다. 예외는 12/28 운영자가 직접 정한 릴스 세 편이고, 그날 호가 못 나가면 릴스는 쉰다).
 지시 파일은 `automation/routines/`(README 에 구조·공통 규칙), 릴스/웹툰은 `automation/RUNBOOK_REEL.md`. 기억이 없는 세션이 읽고 하므로 **절차는 모두 저장소 문서에 적는다**.
 
 ## 1. 이어받을 때 순서
@@ -125,6 +126,7 @@ Claude 가 하는 일은 **매일 07:05 제작 · 08:20 점검, 토 10:47 WEEKLY
 | `automation/RUNBOOK.md` | 제작 절차 — 맨 위 '★ 꼭 지킬 10개'가 먼저(2026-12-18 호~). 지난 형식·끝난 절차는 `RUNBOOK_ARCHIVE.md` |
 | `automation/metrics/scoreboard.csv` | 점수판 — 날마다 갈래 수·안장 놓친 중요·후보 20 안 수·발행 누락(`scoreboard.py status`) |
 | `automation/routines/` | Claude 루틴 지시 파일(제작·점검·개선·회고·주간)과 '매번 새 세션' 구조 |
+| `automation/reels/PLAYBOOK.md` | 릴스 규칙 한 장(터진 영상에서 뽑음)·지금 우리 숫자. 예약표 `queue.json`, 후보 `ideas.md`, 성과 `results.md`, 분석 `automation/reviews/2026-12-28-reels-3x/` |
 | `automation/RUNBOOK_REEL.md` | 07:45 AI 릴스·5가지 웹툰 절차 |
 | `automation/learnings.md` | 지금 원칙·가설·시스템 개선 요청·회고 기록 |
 | `automation/references.md` | 지금 시험 중인 실험(판정일)·조사·다음 실험 후보 |

@@ -1,14 +1,14 @@
 {
- "collected_at": "2026-12-28T03:10+09:00",
+ "collected_at": "2026-12-28T13:42+09:00",
  "days": 28,
  "metrics": {
-  "profile_views": 136,
+  "profile_views": 138,
   "profile_links_taps": 0,
   "website_clicks": 4,
-  "views": 24604,
-  "reach": 17288,
-  "accounts_engaged": 149,
-  "total_interactions": 289
+  "views": 27871,
+  "reach": 19945,
+  "accounts_engaged": 170,
+  "total_interactions": 315
  },
  "errors": {},
  "name": "EDIT H | 마케터 실무·트렌드 뉴스레터",
@@ -17,8 +17,22 @@
  "profile_picture_url": true,
  "followers_count": 178,
  "follows_count": 355,
- "media_count": 207,
+ "media_count": 209,
  "recent": [
+  {
+   "id": "17959206765295803",
+   "at": "2026-12-28T03:29:54+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/DheifGrlnuk/",
+   "caption": "톱니바퀴 하나를 설명하려고 오토바이 곡예단을 불렀어요 🏍️"
+  },
+  {
+   "id": "18114216838940959",
+   "at": "2026-12-27T23:01:09+0000",
+   "type": "FEED",
+   "permalink": "https://www.instagram.com/p/DheDy5mEQJ3/",
+   "caption": "챗GPT에 \"5000원대 도시락 추천해 줘\"라고 물으면 CU 상품과 재고 있는 근처 매장까지 나온대요."
+  },
   {
    "id": "18122765588014983",
    "at": "2026-12-27T10:31:25+0000",
@@ -172,20 +186,6 @@
    "type": "REELS",
    "permalink": "https://www.instagram.com/reel/DhEXSCPBm05/",
    "caption": "위장전입은 왜 징역 3년까지일까요? 어제 합참의장 후보자 청문회에서 천하람 의원이 물었어요."
-  },
-  {
-   "id": "18456528784193201",
-   "at": "2026-12-17T09:37:53+0000",
-   "type": "FEED",
-   "permalink": "https://www.instagram.com/p/DhC36CflbJt/",
-   "caption": "(저장) 얼굴만 보면 결제, 1000만 명이 가입했어요 🙂"
-  },
-  {
-   "id": "17964359358055951",
-   "at": "2026-12-16T23:01:26+0000",
-   "type": "FEED",
-   "permalink": "https://www.instagram.com/p/DhBvEidj7TK/",
-   "caption": "올해 연말정산, 태권도장 학원비도 공제된대요 🧾"
   }
  ],
  "windows": {
@@ -205,8 +205,8 @@
    "to": "2027-01-15",
    "done": false,
    "metrics": {
-    "reach": 5245,
-    "profile_views": 12,
+    "reach": 7658,
+    "profile_views": 14,
     "website_clicks": 0,
     "follows": 2
    }

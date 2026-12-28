@@ -20,6 +20,8 @@ GitHub 예약 실행은 아침 0~3시간·낮저녁 3~6시간 늦거나 빠지�
 2-1) 저녁 일정 사슬(evening.yml, 'EDIT H evening chain'): 오늘 호 push 로 시작해 17:30 까지 기다렸다가 18:00 주간 특집·19:30 릴스·20:45 점검·21:30 성과 수집을 실행한다.
    오늘 사슬 실행이 in_progress 인지 보고(정상), **어제** 사슬이 실패·취소로 끝났으면 원인(Actions 작업·단계)을 보고에 한 줄.
    어제 성과 스냅숏(`automation/metrics/daily/`)이 21:00 뒤에 모였는지도 본다.
+2-2) **릴스 세 편(12/29~)**: `python3 automation/reels.py wake` — 오늘 올릴 예약이 있는데 기다리는 실행이 없으면 부른다('✗'면 GitHub 도구로 `reels.yml` 을 workflow_dispatch).
+   어제 칸이 비었거나 못 올린 편(`python3 automation/reels.py plan` 의 '놓친 편')이 있으면 보고에 한 줄. 만드는 일과 비교는 13:05 작업이 한다 — 여기서 만들지 않는다.
 3) 세로 프레임: 오늘 `instagram/{날짜}/reel_frames/` 에 r1~r4 JPEG 가 있는지 본다(스토리 훅 화면이 r1 을 쓴다). 없으면 빌드 경고(넘침 등) — 보고에 한 줄.
 3-1) **점수판(2026-12-17~, 운영자 '세 가지 진행')** — `python3 automation/scoreboard.py update` 를 돌리고(어제·오늘 줄을 `automation/metrics/scoreboard.csv` 에 씀)
    마지막 두세 줄(이번 7일 세 줄 · 지금 단계)을 보고 첫머리에 그대로 붙인다. 바뀐 csv 는 문서처럼 main 에 직접 커밋한다(`Scoreboard {날짜}`).

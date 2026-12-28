@@ -79,6 +79,8 @@ PROMO = "이런 소식, 아침 8시에 메일로 보내드려요"      # 첫 3�
 PROMO_SEC = 3.0
 CARD_Y = 616                                # 숫자(cards) 칸(높이 620) 위쪽
 END_SEC = 2.5
+# 옛 필름은 낟알 때문에 27초가 25MB 였다(7.3Mbps). 인스타가 다시 압축하니 4Mbps 를 넘기지 않는다 — 공개 사이트가 1GB 를 넘어 배포 경고가 떴다(12/28)
+ENC = ("-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "4M", "-bufsize", "8M")
 MARK_RIGHT = 190                            # 출처 표시의 오른쪽 여백 — 인스타 버튼 줄(x 910부터)에 가리지 않게
 
 HEAD = ("<!DOCTYPE html><html><head><meta charset='utf-8'><style>"
@@ -224,7 +226,7 @@ def check_spec(spec, caption=""):
             bad.append(f"{name} — {' / '.join(hit[:4])}")
     dur = sum(float(x["du"]) for x in segs) + END_SEC
     if dur > 40:
-        tip.append(f"{dur:.0f}초예요 — 40초를 넘긴 두 편은 9%·27%만 보고 나갔어요(30초 안팎 세 편은 40%·48%·82%). 가장 센 대목만 남겨요")
+        tip.append(f"{dur:.0f}초예요 — 40초를 넘긴 두 편은 9%·27%만 보고 나갔어요(30초 안팎 세 편은 40%·48%·82%). 새 이야기가 끝까지 이어질 때만 길게 두고(reels/PLAYBOOK.md 3절), 아니면 가장 센 대목만 남겨요")
     return bad, tip
 
 
@@ -577,7 +579,7 @@ def build(spec, out):
                  + ("" if joined(si, si + 1) else f"afade=t=out:st={max(0, du - gone):.3f}:d={min(gone, du):.3f},") + "aresample=48000[ao]")
         sp = tmp / f"seg_{si}.mkv"   # 소리는 끝까지 무손실로 — AAC 조각을 이으면 이음매마다 짧게 빈다
         ff(*ins, "-filter_complex", filt, "-map", "[vo]", "-map", "[ao]", "-t", f"{du:.3f}", "-r", "30",
-           "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(sp))
+           *ENC, "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(sp))
         return sp
 
     from concurrent.futures import ThreadPoolExecutor
@@ -585,7 +587,7 @@ def build(spec, out):
         segs = list(ex.map(one_seg, range(len(spec["segs"]))))
     endv = tmp / "seg_end.mkv"
     ff("-loop", "1", "-i", str(tmp / "end.png"), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", str(END_SEC),
-       "-vf", "format=yuv420p,fps=30", "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", "-shortest", str(endv))
+       "-vf", "format=yuv420p,fps=30", *ENC, "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", "-shortest", str(endv))
     segs.append(endv)
     lst = tmp / "list.txt"
     lst.write_text("".join(f"file '{s}'\n" for s in segs))

@@ -9,6 +9,12 @@
 > 경쟁 매체 비교는 토큰 없이 도는 웹 추적기(`automation/competitors_web.py`, 매주 일요일)가 맡는다.
 > **2026-11-12: '매일 새 세션' 전환을 마쳤다**(운영자 결정) — 루틴 보고는 이제 그날 새로 뜬 'EDIT H …' 대화에 남고, 꼭 알릴 일은 휴대폰 알림으로 온다(`automation/routines/README.md`).
 
+
+## 릴스 영상 보관 (2026-12-28)
+
+- [ ] **지난 릴스 영상 파일 빼기** — 공개 사이트가 1.2GB 라 GitHub 이 '배포가 실패할 수 있다'고 경고한다. 인스타에 이미 올라간 29편의 영상 파일(352MB)을 빼면 1GB 아래로 내려간다. 인스타 게시물은 그대로이고, 지난 커밋에서 되살릴 수 있다. '빼도 돼'라고 하면 `python3 automation/reels.py tidy --since 2026-12-01`.
+- [ ] (제안) 저장소가 4GB 에 가까워지면 릴스 영상을 저장소 밖(GitHub Release 등)에 두기 — 지금 2.4GB, 하루 세 편이면 한 달에 약 1GB 씩 는다. 인스타가 그 주소에서 영상을 가져가는지 먼저 시험해야 한다.
+
 ## ★ 먼저 — 토큰이 떨어진 날에도 발행되게: Claude API 로그인 넣기 (2026-12-23)
 
 - [ ] **API 키를 GitHub 에 넣기(1분).** Claude Console → API keys 에서 키를 만들고, GitHub 저장소 → Settings → Secrets and variables → Actions →

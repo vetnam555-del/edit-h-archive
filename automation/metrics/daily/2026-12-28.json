@@ -1,6 +1,37 @@
 {
- "collected_at": "2026-12-28T00:19+09:00",
+ "collected_at": "2026-12-28T13:41+09:00",
  "issues": {
+  "2026-12-28": {
+   "title": "AI가 고른 도시락에, 우리 상품은 들어갈까",
+   "format": 3,
+   "main": 10,
+   "pick_tag": "AI 커머스",
+   "title_style": "서술형",
+   "cover": "그림(AI)",
+   "weekday": "월",
+   "poll": false,
+   "source_mode": "fallback",
+   "audience": "전체",
+   "series": "없음",
+   "reel_style": null,
+   "reel_seconds": null,
+   "reel_slot": null,
+   "reel_feed": null,
+   "reel_hook": null,
+   "src": {
+    "main": 10,
+    "primary": 0,
+    "pick_primary": false,
+    "outlets": 15,
+    "wire": 9,
+    "solo": 0
+   },
+   "big": [
+    4,
+    16,
+    false
+   ]
+  },
   "2026-12-27": {
    "title": "광고 한 편 없이, 토스트 매출은 왜 뛰었을까",
    "format": 3,
@@ -319,7 +350,7 @@
  },
  "instagram": {
   "followers": 178,
-  "media": 207,
+  "media": 209,
   "insights": true,
   "posts": {
    "2026-12-17": {
@@ -475,12 +506,23 @@
    "2026-12-27": {
     "likes": 2,
     "comments": 1,
-    "reach": 16,
+    "reach": 17,
     "saved": 0,
     "shares": 0,
-    "views": 47,
+    "views": 51,
     "ai_label": false,
     "profile_visits": 1,
+    "follows": 0
+   },
+   "2026-12-28": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 6,
+    "saved": 0,
+    "shares": 0,
+    "views": 19,
+    "ai_label": true,
+    "profile_visits": 0,
     "follows": 0
    }
   },
@@ -518,21 +560,21 @@
    "2026-12-18-news9": {
     "likes": 1,
     "comments": 0,
-    "reach": 1842,
+    "reach": 1847,
     "saved": 1,
     "shares": 0,
-    "views": 877,
-    "avg_watch_s": 25.7,
+    "views": 883,
+    "avg_watch_s": 25.5,
     "seconds": 32.0,
     "at": "2026-12-18T08:31:49+09:00"
    },
    "2026-12-19-news1": {
     "likes": 14,
     "comments": 0,
-    "reach": 2563,
+    "reach": 2580,
     "saved": 4,
     "shares": 3,
-    "views": 2991,
+    "views": 3010,
     "avg_watch_s": 13.8,
     "seconds": 28.6,
     "at": "2026-12-19T08:59:33+09:00"
@@ -573,11 +615,11 @@
    "2026-12-25-news2": {
     "likes": 17,
     "comments": 0,
-    "reach": 2823,
+    "reach": 2835,
     "saved": 4,
     "shares": 1,
-    "views": 3824,
-    "avg_watch_s": 17.0,
+    "views": 3843,
+    "avg_watch_s": 16.9,
     "seconds": 33.7,
     "at": "2026-12-25T12:25:06+09:00"
    },
@@ -599,48 +641,59 @@
    "2026-12-26-news4": {
     "likes": 4,
     "comments": 0,
-    "reach": 1211,
+    "reach": 1212,
     "saved": 1,
     "shares": 0,
-    "views": 1461,
-    "avg_watch_s": 14.3,
+    "views": 1463,
+    "avg_watch_s": 14.2,
     "seconds": 30.8,
     "at": "2026-12-26T22:13:09+09:00"
    },
    "2026-12-27-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 151,
+    "reach": 187,
     "saved": 0,
     "shares": 0,
-    "views": 221,
-    "avg_watch_s": 15.3,
+    "views": 264,
+    "avg_watch_s": 15.2,
     "seconds": 22.7,
     "at": "2026-12-27T17:48:08+09:00"
    },
    "2026-12-27-news3": {
-    "likes": 8,
+    "likes": 16,
     "comments": 0,
-    "reach": 2657,
-    "saved": 3,
-    "shares": 0,
-    "views": 3464,
-    "avg_watch_s": 18.1,
+    "reach": 4507,
+    "saved": 9,
+    "shares": 5,
+    "views": 5921,
+    "avg_watch_s": 19.7,
     "seconds": 33.2,
     "at": "2026-12-27T19:31:33+09:00"
+   },
+   "2026-12-28-news2": {
+    "likes": 6,
+    "comments": 0,
+    "reach": 1003,
+    "saved": 1,
+    "shares": 0,
+    "views": 1212,
+    "avg_watch_s": 11.0,
+    "seconds": 32.2,
+    "at": "2026-12-28T12:30:02+09:00"
    }
   },
   "account": {
    "days": 7,
    "reach": {
-    "FOLLOWER": 48,
-    "NON_FOLLOWER": 8434
+    "FOLLOWER": 50,
+    "NON_FOLLOWER": 11188
    },
    "follows_and_unfollows": {
     "FOLLOWER": 7,
     "NON_FOLLOWER": 1
    },
-   "accounts_engaged": 69
+   "accounts_engaged": 93
   }
  },
  "mail": {
@@ -655,7 +708,8 @@
    "2026-12-24": 0,
    "2026-12-25": 0,
    "2026-12-26": 0,
-   "2026-12-27": 0
+   "2026-12-27": 0,
+   "2026-12-28": 0
   },
   "signups_14d": 0,
   "unsubs_14d": 0,
@@ -839,37 +893,43 @@
    "date": "2026-12-21",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-27T09:56:47+09:00"
+   "updated_at": "2026-12-28T10:22:49+09:00"
   },
   "2026-12-23": {
    "date": "2026-12-23",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-27T09:56:47+09:00"
+   "updated_at": "2026-12-28T10:22:49+09:00"
   },
   "2026-12-24": {
    "date": "2026-12-24",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-27T09:56:47+09:00"
+   "updated_at": "2026-12-28T10:22:49+09:00"
   },
   "2026-12-25": {
    "date": "2026-12-25",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-27T09:56:47+09:00"
+   "updated_at": "2026-12-28T10:22:49+09:00"
   },
   "2026-12-26": {
    "date": "2026-12-26",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-27T09:56:47+09:00"
+   "updated_at": "2026-12-28T10:22:49+09:00"
   },
   "2026-12-27": {
    "date": "2026-12-27",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-27T09:56:47+09:00"
+   "updated_at": "2026-12-28T10:22:49+09:00"
+  },
+  "2026-12-28": {
+   "date": "2026-12-28",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-28T10:22:49+09:00"
   }
  }
 }

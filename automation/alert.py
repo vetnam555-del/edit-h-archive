@@ -52,6 +52,8 @@ WHAT = {
         "저녁 일정(18:00 주간 특집·19:30 저녁 릴스·20:45 점검·21:30 성과 수집)",
         "늦게 도는 예비 예약이 같은 일을 몇 시간 뒤에 합니다. 릴스가 급하면 Actions → Post EDIT H to Instagram 을 "
         "mode=post, only=reel 로 직접 실행하세요. 다음 날 08:50 점검 루틴도 빠진 릴스를 올립니다."),
+    "EDIT H reels chain": ("인스타 릴스(하루 세 편) 올리기",
+                           "까닭은 실행 기록의 빨간 줄에 있어요. 못 올린 편은 다음 낮 릴스 작업이 다른 칸으로 옮기고, 남은 편은 예약대로 올라갑니다."),
     "Post EDIT H to Threads": ("스레드 게시", "13:40 예비 실행이 한 번 더 시도합니다. 계속 실패하면 THREADS_ACCESS_TOKEN 이 만료됐을 수 있어요"
                                "(automation/OWNER_TODO.md 순서로 새 토큰)."),
     "EDIT H reserve issue": ("예비 호 발행", "오늘 호가 없는 채로 남았을 수 있어요. 08:50 점검 루틴이 확인하고, 필요하면 Actions → EDIT H reserve issue 를 "
@@ -61,6 +63,7 @@ WHAT = {
 
 HEADLINE = {"issue": "오늘 호 미발행", "send": "메일 미발송", "send_partial": "메일 일부 실패", "carousel": "인스타 카드뉴스 미게시",
             "carousel_held": "인스타 카드 직접 올려 주세요", "carousel_source": "인스타 카드 사진 출처 확인",
+            "reel_slot": "릴스 한 편 미게시", "reel_empty": "내일 릴스 없음",
             "reel": "릴스 미게시", "reel_manual": "릴스 직접 올려 주세요", "web": "웹 페이지 안 열림",
             "metrics": "성과 수집 멈춤", "token": "인스타 토큰 연장 안 됨", "threads": "스레드 미게시",
             "rerun": "자동 다시 실행도 실패", "retro": "어제 편집 회고 빠짐", "weekly": "주간 회고 빠짐"}
@@ -461,6 +464,22 @@ def api_rescue(date, now=None, dry=False):
             else " API 크레딧 대체 제작을 부르지 못했어요(권한·API).")
 
 
+def reel_slots(date, cfg, now=None):
+    """릴스 하루 세 편(12/29~) — 오늘 놓친 편, 밤 점검이면 내일 칸이 통째로 비었는지."""
+    import reels
+    now, s = now or now_kst(), cfg.get("reels") or {}
+    if not s.get("from") or date < s["from"] or (s.get("until") and date > s["until"]):
+        return []
+    items, out = reels.load_queue(), []
+    for x in reels.missed(items, now, cfg):
+        if x["at"][:10] == date:
+            out.append((f"reel_slot:{x['key']}", f"릴스 '{x['title']}' 가 {x['at'][11:16]} 에 올라가지 않았어요 — 다음 낮 릴스 작업이 다른 칸으로 옮깁니다."))
+    tomorrow = (parse_date(date) + dt.timedelta(days=1)).isoformat()
+    if now.date().isoformat() == date and now.hour >= 22 and not any(x["at"][:10] == tomorrow and not x.get("hold") for x in items):
+        out.append(("reel_empty", "내일 올릴 릴스가 한 편도 준비되지 않았어요 — 13:05 릴스 작업이 멈췄거나(사용량 부족 가능) 오늘 호가 없어 쉰 날이에요."))
+    return out
+
+
 def problems(date, cfg, check_web=True):
     """[(알림 종류, 한 줄 설명)] — 오늘 발행 흐름에서 빠진 것."""
     out = []
@@ -508,6 +527,8 @@ def problems(date, cfg, check_web=True):
             out.append(("threads", "스레드 게시물이 올라가지 않았습니다 — 12:30 게시·13:40 예비가 모두 빠졌거나 오늘 호를 못 찾았어요."))
         if check_web and not _site_ok(f"{cfg['site_url']}/{date}.html"):
             out.append(("web", "웹 아카이브에 오늘 호 페이지가 열리지 않습니다 — GitHub Pages 배포가 늦거나 실패했어요."))
+
+    out += reel_slots(date, cfg)
 
     if retro_missing(date):
         y = (d - dt.timedelta(days=1)).isoformat()
