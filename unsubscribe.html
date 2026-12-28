@@ -102,7 +102,6 @@
       <input type="hidden" name="_subject" value="[EDIT H] 수신 거부 신청">
       <input type="hidden" name="_format" value="plain">
       <input type="hidden" name="unsubscribed_at" id="unsubscribed_at">
-      <input type="hidden" name="pressed_between" id="pressed_between">
       <input type="hidden" name="message" id="message" value="EDIT H 뉴스레터를 그만 받을게요. 이 주소를 발송 목록에서 빼 주세요.">
       <button type="submit" id="submitBtn">그만 받기</button>
       <p class="error" id="errorMsg" role="alert" hidden>신청을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요. 계속 안 되면 makefair@naver.com으로 알려 주세요.</p>
@@ -143,7 +142,6 @@
     e.preventDefault();
     if (!form.reportValidity()) return;
     $('unsubscribed_at').value = new Date().toISOString();
-    $('pressed_between').value = window.EdithClock ? EdithClock() : '';   // 서버 시계로 잰 때(assets/clock.js)
     // 접수처(Formspree)가 '접수했다'고 답했는데 알림이 안 올 때가 있다. 2026-12-28 시험에서 이 폼은 10건 중 4건이 그랬고 구독 폼은 4건 모두 왔다(까닭은 아직 모른다).
     // 그래서 보낸 시각을 적어 매번 다른 글로, 구독 폼에도 같이 보낸다. 둘 다 와도 한 번만 빠지고, 하나가 늦게 와도 그 뒤에 다시 구독한 것은 지우지 않는다(sync_subscribers.latest_only)
     $('message').value = note + ' ' + new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'medium' }) + '에 보냈어요.';
@@ -152,10 +150,14 @@
     var post = function (url) {
       return fetch(url, { method: 'POST', body: body, headers: { 'Accept': 'application/json' } }).then(function (r) { return r.ok; }, function () { return false; });
     };
-    Promise.all([post(form.action), post(form.dataset.also)]).then(function (got) {
-      if (!got[0] && !got[1]) { err.hidden = false; btn.disabled = false; btn.textContent = '그만 받기'; return; }
-      form.hidden = true; $('lead').hidden = true; ok.hidden = false; ok.focus({ preventScroll: true });
-    });
+    var send = function (pressed) {
+      body.append('pressed_between', pressed);   // 서버 시계로 잰 때(assets/clock.js). 못 쟀으면 빈 값
+      Promise.all([post(form.action), post(form.dataset.also)]).then(function (got) {
+        if (!got[0] && !got[1]) { err.hidden = false; btn.disabled = false; btn.textContent = '그만 받기'; return; }
+        form.hidden = true; $('lead').hidden = true; ok.hidden = false; ok.focus({ preventScroll: true });
+      });
+    };
+    if (window.EdithClock) EdithClock(send); else send('');
   });
 })();
 </script>

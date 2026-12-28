@@ -168,27 +168,34 @@ SLACK = dt.timedelta(seconds=2)   # 메일함이 적은 받은 시각보다 실�
 
 
 def _asked_at(msg, kind, got):
-    """(폼이 적은 시각, 이보다 이르지 않다, 이보다 늦지 않다). 모두 UTC. got 은 메일함이 적은 받은 시각.
-    앞뒤 두 값에는 확실한 것만 담는다. 기기 시계나 온 순서로 어림하면 해지한 분을 다시 넣을 수 있다(2026-12-28 재검수).
-    - 서버 시계로 잰 때(assets/clock.js)가 있으면 그 폭. 1분보다 넓거나 접수처가 적은 분과 1분 넘게 어긋나면 쓰지 않는다.
-    - 못 쟀으면 접수처가 알림 끝에 적은 분('Submitted 04:41 PM - 27 December 2026')에서 앞뒤 1분(접수처가 몇 초 늦게 적을 수 있다).
-      알림이 그 분에서 10분 안에 오지 않았으면 다른 시간대로 적었을 수 있어 앞뒤 14시간. 아예 안 적혔으면 언제인지 모른다.
+    """(같은 신청인지 알아보는 값, 이보다 이르지 않다, 이보다 늦지 않다). 시각은 모두 UTC. got 은 메일함이 적은 받은 시각.
+    어느 신청이든 그 메일을 받기 전에 냈다. 그보다 좁게는 증거가 서로 맞을 때만 잡고, 어긋나면 어느 쪽이 맞는지 고르지 않고 앞뒤 모두 넓힌다 —
+    넘겨짚으면 해지한 분을 다시 넣는다(2026-12-28 재검수).
+    - 서버 시계로 잰 때(assets/clock.js)가 접수처가 알림 끝에 적은 분('Submitted 04:41 PM - 27 December 2026')과 1분 안으로 맞으면 잰 폭. 어긋나면 둘을 다 품는 폭.
+    - 못 쟀으면 기기 시계를 대신 맞춰 본다. 접수처가 적은 분과 1분 안으로 맞고 알림도 10분 안에 왔으면 둘을 다 품고 1분 더 앞부터.
+      아니면 14시간 앞부터 받은 때까지(다른 시간대로 적었거나 늦게 닿았을 수 있다).
     - 독자가 직접 쓴 메일은 받은 시각뿐이다. 해지는 10분, 구독은 14시간까지 늦게 왔을 수 있다고 본다.
-    어느 신청이든 그 메일을 받기 전에 냈다. 폼이 적은 시각은 기기 시계라서, 두 폼에 같이 보낸 한 신청을 알아보는 데만 쓴다(1000분의 1초까지 같다)."""
+    같은 신청인지는 기기 시계와 잰 폭이 1000분의 1초까지 같은지로 본다(수신 거부 한 번을 두 폼에 같이 보낸다)."""
     minute, zone, late = dt.timedelta(minutes=1), dt.timedelta(hours=14), got + SLACK
     if not _who(msg).endswith(_SKIP_DOMAINS):
         return None, got - (10 * minute if kind == "unsub" else zone), late
     text, iso = _plain(msg), "%Y-%m-%dT%H:%M:%S.%f%z"
-    stamp = _time((_STAMP.findall(text) or [""])[-1], iso)
+    device = _time((_STAMP.findall(text) or [""])[-1], iso)
     low, high = (_time(t, iso) for t in (_PRESSED.findall(text) or [("", "")])[-1])
     at = _time(" ".join((_LOGGED.findall(text) or [""])[-1]) + " +0000", "%I:%M %p %d %B %Y %z")
+    press = (device, low, high) if device else None
+    timed = low and high and low <= min(high, late) and high < low + minute
     near = at if at and at <= got else got
-    if low and high and low <= min(high, late) and high < low + minute and near - minute <= high and low < near + minute:
-        return stamp, low, min(high, late)
+    if timed and near - minute <= high and low < near + minute:
+        return press, low, min(high, late)
     if not at:
-        return stamp, got - dt.timedelta(days=LOOK_BACK), late
-    room = minute if at <= got < at + 10 * minute else zone
-    return stamp, at - room, min(at + room + SLACK, late)
+        return press, got - dt.timedelta(days=LOOK_BACK), late
+    fresh = at <= got < at + 10 * minute
+    if timed:
+        return press, min(low, at - minute), min(max(high, at + minute) + SLACK, late) if fresh else late
+    if fresh and device and at - minute <= device < at + 2 * minute:
+        return press, min(at, device) - minute, min(max(device, at + minute) + SLACK, late)
+    return press, at - zone, late
 
 
 def _search(imap, crit):
@@ -208,7 +215,7 @@ def _fetch(imap, uid, what):
 
 
 def _open(imap, uid, me):
-    """메일 한 통 → (uid, 'sub'|'unsub', 주소, 폼이 적은 시각, 이보다 이르지 않다, 이보다 늦지 않다). 신청이 아니면 None."""
+    """메일 한 통 → (uid, 'sub'|'unsub', 주소, 같은 신청인지 알아보는 값, 이보다 이르지 않다, 이보다 늦지 않다). 신청이 아니면 None."""
     head = _fetch(imap, uid, "(BODY.PEEK[HEADER.FIELDS (SUBJECT)])")
     if not head or not mail_kind(_subject(email.message_from_bytes(head[0][1]))):
         return None
@@ -243,7 +250,7 @@ def latest_only(new, done=()):
     같은 신청의 두 번째 알림과 지난 신청은 뜻을 'skip' 으로 바꾼다. 수신 거부는 두 폼에 같이 보내 알림이 따로 온다(2026-12-28~) —
     하나를 반영하고 다시 구독한 뒤에 나머지가 늦게 오면, 온 순서로는 그 구독이 지워진다.
     해지보다 나중인지 가릴 수 없는 구독은 'hold' 로 따로 알린다 — 명단에는 넣지 않지만 말없이 버리지도 않는다."""
-    def key(e):   # 폼이 적은 시각까지 같으면 한 번의 신청(그 시각이 없으면 저마다 다른 신청)
+    def key(e):   # 기기 시계와 잰 폭까지 같으면 한 번의 신청(기기 시각이 없으면 저마다 다른 신청)
         return e[1:3] + (e[3] or e[0],)
     asks = {}
     for e in [*done, *new]:   # 알림이 여럿이면 이른 쪽도 늦은 쪽도 가장 이른 것으로 견준다
