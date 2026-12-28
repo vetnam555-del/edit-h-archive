@@ -6224,8 +6224,8 @@ def t_reels():
     # 사슬 — 가짜 시계
     items = [dict(key="k1", at=at(5, 8, 40).isoformat(), slot="아침", sha="1", title="하나"), dict(key="k2", at=at(5, 12, 30).isoformat(), slot="점심", sha="2", title="둘"),
              dict(key="s1", at=at(5, 16, 30).isoformat(), slot="저녁", sha="3", title="세션이 올림", by="session"), dict(key="k3", at=at(6, 8, 40).isoformat(), slot="아침", sha="4", title="다음 날")]
-    names = ("now_kst", "_pull", "load_queue", "posted", "others_posted", "post_one", "_gh")
-    keep, slept = {n: getattr(R, n) for n in names}, R.time.sleep
+    names = ("now_kst", "_pull", "load_queue", "posted", "others_posted", "post_one", "_gh", "tell")
+    keep, slept, told = {n: getattr(R, n) for n in names}, R.time.sleep, []
 
     def day(start, fail=(), skip=(), busy=()):
         clock, done, calls = [start], [], []
@@ -6240,6 +6240,8 @@ def t_reels():
             done.append((clock[0].strftime("%d %H:%M"), x["key"]))
             return ""
         R.post_one = post
+        told.clear()
+        R.tell = lambda key, title, why="": told.append((key, title, why))
 
         def tick(sec):
             clock[0] += dt.timedelta(seconds=sec)
@@ -6249,10 +6251,12 @@ def t_reels():
     try:
         code, done, calls, end = day(at(5, 7, 25))
         expect(code == 0 and done == [("05 08:38", "k1")] and len(calls) == 1 and end == at(5, 12, 15), f"아침 사슬이 08:40 편만 올리고 이어받을 실행을 부르지 않는다: {done} {calls} {end}")
+        expect(told == [("k1", "하나", "")], f"올린 릴스의 링크를 보내지 않는다: {told}")
         code, done, calls, end = day(at(5, 12, 15), skip=["k1"])
         expect(code == 0 and done == [("05 12:28", "k2")] and not calls, f"이어받은 사슬이 12:30 편을 올리고 끝나지 않는다(세션이 올릴 편을 건드렸나): {done} {calls}")
         code, done, calls, _ = day(at(5, 7, 25), fail=["k1"])
         expect(code == 1 and not done and len(calls) == 1 and "inputs[skip]=k1" in calls[0], f"못 올린 편을 빼고 남은 편을 새 실행에 넘기지 않는다: {calls}")
+        expect(told == [("k1", "하나", "못 올림")], f"못 올린 이유를 알리지 않는다: {told}")
         code, done, *_ = day(at(5, 8, 30), busy=[at(5, 8, 20)])
         expect(done[0] == ("05 08:51", "k1"), f"다른 게시물과 31분을 띄우지 않는다: {done}")
         code, done, calls, _ = day(at(5, 10, 31), skip=["k2"])
@@ -6308,6 +6312,55 @@ def t_reels():
         f = ROOT / "instagram" / x["key"] / "news_reel.mp4"
         expect(f.exists() and R.sha16(f) == x["sha"], f"예약표 {x['key']} 의 영상이 검수한 파일과 다르다 — 다시 book")
     return f"예약 {len(todo)}편"
+
+
+def t_reel_link():
+    """릴스가 올라가면 링크를 운영자 메일로(2026-12-28 운영자 '내일 릴스도 올라가면 링크 보내줘')."""
+    import alert
+    import reels as R
+    tz, sent = now_kst().tzinfo, []
+    keep = alert.POSTED, alert.load_config, alert.send_mail, os.environ.get("RUN_STARTED"), os.environ.get("GITHUB_TRIGGERING_ACTOR")
+    rec = lambda t, link="https://www.instagram.com/reel/AAA/": json.dumps({"news_reel": {"id": "1", "at": t, "permalink": link}})   # noqa: E731
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            alert.POSTED = Path(tmp)
+            (Path(tmp) / "2026-12-28-news2.json").write_text(rec("2026-12-28T12:30:02+09:00"))
+            (Path(tmp) / "2026-12-28-news3.json").write_text(rec("2026-12-28T19:31:10+09:00", "https://www.instagram.com/reel/BBB/"))
+            (Path(tmp) / "2026-12-28.json").write_text(json.dumps({"carousel": {"id": "9", "at": "2026-12-28T19:32:00+09:00"}}))
+            alert.send_mail = lambda s, body, dry=False: sent.append((s, body)) or True
+            conf = {"reels": {"link_mail_until": "2026-12-29"}}
+            alert.load_config = lambda: conf
+            now = dt.datetime(2026, 12, 28, 19, 34, tzinfo=tz)
+            os.environ["RUN_STARTED"] = "2026-12-28T10:29:00Z"      # KST 19:29 에 시작한 게시 실행
+            expect(alert.reel_link(now=now) == 0 and len(sent) == 1 and "reel/BBB/" in sent[0][1] and "19:31" in sent[0][1], f"방금 올라간 릴스 하나만 보내지 않는다: {sent}")
+            expect("우주복" in sent[0][0] and not sent[0][0].startswith("[EDIT H]"), f"제목에 릴스 이름이 없거나 답장 집계와 섞인다: {sent[0][0]}")
+            os.environ["RUN_STARTED"] = "2026-12-28T10:45:00Z"      # 릴스 뒤의 다른 게시
+            alert.reel_link(now=now)
+            expect(len(sent) == 1, "다른 게시가 끝났을 때 같은 링크를 또 보낸다")
+            for until, day, n in (("2026-12-29", 30, 0), ("", 30, 1), (None, 28, 0)):   # 정한 날까지 · 빈 값이면 계속 · 없으면 안 보냄
+                sent.clear()
+                conf["reels"] = {} if until is None else {"link_mail_until": until}
+                alert.mail_reel("2026-12-28-news3", "제목", now=now.replace(day=day))
+                expect(len(sent) == n, f"link_mail_until={until!r} 인 12/{day} 에 {len(sent)}통")
+            # 사슬의 알림 — 못 올린 이유는 봇이 다시 부른 실행에서만(사람이 부른 실행은 alerts.yml 이 알린다), 메일이 막혀도 멈추지 않는다
+            sent.clear()
+            for who, n in (("github-actions[bot]", 1), ("someone", 1)):
+                os.environ["GITHUB_TRIGGERING_ACTOR"] = who
+                R.tell("k", "하나", "못 올림")
+                expect(len(sent) == n, f"{who} 가 부른 실행의 실패 알림이 {len(sent)}통")
+            conf["reels"] = {"link_mail_until": ""}
+            expect(R.tell("없는-키", "하나") is None, "기록이 없을 때 사슬이 멈춘다")
+        finally:
+            alert.POSTED, alert.load_config, alert.send_mail = keep[:3]
+            for k, v in (("RUN_STARTED", keep[3]), ("GITHUB_TRIGGERING_ACTOR", keep[4])):
+                os.environ.pop(k, None) if v is None else os.environ.update({k: v})
+    wf = ROOT / ".github" / "workflows"
+    a, r, p = ((wf / f"{n}.yml").read_text(encoding="utf-8") for n in ("alerts", "reels", "post-instagram"))
+    name = re.search(r"^name: (.+)$", p, re.M).group(1)
+    job = a[a.index("\n  reel-link:"):a.index("\n  wait:")]
+    expect(f"workflow_run.name == '{name}'" in job and "triggering_actor.login != 'github-actions[bot]'" in job and "alert.py reel-link" in job and "RUN_STARTED" in job, "alerts.yml 의 릴스 링크 작업이 게시 워크플로를 못 알아본다")
+    expect(all(x in r for x in ("SMTP_USER: ${{ secrets.SMTP_USER }}", "SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}", 'reels.py link "$LINK"', 'reels.py chain --skip "$SKIP"')), "reels.yml 이 메일을 보낼 수 없다")
+    return "올라간 편만 한 번 · 정한 날까지 · 못 올린 이유"
 
 
 def t_site_exclude():
@@ -7001,6 +7054,7 @@ def main():
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
     check("뉴스 클립 릴스 — 꽉 찬 화면·첫 3초 안내(12/24~)", t_news_clip)
     check("릴스 하루 세 편 — 시간표·중복·게시 사슬·성과 비교(12/29~)", t_reels)
+    check("릴스 링크 메일(12/28~)", t_reel_link)
     check("공개 사이트에 안 올리는 카드 원본(12/28~)", t_site_exclude)
     check("터진 쇼츠 찾기·영상 보기 도구(12/28~)", t_reel_tools)
     check("릴스 영상 찾기 — 조건 걸린 영상 빼기·청문회 날짜(12/26~)", t_find_clips)

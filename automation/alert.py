@@ -3,6 +3,7 @@
 
   python3 automation/alert.py failed    # 다른 워크플로가 실패로 끝났을 때(workflow_run — 예약 실행과 달리 늦지 않는다)
   python3 automation/alert.py watch     # 발행 감시(매일 08:40·09:40 KST): 오늘 호·메일 발송·인스타 게시·웹 페이지·성과 수집·토큰
+  python3 automation/alert.py reel-link # 방금 올라간 릴스의 링크(게시 워크플로가 끝날 때마다, 2026-12-28~)
   python3 automation/alert.py test      # 알림 메일이 오는지 시험 한 통
   python3 automation/alert.py watch --dry-run [--date YYYY-MM-DD]   # 보내지 않고 무엇을 알릴지만 출력
 
@@ -18,6 +19,7 @@ import os
 import re
 import smtplib
 import ssl
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -599,14 +601,58 @@ def watch(date, dry=False):
     return 0
 
 
+POSTED = AUTOMATION / "ig_posted"
+
+
+def _reel_title(key):
+    """릴스 제목 — 워크플로는 automation 만 내려받아 spec.json 이 없으니, 그때는 git 에서 그 파일만 읽는다."""
+    import reels
+    t = reels.topic_of(key)["title"]
+    if not t:
+        r = subprocess.run(["git", "-C", str(ROOT), "show", f"HEAD:instagram/{key}/spec.json"], capture_output=True, text=True)
+        try:
+            t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", json.loads(r.stdout).get("title") or "")).strip()
+        except ValueError:
+            t = ""
+    return t
+
+
+def mail_reel(key, title="", dry=False, now=None):
+    """올라간 릴스의 링크를 운영자 메일로 — 운영자 2026-12-28 '우주복 릴스 올라가면 링크 보내줘'·'내일 릴스도 올라가면 링크 보내줘'.
+    config.json reels.link_mail_until 까지만(빈 값이면 계속, 없으면 안 보냄)."""
+    until = (load_config().get("reels") or {}).get("link_mail_until")
+    if until is None or (until and (now or now_kst()).date().isoformat() > until):
+        print("릴스 링크 메일은 쉼(config.json reels.link_mail_until)")
+        return True
+    r = json.loads((POSTED / f"{key}.json").read_text(encoding="utf-8")).get("news_reel") or {}
+    title = title or _reel_title(key) or key
+    link = r.get("permalink") or "링크를 아직 못 받았어요. 프로필에서 볼 수 있어요: https://www.instagram.com/edit.h.kr/reels/"
+    return send_mail(f"릴스 올라갔어요 · {title}",
+                     f"{title}\n{link}\n\n{dt.datetime.fromisoformat(r['at']):%m/%d %H:%M}에 올라갔어요. 소리까지 잘 나오는지 앱에서 한 번만 봐 주세요.", dry)
+
+
+def reel_link(dry=False, now=None):
+    """세션이나 사람이 부른 게시가 끝났을 때(alerts.yml) — 그 실행(RUN_STARTED)이 시작된 뒤에 올라간 릴스만 보낸다. 카드 게시 뒤에는 조용히 끝난다.
+    사슬이 부른 게시는 봇이 시작한 실행이라 끝나도 alerts.yml 이 돌지 않는다(12/28 확인 — 봇 실행 3번 모두) → reels.chain 이 직접 mail_reel 을 부른다."""
+    began = dt.datetime.fromisoformat(os.environ["RUN_STARTED"].replace("Z", "+00:00")) - dt.timedelta(minutes=1)
+    ok = True
+    for f in sorted(POSTED.glob("20*-news*.json")):
+        r = json.loads(f.read_text(encoding="utf-8")).get("news_reel") or {}
+        if r.get("id") and r.get("at") and dt.datetime.fromisoformat(r["at"]) >= began:
+            ok = mail_reel(f.stem, dry=dry, now=now) and ok
+    return 0 if ok else 1
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["failed", "watch", "test", "rewind", "codex", "api", "api-failed"])
+    ap.add_argument("mode", choices=["failed", "watch", "test", "rewind", "codex", "api", "api-failed", "reel-link"])
     ap.add_argument("--date", default="", help="watch: 확인할 날짜(비우면 오늘 KST)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     if args.mode == "failed":
         return failed()
+    if args.mode == "reel-link":
+        return reel_link(args.dry_run)
     if args.mode == "rewind":   # rewind.yml — 제작 루틴이 멈춰 예비 호로 대신 발행한 날
         date = args.date or now_kst().date().isoformat()
         send_mail(f"{SUBJECT} · {date[5:].replace('-', '/')} 예비 호로 대신 발행",
