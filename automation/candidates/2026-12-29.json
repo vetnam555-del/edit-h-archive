@@ -1,0 +1,427 @@
+{
+ "date": "2026-12-29",
+ "made_at": "2026-12-29T07:07+09:00",
+ "top": [
+  {
+   "score": 11.5,
+   "tier": "플랫폼",
+   "title": "다이소, 1000만 온라인 회원 모았다…절반은 2030세대",
+   "outlets": 4,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "이코노믹리뷰",
+    "조선비즈",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://biz.chosun.com/distribution/channel/2026/12/28/EANS47LRD5FIRCP6HTOAZMPBZA/",
+    "https://www.econovill.com/news/articleView.html?idxno=762445",
+    "https://www.newsis.com/view/NISX20261228_0003925393"
+   ],
+   "titles": [
+    "다이소몰 회원 1000만명 넘었다… 절반은 2030세대",
+    "‘1000만 회원’ 다이소몰…2명 중 1명은 2030",
+    "다이소, 1000만 온라인 회원 모았다…절반은 2030세대",
+    "'1000만 회원' 넘긴 다이소몰…2030세대가 절반 육박"
+   ]
+  },
+  {
+   "score": 11.0,
+   "tier": "플랫폼",
+   "title": "카카오클라우드 뚫렸다…관리자 계정 탈취에 개인정보 유출",
+   "outlets": 9,
+   "big": 15,
+   "save": false,
+   "sources": [
+    "디지털투데이",
+    "블로터",
+    "아시아경제",
+    "이데일리",
+    "이코노믹리뷰",
+    "전자신문"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261228204145",
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725802",
+    "https://www.hankyung.com/article/202612286342i"
+   ],
+   "titles": [
+    "투썸플레이스 임직원 개인정보 유출…LG CNS 시스템에 불법 접근",
+    "교보증권도 개인정보 유출...고객·임직원 992명 피해",
+    "4대 은행에 토스까지 뚫렸다…올해 개인정보 유출만 759만건",
+    "카카오클라우드도 해킹 피해…관리자 계정 탈취·개인정보 유출"
+   ]
+  },
+  {
+   "score": 11.0,
+   "tier": "플랫폼",
+   "title": "법원도 제동 건 '김범석 총수 지정'…쿠팡이 법인 동일인을 다시 요구한 이유",
+   "outlets": 4,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "뉴시스",
+    "연합뉴스",
+    "테크M",
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.techm.kr/news/articleView.html?idxno=158724",
+    "https://www.yna.co.kr/view/AKR20261228111900002",
+    "https://www.hankyung.com/article/202612285916g"
+   ],
+   "titles": [
+    "법원도 제동 건 '김범석 총수 지정'…쿠팡이 법인 동일인을 다시 요구한 이유",
+    "공정위, 쿠팡 본사 현장조사…내년 총수 지정 관련",
+    "공정위, 쿠팡 본사 현장조사…김범석 동일인 지정 자료 확보",
+    "공정위, 내년 5월 동일인 지정 앞두고 쿠팡 본사 현장조사"
+   ]
+  },
+  {
+   "score": 10.5,
+   "tier": "광고·커머스·소비",
+   "title": "이마트, 10개월 키운 대방어 푼다…역대 최대 4000마리 확보",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "아시아경제",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261228171357",
+    "https://www.newsis.com/view/NISX20261228_0003926425",
+    "https://view.asiae.co.kr/article/2026122822383426180"
+   ],
+   "titles": [
+    "10개월 키운 대방어 풀린다…이마트, 4000마리 물량 확보",
+    "이마트, 10개월 키운 대방어 푼다…역대 최대 4000마리 확보",
+    "이마트, 10개월 키운 대방어 4000마리 푼다…역대 최대 행사"
+   ]
+  },
+  {
+   "score": 10.0,
+   "tier": "AI",
+   "title": "플리토, AI 통번역 ‘보글 스테이지’ 누적 도입 1,350건…사업부 매출 200% 이상 성장 전망",
+   "outlets": 3,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "벤처스퀘어",
+    "블로터",
+    "아이뉴스24"
+   ],
+   "urls": [
+    "https://www.bloter.net/news/articleView.html?idxno=682507",
+    "https://www.inews24.com/view/9992499",
+    "https://www.venturesquare.net/1140385/"
+   ],
+   "titles": [
+    "플리토 '보글 스테이지' 3년간 1350건 도입…AI 통번역 사업 확대",
+    "플리토, 올해 AI 통번역 매출 지난해比 '3배' 이상 전망",
+    "플리토, AI 통번역 ‘보글 스테이지’ 누적 도입 1,350건…사업부 매출 200% 이상 성장 전망"
+   ]
+  },
+  {
+   "score": 10.0,
+   "tier": "플랫폼",
+   "title": "네이버·카카오, 올해 '역대 최대 매출' 전망…새해 AI 사업 성과가 관건",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "전자신문"
+   ],
+   "urls": [
+    "https://www.etnews.com/20261228000262"
+   ],
+   "titles": [
+    "네이버·카카오, 올해 '역대 최대 매출' 전망…새해 AI 사업 성과가 관건"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "플랫폼",
+   "title": "AI 비서가 내 개인정보 유출하면 누구 책임?…\"사업자에 보호 의무\" (종합)",
+   "outlets": 3,
+   "big": 37,
+   "save": false,
+   "sources": [
+    "블로터",
+    "연합뉴스",
+    "이데일리"
+   ],
+   "urls": [
+    "https://www.bloter.net/news/articleView.html?idxno=682567",
+    "https://www.yna.co.kr/view/AKR20261228027100530",
+    "https://n.news.naver.com/mnews/article/018/0006431740"
+   ],
+   "titles": [
+    "AI 비서에 예약·쇼핑 맡기면…개보위 \"보호 책임은 사업자에\"",
+    "개보위 \"AI에 예약·쇼핑 맡겨도 개인정보보호는 사업자 책임\"",
+    "AI 비서가 내 개인정보 유출하면 누구 책임?…\"사업자에 보호 의무\" (종합)"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "플랫폼",
+   "title": "CJ올리브영 ‘올영라이브’ 매출 연평균 87% 증가… 콘텐츠 경쟁력 강화",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "조선비즈",
+    "투데이코리아"
+   ],
+   "urls": [
+    "https://www.todaykorea.co.kr/news/articleView.html?idxno=411111",
+    "https://biz.chosun.com/distribution/channel/2026/12/28/MD7B6VCWNNBHDASGHIR2SWYATU/"
+   ],
+   "titles": [
+    "올리브영, ‘올영라이브’ 매출 연평균 87% 증가",
+    "CJ올리브영 ‘올영라이브’ 매출 연평균 87% 증가… 콘텐츠 경쟁력 강화"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "광고·커머스·소비",
+   "title": "에버랜드 겨울축제에 '오픈런'…먼작귀 협업에 방문객 20%↑",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "아시아경제"
+   ],
+   "urls": [
+    "https://view.asiae.co.kr/article/2026122809281942851"
+   ],
+   "titles": [
+    "에버랜드 겨울축제에 '오픈런'…먼작귀 협업에 방문객 20%↑"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "개발자 뽑는 방식도 확 바꿨다…무신사, 'AI 네이티브' 인재 확보 총력전",
+   "outlets": 5,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "아시아경제",
+    "연합뉴스",
+    "테크M",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.yna.co.kr/view/AKR20261228070900030",
+    "https://www.fnnews.com/news/202612280950388397",
+    "https://www.techm.kr/news/articleView.html?idxno=158702"
+   ],
+   "titles": [
+    "무신사, 내년 1월 신입 개발자 공채…'AI 테스트'로 역량 검증",
+    "무신사, 신입 AI 개발자 공개채용",
+    "개발자 뽑는 방식도 확 바꿨다…무신사, 'AI 네이티브' 인재 확보 총력전",
+    "'AI 네이티브' 신입 개발자 모십니다…무신사, '무키즈' 2기 공개 채용"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "화장품도 예능도 잘 만드네…한국콜마, 유튜브 구독자 10만 돌파",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "투데이코리아",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.todaykorea.co.kr/news/articleView.html?idxno=411124",
+    "https://www.fnnews.com/news/202612280923301345",
+    "https://www.newsis.com/view/NISX20261228_0003925308"
+   ],
+   "titles": [
+    "한국콜마, 유튜브 실버버튼 달성···K뷰티 콘텐츠 선보여",
+    "한국콜마, 화장품 ODM 업계 첫 유튜브 '실버버튼'",
+    "화장품도 예능도 잘 만드네…한국콜마, 유튜브 구독자 10만 돌파"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "3파전 된 로보택시…카카오모빌리티, 풀스택 역량으로 승부",
+   "outlets": 2,
+   "big": 35,
+   "save": false,
+   "sources": [
+    "디지털투데이",
+    "매일경제"
+   ],
+   "urls": [
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725691",
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=725669",
+    "https://n.news.naver.com/mnews/article/009/0005783491"
+   ],
+   "titles": [
+    "테슬라와 차별화…샤오펑, 고급 편의 기능 앞세운 로보택시 승부",
+    "테슬라 로보택시, 2달 만에 주행거리 5배…웨이모 맹추격",
+    "3파전 된 로보택시…카카오모빌리티, 풀스택 역량으로 승부"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "농식품부 유튜브 '농러와tv' 구독자 30만명 돌파…중앙부처 1위",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "연합뉴스"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261228_0003925450",
+    "https://www.yna.co.kr/view/AKR20261228065000030"
+   ],
+   "titles": [
+    "농식품부 유튜브 '농러와tv' 구독자 30만명 돌파…중앙부처 1위",
+    "농식품부 유튜브 '농러와tv' 개설 10년…구독자 30만명 돌파"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "\"10개월간 직접 키웠다\"…이마트, 31일부터 대방어 할인 판매",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "연합뉴스"
+   ],
+   "urls": [
+    "https://www.yna.co.kr/view/AKR20261228135700030"
+   ],
+   "titles": [
+    "\"10개월간 직접 키웠다\"…이마트, 31일부터 대방어 할인 판매"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "CJ올리브영 \"라이브커머스 매출 연 평균 87% 성장\"",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.fnnews.com/news/202612280936496472"
+   ],
+   "titles": [
+    "CJ올리브영 \"라이브커머스 매출 연 평균 87% 성장\""
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "달라진 편의점 음료 취향…GS25, 밀크티·웰니스 시장 공략",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261228_0003925217"
+   ],
+   "titles": [
+    "달라진 편의점 음료 취향…GS25, 밀크티·웰니스 시장 공략"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "플랫폼",
+   "title": "카카오T로 부르는 자율주행 택시⋯카카오모빌리티, 서울 자율주행 플랫폼 사업 재선정",
+   "outlets": 4,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "더피알",
+    "아이뉴스24",
+    "테크M"
+   ],
+   "urls": [
+    "https://www.the-pr.co.kr/news/articleView.html?idxno=63910",
+    "https://www.techm.kr/news/articleView.html?idxno=158712",
+    "https://www.inews24.com/view/9992477"
+   ],
+   "titles": [
+    "카카오모빌리티, 서울시 자율주행 플랫폼 재선정…‘기사 없는 택시’ 시대 준비",
+    "카카오모빌리티, '서울시 자율주행' 민간사업자 재선정...접근성·기술력 인정",
+    "카카오T로 부르는 자율주행 택시⋯카카오모빌리티, 서울 자율주행 플랫폼 사업 재선정",
+    "카카오모빌리티, 서울 자율주행 사업자 재선정…'레벨 4' 속도"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "“향이 강해요” 한마디까지 기억하는 AI…와이즈넛, K-뷰티 매장서 맞춤형 쇼핑 실증",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "벤처스퀘어",
+    "아이뉴스24"
+   ],
+   "urls": [
+    "https://www.inews24.com/view/9992504",
+    "https://www.venturesquare.net/1140251/"
+   ],
+   "titles": [
+    "와이즈넛, 고객 취향 기억하는 뷰티 AI 에이전트 선보여",
+    "“향이 강해요” 한마디까지 기억하는 AI…와이즈넛, K-뷰티 매장서 맞춤형 쇼핑 실증"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "[2026 유통·바이오 결산 Top10] ‘산 넘어 산’ 홈플러스…파산 고비 넘고 정상화 언제",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=761837"
+   ],
+   "titles": [
+    "[2026 유통·바이오 결산 Top10] ‘산 넘어 산’ 홈플러스…파산 고비 넘고 정상화 언제"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "방송매출 15년 전으로 후퇴…홈쇼핑, AI로 비용 구조 뜯어고친다",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261228_0003925868"
+   ],
+   "titles": [
+    "방송매출 15년 전으로 후퇴…홈쇼핑, AI로 비용 구조 뜯어고친다"
+   ]
+  }
+ ]
+}

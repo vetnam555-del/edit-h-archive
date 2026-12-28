@@ -558,14 +558,12 @@ def post_news(g, uid, key, folder, dry, site_url):
     return publish(g, uid, cid, "릴스")
 
 
-CREATOR = "MEDIA_CREATOR"   # API 스토리 게시는 비즈니스 계정만 된다(Meta) — 크리에이터 계정이면 시도하지 않는다(Codex 리뷰)
-
-
-def story_on(cfg, key, account_type=None):
-    """E9 아침 스토리를 올리는 날인가 — config.instagram.story_from 부터(2026-10-22~, E7·E8 판정 뒤로 미룸). 데일리 호만(주간 특집 키 제외),
-    크리에이터 계정이면 아니다(account_type 을 모르면 시도해 보고 실패를 기록한다)."""
+def story_on(cfg, key):
+    """E9 아침 스토리를 올리는 날인가 — config.instagram.story_from 부터(2026-10-22~, E7·E8 판정 뒤로 미룸). 데일리 호만(주간 특집 키 제외).
+    2026-12-28 까지는 '크리에이터 계정은 API 스토리가 안 된다'고 보고 시도조차 하지 않았다. 12/28 19:33 크리에이터 계정에 5장이 실제로 올라가
+    그 규칙을 없앴다(운영자 12/29 '응' — 매일 아침 자동으로)."""
     start = cfg.get("story_from")
-    return bool(start and str(key)[:10] >= start and "weekly" not in str(key) and account_type != CREATOR)
+    return bool(start and str(key)[:10] >= start and "weekly" not in str(key))
 
 
 def ai_video_day(cfg, key):
@@ -577,6 +575,8 @@ def ai_video_day(cfg, key):
     영상을 만들지 않기로 정한 날에 '스토리는 릴스만'을 적용하면 아침 카드 스토리가 건너뛰어져 19:30 대신 올리기만 나간다
     (11/05·11/07 회고: 첫 장 도달 약 2시간 6·0 — 아침 영상 스토리는 18~19). 그래서 그런 날은 아침 캐러셀 실행(발송 시각)이 카드 스토리를 올린다."""
     day = str(key)[:10]
+    if cfg.get("ai_video_off_from") and day >= cfg["ai_video_off_from"]:   # 2026-12-11 운영자 '릴스 이제 올리지 말자' — 쉬는 동안엔 어느 날도 영상 날이 아니다
+        return False
     days2 = cfg.get("ai_video_days_2") or {}
     if days2.get("from") and day >= days2["from"]:   # 2026-11-27 운영자 '앞으로 릴스는 월·금만' — 월·수·금 규칙보다 먼저
         try:
@@ -742,30 +742,48 @@ def post_story_video(g, uid, url, dry, info=None):
     return publish(g, uid, cid, "스토리 영상")
 
 
-def post_story(g, uid, key, folder, site_url, dry, done=(), hook=True):
+def story_size_problems(folder, urls):
+    """올리기 직전 크기 검사 — 스토리는 모두 1080×1920(운영자 12/23 '스토리 이미지 사이즈 안맞는다 검수좀하고 올려'). 주소의 끝 두 마디로 우리 파일을 찾아 읽는다."""
+    from edith.common import image_size
+    out = []
+    for u in urls:
+        f = Path(folder) / "/".join(u.split("/")[-2:])
+        size = image_size(f) if f.exists() else None
+        if size != (1080, 1920):
+            out.append(f"{f.name} {'×'.join(map(str, size)) if size else '못 읽음'}")
+    return out
+
+
+def post_story(g, uid, key, folder, site_url, dry, done=(), hook=True, label=None):
     """E9(2026-10-10~): 캐러셀을 올린 뒤 같은 날 스토리를 — 스토리는 팔로워 홈 맨 위에 뜬다.
     2026-10-09 진단: 팔로워 133명 중 이번 주 우리 게시물을 본 사람 36명. 스토리를 보고 프로필·피드로 오게.
     올린 스토리 id 목록을 돌려준다. done(이미 올린 장)은 건너뛰고, 중간에 실패하면 그때까지 올린 id 를 IGError.posted 에 담는다
-    — 다음 실행이 같은 장을 두 번 올리지 않고 이어서 올린다."""
+    — 다음 실행이 같은 장을 두 번 올리지 않고 이어서 올린다. label 에 dict 를 주면 사진이 든 장마다 'AI 정보' 표시를 붙인다
+    (글만 있는 s*_rest 는 뺀다). 인스타가 표시를 거절하면 표시 없이 올리지 않는다(카드와 같은 기준)."""
     urls = story_images(folder, key, site_url, hook)
     ids = list(done)
     if not urls or len(ids) >= len(urls):
         return ids
+    bad = story_size_problems(folder, urls)
+    if bad:
+        raise IGError(f"스토리 크기가 1080×1920 이 아니라 올리지 않음: {', '.join(bad)}")
     wait_public(urls[len(ids):])
     for i, url in enumerate(urls[len(ids):], len(ids) + 1):
-        label = f"스토리 {i}/{len(urls)}"
+        name = f"스토리 {i}/{len(urls)}"
         for attempt in range(2):
             try:
-                cid = g.call("POST", f"{uid}/media", media_type="STORIES", image_url=url)["id"]
-                g.wait_ready(cid, label)
+                params = dict(media_type="STORIES", image_url=url)
+                photo = label is not None and not url.endswith("_rest.jpg")
+                cid = create_with_ai_label(g, uid, params, label, required=True) if photo else g.call("POST", f"{uid}/media", **params)["id"]
+                g.wait_ready(cid, name)
                 if dry:
-                    print(f"  (dry-run) {label} 컨테이너 준비 완료 — 게시하지 않음")
+                    print(f"  (dry-run) {name} 컨테이너 준비 완료{' · AI 정보 표시' if photo else ''} — 게시하지 않음")
                     break
-                ids.append(publish(g, uid, cid, label))
+                ids.append(publish(g, uid, cid, name))
                 break
             except IGError as e:
                 if attempt == 0 and media_not_found(e):
-                    print(f"  {label}: 인스타가 방금 만든 컨테이너를 못 찾는다고 해(code 24) {STORY_RETRY_WAIT}초 뒤 새로 만들어 다시 올림")
+                    print(f"  {name}: 인스타가 방금 만든 컨테이너를 못 찾는다고 해(code 24) {STORY_RETRY_WAIT}초 뒤 새로 만들어 다시 올림")
                     time.sleep(STORY_RETRY_WAIT)
                     continue
                 e.posted = ids
@@ -942,9 +960,8 @@ def main():
     uid = me.get("user_id") or me.get("id")
     print(f"인스타 계정 @{me.get('username')} (id {uid})")
     if args.check:
-        try:   # 계정 종류 — 아침 스토리(E9)는 비즈니스(BUSINESS)만 된다. 못 읽어도 토큰 확인은 통과
-            kind = g.call("GET", "me", fields="account_type").get("account_type")
-            print(f"계정 종류 {kind}" + (" — 스토리 자동 게시 안 됨(비즈니스 전환은 automation/OWNER_TODO.md)" if kind == CREATOR else ""))
+        try:   # 못 읽어도 토큰 확인은 통과
+            print(f"계정 종류 {g.call('GET', 'me', fields='account_type').get('account_type')}")
         except IGError as e:
             print(f"계정 종류를 읽지 못했습니다: {e}")
         return
@@ -1075,29 +1092,19 @@ def main():
     if reel_only and args.only != "reel" and log.get("carousel") and not log.get("story"):
         print("아침 카드 스토리는 AI 영상 스토리 뒤에 릴스 실행이 이어 올린다(E21 — 릴스 → 카드)" if cards_after_ai(cfg, key)
               else "스토리는 그날 AI 릴스 영상만(story_reel_only_from) — 아침 카드 스토리는 건너뜀")
-    account_type = None
 
     def note_story():   # 게시 없는 확인(--dry-run)은 스토리 상태도 적지 않는다 — 12/27 카드로 라벨을 미리 물어볼 때 그날 기록이 바뀌지 않게
         if not args.dry_run:
             save_log(key, log)
-    if want_story:
-        try:   # 계정 종류 — 이 필드를 못 읽어도 게시는 계속(모르면 한 번 시도)
-            account_type = g.call("GET", "me", fields="account_type").get("account_type")
-        except IGError:
-            pass
-        if story_on(cfg, key) and account_type == CREATOR and log.get("story_manual") != "creator":
-            # 오류가 아니라 '사람이 올리는 자리'다(운영자 12/23 '스토리는 내가 올릴게'). 2026-12-27 까지는 story_error 에 적어 카드·메일까지 실패한 날처럼 읽혔다
-            log["story_manual"] = "creator"
-            if log.get("story_error") == "creator":
-                log.pop("story_error")
-            note_story()
-            print("  스토리는 운영자가 앱에서 올립니다(크리에이터 계정은 API 로 올릴 수 없음) — 카드·메일과는 상관없습니다")
+
     def card_story(hook=True):
         try:
             print("스토리 게시 중…")
-            ids = post_story(g, uid, key, folder, site_url, args.dry_run, done=log.get("story_partial") or [], hook=hook)
+            label = {} if card_ai_label(cfg, key) else None   # 카드와 같은 기준 — AI 사진이 든 장에는 'AI 정보' 표시
+            ids = post_story(g, uid, key, folder, site_url, args.dry_run, done=log.get("story_partial") or [], hook=hook, label=label)
             if ids:   # id 는 첫 장(도달·조회는 첫 장이 가장 크다 — 성과표 '(스토리 N)')
-                log["story"] = {"id": ids[0], "ids": ids, "at": now_kst().isoformat(timespec="seconds")}
+                log["story"] = {"id": ids[0], "ids": ids, "at": now_kst().isoformat(timespec="seconds"),
+                                **({"ai_label": label.get("ai_label")} if label else {})}
                 log.pop("story_error", None)
                 log.pop("story_manual", None)
                 log.pop("story_partial", None)
@@ -1110,8 +1117,11 @@ def main():
             note_story()
             print(f"  ⚠ 스토리 실패(게시는 계속): {e}")
 
-    if want_story and story_on(cfg, key, account_type):
-        card_story()
+    if want_story and story_on(cfg, key):
+        if str(key)[:10] == now_kst().date().isoformat():
+            card_story()
+        else:   # 지난 날짜를 다시 돌린 실행 — '오늘의 소식' 화면이 하루 늦게 나가지 않게
+            print("지난 호 — 스토리는 그날만 올립니다")
 
     # 예비 호(다시 보기)는 릴스를 올리지 않는다 — 이미 올린 카드를 다시 엮은 영상은 재게시로 잡혀 추천을 깎을 수 있다.
     # 어느 경로(예약·수동·rewind.yml)로 돌든 여기서 막는다.

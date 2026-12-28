@@ -1,0 +1,450 @@
+{
+ "fetched_at": "2026-12-29T07:07+09:00",
+ "failed": [],
+ "clusters": [
+  {
+   "section": "세계",
+   "count": 144,
+   "title": "트럼프 \"쿠바 변화 위해 1단계 공습\"...쿠바 \"미국과 단교\"",
+   "press": "YTN",
+   "lede": "미국이 쿠바의 드론과 미사일 관련 시설을 전격 공습했습니다. 트럼프 대통령은 미국에 대한 드론과 미사일, 어뢰의 위협을 이번 공격의 명분으로 내세웠고 쿠바 정부는 대미 외교 관계 단절을 선언했습니다. 뉴욕을 연결해",
+   "url": "https://n.news.naver.com/mnews/article/052/0002453189",
+   "cluster": "https://news.naver.com/cluster/c_202612151600_00000154/section/104"
+  },
+  {
+   "section": "사회",
+   "count": 119,
+   "title": "조희대 쪽 “주 2~3회 심리 찬성하나, 목적이 다수 법관 증인 신문이라면 반대”",
+   "press": "한겨레",
+   "lede": "조희대 대법원장의 탄핵심판 대리인단이 국회 쪽이 주장하는 집중 심리는 찬성하지만, 다수의 법관에 대한 증인신문 목적에는 반대한다는 입장을 밝혔다. 조 대법원장의 대리인인 이종석 전 헌법재판소장은 28일 출근길에서 기",
+   "url": "https://n.news.naver.com/mnews/article/028/0002838786",
+   "cluster": "https://news.naver.com/cluster/c_202612221440_00000001/section/102"
+  },
+  {
+   "section": "세계",
+   "count": 108,
+   "title": "오락가락하더니 반도체법 ‘묵인’…살얼음판 놓인 AI주 [딥시그널]",
+   "press": "한국경제TV",
+   "lede": "도널드 트럼프 미국 대통령이 대중국 첨단 반도체 수출통제법 서명은 거부하면서도, 법안 시행 자체는 막지 않기로 했습니다. 미국 의회의 초당적인 반도체 규제가 강행 수순에 들어가자 오늘 코스피는 1% 넘게 밀리고, 한",
+   "url": "https://n.news.naver.com/mnews/article/215/0001277718",
+   "cluster": "https://news.naver.com/cluster/c_202612280510_00000359/section/104"
+  },
+  {
+   "section": "사회",
+   "count": 86,
+   "title": "‘조희대 탄핵’ 반발 확산…울산대·유니스트 학생총회",
+   "press": "KBS",
+   "lede": "조희대 대법원장 탄핵소추안 가결을 두고 울산대 총학생회 설문에 응한 학생 10명 가운데 8명 이상이 국회의 결정을 규탄하는 데 찬성했습니다. 탄핵심판 변론이 열리는 오는 29일, 울산대와 유니스트에서 잇따라",
+   "url": "https://n.news.naver.com/mnews/article/056/0012321111",
+   "cluster": "https://news.naver.com/cluster/c_202612272040_00000107/section/102"
+  },
+  {
+   "section": "사회",
+   "count": 83,
+   "title": "[속보] 초대 공소청 검찰총장 후보 4명 압축…이정현·박철우·여운국·성창익",
+   "press": "강원도민일보",
+   "lede": "1년 5개월 넘게 공석인 검찰총장 자리를 두고 현직 검사 2명과 변호사 2명이 이재명 정부 초대 공소청 수장 후보에 올랐다. 문무일 전 검찰총장이 이끄는 검찰총장 후보추천위원회는 28일 정부과천청사에서 회의를 열고",
+   "url": "https://n.news.naver.com/mnews/article/654/0000219412",
+   "cluster": "https://news.naver.com/cluster/c_202612270510_00000329/section/102"
+  },
+  {
+   "section": "사회",
+   "count": 72,
+   "title": "경주시, “캄보디아 구금 공무원 석방 총력”",
+   "press": "국민일보",
+   "lede": "경북 경주시가 소속 공무원 등의 캄보디아 현지 구금과 관련해 외교당국 및 현지 정부와 함께 조속한 석방을 위한 대응에 나섰다. 경주시는 28일 입장문을 내고 “구금된 분들의 가족은 물론 시민 여러분께도 심려를 끼쳐드",
+   "url": "https://n.news.naver.com/mnews/article/005/0001893776",
+   "cluster": "https://news.naver.com/cluster/c_202612271510_00000001/section/102"
+  },
+  {
+   "section": "사회",
+   "count": 60,
+   "title": "‘성탄절 참변’ 장흥 세 남매 눈물의 발인",
+   "press": "KBS",
+   "lede": "성탄절 주택 화재로 숨진 장흥 삼 남매의 발인이 오늘(28일) 엄수됐습니다. 장흥 한 장례식장에서 치러진 발인식에는 유가족과 마을 주민, 장흥군 공무원 등이 참석해 숨진 11살과 8살, 7살 삼 남매의 마지막 길을",
+   "url": "https://n.news.naver.com/mnews/article/056/0012321647",
+   "cluster": "https://news.naver.com/cluster/c_202612251400_00000001/section/102"
+  },
+  {
+   "section": "세계",
+   "count": 59,
+   "title": "쿠바 대통령 “부상자 1명뿐... 어떠한 침략에도 강력 대응”",
+   "press": "조선일보",
+   "lede": "美 공습 이후 첫 입장 “확전 피하는 모든 노력” 미겔 디아스카넬 쿠바 대통령은 28일 미국의 쿠바 군사 시설 정밀 타격과 관련해 “쿠바 혁명군은 완전한 전투 대비 태세를 갖추고 있으며 어떠한 침략도 격퇴할 준비가",
+   "url": "https://n.news.naver.com/mnews/article/023/0004017952",
+   "cluster": "https://news.naver.com/cluster/c_202612282030_00000005/section/104"
+  },
+  {
+   "section": "경제",
+   "count": 52,
+   "title": "신세계그룹 정용진 회장 “진정한 주주 친화 기업으로 거듭”",
+   "press": "부산일보",
+   "lede": "신세계그룹 정용진 회장이 “2027년 진정한 ‘주주 친화 기업’으로 거듭나야 한다”고 강조했다. 정 회장은 28일 발표한 2027년 신년사에서 “새로운 성장 비전을 찾고 기존 본업도 과거와는 확 다르게 진화 시키는",
+   "url": "https://n.news.naver.com/mnews/article/082/0001413683",
+   "cluster": "https://news.naver.com/cluster/c_202612280930_00000007/section/101"
+  },
+  {
+   "section": "세계",
+   "count": 50,
+   "title": "\"내년 체르노빌급 'AI 대재앙' 올 수도\"",
+   "press": "파이낸셜뉴스",
+   "lede": "'인공지능(AI) 대부'로 불리는 노벨 물리학상 수상자 제프리 힌턴 캐나다 토론토대 명예교수(사진)가 내년에 AI 분야의 '체르노빌 원전 사고'가 일어날 가능성을 경고했다. 그는 27일(현지시간) 미국 ABC 방송",
+   "url": "https://n.news.naver.com/mnews/article/014/0005625554",
+   "cluster": "https://news.naver.com/cluster/c_202612280620_00000041/section/104"
+  },
+  {
+   "section": "경제",
+   "count": 44,
+   "title": "차이 없는 기술력…삼성·SK하닉 더 치열해진 HBM 전투",
+   "press": "중앙일보",
+   "lede": "SK하이닉스가 7세대 고대역폭메모리(HBM)인 HBM4E 양산에 돌입하면서 삼성전자와의 내년 차세대 HBM 시장 주도권 경쟁이 치열해지고 있다. SK하이닉스는 32기가비트(Gb) D램 8개를 쌓아 만든 32기가바이트",
+   "url": "https://n.news.naver.com/mnews/article/025/0003575465",
+   "cluster": "https://news.naver.com/cluster/c_202612241540_00001170/section/101"
+  },
+  {
+   "section": "사회",
+   "count": 44,
+   "title": "‘대법원장 탄핵 규탄’ 경북대 학생총회 5746명 운집…전국 최대 규모",
+   "press": "서울신문",
+   "lede": "헌정사상 첫 대법원장 탄핵소추 규탄 여부를 논의하고자 열린 경북대 학생총회에 5700여명이 몰리면서 전국 최대 규모를 기록했다. 경북대 학생총회가 열린 건 12년 만이다. 28일 경북대 총학생회에 따르면 이날 대구",
+   "url": "https://n.news.naver.com/mnews/article/081/0003712940",
+   "cluster": "https://news.naver.com/cluster/c_202612281700_00000004/section/102"
+  },
+  {
+   "section": "경제",
+   "count": 40,
+   "title": "축제특수 노린 숙박업소 '꼼수' … 예약 취소 땐 방값 2배 물어야",
+   "press": "매일경제",
+   "lede": "31일부터 새 분쟁기준 시행 KTX 2시간 이상 지연땐 열차 운임 전액 배상해야 앞으로 대규모 공연이나 축제 등 행사 전에 숙박업소가 가격 인상을 노리고 일방적으로 예약을 취소하면 계약금을 환급해주는 것은 물론이고",
+   "url": "https://n.news.naver.com/mnews/article/009/0005783790",
+   "cluster": "https://news.naver.com/cluster/c_202612281010_00000007/section/101"
+  },
+  {
+   "section": "경제",
+   "count": 37,
+   "title": "보험사 배당여력 높여주고…과당경쟁 제동",
+   "press": "매일경제",
+   "lede": "금융당국 해약준비금 축소 보험사들, 이익 배당재개 검토 7조 넘는 법인세 부담도 분산 금융위, 출혈경쟁 재개 우려 급증하는 모집수수료 등 규제 현재 국내 증시에 상장된 생명·손해보험사 9곳 중 자력으로 배당이 가능한",
+   "url": "https://n.news.naver.com/mnews/article/009/0005783775",
+   "cluster": "https://news.naver.com/cluster/c_202612281410_00000004/section/101"
+  },
+  {
+   "section": "IT",
+   "count": 37,
+   "title": "AI 비서가 내 개인정보 유출하면 누구 책임?…\"사업자에 보호 의무\" (종합)",
+   "press": "이데일리",
+   "lede": "인공지능(AI) 비서에 식당 예약을 맡겼다가 이름과 연락처가 엉뚱한 곳에 전달되면 누가 책임져야 할까. 개인정보보호위원회가 AI 에이전트 사업자와 외부 서비스 업체의 개인정보 보호 책임을 구분하는 기준을 내놨다. A",
+   "url": "https://n.news.naver.com/mnews/article/018/0006431740",
+   "cluster": "https://news.naver.com/cluster/c_202612281110_00000008/section/105"
+  },
+  {
+   "section": "IT",
+   "count": 35,
+   "title": "3파전 된 로보택시…카카오모빌리티, 풀스택 역량으로 승부",
+   "press": "매일경제",
+   "lede": "카카오모빌리티가 차량 호출부터 운행, 관제, 자율주행 기술까지 아우르는 ‘풀스택’ 역량을 앞세워 국내 로보택시 시장 주도권 굳히기에 나선다. 28일 카카오모빌리티는 서울시 자율주행자동차 운송플랫폼 민간사업자로 재선정",
+   "url": "https://n.news.naver.com/mnews/article/009/0005783491",
+   "cluster": "https://news.naver.com/cluster/c_202612231630_00000026/section/105"
+  },
+  {
+   "section": "경제",
+   "count": 34,
+   "title": "인천 계양에 버스 대신 철도 연결한다",
+   "press": "매일경제",
+   "lede": "국토부 3기신도시 교통대책 31일 인천계양 입주 앞두고 기존 S-BRT 노선추진 대신 대장홍대선 7㎞ 연장 발표 개통되면 홍대까지 20분대 사업비 분담 등 변수는 많아 정부가 3기 신도시 첫 입주를 사흘 앞두고 대장",
+   "url": "https://n.news.naver.com/mnews/article/009/0005783722",
+   "cluster": "https://news.naver.com/cluster/c_202612281410_00000006/section/101"
+  },
+  {
+   "section": "경제",
+   "count": 32,
+   "title": "반도체 수출만 내년에도 ‘맑음’… 철강-석유화학 4년째 ‘흐림’",
+   "press": "동아일보",
+   "lede": "내년에도 올해와 마찬가지로 반도체가 한국 경제를 끌고 갈 것이란 전망이 나왔다. 인공지능(AI) 인프라 투자 확대에 힘입어 반도체 수출액은 올해보다 30% 가까이 늘어날 것으로 점쳐지는 것. 반면 철강과 석유화학의",
+   "url": "https://n.news.naver.com/mnews/article/020/0003772990",
+   "cluster": "https://news.naver.com/cluster/c_202612281210_00000030/section/101"
+  },
+  {
+   "section": "사회",
+   "count": 32,
+   "title": "대법원장 탄핵에 대학가 반발…이 시각 전북대",
+   "press": "KBS",
+   "lede": "앞서 보신 것처럼 조희대 대법원장 탄핵 소추를 놓고 전국 대학들이 반발하는 가운데, 오늘 전북에서도 처음으로 전북대학교가 학생총회를 열고 있습니다. 취재기자 연결해, 현장 상황 알아보겠습니다. 박웅 기자,",
+   "url": "https://n.news.naver.com/mnews/article/056/0012321469",
+   "cluster": "https://news.naver.com/cluster/c_202612281500_00000203/section/102"
+  },
+  {
+   "section": "사회",
+   "count": 27,
+   "title": "진도 앞바다서 유출된 기름 제주까지…행안부, 긴급 현장점검",
+   "press": "뉴스1",
+   "lede": "전남 진도 앞바다에서 선박 충돌 사고로 유출된 기름이 제주도 본섬 인근까지 확산하면서 정부가 긴급 현장점검에 나섰다. 행정안전부는 28일 해양수산부, 해양경찰청, 제주특별자치도, 해양환경공단과 함께 유조선 '디엘 앰",
+   "url": "https://n.news.naver.com/mnews/article/421/0009368542",
+   "cluster": "https://news.naver.com/cluster/c_202612250700_00000004/section/102"
+  },
+  {
+   "section": "사회",
+   "count": 27,
+   "title": "카이스트, 15년 만에 학생총회 … 대법원장 탄핵소추 규탄 가결",
+   "press": "매일경제",
+   "lede": "한국과학기술원(KAIST) 학생들이 15년 만에 비상학생총회를 열고 조희대 대법원장 탄핵소추를 규탄하는 결의안을 채택했다. KAIST 학부 총학생회는 28일 교내 대강당에서 비상학생총회를 열고 ‘대법원장 탄핵소추안",
+   "url": "https://n.news.naver.com/mnews/article/009/0005783864",
+   "cluster": "https://news.naver.com/cluster/c_202612281920_00000011/section/102"
+  },
+  {
+   "section": "세계",
+   "count": 25,
+   "title": "이란戰서 드러난 미군 난맥상… “대규모 작전 수행 능력 없다”",
+   "press": "세계일보",
+   "lede": "NYT, 美 공군 의뢰 보고서 공개 전쟁 초기 40일 상황 분석 평가 “예상보다 두 배 많은 무기 소모 미사일 비축 정상화에 5~10년 정보·기동력도 이란에 뒤쳐져 강대국과의 전쟁 능력 경고등” 미 공군이 비밀리에",
+   "url": "https://n.news.naver.com/mnews/article/022/0004186416",
+   "cluster": "https://news.naver.com/cluster/c_202612280740_00000002/section/104"
+  },
+  {
+   "section": "세계",
+   "count": 25,
+   "title": "유엔총장 “국제법 위반”…쿠바, 안보리 긴급 소집 요구",
+   "press": "KBS",
+   "lede": "유엔 사무총장이 긴급 기자회견을 열어 미국을 규탄하고 나섰습니다. 중국과 러시아, 이란까지 규탄에 가세한 가운데, 쿠바 측의 요청에 따라 현지 시각 29일 유엔 안전보장이사회의 긴급회의가 소집될 것으로 보입니다. 뉴",
+   "url": "https://n.news.naver.com/mnews/article/056/0012321824",
+   "cluster": "https://news.naver.com/cluster/c_202612290240_00000001/section/104"
+  },
+  {
+   "section": "IT",
+   "count": 23,
+   "title": "\"AI·로봇 시대 대비하라\"…5G 특화 서비스 속도전",
+   "press": "한국경제",
+   "lede": "국내 이동통신 3사가 하나의 5세대(5G) 이동통신망을 용도별로 나눠 사용하는 ‘네트워크 슬라이싱’ 기술 사업화에 속도를 내고 있다. 네트워크 슬라이싱은 하나의 통신망을 소프트웨어로 나눠 용도별로 전송 속도와 지연",
+   "url": "https://n.news.naver.com/mnews/article/015/0005370606",
+   "cluster": "https://news.naver.com/cluster/c_202612280900_00000002/section/105"
+  },
+  {
+   "section": "사회",
+   "count": 23,
+   "title": "화공안전사 'AI 부정행위' 적발…관세사 수석 합격자의 남편",
+   "press": "SBS",
+   "lede": "▲ 서울경찰청 광역수사단 청사 경찰이 화공안전기술사 시험에서 인공지능(AI)을 이용해 부정행위를 한 혐의를 받는 40대 남성을 수사하고 있습니다. 서울경찰청 반부패수사대는 위계공무집행방해 혐의를 받는 40대 남성 A",
+   "url": "https://n.news.naver.com/mnews/article/055/0001413715",
+   "cluster": "https://news.naver.com/cluster/c_202612281930_00000929/section/102"
+  },
+  {
+   "section": "경제",
+   "count": 19,
+   "title": "실습항해사서 참치왕…김재철 일대기, 어린이 학습만화로",
+   "press": "중앙일보",
+   "lede": "“월급을 받지 않아도 좋으니 제발 기회를 주십시오. 먼바다로 나가 새로운 어장을 개척하고 싶어요. 우리나라의 미래는 넓은 바다에 있다고 믿으니까요.” 1958년 부산수산대에 다니던 23세 청년은 한국 최초의 원양어선",
+   "url": "https://n.news.naver.com/mnews/article/025/0003575726",
+   "cluster": "https://news.naver.com/cluster/c_202612280920_00000140/section/101"
+  },
+  {
+   "section": "세계",
+   "count": 18,
+   "title": "이란, 美 쿠바 공습 규탄…\"유엔 기본원칙 위반\"[美, 쿠바공습]",
+   "press": "파이낸셜뉴스",
+   "lede": "이란 정부가 28일(현지시간) 미국의 쿠바 공습을 \"유엔 기본원칙을 위반한 침략\"으로 규정하며 강하게 규탄했다. AP·AFP통신에 따르면 이스마일 바가이 이란 외무부 대변인은 이날 주례 기자회견에서 \"미국이 쿠바를",
+   "url": "https://n.news.naver.com/mnews/article/014/0005625612",
+   "cluster": "https://news.naver.com/cluster/c_202612281650_00000004/section/104"
+  },
+  {
+   "section": "세계",
+   "count": 17,
+   "title": "마크롱 “미국의 쿠바 공격, 국제법 위반”…자제 촉구",
+   "press": "KBS",
+   "lede": "에마뉘엘 마크롱 프랑스 대통령은 현지 시각 28일 미국이 쿠바의 드론·미사일 프로그램에 대한 정밀 타격을 단행한 데 대해 “국제법 위반”이라면서 미국에 자제를 촉구했습니다. 마크롱 대통령은 이날 SNS에서 “쿠바에",
+   "url": "https://n.news.naver.com/mnews/article/056/0012321631",
+   "cluster": "https://news.naver.com/cluster/c_202612281950_00000004/section/104"
+  },
+  {
+   "section": "IT",
+   "count": 15,
+   "title": "카카오클라우드 뚫렸다…관리자 계정 탈취에 개인정보 유출",
+   "press": "이데일리",
+   "lede": "카카오엔터프라이즈가 운영하는 카카오클라우드에서 해킹으로 인한 개인정보 유출 사고가 발생했다. 외부 공격자가 관리자 계정을 탈취해 내부 시스템에 접근했으며, 일부 암호화된 비밀번호가 해독되고 클라우드 자원에 접근할 수",
+   "url": "https://n.news.naver.com/mnews/article/018/0006431836",
+   "cluster": "https://news.naver.com/cluster/c_202612251950_00000864/section/105"
+  },
+  {
+   "section": "경제",
+   "count": 14,
+   "title": "트럼프 쿠바 공습 충격…나스닥 선물·비트코인 약세",
+   "press": "디지털타임스",
+   "lede": "중동발 전운에 지친 글로벌 경제가 연말을 앞두고 카리브해에서 터진 미국의 쿠바 공습이라는 돌발 변수를 맞았다. 가뜩이나 연휴 여파로 얇아진 연말 시장에 지정학적 충격이 겹치며 투자심리가 급격히 얼어붙는 분위기다. 2",
+   "url": "https://n.news.naver.com/mnews/article/029/0003066647",
+   "cluster": "https://news.naver.com/cluster/c_202612281750_00000004/section/101"
+  },
+  {
+   "section": "IT",
+   "count": 14,
+   "title": "피클 주간 이용자 300만 돌파…네이버 버드도 급성장",
+   "press": "머니투데이",
+   "lede": "국내 AI(인공지능) 에이전트 시장에서 스타트업 피클의 WAU(주간 활성 이용자 수)가 300만명을 돌파했다. 네이버 '버드'도 일주일 새 이용자가 2.6배로 늘면서 DAU(일간 활성 이용자 수)에서 SK텔레콤 '에",
+   "url": "https://n.news.naver.com/mnews/article/008/0005460732",
+   "cluster": "https://news.naver.com/cluster/c_202612261900_00000274/section/105"
+  },
+  {
+   "section": "세계",
+   "count": 14,
+   "title": "미국, 영공 밖 F-35 띄워 쿠바에 정밀유도폭탄 32발 투하",
+   "press": "KBS",
+   "lede": "미국의 쿠바 공격은 현지 시각 28일 미 공군 최첨단 전투기 F-35를 영공 밖에 띄워 정밀유도폭탄 32발을 투하하는 방식으로 이뤄진 것으로 파악됐습니다. 도널드 트럼프 미 대통령은 쿠바 공격 직후 폭스뉴스에 이번",
+   "url": "https://n.news.naver.com/mnews/article/056/0012321618",
+   "cluster": "https://news.naver.com/cluster/c_202612281930_00000059/section/104"
+  },
+  {
+   "section": "생활",
+   "count": 13,
+   "title": "다시 추워져…29일 아침 파주·춘천 영하 10도",
+   "press": "노컷뉴스",
+   "lede": "오늘은 어제보다 기온이 큰 폭으로 오르며 강추위는 주춤한 모습인데요, 서울의 경우 아침 최저기온이 영하 1도 안팎을 기록했습니다. 하지만 내일은 다시 기온이 떨어지며 날씨가 추워지겠는데요, 서울의 아침기온은 영하 6",
+   "url": "https://n.news.naver.com/mnews/article/079/0004224630",
+   "cluster": "https://news.naver.com/cluster/c_202612281420_00000194/section/103"
+  },
+  {
+   "section": "경제",
+   "count": 12,
+   "title": "11월 주식·회사채 발행 32.2조원…전월 대비 4% 감소",
+   "press": "파이낸셜뉴스",
+   "lede": "지난달 기업의 주식·회사채 공모발행액이 전월보다 4% 감소했다. 대규모 유상증자로 주식 발행은 늘었지만 기업공개(IPO)와 회사채 발행은 줄었다. 29일 금융감독원에 따르면 11월 주식·회사채 공모발행액은 32조15",
+   "url": "https://n.news.naver.com/mnews/article/014/0005625710",
+   "cluster": "https://news.naver.com/cluster/c_202612290610_00000016/section/101"
+  },
+  {
+   "section": "세계",
+   "count": 9,
+   "title": "“미국인들, 외부 노출 삼가야”…주쿠바 美 대사관, 자국민에 경고",
+   "press": "매일경제",
+   "lede": "현지 체류 미국인에 안전 장소 머물도록 당부 추가 공습·지상군 투입 배제했지만, 보복 가능성 대비 쿠바 주재 미국 대사관이 28일(현지시간) 미군의 쿠바 공습 직후 현지 체류 미국인들에게 안전한 곳에 머무르며 눈에",
+   "url": "https://n.news.naver.com/mnews/article/009/0005783871",
+   "cluster": "https://news.naver.com/cluster/c_202612282230_00000001/section/104"
+  },
+  {
+   "section": "경제",
+   "count": 6,
+   "title": "고점서 83조 쓸어담은 개미들…코스피 46.8% 올라야 겨우 본전",
+   "press": "한국경제",
+   "lede": "올해 유가증권시장에서 개인투자자들이 약 29조원의 손실을 본 것으로 추산됐다. 코스피지수가 7000선을 회복하더라도 9조원에 가까운 손실이 남아 7764까지 올라야 본전을 찾을 수 있다는 분석이다. 기업분석연구소 리",
+   "url": "https://n.news.naver.com/mnews/article/015/0005370723",
+   "cluster": "https://news.naver.com/cluster/c_202612290610_00000025/section/101"
+  },
+  {
+   "section": "IT",
+   "count": 6,
+   "title": "서울대 교수 \"클로드 안 쓰겠다\" 공개 선언한 이유",
+   "press": "이데일리",
+   "lede": "해외에서 인공지능(AI) 개발 기업들이 과학자들의 미공개 연구 자료를 무단 활용했다는 의혹이 잇따르는 가운데 국내에서도 AI에 입력한 미공개 연구 정보가 유출됐을 가능성이 제기됐다. 의혹을 제기한 서울대 교수가 앤스",
+   "url": "https://n.news.naver.com/mnews/article/018/0006431895",
+   "cluster": "https://news.naver.com/cluster/c_202612270910_00000037/section/105"
+  },
+  {
+   "section": "생활",
+   "count": 6,
+   "title": "12월 28일 월요일[오늘의 별자리 운세]",
+   "press": "조선비즈",
+   "lede": "당신의 수호성이 속삭이는 오늘의 별자리 운세와 함께, 빛나는 하루를 위한 우주의 이정표를 찾아보세요. ♑️ 염소자리 (12.22 ~ 1.19): 마음속에 품었던 생각을 차분히 꺼내어 전하면 깊",
+   "url": "https://n.news.naver.com/mnews/article/366/0001214190",
+   "cluster": "https://news.naver.com/cluster/c_202611262310_00002372/section/103"
+  },
+  {
+   "section": "생활",
+   "count": 6,
+   "title": "2026년 12월 28일[백운산 오늘의 운세]",
+   "press": "한국일보",
+   "lede": "음력 11월 20일 丙子 쥐띠 36년생 : 빌려줬던 금전 소식이 들려온다48년생 : 동서쪽에서 귀인을 만나 반갑다60년생 : 건강 운이 좋아지는 운세다72년생 : 선물로 필요했던 것을 받는다84년생 : 즐거운 일이",
+   "url": "https://n.news.naver.com/mnews/article/469/0000973865",
+   "cluster": "https://news.naver.com/cluster/c_202612230010_00002342/section/103"
+  }
+ ],
+ "popular": [
+  {
+   "title": "\"턱밑에 드론부대\" 중·러까지 파고들었다…트럼프는 왜 쿠바를 때렸나",
+   "url": "https://n.news.naver.com/article/008/0005461054",
+   "presses": [
+    "머니투데이 1위",
+    "아이뉴스24 2위",
+    "이데일리 4위"
+   ]
+  },
+  {
+   "title": "쿠바, 美 공습 반발해 단교 선언…\"외교관 추방·유엔 안보리 긴급 소집 요구\" [美, 쿠바 공습]",
+   "url": "https://n.news.naver.com/article/014/0005625694",
+   "presses": [
+    "파이낸셜뉴스 3위",
+    "헤럴드경제 4위",
+    "머니투데이 5위"
+   ]
+  },
+  {
+   "title": "개미들도 6조씩 던졌다…배당 챙긴 기관마저 떠나면 코스피 어쩌나",
+   "url": "https://n.news.naver.com/article/009/0005783867",
+   "presses": [
+    "매일경제 1위",
+    "한국경제 3위"
+   ]
+  },
+  {
+   "title": "“교육자의 양심” 이지영 ‘46만원 수강권’에 반발하더니…‘1.7만원 수강권’ 되살렸다",
+   "url": "https://n.news.naver.com/article/016/0002742491",
+   "presses": [
+    "헤럴드경제 2위",
+    "조선비즈 4위"
+   ]
+  },
+  {
+   "title": "SK하이닉스, HBM4E 세계 최초 양산…삼성 추격에 맞불",
+   "url": "https://n.news.naver.com/article/648/0000053831",
+   "presses": [
+    "비즈워치 4위",
+    "블로터 5위"
+   ]
+  },
+  {
+   "title": "안 팔리고 쌓인다…기업들 새해 '비상'",
+   "url": "https://n.news.naver.com/article/374/0000551623",
+   "presses": [
+    "SBS Biz 1위"
+   ]
+  },
+  {
+   "title": "하이닉스에 베팅해 439% 벌더니…25세 투자 천재의 추락",
+   "url": "https://n.news.naver.com/article/015/0005370701",
+   "presses": [
+    "한국경제 1위"
+   ]
+  },
+  {
+   "title": "월급 350만원인데 은퇴하면 月520만원?…“세 가지만 하면 됩니다”",
+   "url": "https://n.news.naver.com/article/018/0006431508",
+   "presses": [
+    "이데일리 1위"
+   ]
+  },
+  {
+   "title": "순경 합격자 70%가 여성… 광주경찰청장 “치안 업무 담당할 역량 충분”",
+   "url": "https://n.news.naver.com/article/366/0001214347",
+   "presses": [
+    "조선비즈 1위"
+   ]
+  },
+  {
+   "title": "80억에 산 건물 430억 됐는데…권상우, 손태영 부탁에 내준 것",
+   "url": "https://n.news.naver.com/article/215/0001277775",
+   "presses": [
+    "한국경제TV 1위"
+   ]
+  },
+  {
+   "title": "\"집 짓는데 도움 못 줄 망정…\" 오세훈, 재초환 어깃장",
+   "url": "https://n.news.naver.com/article/648/0000053846",
+   "presses": [
+    "비즈워치 1위"
+   ]
+  },
+  {
+   "title": "[속보] \"같이하면 팁 100만원\"⋯래퍼·BJ 등 71명 마약 덜미",
+   "url": "https://n.news.naver.com/article/031/0001087526",
+   "presses": [
+    "아이뉴스24 1위"
+   ]
+  }
+ ]
+}
