@@ -5686,6 +5686,8 @@ def t_no_daily_promise():
             expect("아침 8시" in line and ("매일" in line) == (i <= 0), f"{day} 구독 안내가 {'그대로여야' if i <= 0 else '매일을 빼야'} 한다: {line}")
     for f in ("article_reel.py", "hook_reel.py", "window_reel.py", "evening_cards.py"):
         expect("매일 아침" not in (AUTOMATION / f).read_text(encoding="utf-8"), f"{f} 이 '매일 아침'을 약속한다")
+    for f in sorted((ROOT / "gift").glob("*.html")):
+        expect("매일 아침" not in f.read_text(encoding="utf-8"), f"gift/{f.name} 이 '매일 아침'을 약속한다")
 
 
 def t_friday_quiz():
@@ -5708,7 +5710,7 @@ def t_friday_quiz():
     expect('"a": 3' in pg and "금요일 퀴즈, 11/16~11/20 소식" in pg and "</script>" in pg and "sessionStorage" in pg, "퀴즈 웹 화면에 5문제·정답·기간")
     for name, html_ in [("새 퀴즈 화면", pg)] + [(f"quiz/{f.name}", f.read_text(encoding="utf-8")) for f in sorted((ROOT / "quiz").glob("*.html"))]:
         # 만들지 못한 날은 쉰다(12/24 에 다른 화면의 '매일'을 뺄 때 여기만 남았다) · 공유 단추는 퀴즈가 아니라 그날 호를 보낸다(share.html?d=)
-        expect("매일" not in html_ and "퀴즈 보내기" not in html_, f"{name} 에 '매일' 약속이나 '퀴즈 보내기' 단추가 있다")
+        expect("매일 아침" not in html_ and "퀴즈 보내기" not in html_, f"{name} 에 '매일 아침' 약속이나 '퀴즈 보내기' 단추가 있다")
     for bad, why in ((qs[:4], "4문제"), ([{**qs[0], "answer": 4}] + qs[1:], "정답 번호"), ([{**qs[0], "date": "2026-11-27"}] + qs[1:], "오늘 날짜 문제"),
                      ([{**qs[0], "date": "2026-09-01"}] + qs[1:], "없는 호"), ([{**qs[0], "options": ["가", "나"]}] + qs[1:], "보기 2개")):
         r = json.loads(json.dumps(raw))

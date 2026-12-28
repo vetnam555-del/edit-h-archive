@@ -78,6 +78,8 @@ def page(d, site):
   .opts {{ display: grid; gap: 10px; margin-top: 20px; }}
   .opt {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 16px; border: 1.5px solid #0D0C0A; border-radius: 12px;
     font-weight: 700; color: #0D0C0A; text-decoration: none; }}
+  .opt > span {{ display: flex; gap: 8px; }}
+  .opt i {{ font-style: normal; font-weight: 700; font-family: 'Apple SD Gothic Neo','Malgun Gothic',sans-serif; }} /* 프리텐다드의 ①②③은 동그라미 안 숫자가 너무 작다 */
   .opt small {{ font-size: 13px; font-weight: 700; white-space: nowrap; }}
   .opt.right {{ background: #0D0C0A; color: #FFFFFF; }}
   .opt.wrong, .opt.dim {{ border-color: #E4E1DA; color: #6B665E; }}
@@ -125,7 +127,7 @@ if (qn > QS.length) {{
   const Q = QS[qn - 1];
   let html = `<div class="from">${{QS.length}}문제 중 ${{qn}}번, ${{md(Q.d)}} 호</div><h1>${{esc(Q.q)}}</h1><div class="opts">`;
   Q.o.forEach((t, i) => {{
-    const k = i + 1, text = `<span>${{"①②③"[i]}} &nbsp;${{esc(t)}}</span>`;
+    const k = i + 1, text = `<span><i>${{"①②③"[i]}}</i><span>${{esc(t)}}</span></span>`;
     html += !ans ? `<a class="opt" href="?q=${{qn}}&a=${{k}}">${{text}}</a>`
       : k === Q.a ? `<div class="opt right">${{text}}<small>정답</small></div>`
       : k === ans ? `<div class="opt wrong">${{text}}<small>고른 답</small></div>` : `<div class="opt dim">${{text}}</div>`;
@@ -133,7 +135,7 @@ if (qn > QS.length) {{
   html += `</div>`;
   if (ans) {{
     const ok = ans === Q.a; const s = store.get(); if (!(qn in s)) {{ s[qn] = ok; store.set(s); }}
-    html += `<div class="result"><b>${{ok ? "맞았어요" : "아쉬워요, 정답은 " + "①②③"[Q.a - 1] + "번이에요"}}</b>
+    html += `<div class="result"><b>${{ok ? "맞았어요" : "아쉬워요, 정답은 " + Q.a + "번이에요"}}</b>
       <p>${{esc(Q.why)}}</p><p><a href="${{SITE}}/${{Q.d}}.html">${{md(Q.d)}} 호 다시 보기</a></p></div>
       <a class="next" href="?q=${{qn + 1}}">${{qn < QS.length ? "다음 문제" : "결과 보기"}}</a>`;
   }}
