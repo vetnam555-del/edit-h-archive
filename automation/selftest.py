@@ -3060,6 +3060,11 @@ def t_card_ratio():
     return "1350/1440 날짜 나눔·카드·표지 사진·스토리·갤러리·팔로우 카드·게시 없는 3:4 확인"
 
 
+def _jpg(w=1080, h=1920):
+    """크기만 읽을 수 있는 가짜 JPEG 머리 — 스토리 크기 검사(1080×1920) 시험용."""
+    return b"\xff\xd8\xff\xc0\x00\x11\x08" + h.to_bytes(2, "big") + w.to_bytes(2, "big") + b"\x03" + bytes(12)
+
+
 def t_story():
     """E9 아침 스토리(2026-10-10~): 날짜·데일리만, 세로 훅 화면(없으면 표지), STORIES 로 올림, 24시간 뒤엔 지난 스냅숏 값.
     2026-10-29~: 훅 뒤에 카드 화면(story/)을 잇고, 중간에 실패하면 다음 실행이 이어서 올린다."""
@@ -3069,8 +3074,6 @@ def t_story():
     cfg = {"story_from": "2026-10-10"}
     expect([post_instagram.story_on(cfg, k) for k in ("2026-10-09", "2026-10-10", "2026-10-16-weekly")] == [False, True, False],
            "스토리 시작 날짜·주간 특집 제외가 틀린다")
-    expect(post_instagram.story_on(cfg, "2026-10-10", "BUSINESS") and not post_instagram.story_on(cfg, "2026-10-10", "MEDIA_CREATOR"),
-           "크리에이터 계정에서도 스토리를 시도한다(API 스토리는 비즈니스 계정만)")
     # '스토리는 릴스만'(2026-11-02 운영자) — 시작 날짜부터 데일리만, 아침 카드 스토리는 건너뛰고 AI 릴스가 없는 날은 릴스 실행이 대신 올린다
     ro = {"story_reel_only_from": "2026-11-03"}
     expect([post_instagram.story_reel_only(ro, k) for k in ("2026-11-02", "2026-11-03", "2026-11-06-weekly")] == [False, True, False]
@@ -3112,7 +3115,8 @@ def t_story():
            and _pi.ai_video_day(real, "2026-11-22") and _al._ai_reel_weekday(real, "2026-11-22") and real.get("comic_until") == "2026-11-22",
            "11/23~ 영상 날은 월·수·금만(게시·22:25 알림 같은 판단), 11/22 까지는 매일")
     # 2026-11-27 운영자 '앞으로 릴스는 월·금만' → 같은 날 '매주 한 개만' — ai_video_days_2(11/28~, 월요일만)가 월·수·금 규칙보다 먼저, 그 전(11/25 수) 은 그대로
-    want2 = {"2026-11-30": True, "2026-12-01": False, "2026-12-02": False, "2026-12-03": False, "2026-12-04": False, "2026-12-05": False, "2026-12-07": True}
+    want2 = {"2026-11-30": True, "2026-12-01": False, "2026-12-02": False, "2026-12-03": False, "2026-12-04": False, "2026-12-05": False, "2026-12-07": True,
+             "2026-12-14": False, "2026-12-28": False, "2027-01-04": False}   # 12/11~ AI 영상을 쉬는 동안엔 월요일도 아니다 — 아침 카드 스토리가 빠지지 않게
     expect(all(_pi.ai_video_day(real, d) == v and _al._ai_reel_weekday(real, d) == v for d, v in want2.items())
            and _pi.ai_video_day(real, "2026-11-25"), "11/28~ 영상 날은 주 1회 월요일만(운영자 11/27 '매주 한 개만'), 11/25(수)는 예전 규칙 그대로")
     # 2026-11-21 운영자 '조회수 1만 되도록 노력해 줘' — ai_video_daily_from 부터 매일 영상 날(주 1회 규칙보다 먼저), 그 전 날짜는 그대로
@@ -3167,10 +3171,15 @@ def t_story():
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             folder = Path(tmp) / "k"
             (folder / "ig").mkdir(parents=True)
-            (folder / "ig" / "01_cover.jpg").write_bytes(b"")
+            (folder / "ig" / "01_cover.jpg").write_bytes(_jpg(1080, 1440))
             expect(post_instagram.story_image(folder, "k", "https://x").endswith("/ig/01_cover.jpg"), "훅 화면이 없을 때 표지로 안 간다")
+            try:   # 세로 화면을 못 만든 날 — 3:4 표지를 그대로 올리면 잘려 나간다(운영자 12/23 '스토리 이미지 사이즈 안맞는다')
+                refused = post_instagram.post_story(FakeGraph(), "u", "k", folder, "https://x", False)
+            except post_instagram.IGError as e:
+                refused = str(e)
+            expect("01_cover.jpg 1080×1440" in str(refused) and not calls, f"크기가 안 맞는 스토리를 올린다: {refused} {calls}")
             (folder / "reel_frames").mkdir()
-            (folder / "reel_frames" / "r1_hook.jpg").write_bytes(b"")
+            (folder / "reel_frames" / "r1_hook.jpg").write_bytes(_jpg())
             expect(post_instagram.story_image(folder, "k", "https://x").endswith("/reel_frames/r1_hook.jpg"), "스토리가 세로 훅 화면을 안 쓴다")
             expect(post_instagram.post_story(FakeGraph(), "u", "k", folder, "https://x", False) == ["s1"], "스토리를 게시하지 않는다")
             media = [p for path, p in calls if path == "u/media"]
@@ -3178,7 +3187,7 @@ def t_story():
             # 카드 화면(story/)이 있으면 훅 뒤에 잇는다 — 훅이 없는 호(예비 호)는 표지 카드 화면부터
             (folder / "story").mkdir()
             for name in ("s1_pick.jpg", "s2_summary.jpg"):
-                (folder / "story" / name).write_bytes(b"")
+                (folder / "story" / name).write_bytes(_jpg())
             urls = post_instagram.story_images(folder, "k", "https://x")
             expect([u.rsplit("/", 2)[-2] + "/" + u.rsplit("/", 1)[-1] for u in urls]
                    == ["reel_frames/r1_hook.jpg", "story/s1_pick.jpg", "story/s2_summary.jpg"], f"스토리 순서가 틀린다: {urls}")
@@ -6676,7 +6685,7 @@ def t_day_status():
     seen = [collect_metrics._stories_today(G(x), dt.datetime(2026, 12, 27, 21, 30, tzinfo=tz)) for x in (live, {"data": []}, {}, None)]
     expect(seen == [1, 0, None, None], f"오늘 올라간 스토리 수: {seen}")
     src = inspect.getsource(pi.main)
-    expect('log["story_manual"] = "creator"' in src and 'log["story_error"] = "creator"' not in src, "크리에이터 계정의 스토리를 다시 오류로 적는다")
+    expect('log["story_manual"] = ' not in src and '= "creator"' not in src, "크리에이터 계정이라고 스토리를 시도하지 않는다(12/29~ 매일 아침 자동)")
     snaps = sorted((AUTOMATION / "metrics" / "daily").glob("20??-??-??.json"))
     if snaps:
         expect("## 발행 상태" in collect_metrics.summary_md(json.loads(snaps[-1].read_text(encoding="utf-8"))), "성과표에 발행 상태 표가 없다")
@@ -6799,7 +6808,7 @@ def t_card_ai_label():
 
                 def call(self, method, path, **kw):
                     if method == "GET":
-                        return {"user_id": "u", "permalink": "https://i/p/1", "account_type": pi.CREATOR}
+                        return {"user_id": "u", "permalink": "https://i/p/1", "account_type": "MEDIA_CREATOR"}
                     sent.append("게시" if path.endswith("media_publish") else "라벨" if kw.get("is_ai_generated") else "묶음" if kw.get("media_type") else "장")
                     if sent[-1] == "라벨" and answer:
                         raise pi.IGError(answer)
@@ -6829,9 +6838,26 @@ def t_card_ai_label():
         pi.save_log("2026-12-28", done)
         expect((run(""), run("", "--dry-run")) == (("", [], done), ("", ask_label, done)), "이미 올린 카드로 라벨을 미리 확인할 수 없거나, 다시 올린다")
         plain, pi.load_config = pi.load_config, lambda: {"site_url": "https://x", "send_time_kst": "08:00", "instagram": {**on, "reel": False, "comic": False, "story_from": "2026-10-22"}}
-        was = {"carousel": {"id": "9"}, "story_error": "creator"}   # 12/24~12/27 기록 꼴 — 게시 없는 확인은 한 글자도 바꾸지 않고, 진짜 실행만 '사람이 올리는 자리'로 고친다
-        pi.save_log("2026-12-28", was)
-        expect(run("", "--dry-run") == ("", ask_label, was) and run("")[2] == {"carousel": {"id": "9"}, "story_manual": "creator"}, "게시 없는 확인이 스토리 기록을 바꾼다")
+        # 스토리 — 크리에이터 계정에서도 그날 아침에 올린다(2026-12-29~, 12/28 19:33 실제로 올라감). AI 사진이 든 장에는 표시를, 글만 있는 끝 장에는 안 붙인다
+        was, clock = {"carousel": {"id": "9"}, "story_manual": "creator"}, pi.now_kst
+        (folder / "story").mkdir()
+        for n in ("s1_pick.jpg", "s2_rest.jpg"):
+            (folder / "story" / n).write_bytes(_jpg())
+        try:
+            pi.now_kst = lambda: dt.datetime(2026, 12, 28, 8, 1, tzinfo=clock().tzinfo)
+            pi.save_log("2026-12-28", was)
+            expect(run("", "--dry-run") == ("", ask_label + ["라벨", "묶음"], was), "게시 없는 확인이 스토리 기록을 바꾼다")
+            _, sent, st = run(no)
+            expect(sent == ["라벨"] and "story" not in st and "AI 라벨" in st["story_error"], f"인스타가 AI 표시를 거절했는데 스토리를 표시 없이 올린다: {sent} {st}")
+            pi.now_kst = lambda: dt.datetime(2026, 12, 29, 8, 1, tzinfo=clock().tzinfo)
+            pi.save_log("2026-12-28", was)
+            expect(run("")[1:] == ([], was), "지난 호를 다시 돌리면 어제 소식이 오늘 스토리로 나간다")
+            pi.now_kst = lambda: dt.datetime(2026, 12, 28, 8, 1, tzinfo=clock().tzinfo)
+            _, sent, st = run("")
+            expect(sent == ["라벨", "게시", "묶음", "게시"] and len(st["story"]["ids"]) == 2 and st["story"]["ai_label"] is True and "story_manual" not in st, f"아침 스토리가 자동으로 올라가지 않는다: {sent} {st}")
+        finally:
+            pi.now_kst = clock
+            shutil.rmtree(folder / "story")
         pi.load_config = plain
 
         # 원고 없이 만든 한 번짜리 게시물(12/02-trend·12/03-intro·12/23-intro 꼴) — 사진 출처를 적기 전에는 인스타에 아무것도 보내지 않고, 적으면 같은 실행이 올린다
