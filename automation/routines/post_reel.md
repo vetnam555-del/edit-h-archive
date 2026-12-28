@@ -22,8 +22,10 @@
    `https://vetnam555-del.github.io/edit-h-archive/instagram/{키}/news_reel.mp4` 를 받아 sha256 이 표와 같은지, `python3 automation/check_reel.py <받은 파일>` 이
    '✓ 검수 통과'인지 본다. 하나라도 아니면 올리지 않고 이유를 알린다.
 5. 올리기는 **한 번만**: `gh api -X POST repos/vetnam555-del/edit-h-archive/actions/workflows/post-instagram.yml/dispatches -f ref=main -f 'inputs[mode]=post' -f 'inputs[key]={키}' -f 'inputs[only]=news'`
-   (gh 가 없으면 GitHub 도구의 workflow 실행). 이미 도는 실행이 있으면 새로 돌리지 않는다.
+   (gh 가 없으면 GitHub 도구의 workflow 실행). 이 키를 올리는 건 이 세션뿐이니 다른 게시 실행이 돌고 있어도 기다리지 않고 한 번 보낸다 —
+   앞 실행이 끝나면 이어서 돈다(저녁 7시 30분에는 저녁 사슬이 `only=reel` 실행을 하나 따로 부르는데, 올릴 영상이 없으면 그냥 끝난다).
 6. 실행이 끝나면 `git pull` 로 `ig_posted/{키}.json` 의 permalink 를 읽는다. 실패면 로그의 이유를 적고 **다시 돌리지 않는다**(두 번 올라갈 수 있다).
+   예외 하나: 줄을 서다 시작도 못 하고 `cancelled` 로 끝났고(돌아간 단계가 0개) `ig_posted/{키}.json` 도 없으면, 올라간 것이 없으니 한 번만 더 보낸다.
 7. 표의 상태를 `게시 {시각} {링크}` 로 바꿔 main 에 올린다(커밋 제목 `Posted approved reel {키}`).
 8. 알리기 — PushNotification 한 줄('릴스 올라갔어요 {링크}'), 그리고 SendMessage 로 운영 대화 `뉴스레터 및 카드뉴스 자동화`(session_01ERT3EipEoswRZZJYwfnxsr)에
    올라간 시각과 링크를 한 번 보낸다. 못 보냈으면 마지막 답에 적는다. 올리지 못했으면 그 이유를 같은 방법으로 알린다.
