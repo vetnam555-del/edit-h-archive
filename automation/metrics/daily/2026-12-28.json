@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-28T19:34+09:00",
+ "collected_at": "2026-12-28T21:32+09:00",
  "issues": {
   "2026-12-28": {
    "title": "AI가 고른 도시락에, 우리 상품은 들어갈까",
@@ -349,7 +349,7 @@
   }
  },
  "instagram": {
-  "followers": 179,
+  "followers": 177,
   "media": 209,
   "insights": true,
   "posts": {
@@ -509,27 +509,27 @@
     "reach": 20,
     "saved": 0,
     "shares": 0,
-    "views": 57,
+    "views": 58,
     "ai_label": false,
     "profile_visits": 1,
     "follows": 0
    },
    "2026-12-28": {
-    "likes": 0,
+    "likes": 1,
     "comments": 0,
     "reach": 10,
     "saved": 0,
     "shares": 0,
-    "views": 28,
+    "views": 29,
     "ai_label": true,
     "profile_visits": 0,
     "follows": 0,
     "story": {
-     "reach": 0,
-     "views": 0,
+     "reach": 8,
+     "views": 12,
      "replies": 0,
      "frames": [
-      0,
+      8,
       0,
       0,
       0,
@@ -627,10 +627,10 @@
    "2026-12-25-news2": {
     "likes": 17,
     "comments": 0,
-    "reach": 2843,
+    "reach": 2847,
     "saved": 4,
     "shares": 1,
-    "views": 3852,
+    "views": 3854,
     "avg_watch_s": 16.9,
     "seconds": 33.7,
     "at": "2026-12-25T12:25:06+09:00"
@@ -664,21 +664,21 @@
    "2026-12-27-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 193,
+    "reach": 194,
     "saved": 0,
     "shares": 0,
-    "views": 275,
-    "avg_watch_s": 15.2,
+    "views": 276,
+    "avg_watch_s": 15.3,
     "seconds": 22.7,
     "at": "2026-12-27T17:48:08+09:00"
    },
    "2026-12-27-news3": {
-    "likes": 23,
+    "likes": 24,
     "comments": 0,
-    "reach": 5921,
+    "reach": 6078,
     "saved": 10,
     "shares": 5,
-    "views": 7781,
+    "views": 7979,
     "avg_watch_s": 19.9,
     "seconds": 33.2,
     "at": "2026-12-27T19:31:33+09:00"
@@ -695,13 +695,13 @@
     "at": "2026-12-28T12:30:02+09:00"
    },
    "2026-12-28-news3": {
-    "likes": 0,
+    "likes": 1,
     "comments": 0,
-    "reach": 0,
+    "reach": 119,
     "saved": 0,
     "shares": 0,
-    "views": 0,
-    "avg_watch_s": 0.0,
+    "views": 129,
+    "avg_watch_s": 7.5,
     "seconds": 31.4,
     "at": "2026-12-28T19:30:40+09:00"
    }
@@ -709,14 +709,14 @@
   "account": {
    "days": 7,
    "reach": {
-    "FOLLOWER": 49,
-    "NON_FOLLOWER": 12690
+    "FOLLOWER": 50,
+    "NON_FOLLOWER": 12974
    },
    "follows_and_unfollows": {
     "FOLLOWER": 6,
     "NON_FOLLOWER": 1
    },
-   "accounts_engaged": 100
+   "accounts_engaged": 103
   }
  },
  "mail": {
