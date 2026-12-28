@@ -63,8 +63,8 @@ if (qn > QS.length) {
   const s = store.get(); const n = Object.values(s).filter(Boolean).length;
   app.innerHTML = `<h1 style="margin-top:20px">이번 주 퀴즈 끝!</h1><div class="score"><span>${n} / ${QS.length}</span></div>
     <p style="margin-top:12px;color:#555558">${n >= 4 ? "이번 주 소식, 거의 다 챙기셨네요." : "놓친 소식은 지난 호에서 다시 볼 수 있어요."}</p>
-    <a class="next" href="${SITE}/share.html?d=${DAY}">친구에게 퀴즈 보내기</a>
-    <a class="sub" href="${SITE}/subscribe.html?ref=quiz">매일 아침 받아 보기</a>`;
+    <a class="next" href="${SITE}/share.html?d=${DAY}">이 호 친구에게 보내기</a>
+    <a class="sub" href="${SITE}/subscribe.html?ref=quiz">EDIT H 구독하기</a>`;
 } else {
   const Q = QS[qn - 1];
   let html = `<div class="from">Q${qn} · ${md(Q.d)} 호</div><h1>${esc(Q.q)}</h1><div class="opts">`;

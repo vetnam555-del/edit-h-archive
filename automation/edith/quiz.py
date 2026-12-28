@@ -44,58 +44,60 @@ def page_url(site, date_str):
 
 
 def page(d, site):
-    """퀴즈 웹 화면 — 정답·풀이·다음 문제·결과(점수는 이 브라우저에서만 센다)."""
+    """퀴즈 웹 화면 — 정답·풀이·다음 문제·결과(점수는 이 브라우저에서만 센다). 모양은 메일 '편지' 양식(plain_mail)과 같은 색·단추(2026-12-29~)."""
     date_str = d["date"]
     data = [{"d": q["date"], "q": plain(q["q"]), "o": [plain(o) for o in q["options"]], "a": q["answer"], "why": plain(q["why"])}
             for q in d["quiz"]["questions"]]
-    first, last = data[0]["d"], max(x["d"] for x in data)
-    span = f"{int(first[5:7])}/{int(first[8:])}~{int(last[5:7])}/{int(last[8:])} 소식"
+    days = [f"{int(x[5:7])}/{int(x[8:])}" for x in (min(q["d"] for q in data), max(q["d"] for q in data))]
+    span = "~".join(dict.fromkeys(days)) + " 소식"
     js_data = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EDIT H — 이번 주 퀴즈 ({esc(date_str)})</title>
-<meta name="description" content="EDIT H 이번 주 퀴즈 — {esc(span)}으로 5문제">
-<meta property="og:title" content="EDIT H — 이번 주 퀴즈">
+<title>EDIT H 이번 주 퀴즈 ({esc(date_str)})</title>
+<meta name="description" content="{esc(span)}으로 낸 {len(data)}문제">
+<meta property="og:title" content="EDIT H 이번 주 퀴즈">
+<meta property="og:description" content="{esc(span)}으로 낸 {len(data)}문제">
 <meta property="og:image" content="{site}/og_image.png">
 <link rel="icon" type="image/png" href="{site}/favicon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  body {{ font-family: 'Pretendard','Apple SD Gothic Neo','Malgun Gothic',-apple-system,sans-serif; background: #FFFFFF; color: #282F38;
-    line-height: 1.7; word-break: keep-all; padding: 28px 18px 48px; }}
+  body {{ font-family: 'Pretendard Variable','Pretendard','Apple SD Gothic Neo','Malgun Gothic',-apple-system,sans-serif; background: #FFFFFF; color: #3A372F;
+    font-size: 16px; line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; padding: 28px 20px 56px; -webkit-text-size-adjust: 100%; }}
   .wrap {{ max-width: 520px; margin: 0 auto; }}
-  .top {{ font-size: 13px; font-weight: 700; color: #5A5A5E; text-align: center; }}
-  .chips {{ display: flex; gap: 6px; margin-top: 22px; flex-wrap: wrap; }}
-  .chip {{ font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 4px; background: #FFDCCB; color: #B23A0F; }}
-  .chip.dark {{ background: #363636; color: #FF9466; }}
-  .bar {{ height: 6px; background: #F3F3F3; border-radius: 3px; margin-top: 18px; overflow: hidden; }}
-  .bar i {{ display: block; height: 100%; background: #FF9466; border-radius: 3px; }}
-  .from {{ font-size: 12.5px; font-weight: 700; color: #B23A0F; margin-top: 20px; }}
-  h1 {{ font-size: 21px; font-weight: 700; line-height: 1.45; margin-top: 6px; }}
-  .opts {{ display: grid; gap: 8px; margin-top: 16px; }}
-  .opt {{ display: block; padding: 13px 16px; border: 1.5px solid #282F38; border-radius: 12px; font-size: 15.5px; font-weight: 700;
-    color: #282F38; text-decoration: none; background: #FFFFFF; }}
-  .opt.right {{ background: #FFC9AD; }}
-  .opt.wrong {{ border-color: #C9C9C9; color: #9A9A9A; text-decoration: line-through; }}
-  .opt.dim {{ border-color: #E4E4E4; color: #9A9A9A; }}
-  .result {{ margin-top: 18px; background: #F3F3F3; border-radius: 16px; padding: 16px 18px; }}
-  .result b {{ font-size: 16px; }}
-  .result p {{ font-size: 14.5px; color: #555558; margin-top: 6px; }}
-  .result a {{ color: #B23A0F; font-weight: 700; }}
-  .next {{ display: block; text-align: center; margin-top: 16px; padding: 14px; border-radius: 10px; background: #B23A0F; color: #FFFFFF;
+  .top {{ display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: #6B665E; }}
+  .top a {{ font-size: 20px; font-weight: 900; line-height: 1.2; color: #0D0C0A; text-decoration: none; }}
+  .top a i {{ font-style: normal; color: #FF5233; }}
+  .bar {{ height: 2px; background: #E4E1DA; margin-top: 18px; }}
+  .bar i {{ display: block; height: 100%; background: #0D0C0A; }}
+  .from {{ font-size: 14px; color: #6B665E; margin-top: 30px; }}
+  h1 {{ font-size: 24px; font-weight: 800; line-height: 1.4; letter-spacing: -0.4px; color: #0D0C0A; margin-top: 4px; }}
+  .opts {{ display: grid; gap: 10px; margin-top: 20px; }}
+  .opt {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 16px; border: 1.5px solid #0D0C0A; border-radius: 12px;
+    font-weight: 700; color: #0D0C0A; text-decoration: none; }}
+  .opt small {{ font-size: 13px; font-weight: 700; white-space: nowrap; }}
+  .opt.right {{ background: #0D0C0A; color: #FFFFFF; }}
+  .opt.wrong, .opt.dim {{ border-color: #E4E1DA; color: #6B665E; }}
+  .opt.dim {{ font-weight: 400; }}
+  .result {{ margin-top: 28px; }}
+  .result b {{ font-size: 17px; color: #0D0C0A; }}
+  .result p {{ margin-top: 6px; }}
+  .result a, .miss a {{ font-size: 14px; color: #6B665E; }}
+  .miss {{ list-style: none; margin-top: 24px; border-top: 1px solid #E4E1DA; }}
+  .miss li {{ padding: 14px 0; border-bottom: 1px solid #E4E1DA; }}
+  .miss b {{ display: block; color: #0D0C0A; }}
+  .next, .sub {{ display: block; text-align: center; margin-top: 28px; padding: 13px; border: 1.5px solid #0D0C0A; border-radius: 10px; background: #0D0C0A; color: #FFFFFF;
     font-weight: 700; text-decoration: none; }}
-  .sub {{ display: block; text-align: center; margin-top: 10px; padding: 13px; border-radius: 10px; border: 1.5px solid #B23A0F; color: #B23A0F;
-    font-weight: 700; text-decoration: none; }}
-  .score {{ font-size: 44px; font-weight: 800; margin-top: 14px; }}
-  .score span {{ background: #FFC9AD; padding: 0 10px; }}
+  .sub {{ margin-top: 10px; background: #FFFFFF; color: #0D0C0A; }}
+  :focus-visible {{ outline: 3px solid #2563EB; outline-offset: 3px; }}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">@edit.h.kr</div>
-  <div class="chips"><span class="chip dark">금요일 퀴즈</span><span class="chip">{esc(span)}</span></div>
+  <div class="top"><a href="{site}/">EDIT H<i>.</i></a><span>금요일 퀴즈, {esc(span)}</span></div>
   <div class="bar"><i id="bar"></i></div>
   <div id="app"></div>
 </div>
@@ -113,24 +115,26 @@ document.getElementById("bar").style.width = Math.round(Math.min(qn - (ans ? 0 :
 const esc = s => String(s).replace(/[&<>"]/g, c => ({{ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }}[c]));
 const md = d => `${{+d.slice(5, 7)}}/${{+d.slice(8)}}`;
 if (qn > QS.length) {{
-  const s = store.get(); const n = Object.values(s).filter(Boolean).length;
-  app.innerHTML = `<h1 style="margin-top:20px">이번 주 퀴즈 끝!</h1><div class="score"><span>${{n}} / ${{QS.length}}</span></div>
-    <p style="margin-top:12px;color:#555558">${{n >= 4 ? "이번 주 소식, 거의 다 챙기셨네요." : "놓친 소식은 지난 호에서 다시 볼 수 있어요."}}</p>
-    <a class="next" href="${{SITE}}/share.html?d=${{DAY}}">친구에게 퀴즈 보내기</a>
-    <a class="sub" href="${{SITE}}/subscribe.html?ref=quiz">매일 아침 받아 보기</a>`;
+  // 점수는 다섯 문제를 모두 푼 기록이 있을 때만 말한다(저장이 막힌 브라우저에서 0점으로 보이지 않게)
+  const s = store.get(), all = QS.every((_, i) => (i + 1) in s), miss = QS.filter((_, i) => s[i + 1] === false), n = QS.length - miss.length;
+  app.innerHTML = `<h1 style="margin-top:30px">${{!all ? "이번 주 퀴즈를 끝까지 봤어요" : miss.length ? `${{QS.length}}문제 중 ${{n}}문제 맞혔어요` : `${{QS.length}}문제를 다 맞혔어요`}}</h1>`
+    + (miss.length ? `<ul class="miss">` + miss.map(q => `<li><b>${{esc(q.q)}}</b>정답 ${{esc(q.o[q.a - 1])}}<br><a href="${{SITE}}/${{q.d}}.html">${{md(q.d)}} 호 다시 보기</a></li>`).join("") + `</ul>` : "")
+    + `<a class="next" href="${{SITE}}/share.html?d=${{DAY}}">이 호 친구에게 보내기</a>
+    <a class="sub" href="${{SITE}}/subscribe.html?ref=quiz">EDIT H 구독하기</a>`;
 }} else {{
   const Q = QS[qn - 1];
-  let html = `<div class="from">Q${{qn}} · ${{md(Q.d)}} 호</div><h1>${{esc(Q.q)}}</h1><div class="opts">`;
+  let html = `<div class="from">${{QS.length}}문제 중 ${{qn}}번, ${{md(Q.d)}} 호</div><h1>${{esc(Q.q)}}</h1><div class="opts">`;
   Q.o.forEach((t, i) => {{
-    const k = i + 1; let cls = "opt";
-    if (ans) cls += k === Q.a ? " right" : (k === ans ? " wrong" : " dim");
-    html += `<a class="${{cls}}" href="?q=${{qn}}&a=${{k}}">${{"①②③"[i]}} &nbsp;${{esc(t)}}</a>`;
+    const k = i + 1, text = `<span>${{"①②③"[i]}} &nbsp;${{esc(t)}}</span>`;
+    html += !ans ? `<a class="opt" href="?q=${{qn}}&a=${{k}}">${{text}}</a>`
+      : k === Q.a ? `<div class="opt right">${{text}}<small>정답</small></div>`
+      : k === ans ? `<div class="opt wrong">${{text}}<small>고른 답</small></div>` : `<div class="opt dim">${{text}}</div>`;
   }});
   html += `</div>`;
   if (ans) {{
     const ok = ans === Q.a; const s = store.get(); if (!(qn in s)) {{ s[qn] = ok; store.set(s); }}
-    html += `<div class="result"><b>${{ok ? "정답이에요!" : "아쉬워요, 정답은 " + "①②③"[Q.a - 1] + "번"}}</b>
-      <p>${{esc(Q.why)}}</p><p><a href="${{SITE}}/${{Q.d}}.html">${{md(Q.d)}} 호에서 자세히 보기 ›</a></p></div>
+    html += `<div class="result"><b>${{ok ? "맞았어요" : "아쉬워요, 정답은 " + "①②③"[Q.a - 1] + "번이에요"}}</b>
+      <p>${{esc(Q.why)}}</p><p><a href="${{SITE}}/${{Q.d}}.html">${{md(Q.d)}} 호 다시 보기</a></p></div>
       <a class="next" href="?q=${{qn + 1}}">${{qn < QS.length ? "다음 문제" : "결과 보기"}}</a>`;
   }}
   app.innerHTML = html;

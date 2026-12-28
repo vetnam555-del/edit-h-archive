@@ -5692,7 +5692,10 @@ def t_friday_quiz():
     expect("금요일 퀴즈" in nl and f"{site}/quiz/2026-11-27.html?q=1&amp;a=3" in nl and "Q1 · 11/16 호" in nl,
            "금요일 메일엔 1번 문제 + 보기 3개 버튼(웹 퀴즈 화면으로)")
     pg = quiz.page(d, site)
-    expect('"a": 3' in pg and "11/16~11/20 소식" in pg and "</script>" in pg and "sessionStorage" in pg, "퀴즈 웹 화면에 5문제·정답·기간")
+    expect('"a": 3' in pg and "금요일 퀴즈, 11/16~11/20 소식" in pg and "</script>" in pg and "sessionStorage" in pg, "퀴즈 웹 화면에 5문제·정답·기간")
+    for name, html_ in [("새 퀴즈 화면", pg)] + [(f"quiz/{f.name}", f.read_text(encoding="utf-8")) for f in sorted((ROOT / "quiz").glob("*.html"))]:
+        # 만들지 못한 날은 쉰다(12/24 에 다른 화면의 '매일'을 뺄 때 여기만 남았다) · 공유 단추는 퀴즈가 아니라 그날 호를 보낸다(share.html?d=)
+        expect("매일" not in html_ and "퀴즈 보내기" not in html_, f"{name} 에 '매일' 약속이나 '퀴즈 보내기' 단추가 있다")
     for bad, why in ((qs[:4], "4문제"), ([{**qs[0], "answer": 4}] + qs[1:], "정답 번호"), ([{**qs[0], "date": "2026-11-27"}] + qs[1:], "오늘 날짜 문제"),
                      ([{**qs[0], "date": "2026-09-01"}] + qs[1:], "없는 호"), ([{**qs[0], "options": ["가", "나"]}] + qs[1:], "보기 2개")):
         r = json.loads(json.dumps(raw))
