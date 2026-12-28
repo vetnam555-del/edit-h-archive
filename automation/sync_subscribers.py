@@ -246,12 +246,14 @@ def _handled(imap, me, last):
 
 def _same(a, b):
     """한 번의 신청이 알림 둘로 온 것인가(수신 거부는 두 폼에 같이 보낸다). 두 폼에 보낸 글은 글자까지 같으니, 번호가 같고 함께 적힌 시각도 서로 다르지 않아야 한다.
+    낸 때로 볼 수 있는 폭이 서로 겹치지 않으면 한 번에 낸 것일 수 없다. 번호와 기기 시각이 같아도 다른 신청이다.
     번호가 없으면 저마다 다른 신청으로 본다 — 늦게 온 둘째 알림과 시계가 다른 기기로 한 새 해지가 글자까지 똑같을 수 있어, 묶으면 새 해지를 건너뛴다."""
-    return a[1:3] == b[1:3] and a[3] and b[3] and a[3][0] == b[3][0] and all(x == y for x, y in zip(a[3], b[3]) if x and y)
+    return (a[1:3] == b[1:3] and a[3] and b[3] and a[3][0] == b[3][0] and all(x == y for x, y in zip(a[3], b[3]) if x and y)
+            and not _order(a, b))
 
 
 def _order(sub, unsub):
-    """해지한 뒤에 다시 구독한 것이 확실하면 1, 그 전에 낸 구독이 확실하면 -1, 가릴 수 없으면 0(해지를 따른다)."""
+    """앞의 신청이 뒤의 신청보다 확실히 나중이면 1, 확실히 먼저면 -1, 가릴 수 없으면 0. 구독과 해지를 견줄 때 0이면 해지를 따른다."""
     (low, high), (low_u, high_u) = sub[4:6], unsub[4:6]
     return 1 if low > high_u else -1 if high < low_u else 0
 
@@ -261,17 +263,22 @@ def latest_only(new, done=()):
     같은 신청의 두 번째 알림과 지난 신청은 뜻을 'skip' 으로 바꾼다. 수신 거부는 두 폼에 같이 보내 알림이 따로 온다(2026-12-28~) —
     하나를 반영하고 다시 구독한 뒤에 나머지가 늦게 오면, 온 순서로는 그 구독이 지워진다.
     해지보다 나중인지 가릴 수 없는 구독은 'hold' 로 따로 알린다 — 명단에는 넣지 않지만 말없이 버리지도 않는다."""
-    ask, asks = {}, {}   # 알림마다 어느 신청인가(처음 온 알림의 uid 로 부른다), 신청마다 견줄 값
+    ask, sent = {}, {}   # 알림마다 어느 신청인가(처음 온 알림의 uid 로 부른다), 신청마다 그 알림들
     for e in [*done, *new]:
-        k = ask[e[0]] = next((k for k, a in asks.items() if _same(a, e)), e[0])
-        old = asks.get(k, e)   # 알림이 여럿이면 이른 쪽도 늦은 쪽도 가장 이른 것으로 견준다
-        asks[k] = (*old[:4], min(old[4], e[4]), min(old[5], e[5]), old[6])
+        k = ask[e[0]] = next((k for k, mails in sent.items() if all(_same(m, e) for m in mails)), e[0])
+        sent.setdefault(k, []).append(e)
+    asks = {k: (*m[0][:4], min(e[4] for e in m), min(e[5] for e in m), m[0][6]) for k, m in sent.items()}   # 견줄 값. 알림이 여럿이면 이른 쪽도 늦은 쪽도 가장 이른 것으로
 
     def order(s):
         offs = [u for u in asks.values() if u[1:3] == ("unsub", s[2])]
-        linked = [u for u in offs if s[6] and u[3] and u[3][0] == s[6]]
-        # 해지를 마친 화면에서 이어 낸 구독은 한 단계 올려 본다: 시각으로 가릴 수 없어도 그 해지보다 나중이다. 시각이 확실히 앞이면 기록이 어긋난 것이라 가릴 수 없고, 그 번호의 해지가 둘이면 올리지 않는다
-        return min((min(1, _order(s, u) + (linked == [u])) for u in offs), default=1)
+        ids = [u[3][0] for u in offs if u[3]]
+
+        def one(u):
+            o, n = _order(s, u), ids.count(u[3][0]) if u[3] else 0
+            if n > 1:   # 번호는 같은데 한 번에 낸 것일 수 없는 해지가 둘이다. 기록이 어긋난 것이라 이어 냈다는 말도, 확실히 먼저 낸 구독이라는 말도 하지 않는다
+                return max(o, 0)
+            return min(1, o + (n == 1 and u[3][0] == s[6]))   # 해지를 마친 화면에서 이어 낸 구독은 한 단계 올려 본다: 시각으로 가릴 수 없어도 그 해지보다 나중이다. 시각이 확실히 앞이면 가릴 수 없는 것으로 둔다
+        return min(map(one, offs), default=1)
     subs = {k: order(s) for k, s in asks.items() if s[1] == "sub"}
     back, unsure = ({asks[k][2] for k, o in subs.items() if o == want} for want in (1, 0))   # 지금 구독하려는 것이 확실한 주소, 그럴 수도 있는 주소
 

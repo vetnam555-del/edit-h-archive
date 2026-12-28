@@ -2984,6 +2984,13 @@ def t_sync_flow():
             shut = form(unsub, 0, sec=5)   # 못 잰 해지. 아래에서 그 화면에서 이어 다시 구독한다
             relink, other = form(sub, 0, sec=10, after=shut), form(unsub, 0, sec=15, clock=-10)   # 이어 다시 구독한 것, 그 뒤 10초 느린 다른 기기로 한 새 해지. 두 해지에 적힌 기기 시각이 1000분의 1초까지 같다
             same = [form(unsub, 0, sec=-5, timed=near), form(sub, 1, timed=near), form(unsub, 2, sec=-5, clock=-120, timed=near)]
+            # 앞의 해지와 번호도 기기 시각도 같게 적힌 새 해지. 잰 때가 앞의 알림이 온 뒤라 한 번에 낸 것일 수 없다(2026-12-28 재검수에서 놓친 것)
+            posed = numbered(form(unsub, 0, sec=15, clock=-10, timed=tight), shut)
+            # 10분 빠른 기기로 한 해지. 둘째 폼에 10분 늦게 접수된 같은 해지와, 번호가 같게 적힌 10분 뒤의 새 해지는 글자도 받은 때도 똑같다
+            ahead_off = form(unsub, 0, sec=5, clock=600)
+            either = form(unsub, 0, sec=5, clock=600, logged=1 / 6, late=10)
+            ahead_timed = form(unsub, 0, clock=300, late=10, timed=tight)
+            expect(either == numbered(form(unsub, 10, sec=5), ahead_off), "가릴 수 없다고 적은 두 알림이 서로 다르다")
             aged = [older(form(unsub, 0, sec=-5)), same[1], older(form(unsub, 2, sec=-5, clock=-120))]   # 위와 같고 해지 둘은 번호를 싣기 전의 화면에서 냄(2026-12-28 재검수에서 놓친 것)
             # 번호를 싣기 전의 화면에서는 늦게 온 둘째 알림과 시계가 느린 기기로 한 새 해지가 글자까지 똑같을 수 있다. 가릴 수 없어 해지를 따른다
             unnumbered = {"해지 → 재구독 → 늦게 온 같은 해지 → 새 해지": [False, True, False, False], "재구독과 시각이 안 적힌 같은 해지가 한꺼번에": [False, False],
@@ -3115,6 +3122,15 @@ def t_sync_flow():
                     ("위와 같고 해지마다 알림이 두 통", ([aged[0], older(form(unsub, 0, sec=-5, late=.05))], [aged[1]], [aged[2], older(form(unsub, 2, sec=-5, clock=-120, late=.05))]), [False, True, False]),
                     *((f"번호가 같게 적힌 새 해지, 구독은 앞의 해지에 이어 냄({i})", runs, [False, True, False][-len(runs):]) for i, runs in
                       enumerate((([shut], [relink], [numbered(form(unsub, 0, sec=15), shut)]), ([shut, relink, numbered(form(unsub, 0, sec=15), shut)],)), 1)),
+                    *((f"앞의 해지와 번호도 기기 시각도 같게 적혔지만 그 알림이 온 뒤에 낸 새 해지(앞의 해지는 {how}, {i})", runs, [False, True, False][-len(runs):])
+                      for how, first in (("못 잼", shut), ("못 쟀고 기기 시각도 안 적힘", bare(shut))) for i, runs in enumerate((([first], [relink], [posed]), ([first, relink, posed],)), 1)),
+                    ("위와 같고 두 해지보다 확실히 뒤에 다시 구독", ([shut], [posed], [form(sub, 30, after=shut)]), [False, False, True]),
+                    *((f"한 해지의 알림 둘({how}), 이어 다시 구독, 그 뒤 번호만 같게 적힌 새 해지", ([a], [b], [relink], [numbered(form(unsub, 0, sec=15), shut)]), [False, False, True, False])
+                      for how, a, b in (("칸이 빠진 것이 먼저", bare(shut), form(unsub, 0, sec=5, late=2 / 60)), ("온전한 것이 먼저", shut, bare(form(unsub, 0, sec=5, late=2 / 60))))),
+                    ("5분 빠른 기기로 잰 해지, 재구독, 번호도 기기 시각도 같게 적힌 새 해지(못 잼)인데 새 해지의 알림이 먼저 옴", ([numbered(form(unsub, 5), ahead_timed), form(sub, 2, late=4, timed=tight), ahead_timed],), [False]),
+                    ("1초 남짓한 사이에 해지, 재구독, 번호도 기기 시각도 같게 적힌 새 해지. 폭은 겹쳐도 잰 값이 다르면 다른 신청", ([form(unsub, 0, sec=5, timed=(-.5, .4))], [form(sub, 0, sec=5.9, late=1 / 60, timed=(-.1, .3))],
+                      [numbered(form(unsub, 0, sec=6.1, clock=-1.1, late=1 / 60, timed=(-.9, .4)), form(unsub, 0, sec=5))]), [False, True, False]),
+                    ("10분 빠른 기기로 해지하고 5분 뒤 이어 다시 구독했는데, 늦게 온 같은 해지인지 새 해지인지 가릴 수 없으면 해지", ([ahead_off], [form(sub, 5, after=ahead_off)], [either]), [False, True, False]),
                     ("이어 냈다고 적혔는데 잰 때는 그 해지보다 앞이면 기록이 어긋난 것이라 해지", ([form(unsub, 0, timed=tight)], [form(sub, 0, sec=-8, timed=tight, after=form(unsub, 0))]), [False, False]),
                     ("같은 해지의 둘째 알림에 잰 때가 빠져 있어도 새 해지가 아님", ([form(unsub, 0, timed=near)], [form(sub, 1, timed=near)], [form(unsub, 0, late=60)]), [False, True, True]),
                     ("이어 다시 구독했는데 같은 해지가 둘째 폼에는 10분 늦게 접수됨", ([shut], [relink], [form(unsub, 0, sec=5, logged=1 / 6, late=10.1)]), [False, True, True]),
@@ -3181,6 +3197,8 @@ def t_sync_flow():
             expect([k for _, k, _ in ss.latest_only(twice)] == ["unsub", "skip"], "두 폼으로 온 해지 한 번을 로그에 두 건으로 적는다")
             mixed = [(u, kind, who, ("a", start), at, at, None) for u, kind, who, at in ((101, "unsub", "b@example.com", start), (102, "unsub", "c@example.com", start), (103, "sub", "b@example.com", start + dt.timedelta(hours=1)))]
             expect([k for _, k, _ in ss.latest_only(mixed)] == ["skip", "unsub", "sub"], "번호가 같게 적혔다고 다른 분의 해지나 다시 구독한 것까지 한 번의 신청으로 본다")
+            crossed = [(u, kind, "b@example.com", ("a", start), start, start, None) for u, kind in ((101, "unsub"), (102, "sub"))]
+            expect([k for _, k, _ in ss.latest_only(crossed)] == ["unsub", "hold", "hold"], "번호가 같게 적혔다고 같은 때의 해지와 구독을 한 번의 신청으로 본다")
             early_on = [(101, "unsub", "b@example.com", ("a",), start, start, None), *((u, "sub", "b@example.com", ("b",), start + dt.timedelta(hours=h), start + dt.timedelta(hours=2), None) for u, h in ((102, 1), (103, -14)))]
             expect([k for _, k, _ in ss.latest_only(early_on)] == ["unsub", "hold", "hold", "skip"], "같은 구독의 알림 둘이 서로 어긋나는데, 해지보다 나중이라는 쪽만 믿는다")
 
@@ -3198,6 +3216,7 @@ def t_sync_flow():
             for runs in (*quick(), ([cut_off[0], lone, cut_off[1]],)):
                 expect(unclear in says(*(m for run_ in runs for m in run_)), "못 재서 가릴 수 없는 재구독을 말없이 버린다")
             expect(unclear in says(form(sub, 0, sec=8, timed=tight), form(unsub, 0, clock=112, logged=112 / 3600, late=114 / 60)), "못 잰 해지를 접수처도 기기도 112초 늦게 적었다고, 8초 뒤의 재구독을 말없이 버린다")
+            expect(unclear in says(ahead_off, form(sub, 5, after=ahead_off), either, state={**at, "last_uid": 102}), "늦게 온 같은 해지일 수도 있는 알림에 다시 구독한 분을 말없이 뺀다")
             expect(unclear in says(talks(0), form(sub, 0, sec=-5, timed=near)), "답장은 보내고 몇 분 뒤에 올 수도 있는데, 받기 5초 전의 구독을 말없이 버린다")
             expect(unclear in says(twin_unsub[0], early, form(unsub, 0, late=2.2, logged=2 / 60, timed=near)), "같은 해지의 둘째 알림을 접수처가 2분 늦게 적었다고, 가릴 수 없는 구독을 말없이 버린다")
             for name, mails in (("구독하고 며칠 뒤 해지", [form(sub, 0, timed=near), form(unsub, 9000, timed=near)]), ("구독하고 4초 뒤 해지", [form(sub, 0, timed=near), form(unsub, 0, sec=4, timed=near)]),
