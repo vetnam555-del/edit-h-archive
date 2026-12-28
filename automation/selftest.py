@@ -3114,6 +3114,8 @@ def t_sync_flow():
                     ("시계가 하루 느린 기기로 다시 구독", (gone, [form(sub, 30, clock=-86400, timed=near)]), [False, True]),
                     ("위와 같고 못 쟀으면 가릴 수 없어 해지", (gone, [form(sub, 30, clock=-86400)]), [False, False]),
                     ("위와 같고 다음 날 한 번 더 신청하면 다시 구독", (gone, [form(sub, 30, clock=-86400)], [form(sub, 1470, clock=-86400)]), [False, False, True]),
+                    ("못 잰 구독 1초 뒤 해지했는데 접수처가 구독의 날짜를 하루 늦게 적고 기기 시각은 안 적힘", ([bare(form(sub, 0, logged=24))], [form(unsub, 0, sec=1)]), [True, False]),
+                    ("못 잰 구독 1초 뒤 해지했는데 접수처가 구독을 하루 밀려 처리하고 기기는 110초 빠름", ([form(unsub, 0, sec=1)], [form(sub, 0, clock=110, logged=24, late=1441)]), [False, False]),
                     # 접수처가 신청을 1분 넘게 늦게 적으면 잰 폭과 어긋난다. 잰 폭을 버리고 접수처를 믿으면 해지한 분을 다시 넣는다(2026-12-28 재검수)
                     *((f"구독 1초 뒤 해지했는데 접수처가 구독을 62초 늦게 적고 알림은 {late}초 늦음({'잼' if timed else '못 잼'}, {i})", runs, [False] * len(runs))
                       for late in (122, 240, 719, 3600) for timed in (tight, None) for x in [form(sub, 0, sec=48, late=late / 60, logged=62 / 3600, timed=timed)]
@@ -3152,6 +3154,7 @@ def t_sync_flow():
                     ("위와 같고 두 해지보다 확실히 뒤에 다시 구독", ([shut], [posed], [form(sub, 30, after=shut)]), [False, False, True]),
                     *((f"한 해지의 알림 둘({how}), 이어 다시 구독, 그 뒤 번호만 같게 적힌 새 해지", ([a], [b], [relink], [numbered(form(unsub, 0, sec=15), shut)]), [False, False, True, False])
                       for how, a, b in (("칸이 빠진 것이 먼저", bare(shut), form(unsub, 0, sec=5, late=2 / 60)), ("온전한 것이 먼저", shut, bare(form(unsub, 0, sec=5, late=2 / 60))))),
+                    ("해지, 재구독, 다음 날 하루 느린 기기로 한 새 해지(못 잼)인데 번호도 기기 시각도 앞의 해지와 같게 적힘", ([form(unsub, 0, timed=tight)], back, [numbered(form(unsub, 1500, clock=-90000), gone[0])]), [False, True, False]),
                     ("5분 빠른 기기로 잰 해지, 재구독, 번호도 기기 시각도 같게 적힌 새 해지(못 잼)인데 새 해지의 알림이 먼저 옴", ([numbered(form(unsub, 5), ahead_timed), form(sub, 2, late=4, timed=tight), ahead_timed],), [False]),
                     ("1초 남짓한 사이에 해지, 재구독, 번호도 기기 시각도 같게 적힌 새 해지. 폭은 겹쳐도 잰 값이 다르면 다른 신청", ([form(unsub, 0, sec=5, timed=(-.5, .4))], [form(sub, 0, sec=5.9, late=1 / 60, timed=(-.1, .3))],
                       [numbered(form(unsub, 0, sec=6.1, clock=-1.1, late=1 / 60, timed=(-.9, .4)), form(unsub, 0, sec=5))]), [False, True, False]),
@@ -3276,9 +3279,10 @@ def t_sync_flow():
                                    ("구독 알림이 늦은 사이에 반영하고 치웠는데, 구독하기 전에 받은 다른 메일을 치웠다가 되돌려 놓음", ([final], None, (("광고", "", "x", "28-Dec-2026 00:58:00 +0000"),), [soon, slow_log], [prompt]), [False, False, False])):
                 expect((got := story(*runs)) == on, f"다시 구독하고 또 해지한 알림을 {name}: 명단에 있어야 하는 때 {on}, 실제 {got}")
             os.environ["SUBSCRIBERS"] = env["SUBSCRIBERS"]
-            # 기록이 하나만 틀려서는 해지를 놓치지 않는다: 접수처가 적은 분, 기기 시계, 알림이 온 때를 하나씩 하루까지 틀리게 해 본다(구독 1초 뒤에 해지)
+            # 기록이 하나만 틀려서는 해지를 놓치지 않는다: 접수처가 적은 분, 기기 시계, 알림이 온 때를 하나씩 하루까지 틀리게 해 본다(구독 1초 뒤에 해지). 접수처가 신청을 통째로 밀려 처리하면 적은 분과 알림이 함께 늦는다
             slips = [(kind, {name: x}) for name, xs in (("logged", (None, .02, .1, 1, 9, 24)), ("clock", (4, 45, 200, 3600, 86400)), ("late", (.5, 2, 9, 60, 600, 1500)))
                      for x in (*xs, *(-x for x in xs if x and name != "late")) for kind in (sub, unsub)]
+            slips += [(kind, {"logged": h, "late": 60 * h + 1}) for h in (.02, .1, 1, 9, 24, 72) for kind in (sub, unsub)]
             for kind, slip in slips:
                 for on, off in ((x, y) for x in (tight, None) for y in (tight, None, "답장")):
                     if kind == unsub and off == "답장":

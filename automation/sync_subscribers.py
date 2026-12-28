@@ -174,7 +174,9 @@ def _asked_at(msg, kind, got):
     - 서버 시계로 잰 때(assets/clock.js)가 접수처가 알림 끝에 적은 분('Submitted 04:41 PM - 27 December 2026')과 1분 안으로 맞으면 잰 폭. 어긋나면 둘 다 품게 넓힌다.
     - 못 쟀으면 늦은 쪽은 받은 때까지다. 접수처가 적은 분이나 기기 시계로 당겨 잡으면, 둘이 몇 초만 이르게 적혀도 그 앞의 구독이 이긴다.
       알림이 하루 가까이 늦었을 때만, 접수처가 적은 분과 기기 시계 가운데 늦은 쪽의 14시간 뒤에서 자른다(시간대가 달라도 그 안이고, 한쪽이 날짜를 틀려도 된다).
-    - 못 쟀으면 이른 쪽은 접수처가 적은 분의 14시간 앞. 접수처와 기기 시계가 2분 안으로 맞고 알림도 10분 안에 왔을 때만 둘 중 이른 쪽의 2분 앞까지 좁힌다.
+    - 못 쟀으면 이른 쪽은 접수처가 적은 분의 14시간 앞. 구독은 기기 시계가 그보다도 앞이면 기기 시계의 2분 앞이다(접수처가 하루 밀려 적고 알림도 그만큼 늦었을 수 있다).
+      해지는 넓히지 않는다. 새 해지가 앞의 해지와 같은 신청으로 묶일 수 있다.
+      접수처와 기기 시계가 2분 안으로 맞고 알림도 10분 안에 왔을 때만 둘 중 이른 쪽의 2분 앞까지 좁힌다.
     - 독자가 직접 쓴 메일은 받은 시각뿐이다. 해지는 10분, 구독은 14시간까지 늦게 왔을 수 있다고 본다.
     번호는 화면이 누를 때마다 새로 뽑는다. 답장이나 번호를 싣기 전의 화면에서 낸 신청에는 없다(None)."""
     minute, zone, late = dt.timedelta(minutes=1), dt.timedelta(hours=14), got + SLACK
@@ -199,7 +201,7 @@ def _asked_at(msg, kind, got):
         return press, min(low, at - minute), min(late, max(high, at + minute) + SLACK) if fresh else last, after
     if fresh and device and at - 2 * minute <= device < at + 3 * minute:
         return press, min(at, device) - 2 * minute, last, after
-    return press, at - zone, last, after
+    return press, min(at - zone, device - 2 * minute) if device and kind == "sub" else at - zone, last, after
 
 
 def _search(imap, crit):
