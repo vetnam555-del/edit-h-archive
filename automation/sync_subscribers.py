@@ -258,14 +258,12 @@ def _order(sub, unsub):
     return 1 if low > high_u else -1 if high < low_u else 0
 
 
-def latest_only(new, done=()):
-    """새 신청(new)을 [(uid, 뜻, 주소)]로. 그 사람이 낸 모든 해지보다 확실히 나중인 구독이 있을 때만 구독이고, 아니면 해지다(done 은 이미 반영한 신청).
-    같은 신청의 두 번째 알림과 지난 신청은 뜻을 'skip' 으로 바꾼다. 수신 거부는 두 폼에 같이 보내 알림이 따로 온다(2026-12-28~) —
-    하나를 반영하고 다시 구독한 뒤에 나머지가 늦게 오면, 온 순서로는 그 구독이 지워진다.
-    해지보다 나중인지 가릴 수 없는 구독은 'hold' 로 따로 알린다 — 명단에는 넣지 않지만 말없이 버리지도 않는다."""
-    ask, sent = {}, {}   # 알림마다 어느 신청인가(처음 온 알림의 uid 로 부른다), 신청마다 그 알림들
-    for e in [*done, *new]:
-        k = ask[e[0]] = next((k for k, mails in sent.items() if all(_same(m, e) for m in mails)), e[0])
+def _settle(mails):
+    """그 알림들만 보고 정한 것 (알림 → 어느 신청인가, {구독 신청: (주소, 그 사람의 모든 해지보다 확실히 나중 1 · 가릴 수 없음 0 · 확실히 먼저 -1)}).
+    신청은 처음 온 알림의 uid 로 부른다."""
+    ask, sent = {}, {}   # 알림마다 어느 신청인가, 신청마다 그 알림들
+    for e in mails:
+        k = ask[e[0]] = next((k for k, seen in sent.items() if all(_same(m, e) for m in seen)), e[0])
         sent.setdefault(k, []).append(e)
     asks = {k: (*m[0][:4], min(e[4] for e in m), min(e[5] for e in m), m[0][6]) for k, m in sent.items()}   # 견줄 값. 알림이 여럿이면 이른 쪽도 늦은 쪽도 가장 이른 것으로
 
@@ -279,15 +277,26 @@ def latest_only(new, done=()):
                 return max(o, 0)
             return min(1, o + (n == 1 and u[3][0] == s[6]))   # 해지를 마친 화면에서 이어 낸 구독은 한 단계 올려 본다: 시각으로 가릴 수 없어도 그 해지보다 나중이다. 시각이 확실히 앞이면 가릴 수 없는 것으로 둔다
         return min(map(one, offs), default=1)
-    subs = {k: order(s) for k, s in asks.items() if s[1] == "sub"}
-    back, unsure = ({asks[k][2] for k, o in subs.items() if o == want} for want in (1, 0))   # 지금 구독하려는 것이 확실한 주소, 그럴 수도 있는 주소
+    return ask, {k: (s[2], order(s)) for k, s in asks.items() if s[1] == "sub"}
+
+
+def latest_only(new, done=()):
+    """새 신청(new)을 [(uid, 뜻, 주소)]로. 그 사람이 낸 모든 해지보다 확실히 나중인 구독이 있을 때만 구독이고, 아니면 해지다(done 은 이미 반영한 신청).
+    같은 신청의 두 번째 알림과 지난 신청은 뜻을 'skip' 으로 바꾼다. 수신 거부는 두 폼에 같이 보내 알림이 따로 온다(2026-12-28~) —
+    하나를 반영하고 다시 구독한 뒤에 나머지가 늦게 오면, 온 순서로는 그 구독이 지워진다.
+    해지보다 나중인지 가릴 수 없는 구독은 'hold' 로 따로 알린다 — 명단에는 넣지 않지만 말없이 버리지도 않는다.
+    보류했던 구독이 늦게 온 둘째 해지 알림으로 해지보다 나중인 것이 확인되면 이제라도 넣는다. 두 알림을 따로 읽었든 한꺼번에 읽었든 명단이 같아야 한다.
+    뜻은 'late', 전에 한 번 넣었을 수 있는 구독이면 'back'(환영 메일을 또 보내지 않는다)."""
+    ask, subs = _settle([*done, *new])
+    back, unsure = ({a for a, o in subs.values() if o == want} for want in (1, 0))   # 지금 구독하려는 것이 확실한 주소, 그럴 수도 있는 주소
 
     def verdict(e):
-        if e[1] == "sub" and subs[ask[e[0]]] == 1:
+        o = subs[ask[e[0]]][1] if e[1] == "sub" else None
+        if o == 1:
             return "sub"
         if e[2] in back:
             return "skip"
-        return "unsub" if e[1] == "unsub" else "hold" if subs[ask[e[0]]] == 0 else "skip"
+        return "unsub" if e[1] == "unsub" else "hold" if o == 0 else "skip"
     seen, out = {ask[e[0]] for e in done}, []
     for e in new:
         kind = "skip" if ask[e[0]] in seen else verdict(e)
@@ -295,11 +304,20 @@ def latest_only(new, done=()):
         if kind == "unsub" and e[2] in unsure:   # 다시 구독한 것부터 반영했는데 해지 알림이 늦게 왔을 수도 있다
             out.append((e[0], "hold", e[2]))
         seen.add(ask[e[0]])
+
+    def sure(mails):
+        """그 알림들만 읽었을 때 구독인 것이 확실한 신청 {신청: 주소}."""
+        return {k: a for k, (a, o) in _settle(mails)[1].items() if o == 1}
+    held = back - {a for _, kind, a in out if kind == "sub"} - set(sure(done).values())   # 전에 읽은 알림만으로는 구독이 아니었는데 이제는 구독인 주소
+    now = {k for k, (_, o) in subs.items() if o == 1}
+    for a, uid in {e[2]: e[0] for e in new if e[2] in held}.items():
+        mine = [e for e in done if e[2] == a]   # 앞에서부터 어디까지든 읽었을 때 이 구독이 확실했던 적이 있으면, 그때 넣으면서 환영 메일도 보냈다고 본다
+        out.append((uid, "back" if any(now & sure(mine[:i]).keys() for i in range(1, len(mine))) else "late", a))
     return out
 
 
 def read_events(imap, me, state, since=None):
-    """마지막으로 읽은 UID 뒤의 신청 [(uid, 'sub'|'unsub'|'skip'|'hold', 주소)]와 새 상태.
+    """마지막으로 읽은 UID 뒤의 신청 [(uid, 뜻(latest_only), 주소)]와 새 상태.
     상태가 없고 since 도 없으면(첫 실행) 지금의 마지막 UID 를 기준점으로만 잡고 아무것도 처리하지 않는다."""
     imap.select("INBOX", readonly=True)
     typ, uv = imap.response("UIDVALIDITY")
@@ -333,11 +351,11 @@ def apply_events(entries, events):
     """(새 항목 목록, 추가된 주소, 제거된 주소). 같은 주소는 뒤엣것이 이긴다."""
     final = {}
     for _, kind, a in events:
-        if kind in ("sub", "unsub"):
+        if kind in ("sub", "late", "back", "unsub"):
             final[a] = kind
     present = {_addr(e) for e in entries}
     removes = {a for a, k in final.items() if k == "unsub" and a in present}
-    adds = [a for a, k in final.items() if k == "sub" and a not in present]
+    adds = [a for a, k in final.items() if k != "unsub" and a not in present]
     kept = [e for e in entries if _addr(e) not in removes]
     return kept + adds, adds, sorted(removes)
 
@@ -541,11 +559,12 @@ def main():
     finally:
         imap.logout()
     n_sub, n_unsub, n_skip = (sum(1 for _, k, _ in events if k == kind) for kind in ("sub", "unsub", "skip"))
-    n_hold = len({a for _, k, a in events if k == "hold"})
+    n_hold, n_late = (len({a for _, k, a in events if k in kinds}) for kinds in (("hold",), ("late", "back")))
     if not state and not args.since:
         notice("첫 실행 — 지금 시점을 기준점으로 잡았습니다(이후 들어오는 신청부터 자동 반영)")
     notice(f"새 알림: 구독 신청 {n_sub}건 · 수신 거부 {n_unsub}건" + (f" · 겹치거나 지난 알림 {n_skip}건은 건너뜀" if n_skip else "")
-           + (f" · 해지와 앞뒤를 가릴 수 없는 구독 신청 {n_hold}건은 해지로 둠, 받은편지함에서 확인 필요" if n_hold else ""))
+           + (f" · 해지와 앞뒤를 가릴 수 없는 구독 신청 {n_hold}건은 해지로 둠, 받은편지함에서 확인 필요" if n_hold else "")
+           + (f" · 해지로 뒀던 구독 신청 {n_late}건은 뒤에 온 알림으로 순서가 확인돼 되살림" if n_late else ""))
     if not events:
         if not args.dry_run and should_record(state, new_state):
             STATE.write_text(json.dumps(new_state) + "\n", encoding="utf-8")
@@ -575,6 +594,8 @@ def main():
         notice("SUBSCRIBERS 갱신 완료(이전 값은 SUBSCRIBERS_BACKUP)")
     STATE.write_text(json.dumps(new_state) + "\n", encoding="utf-8")
 
+    greeted = {a for _, k, a in events if k == "back"}   # 전에 넣을 때 환영 메일이 갔을 수 있다
+    adds = [a for a in adds if a not in greeted]
     if adds and cfg.get("email", {}).get("welcome", True):
         sent = firsts = 0
         first = first_issue() if cfg.get("email", {}).get("first_issue", True) else None
