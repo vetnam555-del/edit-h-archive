@@ -19,6 +19,7 @@
   python3 automation/send_newsletter.py --check                    # 구독자 수·SMTP 로그인만 확인(메일 안 보냄, 주소는 출력 안 함)
 """
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -65,19 +66,25 @@ def parse_recipients(raw):
     return out, dup, bad
 
 
+def contains_mark(text):
+    """'주소에 이 글자가 들어 있으면 뺀다'를 config 에 적는 꼴 — '글자 수:해시'. 공개 저장소라 글자를 그대로 적지 않는다(짧은 글자라 일부러 풀면 풀린다)."""
+    t = text.lower()
+    return f"{len(t)}:{hashlib.sha256(('edit-h:' + t).encode()).hexdigest()}"
+
+
 def excluded(addrs):
     """수신 제외 요청이 있는 주소를 뺀다. (남은 주소, 뺀 수).
-    config.email.exclude_contains 의 글자가 주소 어디든 들어 있거나, 소문자로 바꾼 주소 전체·도메인(x.co.kr)·
+    주소 어디든 들어 있는 글자의 contains_mark 가 config.email.exclude_contains_sha256 에 있거나, 소문자로 바꾼 주소 전체·도메인(x.co.kr)·
     도메인의 한 부분(x) 가운데 하나의 SHA-256 이 config.email.exclude_sha256 에 있으면 뺀다."""
-    import hashlib
     email_cfg = load_config().get("email") or {}
     hashes = set(email_cfg.get("exclude_sha256") or [])
-    contains = [c.lower() for c in email_cfg.get("exclude_contains") or [] if c.strip()]
+    marks = set(email_cfg.get("exclude_contains_sha256") or [])
+    sizes = {int(m.split(":")[0]) for m in marks}
 
     def hit(addr):
         a = addr.lower()
         domain = a.rsplit("@", 1)[-1]
-        return (any(c in a for c in contains)
+        return (any(contains_mark(a[i:i + n]) in marks for n in sizes for i in range(len(a) - n + 1))
                 or any(hashlib.sha256(k.encode()).hexdigest() in hashes for k in (a, domain, *domain.split("."))))
 
     kept = [a for a in addrs if not hit(a)]

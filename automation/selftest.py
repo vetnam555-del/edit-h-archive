@@ -3940,7 +3940,7 @@ def t_home():
     # 2026-11-01 운영자: 문의 주소는 makefair@naver.com (예전 주소가 공개 페이지에 남지 않게)
     for name in ("index.html", "subscribe.html", "unsubscribe.html"):
         page = (ROOT / name).read_text(encoding="utf-8")
-        expect("makefair@naver.com" in page and "hll.kr" not in page, f"{name} 의 문의 주소가 makefair@naver.com 이 아니다")
+        expect(set(re.findall(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", page)) == {"makefair@naver.com"}, f"{name} 에 makefair@naver.com 말고 다른 메일 주소가 있다")
     manifest = {"issues": [
         {"vol": "098", "date": "2026-09-29", "weekday": "화", "emoji": "📈", "title": "구월 호", "subtitle": "s", "filename": "2026-09-29.html", "key_keywords": ["금리"]},
         {"vol": "099", "date": "2026-10-01", "weekday": "목", "emoji": "🧭", "title": "시월 호", "subtitle": "s", "filename": "2026-10-01.html", "key_keywords": ["연말정산", "청약"]},
@@ -5675,6 +5675,27 @@ def t_weekday_boxes():
             expect("이번 주 5문제" not in got, f"{on}: 편지 양식 퀴즈에 옛 칩이 다시 나온다(구분선에 붙어 그려진다)")
 
 
+def t_send_exclude():
+    """수신 제외 요청이 있는 주소는 정기 발송에서 빠진다. 공개 저장소라 주소도 글자도 해시로만 적는다(글자는 12/29~)."""
+    import hashlib
+    from unittest import mock
+    import send_newsletter as sn
+    cfg = load_config()["email"]
+    expect("exclude_contains" not in cfg, "제외할 글자를 config 에 그대로 적었다 — exclude_contains_sha256 에 send_newsletter.contains_mark 값을 적는다")
+    expect(cfg["exclude_contains_sha256"] and all(re.fullmatch(r"[1-9]\d*:[0-9a-f]{64}", m) for m in cfg["exclude_contains_sha256"]), "제외할 글자의 꼴이 '글자 수:해시'가 아니다")
+    expect(cfg["exclude_sha256"] and all(re.fullmatch(r"[0-9a-f]{64}", m) for m in cfg["exclude_sha256"]), "제외할 주소의 꼴이 해시가 아니다")
+    sha = lambda s: hashlib.sha256(s.encode()).hexdigest()
+    fake = {"email": {"exclude_contains_sha256": [sn.contains_mark("QzQ"), sn.contains_mark("long.mark")], "exclude_sha256": [sha("whole@a.kr"), sha("dom.co.kr"), sha("label")]}}
+    out = ["qzq@a.kr", "a@qzq.kr", "aQZQ@a.kr", "a.b@mail.xqzqx.com", "a@b.qzq", "qzq", "x@LONG.mark.kr", "Whole@A.kr", "a@dom.co.kr", "a@mail.label.com"]
+    keep = ["qz.q@a.kr", "qzz@a.kr", "q@zq.kr", "long@mark.kr", "whole@ab.kr", "awhole@a.kr", "a@sub.dom.co.kr", "a@labels.com", "label@a.kr", "a@b.c", "qz"]
+    with mock.patch.object(sn, "load_config", lambda: fake):
+        expect(sn.excluded(out) == ([], len(out)), f"빼야 할 주소가 남았다: {sn.excluded(out)[0]}")
+        expect(sn.excluded(keep) == (keep, 0), f"남겨야 할 주소를 뺐다: {sorted(set(keep) - set(sn.excluded(keep)[0]))}")
+        expect(sn.recipients("\n".join(["a@b.co.kr", "a@qzq.kr", "A@b.co.kr"])) == ["a@b.co.kr"], "명단을 읽을 때 제외 규칙이 안 걸린다")
+    with mock.patch.object(sn, "load_config", lambda: {}):
+        expect(sn.excluded(out) == (out, 0), "제외 규칙이 없을 때 주소가 빠진다")
+
+
 def t_friday_quiz():
     """2026-11-27~ 금요일 '이번 주 퀴즈' — 메일 1번 문제 버튼 → quiz/{날짜}.html(정답·풀이·2~5번)."""
     from edith import content as content_mod, newsletter, quiz
@@ -7165,6 +7186,7 @@ def main():
     check("H 말풍선(질문·맺음말, 11/22~)·월요일 이번 주 일정(11/23~)", t_h_voice_week)
     check("금요일 이번 주 퀴즈(11/27~)", t_friday_quiz)
     check("빠진 요일 칸 알림 — 월요일 일정·금요일 퀴즈(12/29~)", t_weekday_boxes)
+    check("수신 제외 규칙 — 주소·글자를 해시로만(12/29~)", t_send_exclude)
     check("트렌드·업계지 소스(12/01~)", t_fetch_trends)
     check("힉스필드 연동 계정 전체 한 달 1,500(11/22~, 11/27~ 계정 기준)", t_higgsfield_budget)
     check("예비 호는 힉스필드 사진 검사 예외(12/16 사고)", t_higgsfield_photo_rewind)
