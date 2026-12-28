@@ -11,7 +11,7 @@ sync-subscribers.yml 이 오늘 호를 올린 직후와 다른 작업이 끝날 
 - 지금 SUBSCRIBERS 가 비었거나 읽을 수 없으면 아무것도 쓰지 않는다.
 - 바꾸기 전 값을 SUBSCRIBERS_BACKUP 에 먼저 저장한다(되돌리기: 그 값을 SUBSCRIBERS 에 붙여넣기).
 - 수신 거부로 빠진 주소 말고는 기존 항목이 하나라도 사라지면 쓰지 않는다. 기존 항목은 적힌 그대로 둔다('이름 <주소>' 포함).
-- 공개 저장소·공개 로그라 주소는 저장·출력하지 않는다. 어디까지 읽었는지(IMAP UID)만 automation/subscribers_sync.json 에 남긴다.
+- 공개 저장소·공개 로그라 주소는 저장·출력하지 않는다. 어디까지 읽었는지와 보류한 구독의 알림 번호(IMAP UID)만 automation/subscribers_sync.json 에 남긴다.
 
   python3 automation/sync_subscribers.py --dry-run   # 읽기만: 몇 건 추가·제거될지 숫자로
   python3 automation/sync_subscribers.py             # 반영(+ 환영 메일)
@@ -284,9 +284,7 @@ def latest_only(new, done=()):
     """새 신청(new)을 [(uid, 뜻, 주소)]로. 그 사람이 낸 모든 해지보다 확실히 나중인 구독이 있을 때만 구독이고, 아니면 해지다(done 은 이미 반영한 신청).
     같은 신청의 두 번째 알림과 지난 신청은 뜻을 'skip' 으로 바꾼다. 수신 거부는 두 폼에 같이 보내 알림이 따로 온다(2026-12-28~) —
     하나를 반영하고 다시 구독한 뒤에 나머지가 늦게 오면, 온 순서로는 그 구독이 지워진다.
-    해지보다 나중인지 가릴 수 없는 구독은 'hold' 로 따로 알린다 — 명단에는 넣지 않지만 말없이 버리지도 않는다.
-    보류했던 구독이 늦게 온 둘째 해지 알림으로 해지보다 나중인 것이 확인되면 이제라도 넣는다. 두 알림을 따로 읽었든 한꺼번에 읽었든 명단이 같아야 한다.
-    뜻은 'late', 전에 한 번 넣었을 수 있는 구독이면 'back'(환영 메일을 또 보내지 않는다)."""
+    해지보다 나중인지 가릴 수 없는 구독은 'hold' 로 따로 알린다 — 명단에는 넣지 않지만 말없이 버리지도 않는다."""
     ask, subs = _settle([*done, *new])
     back, unsure = ({a for a, o in subs.values() if o == want} for want in (1, 0))   # 지금 구독하려는 것이 확실한 주소, 그럴 수도 있는 주소
 
@@ -304,36 +302,61 @@ def latest_only(new, done=()):
         if kind == "unsub" and e[2] in unsure:   # 다시 구독한 것부터 반영했는데 해지 알림이 늦게 왔을 수도 있다
             out.append((e[0], "hold", e[2]))
         seen.add(ask[e[0]])
-
-    def sure(mails):
-        """그 알림들만 읽었을 때 구독인 것이 확실한 신청 {신청: 주소}."""
-        return {k: a for k, (a, o) in _settle(mails)[1].items() if o == 1}
-    held = back - {a for _, kind, a in out if kind == "sub"} - set(sure(done).values())   # 전에 읽은 알림만으로는 구독이 아니었는데 이제는 구독인 주소
-    now = {k for k, (_, o) in subs.items() if o == 1}
-    for a, uid in {e[2]: e[0] for e in new if e[2] in held}.items():
-        mine = [e for e in done if e[2] == a]   # 앞에서부터 어디까지든 읽었을 때 이 구독이 확실했던 적이 있으면, 그때 넣으면서 환영 메일도 보냈다고 본다
-        out.append((uid, "back" if any(now & sure(mine[:i]).keys() for i in range(1, len(mine))) else "late", a))
     return out
 
 
-def read_events(imap, me, state, since=None):
-    """마지막으로 읽은 UID 뒤의 신청 [(uid, 뜻(latest_only), 주소)]와 새 상태.
+def _recall(events, new, done, held, listed):
+    """보류했던 구독이 모든 해지보다 뒤인 것으로 확인되면 되살린다. (되살린 것을 더한 판정, 다음 실행에 넘길 기록). listed 는 지금 명단에 있는 주소.
+    해지 알림 둘 가운데 늦게 적힌 것이 먼저 오면 둘째가 와야 앞뒤가 가려진다. 두 알림을 한꺼번에 읽었든 따로 읽었든 명단이 같아야 한다.
+    기록은 보류한 구독마다 [구독 알림, 보류할 때 명단에 있었나]. 공개되는 파일이라 번호(uid)만 적는다.
+    held 는 그 앞뒤로 온 메일이 모두 받은편지함에 있는 기록뿐이다(_intact). 하나라도 치워졌으면 그것이 나중에 한 해지였을 수 있다.
+    뜻은 'late', 보류할 때 이미 구독자였으면 환영 메일을 또 보내지 않게 'back'."""
+    ask, subs = _settle([*done, *new])
+    read, held = {ask[e[0]] for e in done}, {h[0]: h for h in held if h[0] in subs}
+    was = {s for s, (_, o) in _settle(done)[1].items() if o == 1}   # 지난 실행까지 넣어 둔 구독
+    odd = {subs[s][0] for s in was} - listed   # 넣어 둔 분이 명단에 없다. 손으로 뺐거나 해지 알림을 치웠을 수 있어 보류로 적지 않는다
+    on = {a for _, kind, a in events if kind == "sub"} | listed - {a for _, kind, a in events if kind == "unsub"}
+    here = {e[2] for e in new}   # 이번에 새 알림이 온 주소. 새 알림도 없이 앞뒤가 가려졌으면 해지 알림이 오래돼(LOOK_BACK) 안 읽힌 것이다
+    ready = {(subs[s][0], h[1]) for s, h in held.items() if subs[s][1] == 1 and subs[s][0] in here}
+    more = {a: "back" if (a, 1) in ready else "late" for a, _ in ready if a not in on}
+    on |= more.keys()   # 이번 실행 뒤 명단에 있는 주소
+    lost = {a for a, o in subs.values() if o == 1} & here - on   # 알림만 보면 구독인데 명단에 없다. 넣지 않고 알리기만 한다
+    keep = [held.get(s) or [s, int(a in listed)] for s, (a, o) in subs.items()
+            if o == 0 and a not in on | odd and (s in held or s in was or s not in read)]   # 아직 가릴 수 없는 것만 적는다
+    return events + [(new[-1][0], kind, a) for a, kind in sorted((more | dict.fromkeys(lost, "hold")).items())], keep
+
+
+WATCH = 100   # 보류한 구독을 되살리려면 그 알림보다 이만큼 앞에 온 메일부터 빠짐없이 남아 있어야 한다(며칠 치). 구독 알림이 늦는 사이에 반영하고 치운 해지가 그 앞 번호일 수 있다
+
+
+def _intact(box, after, last):
+    """after 번 뒤로 last 번까지 온 메일이 모두 받은편지함(box)에 있나. 번호는 받은편지함에 들어온 순서대로 붙고 건너뛰지 않으니, 빈 번호는 치워진 메일이다.
+    치웠다가 되돌려 놓은 메일은 새 번호를 받아 옛 번호가 빈 채로 남는다."""
+    return sum(u > after for u in box) == last - after
+
+
+def read_events(imap, me, state, listed, since=None):
+    """마지막으로 읽은 UID 뒤의 신청 [(uid, 뜻(latest_only, _recall), 주소)]와 새 상태. listed 는 지금 명단에 있는 주소.
     상태가 없고 since 도 없으면(첫 실행) 지금의 마지막 UID 를 기준점으로만 잡고 아무것도 처리하지 않는다."""
     imap.select("INBOX", readonly=True)
-    typ, uv = imap.response("UIDVALIDITY")
-    uidvalidity = int(uv[0]) if uv and uv[0] else 0
-    max_uid = max([0] + _search(imap, "ALL"))
+    uidvalidity, upcoming = (int(got[0]) if got and got[0] else 0 for _, got in map(imap.response, ("UIDVALIDITY", "UIDNEXT")))
+    box = _search(imap, "ALL")
+    max_uid = max([0] + box)
     if state.get("uidvalidity") == uidvalidity:
-        last = state.get("last_uid", 0)
+        last, held = state.get("last_uid", 0), state.get("held", [])
     elif since:
-        last = 0
+        last, held = 0, []
     else:
         return [], {"uidvalidity": uidvalidity, "last_uid": max_uid}
     crit = f'(UID {last + 1}:* SUBJECT "[EDIT H]"' + (f' SINCE {since:%d-%b-%Y})' if since else ")")
     uids = [u for u in _search(imap, crit) if u > last]
     new = [e for e in (_open(imap, u, me) for u in uids) if e]
-    done = _handled(imap, me, last) if new and last else []
-    return latest_only(new, done), {"uidvalidity": uidvalidity, "last_uid": max([last, max_uid] + uids)}
+    held = [h for h in held if _intact(box, h[0] - WATCH, max(max_uid, upcoming - 1))]
+    events = []
+    if new:
+        done = _handled(imap, me, last) if last else []
+        events, held = _recall(latest_only(new, done), new, done, held, set(listed))
+    return events, {"uidvalidity": uidvalidity, "last_uid": max([last, max_uid] + uids), **({"held": held} if held else {})}
 
 
 MOVE_GAP = 200   # 받은편지함 번호가 이만큼 밀리면 새 신청이 없어도 위치를 남긴다(보통 한 주치)
@@ -555,7 +578,8 @@ def main():
         raise
     try:
         since = dt.date.fromisoformat(args.since) if args.since else None
-        events, new_state = read_events(imap, user.lower(), {} if since else state, since)
+        listed = {_addr(e) for e in split_entries(os.environ.get("SUBSCRIBERS"))}
+        events, new_state = read_events(imap, user.lower(), {} if since else state, listed, since)
     finally:
         imap.logout()
     n_sub, n_unsub, n_skip = (sum(1 for _, k, _ in events if k == kind) for kind in ("sub", "unsub", "skip"))

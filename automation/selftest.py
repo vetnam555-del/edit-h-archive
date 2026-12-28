@@ -2112,7 +2112,7 @@ Promise.all(JSON.parse(process.argv[2]).map(press)).then(r=>console.log(JSON.str
         on, held, done = None, False, []
         for new in batches:
             for _, k, _ in ss.latest_only(new, done):
-                on, held = {"sub": True, "late": True, "back": True, "unsub": False}.get(k, on), held or k == "hold"
+                on, held = {"sub": True, "unsub": False}.get(k, on), held or k == "hold"
             done += new
         return on, held
     text = dict(zip(taps, (g["text"] for g in got[-len(taps):])))
@@ -2826,7 +2826,9 @@ def t_sync_flow():
 
     class Box:
         def __init__(self, mails):
-            self.mails = mails   # {번호: (제목, 주소[, 본문[, 받은 시각]])}. 폼 알림은 접수처가 보내고 주소는 Reply-To, 나머지는 그 주소가 보낸 메일. 통째로 bytes 도 된다
+            self.upcoming = max(mails) + 1
+            past = dict.fromkeys(range(1, 101), ("광고", "", "x", "20-Dec-2026 09:00:00 +0000"))   # 어느 신청보다도 먼저 받은 메일 100통
+            self.mails = {u: m for u, m in {**past, **mails}.items() if m}   # {번호: (제목, 주소[, 본문[, 받은 시각]])}, 치운 메일은 None. 폼 알림은 접수처가 보내고 주소는 Reply-To, 나머지는 그 주소가 보낸 메일. 통째로 bytes 도 된다
 
         def __call__(self, *a, **k):
             return self
@@ -2839,7 +2841,7 @@ def t_sync_flow():
             return "OK", [b"1"]
 
         def response(self, name):
-            return name, [b"1"]
+            return name, [str({"UIDVALIDITY": 1, "UIDNEXT": self.upcoming}[name]).encode()]
 
         def raw(self, uid):
             if isinstance(self.mails[uid], bytes):
@@ -2904,21 +2906,21 @@ def t_sync_flow():
             expect(run(at, {90: ("x", ""), 100: (sub, "old@example.com"), 130: ("광고", "")}) == (at, None, []),
                    "새 신청이 없는데 위치를 다시 적는다(하루 스무 번 넘게 커밋이 쌓인다)")
             old = {100: (sub, "old@example.com")}
-            expect(run(at, old) == (at, None, []) and ss.read_events(Box(old), "me@example.com", at)[0] == [], "이미 반영한 신청을 다시 반영한다")
+            expect(run(at, old) == (at, None, []) and ss.read_events(Box(old), "me@example.com", at, set())[0] == [], "이미 반영한 신청을 다시 반영한다")
             expect(run(at, {100 + ss.MOVE_GAP: ("광고", "")})[0]["last_uid"] == 100 + ss.MOVE_GAP, "위치가 많이 밀려도 남기지 않는다(매번 읽을 메일이 늘어난다)")
             expect(run({**at, "login_alert": "2026-12-25"}, {101: ("광고", "")})[0] == {"uidvalidity": 1, "last_uid": 101},
                    "로그인이 풀린 뒤 막힘 표시가 남는다(같은 날 다시 막혀도 안 알린다)")
             state, listed, sent = run(at, {101: (sub, "new@example.com"), 102: (unsub, "b@example.com")})
             expect(state["last_uid"] == 102 and listed.split(",\n") == ["a@example.com", "new@example.com"] and sent == ["new@example.com"]
                    and secrets.get("SUBSCRIBERS_BACKUP") == env["SUBSCRIBERS"], f"신청·거부가 명단에 제대로 안 들어간다: {listed} · 환영 {sent}")
-            expect(run(at, {101: (sub, "oops@example.com"), 102: (unsub, "oops@example.com")}) == ({"uidvalidity": 1, "last_uid": 102}, None, []),
+            expect(run(at, {101: (sub, "oops@example.com"), 102: (unsub, "oops@example.com")}) == ({"uidvalidity": 1, "last_uid": 102, "held": [[101, 0]]}, None, []),
                    "신청하고 바로 거부한 주소를 명단에 넣거나 환영 메일을 보낸다")
             answer = "Re: 🍞 [EDIT H] 토스트 매출은 왜 뛰었을까"
             expect(run(at, {101: (answer, "나 <b@example.com>", "안녕하세요.\n수신 거부 부탁드려요!\n\n나의 iPhone에서 보냄\n\n> 오늘의 열 가지")})[1] == "a@example.com",
                    "뉴스레터에 '수신 거부'라고 답장해도 명단에서 안 빠진다(폼 알림이 안 왔을 때 남은 길)")
             talk = {101 + i: (answer, "b@example.com", s) for i, s in enumerate(("구독 취소!", "수신거부 버튼이 안 보여요", "좋았어요\n\n> 수신거부", "회사 계정에 올려요"))}
             expect(run(at, talk) == (at, None, []), "질문에 답한 독자를 명단에서 뺀다")
-            expect(ss.read_events(Box({101: (answer, "me@example.com", "수신 거부")}), "me@example.com", at)[0] == [], "운영자가 보낸 답장을 수신 거부로 읽는다")
+            expect(ss.read_events(Box({101: (answer, "me@example.com", "수신 거부")}), "me@example.com", at, set())[0] == [], "운영자가 보낸 답장을 수신 거부로 읽는다")
 
             # 해지 한 번이 두 폼에서 따로 오고 하나가 늦을 수 있다 — 온 순서가 아니라 낸 순서로(2026-12-28 검수). 본문은 실제로 온 알림과 같은 모양
             start = dt.datetime(2026, 12, 28, 1, 0, 10, tzinfo=dt.timezone.utc)
@@ -2956,23 +2958,25 @@ def t_sync_flow():
             greets = []
 
             def story(*runs, known=True):
-                """실행마다 새로 도착한 메일(None 이면 직전 메일을 보관함으로 치움) → 그때마다 b@example.com 이 명단에 있나. 읽은 위치도 늘 남아야 한다.
+                """실행마다 새로 도착한 메일 → 그때마다 b@example.com 이 명단에 있나. 읽은 위치도 늘 남아야 한다. 튜플이면 도착만 하고 아직 읽지 않은 것, 정수면 그만큼 앞에 온 메일을 치움(None 은 직전 것).
                 known=False 면 처음에는 명단에 없던 분이다. 환영 메일을 받았는지는 실행마다 greets 에 남긴다."""
                 state, mails, n, on = at, {}, 100, []
                 greets.clear()
                 os.environ["SUBSCRIBERS"] = env["SUBSCRIBERS"] if known else "a@example.com"
                 for new in runs:
-                    if new is None:
-                        del mails[n]
+                    if new is None or isinstance(new, int):
+                        mails[n - (new or 0)] = None
                         continue
                     for m in new:
                         n += 1
                         mails[n] = m
+                    if isinstance(new, tuple):
+                        continue
                     state, listed, sent = run(state, mails)
                     os.environ["SUBSCRIBERS"] = listed or os.environ["SUBSCRIBERS"]
                     on.append("b@example.com" in os.environ["SUBSCRIBERS"])
                     greets.append("b@example.com" in sent)
-                    expect(state["last_uid"] == n and "a@example.com" in os.environ["SUBSCRIBERS"], "건너뛴 알림을 매번 다시 읽거나 다른 구독자가 사라졌다")
+                    expect(state["last_uid"] == max(u for u, m in mails.items() if m) and "a@example.com" in os.environ["SUBSCRIBERS"], "건너뛴 알림을 매번 다시 읽거나 다른 구독자가 사라졌다")
                 os.environ["SUBSCRIBERS"] = env["SUBSCRIBERS"]
                 return on
 
@@ -2980,9 +2984,10 @@ def t_sync_flow():
                 """같은 알림을 나눌 수 있는 모든 방법으로 나눠 읽었을 때, 마지막에 b@example.com 이 명단에 있나."""
                 got, out = [ss._open(Box({101 + i: m}), 101 + i, "me@example.com") for i, m in enumerate(mails)], set()
                 for cuts in (c for k in range(len(got)) for c in itertools.combinations(range(1, len(got)), k)):
-                    entries = ["b@example.com"]
+                    entries, held = ["b@example.com"], []
                     for i, j in zip((0, *cuts), (*cuts, len(got))):
-                        entries = ss.apply_events(entries, ss.latest_only(got[i:j], got[:i]))[0]
+                        events, held = ss._recall(ss.latest_only(got[i:j], got[:i]), got[i:j], got[:i], held, set(entries))
+                        entries = ss.apply_events(entries, events)[0]
                     out.add("b@example.com" in entries)
                 return out
             gone, back, twin, again = [form(unsub, 0)], [form(sub, 30)], [form(unsub, 0, late=60)], [form(unsub, 90)]
@@ -2999,6 +3004,7 @@ def t_sync_flow():
             # 5초에 해지하고 10초에 다시 구독했다(둘 다 쟀다). 해지 알림 둘 가운데 접수처가 2분 늦게 적은 것이 먼저 오면 앞뒤를 가릴 수 없고, 제때 적은 것까지 와야 가려진다(2026-12-28 재검수: 따로 읽으면 되살리지 못한 것)
             slow_log, prompt = (form(unsub, 0, sec=-5, late=x / 60, logged=h, timed=tight) for x, h in ((121, 1 / 30), (136, 0)))
             soon, blurred = form(sub, 0, timed=tight), form(unsub, 0, sec=-5, late=5 / 60)   # blurred: 같은 해지인데 잰 때만 빠진 첫 알림
+            other_off = [form(unsub, 0, sec=-20, late=x, logged=h, timed=tight) for x, h in ((6, .1), (7, 0))]   # 15초 앞서 한 다른 해지. 역시 늦게 적은 알림이 먼저 온다
             eve = [form(unsub, 0, sec=47, late=2.3 / 60)], [form(sub, 0, sec=51, late=1.2 / 60, timed=tight)]   # 밤에 해지(못 잼)하고 4초 뒤 다시 구독(가릴 수 없어 해지로 둠)
             shut = form(unsub, 0, sec=5)   # 못 잰 해지. 아래에서 그 화면에서 이어 다시 구독한다
             relink, other = form(sub, 0, sec=10, after=shut), form(unsub, 0, sec=15, clock=-10)   # 이어 다시 구독한 것, 그 뒤 10초 느린 다른 기기로 한 새 해지. 두 해지에 적힌 기기 시각이 1000분의 1초까지 같다
@@ -3164,6 +3170,15 @@ def t_sync_flow():
                     ("보류하는 사이 새로 해지했으면 둘째 알림이 와도 해지", ([soon], [slow_log], [form(unsub, 2, sec=-1, timed=tight)], [prompt]), [True, False, False, False]),
                     ("위와 같고 새 해지가 둘째 알림과 한꺼번에", ([soon], [slow_log], [prompt, form(unsub, 1, late=2, timed=tight)]), [True, False, False]),
                     ("위와 같고 답장으로 해지", ([soon], [slow_log], [talks(1.9)], [prompt]), [True, False, False, False]),
+                    # 되살리는 것은 지난 실행이 보류로 적어 둔 구독뿐이다. 받은편지함만 보고 짐작하면, 나중의 해지를 반영하고 그 알림을 보관했을 때 해지한 분을 다시 넣는다(2026-12-28 재검수에서 찾은 것)
+                    ("보류하는 사이 새로 해지하고 그 알림을 보관함으로 치운 뒤, 앞 해지의 둘째 알림이 옴", ([soon], [slow_log], [form(unsub, 1, timed=tight)], None, [prompt]), [True, False, False, False]),
+                    ("위와 같고 답장으로 해지", ([soon], [slow_log], [talks(1.5)], None, [prompt]), [True, False, False, False]),
+                    ("위와 같고 구독과 앞 해지를 한꺼번에 읽음", ([soon, slow_log], [form(unsub, 1, timed=tight)], None, [prompt]), [False, False, False]),
+                    ("위와 같고 그 뒤 또 다른 해지의 두 알림이 옴", ([soon], [slow_log], [form(unsub, 1, timed=tight)], None, [other_off[0]], [prompt], [other_off[1]]), [True, False, False, False, False, False]),
+                    ("나중의 해지를 반영하고 보관한 뒤에, 앞 해지의 알림 둘이 차례로 늦게 옴", ([soon], [form(unsub, 1, timed=tight)], None, [slow_log], [prompt]), [True, False, False, False]),
+                    ("보류하게 한 해지 알림을 보관하면 다시 견줄 수 없어 해지", ([soon], [slow_log], None, [prompt]), [True, False, False]),
+                    ("위와 같고 두 해지 가운데 하나만 보관", ([soon], [slow_log], [other_off[0]], None, [prompt]), [True, False, False, False]),
+                    ("보류한 뒤 다른 분의 신청만 읽은 실행이 끼어도 되살림", ([soon], [slow_log], [form(sub, 3, who="c@example.com")], [prompt]), [True, False, False, True]),
                     ("보류하는 사이 한 번 더 구독한 것도 가릴 수 없었다가 함께 되살림", ([soon], [slow_log], [form(sub, 1, late=1, timed=tight)], [prompt]), [True, False, False, True]),
                     ("시각이 안 적힌 같은 해지까지 반영한 뒤 늦게 온 재구독", (gone + [form(unsub, 0, late=60, logged=None)], [form(sub, 30, late=120, timed=near)]), [False, True]),
                     ("한꺼번에 온 해지·재구독·시각이 안 적힌 같은 해지", (gone + back + [form(unsub, 0, late=60, logged=None)],), [True]),
@@ -3209,18 +3224,54 @@ def t_sync_flow():
                     expect((on := story(*(new and [older(m) for m in new] for new in runs))) == want, f"{name}(번호를 싣기 전의 화면): 명단에 있어야 하는 때 {want}, 실제 {on}")
             # 되살릴 때의 환영 메일: 처음 넣는 것이면 보내고, 전에 넣으면서 이미 보냈으면 다시 보내지 않는다
             tail = form(sub, 0, late=2.2, timed=tight), form(unsub, 0, sec=-5, late=5, timed=tight)   # 구독 알림이 slow_log 보다 늦게 왔을 때, 그 뒤의 둘째 해지 알림
-            other_off = [form(unsub, 0, sec=-20, late=x, logged=h, timed=tight) for x, h in ((6, .1), (7, 0))]   # 15초 앞서 한 다른 해지. 역시 늦게 적은 알림이 먼저 온다
+            later = form(sub, 0, sec=2, timed=tight)   # soon 을 내고 2초 뒤 한 번 더 신청
             for name, runs, on, mail in (("구독부터 반영해 환영 메일이 이미 감", ([soon], [slow_log], [prompt]), [True, False, True], [True, False, False]),
                                          ("늦게 적은 알림이 하나 더 낌", ([soon], [slow_log], [slow_log], [prompt]), [True, False, False, True], [True, False, False, False]),
+                                         ("구독과 늦게 적힌 해지를 한꺼번에 읽어 넣은 적이 없음", ([soon, slow_log], [prompt]), [False, True], [False, True]),
                                          ("해지 알림이 먼저 와서 구독을 넣은 적이 없음", ([slow_log], [tail[0]], [tail[1]]), [False, False, True], [False, False, True]),
+                                         ("보류한 구독이 둘이고 그중 하나는 이미 넣었던 것", ([soon], [slow_log], [later], [prompt]), [True, False, False, True], [True, False, False, False]),
                                          ("한 시간 전에 구독했던 분", ([form(sub, -60, timed=tight)], [slow_log], [tail[0]], [tail[1]]), [True, False, False, True], [True, False, False, True]),
                                          ("다른 분은 전에 넣은 적이 있음", ([form(sub, -60, timed=tight, who="c@example.com")], [slow_log], [tail[0]], [tail[1]]), [False, False, False, True], [False, False, False, True]),
                                          ("한 번 되살린 구독이 다른 해지 알림에 또 보류됐다가 되살아남", ([slow_log], [tail[0]], [tail[1]], *([m] for m in other_off)), [False, False, True, False, True], [False, False, True, False, False])):
                 expect((got := (story(*runs, known=False), list(greets))) == (on, mail), f"되살린 구독, {name}: 명단과 환영 메일이 {(on, mail)} 이어야 하는데 {got}")
-            os.environ["SUBSCRIBERS"] = "a@example.com, b@example.com"
-            expect(run({**at, "last_uid": 102}, {101: soon, 102: slow_log, 103: prompt})[1:] == (None, []), "되살린 뒤 같은 알림을 다시 읽었는데 명단을 또 고치거나 환영 메일을 또 보낸다")
+            # 보류 기록: 번호만 적고, 읽을 것이 없는 실행에서는 그대로 두고, 되살리면 지운다
+            box = {101: soon, 102: slow_log, 103: prompt, 104: tail[1]}
+            until = lambda n: {u: m for u, m in box.items() if u <= n}
+            noted = {"uidvalidity": 1, "last_uid": 102, "held": [[101, 1]]}
+            expect((got := run({**at, "last_uid": 101}, until(102))[0]) == noted, f"보류한 구독을 번호로 적어 두지 않는다: {got}")
+            ads = {u: ("광고", "") for u in range(103, 103 + ss.MOVE_GAP)}
+            expect((got := run(noted, {**until(102), **ads})[0]) == {**noted, "last_uid": 102 + ss.MOVE_GAP}, f"새 신청이 없던 실행이 보류 기록을 지운다: {got}")
+            for names, state, want in (("a@example.com", noted, ("a@example.com,\nb@example.com", [])), ("a@example.com, b@example.com", noted, (None, [])), ("a@example.com", {**at, "last_uid": 102}, (None, []))):   # 보통 · 명단만 고치고 끊긴 뒤 다시 읽음 · 기록이 없음
+                os.environ["SUBSCRIBERS"] = names
+                expect((got := run(state, until(103))) == ({"uidvalidity": 1, "last_uid": 103}, *want), f"명단 {names}, 기록 {state.get('held')}: 되살린 뒤의 기록·명단·환영 메일이 {want} 이어야 하는데 {got}")
             os.environ["SUBSCRIBERS"] = "a@example.com"
-            expect(run({**at, "last_uid": 103}, {101: soon, 102: slow_log, 103: prompt, 104: tail[1]})[1:] == (None, []), "손으로 뺀 분을, 이미 끝난 해지의 셋째 알림이 왔다고 다시 넣는다")
+            stranger = form(sub, 9, who="c@example.com")
+            for what, last, mails, want in (("보류 기록을 버린 뒤에 새로 한 신청까지 보류로 적지 않는다", {"last_uid": 102}, {**until(102), 103: later}, [[103, 0]]),
+                                            ("다른 신청으로 이미 넣은 분의 가릴 수 없던 신청을 보류로 적는다", {}, {101: slow_log, 102: soon, 103: form(sub, 5, timed=tight)}, None),
+                                            ("보류할 때 구독자였나를 다음 실행에서 고쳐 적는다", {"last_uid": 102, "held": [[101, 1]]}, {101: soon, 102: slow_log, 103: other_off[0]}, [[101, 1]])):
+                expect((got := run({**at, **last}, mails)[0].get("held")) == want, f"{what}: {want} 이어야 하는데 {got}")
+            # 그 앞뒤로 온 메일이 하나라도 치워졌으면 되살리지 않는다. 치워진 것이 새 해지였을 수 있다. 위치만 옮기는 실행도 그 기록을 버린다
+            for state, more in ((noted, {**ads, 150: None}), ({**noted, "login_alert": "2026-12-28"}, {103: None, 104: ("광고", "")})):
+                expect((got := run(state, {**until(102), **more})[0]) == {"uidvalidity": 1, "last_uid": max(more)}, f"읽기 전에 치워진 메일이 있는데 위치만 옮기며 보류 기록을 남긴다: {got}")
+            for what, mails, want in (("뒤에 온 것", {103: None, 104: prompt}, None), ("맨 끝에 온 것", {103: prompt, 104: None}, None), ("보류하게 한 해지 알림", {102: None, 103: prompt}, None), ("구독 알림보다 99통 앞에 온 것", {2: None, 103: prompt}, None), ("100통 앞에 온 것", {1: None, 103: prompt}, "a@example.com,\nb@example.com")):
+                expect((got := run(noted, {**until(102), **mails})) == ({"uidvalidity": 1, "last_uid": max(u for u in mails if mails[u])}, want, []), f"{what}이 치워진 뒤 되살릴 구독이 {want} 이어야 하는데 {got}")
+            expect(run(noted, {**until(102), 103: None, 104: form(sub, 3, who="a@example.com")})[0] == {"uidvalidity": 1, "last_uid": 104}, "치워진 메일이 있는데 다른 분의 신청을 읽으며 보류 기록을 남긴다")
+            # 해지 알림이 60일이 지나 안 읽히면 남은 구독이 확실해 보인다(여기서는 그 자리에 광고를 뒀다). 그분에게서 새로 온 알림이 없으면 순서가 확인된 것이 아니다
+            expect((got := run(noted, {101: soon, 102: ("광고", ""), 103: stranger})) == ({"uidvalidity": 1, "last_uid": 103}, "a@example.com,\nc@example.com", ["c@example.com"]), f"보류한 분의 새 알림도 없이 다른 분의 신청만 읽고 되살린다: {got}")
+            expect(run({**noted, "uidvalidity": 9}, until(103)) == ({"uidvalidity": 1, "last_uid": 103}, None, []), "메일함이 바뀌어 번호가 달라졌는데 옛 번호로 적은 보류 기록을 쓴다")
+            expect(run({**noted, "login_alert": "2026-12-28"}, until(102))[0] == noted, "로그인 막힘 표시를 지우면서 보류 기록도 지운다")
+            expect(run({**at, "last_uid": 103}, box)[1:] == (None, []), "손으로 뺀 분을, 이미 끝난 해지의 셋째 알림이 왔다고 다시 넣는다")
+            expect("held" not in (state := run({**at, "last_uid": 101}, until(102))[0]) and run(state, until(103))[1] is None, "손으로 뺀 분의 구독을 보류로 적어 두었다가 되살린다")
+            # 다시 구독한 뒤 20초에 또 해지했다. 그 알림을 어느 때 치웠든 나중에 온 첫 해지의 둘째 알림에 되살아나면 안 된다
+            final, last_reply, other_sub = form(unsub, 0, sec=20, timed=tight), talks(0.4), form(sub, 1, who="c@example.com", timed=tight)
+            expect((got := run(noted, {**until(102), 103: final})) == ({"uidvalidity": 1, "last_uid": 103}, None, []), f"보류한 뒤 확실히 나중에 한 해지가 왔는데 보류 기록을 지우지 않는다: {got}")
+            for name, runs, on in (("반영한 뒤 치움", ([soon], [slow_log], [final], None, [prompt]), [True, False, False, False]), ("첫 해지 알림보다 먼저 반영하고 치움", ([soon], [final], None, [slow_log], [prompt]), [True, False, False, False]),
+                                   ("구독 알림이 늦은 사이에 반영하고 치움", ([final], None, [soon, slow_log], [prompt]), [False, False, False]), ("읽기 전에 치움", ([soon], (final,), None, [slow_log], [prompt]), [True, False, False]),
+                                   ("첫 해지 알림과 함께 왔는데 읽기 전에 치움", ([soon], (slow_log, final), None, [stranger], [prompt]), [True, False, False]), ("둘째 알림 바로 뒤에 왔는데 읽기 전에 치움", ([soon], [slow_log], (prompt, final), None, []), [True, False, False]),
+                                   ("구독 알림이 늦은 사이에 왔는데 읽기 전에 치우고 다른 분의 신청이 옴", ((final,), None, [other_sub], [soon, slow_log], [prompt]), [True, False, False]), ("답장으로 한 해지를 반영한 뒤 치움", ([soon], [slow_log], [last_reply], None, [prompt]), [True, False, False, False]),
+                                   ("구독 알림이 늦은 사이에 답장으로 한 해지를 반영하고 치움", ([last_reply], None, [soon, slow_log], [prompt]), [False, False, False]),
+                                   ("구독 알림이 늦은 사이에 반영하고 치웠는데, 구독하기 전에 받은 다른 메일을 치웠다가 되돌려 놓음", ([final], None, (("광고", "", "x", "28-Dec-2026 00:58:00 +0000"),), [soon, slow_log], [prompt]), [False, False, False])):
+                expect((got := story(*runs)) == on, f"다시 구독하고 또 해지한 알림을 {name}: 명단에 있어야 하는 때 {on}, 실제 {got}")
             os.environ["SUBSCRIBERS"] = env["SUBSCRIBERS"]
             # 기록이 하나만 틀려서는 해지를 놓치지 않는다: 접수처가 적은 분, 기기 시계, 알림이 온 때를 하나씩 하루까지 틀리게 해 본다(구독 1초 뒤에 해지)
             slips = [(kind, {name: x}) for name, xs in (("logged", (None, .02, .1, 1, 9, 24)), ("clock", (4, 45, 200, 3600, 86400)), ("late", (.5, 2, 9, 60, 600, 1500)))
@@ -3256,8 +3307,16 @@ def t_sync_flow():
             unclear = "앞뒤를 가릴 수 없는 구독 신청 1건은 해지로 둠"
             early, twin_unsub = form(sub, 0, sec=1, late=2 / 60, timed=near), [form(unsub, 0, late=x / 60, timed=near) for x in (3, 9)]
             revived = "해지로 뒀던 구독 신청 1건은 뒤에 온 알림으로 순서가 확인돼 되살림"
-            for mails in ((soon, slow_log, prompt), (slow_log, *tail)):   # 전에 넣은 적이 있든 없든 되살린 것은 로그에 남긴다
-                expect(revived in (line := says(*mails, state={**at, "last_uid": 102})) and "가릴 수 없는" not in line and "구독 신청 0건 · 수신 거부 0건" in line, f"보류했던 구독을 되살리고 로그에 알리지 않는다: {line}")
+            expect("되살림" not in (line := says(soon, slow_log, prompt, state=noted)) and "가릴 수 없는" not in line, f"그사이 손으로 넣어 이미 명단에 있는 분을 되살렸다고 적거나 확인하라고 한다: {line}")
+            os.environ["SUBSCRIBERS"] = "a@example.com"
+            expect("구독 신청 1건" in (line := says(soon, slow_log, prompt, form(sub, 3, timed=tight), state=noted)) and "되살림" not in line and hello[-1:] == ["b@example.com"], f"새로 구독한 분을 보류했던 구독이 되살아난 것으로 적거나 환영 메일을 빠뜨린다: {line} {hello}")
+            expect("가릴 수 없는" not in (line := says(soon, stranger, state={**at, "last_uid": 101})) and "구독 신청 1건" in line, f"손으로 뺀 분을 다른 분의 신청이 올 때마다 확인하라고 한다: {line}")
+            for mails, note in (((soon, slow_log, prompt), [101, 1]), ((slow_log, *tail), [102, 0])):   # 보류할 때 구독자였든 아니든 되살린 것은 로그에 남긴다
+                expect(revived in (line := says(*mails, state={**at, "last_uid": 102, "held": [note]})) and "가릴 수 없는" not in line and "구독 신청 0건 · 수신 거부 0건" in line, f"보류했던 구독을 되살리고 로그에 알리지 않는다: {line}")
+            # 알림만 보면 구독인데 명단에 없다: 그사이 온 메일이 치워졌을 때 · 명단만 고치고 끊긴 실행 뒤 다시 읽을 때
+            for mails, note in (((soon, None, tail[1]), {"held": [[101, 1]]}), ((soon, slow_log, prompt), {})):
+                expect(unclear in (line := says(*mails, state={**at, "last_uid": 101, **note})) and "되살림" not in line, f"알림과 명단이 어긋난 구독을 말없이 버리거나 그냥 넣는다: {line}")
+            os.environ["SUBSCRIBERS"] = env["SUBSCRIBERS"]
             for mails in ((soon, slow_log), (form(unsub, 0), form(sub, 30)), (soon, slow_log, prompt, tail[1])):
                 expect("되살림" not in (line := says(*mails, state={**at, "last_uid": 99 + len(mails)})), f"되살린 것이 없는데 되살렸다고 적는다: {line}")
             for mails, read in (([*twin_unsub, early], 0), ([early, *twin_unsub], 0), ([early, *twin_unsub], 1), ([*twin_unsub, early], 2)):   # read = 지난 실행에서 이미 읽은 메일 수
@@ -3284,7 +3343,7 @@ def t_sync_flow():
                     def uid(self, cmd, *args):
                         return ("NO", [b"System Error"]) if cmd == bad else super().uid(cmd, *args)
                 try:
-                    ss.read_events(Busy({101: (unsub, "b@example.com")}), "me@example.com", at)
+                    ss.read_events(Busy({101: (unsub, "b@example.com")}), "me@example.com", at, set())
                     passed = True
                 except imaplib.IMAP4.error:
                     passed = False
