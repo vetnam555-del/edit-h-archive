@@ -154,6 +154,7 @@ _LOGGED = re.compile(r"\bSubmitted (?:at )?(\d{1,2}:\d{2} [AP]M) - (\d{1,2} [A-Z
 _ISO = r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)"
 _STAMP = re.compile(rf"(?m)^(?:un)?subscribed_at:\s*{_ISO}\s*$")
 _PRESSED = re.compile(rf"(?m)^pressed_between:\s*{_ISO}/{_ISO}\s*$")
+_AFTER = re.compile(rf"(?m)^after_unsub:\s*{_ISO}/{_ISO}?\s*$")   # 해지를 마친 화면의 링크로 낸 구독이면 그 해지의 기기 시계와 잰 폭의 앞(못 쟀으면 빈칸)
 
 
 def _time(text, fmt):
@@ -168,34 +169,37 @@ SLACK = dt.timedelta(seconds=2)   # 메일함이 적은 받은 시각보다 실�
 
 
 def _asked_at(msg, kind, got):
-    """(같은 신청인지 알아보는 값, 이보다 이르지 않다, 이보다 늦지 않다). 시각은 모두 UTC. got 은 메일함이 적은 받은 시각.
-    어느 신청이든 그 메일을 받기 전에 냈다. 그보다 좁게는 증거가 서로 맞을 때만 잡고, 어긋나면 어느 쪽이 맞는지 고르지 않고 앞뒤 모두 넓힌다 —
-    넘겨짚으면 해지한 분을 다시 넣는다(2026-12-28 재검수).
-    - 서버 시계로 잰 때(assets/clock.js)가 접수처가 알림 끝에 적은 분('Submitted 04:41 PM - 27 December 2026')과 1분 안으로 맞으면 잰 폭. 어긋나면 둘을 다 품는 폭.
-    - 못 쟀으면 기기 시계를 대신 맞춰 본다. 접수처가 적은 분과 1분 안으로 맞고 알림도 10분 안에 왔으면 둘을 다 품고 1분 더 앞부터.
-      아니면 14시간 앞부터 받은 때까지(다른 시간대로 적었거나 늦게 닿았을 수 있다).
+    """(같은 신청인지 알아보는 값, 이보다 이르지 않다, 이보다 늦지 않다, 어느 해지에 이어 낸 구독인가). 시각은 모두 UTC. got 은 메일함이 적은 받은 시각.
+    어느 신청이든 그 메일을 받기 전에 냈다. 그보다 좁게는 증거가 서로 맞을 때만 잡고, 어긋나면 어느 쪽이 맞는지 고르지 않고 넓힌다 — 넘겨짚으면 해지한 분을 다시 넣는다(2026-12-28 재검수).
+    - 서버 시계로 잰 때(assets/clock.js)가 접수처가 알림 끝에 적은 분('Submitted 04:41 PM - 27 December 2026')과 1분 안으로 맞으면 잰 폭. 어긋나면 둘 다 품게 넓힌다.
+    - 못 쟀으면 늦은 쪽은 받은 때까지다. 접수처가 적은 분이나 기기 시계로 당겨 잡으면, 둘이 몇 초만 이르게 적혀도 그 앞의 구독이 이긴다.
+      알림이 하루 가까이 늦었을 때만, 접수처가 적은 분과 기기 시계 가운데 늦은 쪽의 14시간 뒤에서 자른다(시간대가 달라도 그 안이고, 한쪽이 날짜를 틀려도 된다).
+    - 못 쟀으면 이른 쪽은 접수처가 적은 분의 14시간 앞. 접수처와 기기 시계가 2분 안으로 맞고 알림도 10분 안에 왔을 때만 둘 중 이른 쪽의 2분 앞까지 좁힌다.
     - 독자가 직접 쓴 메일은 받은 시각뿐이다. 해지는 10분, 구독은 14시간까지 늦게 왔을 수 있다고 본다.
     같은 신청인지는 기기 시계와 잰 폭이 1000분의 1초까지 같은지로 본다(수신 거부 한 번을 두 폼에 같이 보낸다)."""
     minute, zone, late = dt.timedelta(minutes=1), dt.timedelta(hours=14), got + SLACK
     if not _who(msg).endswith(_SKIP_DOMAINS):
-        return None, got - (10 * minute if kind == "unsub" else zone), late
+        return None, got - (10 * minute if kind == "unsub" else zone), late, None
     text, iso = _plain(msg), "%Y-%m-%dT%H:%M:%S.%f%z"
     device = _time((_STAMP.findall(text) or [""])[-1], iso)
     low, high = (_time(t, iso) for t in (_PRESSED.findall(text) or [("", "")])[-1])
+    after = tuple(_time(t, iso) for t in (_AFTER.findall(text) or [()])[-1])
     at = _time(" ".join((_LOGGED.findall(text) or [""])[-1]) + " +0000", "%I:%M %p %d %B %Y %z")
     press = (device, low, high) if device else None
+    if at and at > got + zone:   # 어느 시간대로 봐도 받은 뒤다. 안 적힌 것으로 본다
+        at = None
     timed = low and high and low <= min(high, late) and high < low + minute
     near = at if at and at <= got else got
     if timed and near - minute <= high and low < near + minute:
-        return press, low, min(high, late)
+        return press, low, min(high, late), after
     if not at:
-        return press, got - dt.timedelta(days=LOOK_BACK), late
-    fresh = at <= got < at + 10 * minute
+        return press, got - dt.timedelta(days=LOOK_BACK), late, after
+    fresh, last = at <= got < at + 10 * minute, min(late, max(at + minute, device, high or device) + zone) if device else late
     if timed:
-        return press, min(low, at - minute), min(max(high, at + minute) + SLACK, late) if fresh else late
-    if fresh and device and at - minute <= device < at + 2 * minute:
-        return press, min(at, device) - minute, min(max(device, at + minute) + SLACK, late)
-    return press, at - zone, late
+        return press, min(low, at - minute), min(late, max(high, at + minute) + SLACK) if fresh else last, after
+    if fresh and device and at - 2 * minute <= device < at + 3 * minute:
+        return press, min(at, device) - 2 * minute, last, after
+    return press, at - zone, last, after
 
 
 def _search(imap, crit):
@@ -215,7 +219,7 @@ def _fetch(imap, uid, what):
 
 
 def _open(imap, uid, me):
-    """메일 한 통 → (uid, 'sub'|'unsub', 주소, 같은 신청인지 알아보는 값, 이보다 이르지 않다, 이보다 늦지 않다). 신청이 아니면 None."""
+    """메일 한 통 → (uid, 'sub'|'unsub', 주소, *_asked_at). 신청이 아니면 None."""
     head = _fetch(imap, uid, "(BODY.PEEK[HEADER.FIELDS (SUBJECT)])")
     if not head or not mail_kind(_subject(email.message_from_bytes(head[0][1]))):
         return None
@@ -241,8 +245,12 @@ def _handled(imap, me, last):
 
 
 def _order(sub, unsub):
-    """해지한 뒤에 다시 구독한 것이 확실하면 1, 그 전에 낸 구독이 확실하면 -1, 가릴 수 없으면 0(해지를 따른다)."""
-    return 1 if sub[4] > unsub[5] else -1 if sub[5] < unsub[4] else 0
+    """해지한 뒤에 다시 구독한 것이 확실하면 1, 그 전에 낸 구독이 확실하면 -1, 가릴 수 없으면 0(해지를 따른다).
+    해지를 마친 화면의 링크로 낸 구독은 시계를 볼 것 없이 그 해지보다 나중이다."""
+    (_, low, high, after), (press, low_u, high_u, _) = sub[3:], unsub[3:]
+    if press and after == press[:2]:
+        return 1
+    return 1 if low > high_u else -1 if high < low_u else 0
 
 
 def latest_only(new, done=()):
@@ -255,7 +263,7 @@ def latest_only(new, done=()):
     asks = {}
     for e in [*done, *new]:   # 알림이 여럿이면 이른 쪽도 늦은 쪽도 가장 이른 것으로 견준다
         old = asks.get(key(e), e)
-        asks[key(e)] = (*e[:4], min(old[4], e[4]), min(old[5], e[5]))
+        asks[key(e)] = (*e[:4], min(old[4], e[4]), min(old[5], e[5]), e[6])
 
     def order(s):
         return min((_order(s, u) for u in asks.values() if u[1:3] == ("unsub", s[2])), default=1)
