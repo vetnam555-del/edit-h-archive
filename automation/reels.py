@@ -437,6 +437,25 @@ def gate(day=None, cfg=None):
     return ""
 
 
+def tidy(days=3, since=None, now=None):
+    """올린 지 사흘 지난 릴스의 영상 파일만 뺀다 — 인스타에 그대로 있고 지난 커밋에서 되살릴 수 있다. 표지·캡션·원고는 기록으로 남긴다.
+    공개 사이트가 1GB 를 넘어 배포 경고가 떴다(12/28 — 메일 사진·카드도 여기서 나간다). 세 편 시작(12/29) 전 영상은 운영자가 정한 뒤 since 로."""
+    now, since, gone = now or now_kst(), since or settings().get("from", "9999"), []
+    for f in sorted((ROOT / "instagram").glob("20*-news*/news_reel.mp4")):
+        p = posted(f.parent.name)
+        if f.parent.name[:10] >= since and p and p.get("at") and now - dt.datetime.fromisoformat(p["at"]) > dt.timedelta(days=days):
+            gone.append((f.parent.name, f.stat().st_size))
+            f.unlink()
+    return gone
+
+
+def site_mb():
+    """공개 사이트(저장소 main) 크기 MB — 못 재면 None."""
+    r = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "-r", "-l", "HEAD"], capture_output=True, text=True)
+    n = [int(m) for m in re.findall(r"^\S+ blob \S+\s+(\d+)\t", r.stdout, re.M)]
+    return round(sum(n) / 1e6) if n else None
+
+
 def plan(days=3, now=None):
     now, items = now or now_kst(), load_queue()
     line, why = timeline(items), gate(now.date().isoformat())
@@ -454,23 +473,30 @@ def plan(days=3, now=None):
             o = topic_of(k)
             L.append(f"  {t:%m/%d} {o.get('kind') or '?'} | {o['title']} | {', '.join(o.get('who') or [])} | {o.get('story') or ''}")
     L += ["", "다음 세 편의 형식(제안): " + " · ".join(next_kinds(table(), now=now))]
+    mb = site_mb()
+    if mb:
+        L.append(f"사이트 크기 {mb:,}MB" + (" — 1GB 를 넘겨 배포가 실패할 수 있어요. tidy 를 돌리고, 1,500MB 를 넘으면 운영자에게 알린다" if mb > 1000 else ""))
     return L
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="릴스 하루 세 편")
-    ap.add_argument("cmd", choices=["plan", "book", "cancel", "results", "wake", "chain"])
+    ap.add_argument("cmd", choices=["plan", "book", "cancel", "results", "tidy", "wake", "chain"])
     ap.add_argument("key", nargs="?")
     ap.add_argument("--date")
     ap.add_argument("--slot", choices=NAMES)
     ap.add_argument("--ok", help="운영자 승인 한 줄(따로 받았으면)")
     ap.add_argument("--max-min", type=int, default=290)
     ap.add_argument("--skip", default="", help="chain: 앞 실행에서 못 올린 키(쉼표)")
+    ap.add_argument("--since", help="tidy: 이 날짜 뒤 편부터(기본은 하루 세 편을 시작한 날)")
     a = ap.parse_args(argv)
     if a.cmd == "plan":
         print("\n".join(plan()))
     elif a.cmd == "results":
         print(results())
+    elif a.cmd == "tidy":
+        gone = tidy(since=a.since)
+        print(f"영상 파일 {len(gone)}편 · {sum(n for _, n in gone) / 1e6:.0f}MB 뺌" + "".join(f"\n  {k}" for k, _ in gone))
     elif a.cmd == "wake":
         print(wake())
     elif a.cmd == "chain":

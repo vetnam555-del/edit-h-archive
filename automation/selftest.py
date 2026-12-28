@@ -6261,6 +6261,21 @@ def t_reels():
         for n, f in keep.items():
             setattr(R, n, f)
         R.time.sleep = slept
+    # 정리 — 올린 지 사흘 지난 영상 파일만, 세 편을 시작한 날부터, 표지·원고는 남긴다
+    keep = R.ROOT, R.posted
+    with tempfile.TemporaryDirectory() as tmp:
+        up = {"2026-12-27-news3": 9, "2026-12-29-news3": 9, "2027-01-03-news2": 1, "2027-01-04-news2": None}   # 올린 지 며칠
+        for k in up:
+            (Path(tmp) / "instagram" / k).mkdir(parents=True)
+            for n in ("news_reel.mp4", "reel_cover.jpg", "spec.json"):
+                (Path(tmp) / "instagram" / k / n).write_bytes(b"x")
+        try:
+            R.ROOT, R.posted = Path(tmp), lambda k, root=None: {"id": "1", "at": (at(5, 13) - dt.timedelta(days=up[k])).isoformat()} if up[k] else None
+            gone = [k for k, _ in R.tidy(now=at(5, 13))]
+        finally:
+            R.ROOT, R.posted = keep
+        left = sorted(f.parent.name for f in Path(tmp).glob("instagram/*/news_reel.mp4"))
+        expect(gone == ["2026-12-29-news3"] and len(left) == 3 and len(list(Path(tmp).glob("instagram/*/spec.json"))) == 4, f"빼면 안 되는 영상을 뺐다: {gone} 남음 {left}")
     # 깨우기 — 오늘 올릴 편이 남았는데 기다리는 실행이 없을 때만 부른다
     keep = {n: getattr(R, n) for n in ("now_kst", "load_queue", "posted", "_gh")}
     try:
