@@ -224,6 +224,9 @@ def _handled(imap, me, last):
     return [e for e in (_open(imap, u, me) for u in found) if e]
 
 
+SLACK = dt.timedelta(seconds=2)   # 메일함이 적은 받은 시각보다 실제로 받은 때가 이만큼까지 늦을 수 있다고 본다: 초 아래를 버린 1초 + 어긋남 1초(12/28 에 알림 33통에서 0.4초까지, 사이트와 구글의 시계는 0.2초 안)
+
+
 def _order(sub, unsub):
     """해지한 뒤에 다시 구독한 것이 확실하면 1, 그 전에 낸 구독이 확실하면 -1, 가릴 수 없으면 0(해지를 따른다).
     구독을 서버 시계로 쟀으면 그것으로 가린다. 해지도 쟀으면 두 폭이 겹치지 않을 때, 답장이나 못 잰 해지는 그 메일을 받은 뒤에 구독했을 때 확실하다.
@@ -233,7 +236,7 @@ def _order(sub, unsub):
     - 같은 분이면: 기기 시계로 잰 간격과 알림이 온 간격이 서로 맞아야 한다(어긋난 폭이 간격보다 작고, 둘 다 2분 안). 답장은 온 시각뿐이라 가릴 수 없다."""
     (at, stamp, got, span), (at_u, stamp_u, got_u, span_u) = sub[3:], unsub[3:]
     none, minute = dt.timedelta(0), dt.timedelta(minutes=1)
-    low_u, high_u = span_u or (at_u - minute, got_u + dt.timedelta(seconds=1))   # 해지를 낸 때(받은 시각은 초까지만 적혀 1초 넉넉하게)
+    low_u, high_u = span_u or (at_u - minute, got_u + SLACK)   # 해지를 낸 때
     if span and (span_u or not stamp_u or span[0] > high_u):
         return 1 if span[0] > high_u else -1 if span[1] < low_u else 0
     clock, came = (stamp or at) - (stamp_u or got_u), got - got_u   # 기기 시계로 잰 간격, 알림이 온 간격
