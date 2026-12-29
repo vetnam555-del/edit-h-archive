@@ -123,6 +123,11 @@ def save_ab_day(day):
     return SAVE_AB_FROM <= s <= SAVE_AB_UNTIL and parse_date(s).weekday() in SAVE_AB_WEEKDAYS
 
 
+def daily_word(day):
+    """구독 안내의 '매일 ' — 만들지 못한 날은 쉬어서 다른 화면에서는 12/24 에 뺐다. 카드와 캡션은 저장 시험(E36)이 끝난 다음 호부터 뺀다."""
+    return "" if str(day)[:10] > SAVE_AB_UNTIL else "매일 "
+
+
 def esc(s):
     return html.escape(str(s), quote=True)
 

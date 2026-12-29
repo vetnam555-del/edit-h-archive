@@ -2,7 +2,7 @@
 import json
 import re
 
-from .common import plain_on, card_height, dive_on, load_config, INDEX, MANIFEST, ROOT, SENSE_FROM, esc, plain, save_ab_day, send_time_ko, send_time_on
+from .common import plain_on, card_height, daily_word, dive_on, load_config, INDEX, MANIFEST, ROOT, SENSE_FROM, esc, plain, save_ab_day, send_time_ko, send_time_on
 from .gift import PROMO_FROM, active_gift
 
 
@@ -446,8 +446,10 @@ def _cta_up(d):
         return ""
     gift = active_gift(d["date"])
     if gift:
-        return _pick(_CTA_UP, d).format(gift=gift.get("short") or gift["title"])
-    return _pick(_CTA_UP_PLAIN, d)
+        line = _pick(_CTA_UP, d).format(gift=gift.get("short") or gift["title"])
+    else:
+        line = _pick(_CTA_UP_PLAIN, d)
+    return line.replace("매일 ", daily_word(d["date"]), 1)
 
 
 def _evening_reel(d):

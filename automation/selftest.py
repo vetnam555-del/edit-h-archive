@@ -6191,6 +6191,21 @@ def t_weekday_boxes():
             expect("이번 주 5문제" not in got, f"{on}: 편지 양식 퀴즈에 옛 칩이 다시 나온다(구분선에 붙어 그려진다)")
 
 
+def t_no_daily_promise():
+    """구독 안내에서 '매일'을 뺀다 — 만들지 못한 날은 쉰다(12/24~). 인스타 카드와 캡션은 저장 시험(E36)이 끝난 다음 호부터라, 시험 날짜를 늘리면 함께 늦춰진다."""
+    from edith import cards, common, content, site
+    end = parse_date(common.SAVE_AB_UNTIL)
+    d = content.load("2026-12-27")
+    for i in (-1, 0, 1, 2, 3):   # 문구 두 가지를 날마다 번갈아 쓴다
+        day = (end + dt.timedelta(days=i)).isoformat()
+        for line in (site._cta_up(dict(d, date=day)), cards.follow_line(dict(d, date=day), "8시", 10)):
+            expect("아침 8시" in line and ("매일" in line) == (i <= 0), f"{day} 구독 안내가 {'그대로여야' if i <= 0 else '매일을 빼야'} 한다: {line}")
+    for f in ("article_reel.py", "hook_reel.py", "window_reel.py", "evening_cards.py"):
+        expect("매일 아침" not in (AUTOMATION / f).read_text(encoding="utf-8"), f"{f} 이 '매일 아침'을 약속한다")
+    for f in sorted((ROOT / "gift").glob("*.html")):
+        expect("매일 아침" not in f.read_text(encoding="utf-8"), f"gift/{f.name} 이 '매일 아침'을 약속한다")
+
+
 def t_send_exclude():
     """수신 제외 요청이 있는 주소는 정기 발송에서 빠진다. 공개 저장소라 주소도 글자도 해시로만 적는다(글자는 12/29~)."""
     import hashlib
@@ -6231,7 +6246,10 @@ def t_friday_quiz():
     expect("금요일 퀴즈" in nl and f"{site}/quiz/2026-11-27.html?q=1&amp;a=3" in nl and "Q1 · 11/16 호" in nl,
            "금요일 메일엔 1번 문제 + 보기 3개 버튼(웹 퀴즈 화면으로)")
     pg = quiz.page(d, site)
-    expect('"a": 3' in pg and "11/16~11/20 소식" in pg and "</script>" in pg and "sessionStorage" in pg, "퀴즈 웹 화면에 5문제·정답·기간")
+    expect('"a": 3' in pg and "금요일 퀴즈, 11/16~11/20 소식" in pg and "</script>" in pg and "sessionStorage" in pg, "퀴즈 웹 화면에 5문제·정답·기간")
+    for name, html_ in [("새 퀴즈 화면", pg)] + [(f"quiz/{f.name}", f.read_text(encoding="utf-8")) for f in sorted((ROOT / "quiz").glob("*.html"))]:
+        # 만들지 못한 날은 쉰다(12/24 에 다른 화면의 '매일'을 뺄 때 여기만 남았다) · 공유 단추는 퀴즈가 아니라 그날 호를 보낸다(share.html?d=)
+        expect("매일 아침" not in html_ and "퀴즈 보내기" not in html_, f"{name} 에 '매일 아침' 약속이나 '퀴즈 보내기' 단추가 있다")
     for bad, why in ((qs[:4], "4문제"), ([{**qs[0], "answer": 4}] + qs[1:], "정답 번호"), ([{**qs[0], "date": "2026-11-27"}] + qs[1:], "오늘 날짜 문제"),
                      ([{**qs[0], "date": "2026-09-01"}] + qs[1:], "없는 호"), ([{**qs[0], "options": ["가", "나"]}] + qs[1:], "보기 2개")):
         r = json.loads(json.dumps(raw))
@@ -7721,6 +7739,7 @@ def main():
     check("뉴스레터 시세판·평가 버튼·맨 위 전달 상자 뺌(11/22~)", t_nl_plus)
     check("H 말풍선(질문·맺음말, 11/22~)·월요일 이번 주 일정(11/23~)", t_h_voice_week)
     check("금요일 이번 주 퀴즈(11/27~)", t_friday_quiz)
+    check("구독 안내의 '매일' 빼기(카드·캡션은 1/6~)", t_no_daily_promise)
     check("빠진 요일 칸 알림 — 월요일 일정·금요일 퀴즈(12/29~)", t_weekday_boxes)
     check("수신 제외 규칙 — 주소·글자를 해시로만(12/29~)", t_send_exclude)
     check("트렌드·업계지 소스(12/01~)", t_fetch_trends)

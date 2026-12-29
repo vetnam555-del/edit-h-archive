@@ -499,7 +499,7 @@ def texts(d):
         tags = " ".join("#" + t.lstrip("#") for t in (cap.get("tags") or [])[:3] + ["EDITH"])
         parts.append(tags)
     else:
-        parts += [FOOT[d["kind"]] + "\n매일 아침 8시 10가지 소식은 프로필 링크의 뉴스레터에서.", tags]
+        parts += [FOOT[d["kind"]] + "\n아침 8시 10가지 소식은 프로필 링크의 뉴스레터에서.", tags]
     # 출처는 매체 이름·날짜 한 줄만(2026-12-03 운영자 '출처 링크는 다 넣으면 더러워지잖아') — 원문 주소는 원고(automation/evening)에 남는다
     first = f"카드에 쓴 자료 출처예요\n{_src_line(d).replace('출처 · ', '')}"
     if d["kind"] == "lead":
@@ -590,18 +590,18 @@ def slide_captions(d):
         if d.get("story"):
             L = [d["caption"]["hook"].strip(), d["facts"]["headline"], d["background"]["headline"], nums_t,
                  *([] if _drop_sides(d) else [" / ".join(f"{d['sides'][k]['who']}: {d['sides'][k]['say']}" for k in ("a", "b"))]), " / ".join(d["action"]["items"]),
-                 d["judgment"]["headline"], "매일 아침 8시 10가지는 프로필 링크의 뉴스레터에서."]
+                 d["judgment"]["headline"], "아침 8시 10가지는 프로필 링크의 뉴스레터에서."]
         else:
             L = [d["caption"]["hook"].strip(), d["facts"]["headline"], nums_t,
                  d["background"]["headline"], " / ".join(d["action"]["items"]), " / ".join(r["title"] for r in d["related"]["items"]),
-                 d["judgment"]["headline"], "매일 아침 8시 10가지는 프로필 링크의 뉴스레터에서."]
+                 d["judgment"]["headline"], "아침 8시 10가지는 프로필 링크의 뉴스레터에서."]
         return {f"0{i + 1}_edit_h_{key}.jpg": t.replace("\n", " ") for i, t in enumerate(L)}
     nums = d["numbers"]["items"]
     why = d["why"]
     return {
         f"01_edit_h_{key}.jpg": d["caption"]["hook"].strip(),
         f"02_edit_h_{key}.jpg": " · ".join(f"{i['value']} {i['label']}" for i in nums),
-        f"03_edit_h_{key}.jpg": f"{why['conclusion']} — 매일 아침 8시 10가지는 프로필 링크의 뉴스레터에서.",
+        f"03_edit_h_{key}.jpg": f"{why['conclusion']} — 아침 8시 10가지는 프로필 링크의 뉴스레터에서.",
     }
 
 
