@@ -37,7 +37,8 @@ SUBJECT = "EDIT H 운영 알림"  # '[EDIT H]' 로 시작하지 않게 — 답�
 WHAT = {
     "Send EDIT H newsletter": (
         "뉴스레터 메일 발송",
-        "08:05 예비 실행과 08:20 점검 루틴이 아직 못 받은 분에게 다시 보냅니다. 같은 알림이 또 오면 Gmail 앱 비밀번호가 바뀌지 않았는지 보고, "
+        "08:05 예비 실행과 08:20 점검 루틴이 아직 못 받은 분에게 다시 보냅니다. 그 뒤에 실패했다면 Actions → Send EDIT H newsletter 를 date 만 넣어 "
+        "다시 돌려 주세요. 못 받은 분에게만 갑니다. 같은 알림이 또 오면 Gmail 앱 비밀번호가 바뀌지 않았는지 보고, "
         "바뀌었다면 GitHub → Settings → Secrets 의 SMTP_PASSWORD 를 새로 넣어 주세요."),
     "Post EDIT H to Instagram": (
         "인스타그램 게시(캐러셀·릴스)",

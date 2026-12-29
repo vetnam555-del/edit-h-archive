@@ -376,7 +376,8 @@ def main():
                 notice(f"메일 서버와 연결이 끊겨 {sent}/{len(rest)}명까지 보내고 멈췄습니다")
                 raise
             except smtplib.SMTPException as e:
-                failed.append({"to_domain": addr.split("@")[-1], "error": str(e)[:200]})
+                # 거절 답에는 받는 주소가 그대로 들어 있고 이 기록은 공개된다 — 가리고 나서 자른다(먼저 자르면 잘린 주소가 남는다)
+                failed.append({"to_domain": addr.split("@")[-1], "error": EMAIL.sub("(주소)", str(e))[:200]})
             time.sleep(1)  # Gmail 발송 속도 제한 여유
 
     print(f"VOL.{issue['vol']} {date}: {sent}/{len(rest)}명 발송" + (f" · 이미 받은 {had}명" if had else ""))

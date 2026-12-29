@@ -6316,7 +6316,7 @@ def t_send_once():
     import send_newsletter as sn
     day, kst, pst = "2026-12-29", now_kst().tzinfo, dt.timezone(dt.timedelta(hours=-8))
     people = [f"r{i}@example.com" for i in range(12)] + ["Reader@Example.com"]
-    box, st = [], {"cut": None, "mute": False, "opened": 0}   # 보낸편지함 [(보낸 시각, 원문)]
+    box, st = [], {"cut": None, "bad": None, "mute": False, "opened": 0}   # 보낸편지함 [(보낸 시각, 원문)]
 
     class Smtp:
         def __init__(self, *a, timeout=None, **k):
@@ -6334,6 +6334,8 @@ def t_send_once():
         def send_message(self, msg):
             if len(box) == st["cut"]:
                 raise smtplib.SMTPServerDisconnected("closed")
+            if msg["To"] == st["bad"]:
+                raise smtplib.SMTPRecipientsRefused({st["bad"]: (553, f"5.1.3 <{st['bad']}> ".encode() * 20)})
             box.append((st["now"], msg.as_bytes(policy=msg.policy.clone(linesep="\r\n"))))
 
     class Imap:   # 한국어 Gmail 꼴 — 폴더 이름은 UTF-7 로 적은 '보낸편지함', 날짜는 태평양 시각
@@ -6417,7 +6419,12 @@ def t_send_once():
             expect((end, n, log["sent"], log["already"], log["sent_at_kst"][11:16]) == (0, 8, 13, 5, "08:05"), f"보내다 멈춘 날 남은 사람에게만 이어 보내지 않는다: {end} {n} {log}")
             box[:] = [(at - dt.timedelta(days=1), raw) for at, raw in box]
             expect(run()[:2] == (0, 13), "전날 같은 제목으로 나간 메일까지 오늘 호로 센다")
-            st["mute"] = True
+            box.clear()
+            st["bad"] = people[3]
+            end, n, log = run()
+            expect((end, n, log["sent"], log["failed"]) == (0, 12, 12, 1) and "553" in log["failures"][0]["error"] and "r3" not in json.dumps(log), f"한 명이 거절된 날의 기록이 틀리거나, 공개되는 기록에 그 주소가 남는다: {end} {n} {log}")
+            box.clear()
+            st.update(bad=None, mute=True)
             expect(run(at="08:20")[:2] == (0, 13) and "읽지 못했습니다" in said[-1], "메일함이 답하지 않는다고 발송을 막거나, 확인하지 못한 것을 말하지 않는다")
         expect(not any(sn.EMAIL.search(x) for x in said), "누구나 보는 실행 기록에 주소를 찍는다")
     return "기록 빠짐 0통 · 5통 뒤 끊김 8통 · 바꿔 낸 호 13통"
@@ -7049,6 +7056,23 @@ def t_news_clip():
            and any("'mid'" in x for x in nc.check_spec({**base, "segs": [{**{k: v for k, v in held.items() if k != "fx"}}]})[0]), "손에 든 물건 화면(mid)의 자르기·점검·표지가 어긋난다")
     later = lambda **k: nc.check_spec({**base, "segs": [{**base["segs"][0], "cards": [{"html": "<span class=a>9분</span> 뒤", "a": 0, "z": 1.1, "full": True, **k}]}]})[0]
     expect(later() == [] and any("full" in x for x in later(z=3)) and any("full" in x for x in later(html="그로부터 9분이 지난 뒤")) and later(z=3, full=False) == [], "시간이 건너뛴 자리의 큰 글자(full) 점검이 어긋난다")
+    # 번호표·판정(12/29 AI 안경 편)·예능 자막(12/29 캔맥주 편) — 우리가 붙인 말이 그 사람 말로 읽히면 안 되고, 소리는 우리가 만든 셋뿐이다
+    fun = lambda **k: nc.check_spec({**base, "segs": [{**base["segs"][0], "subs": [{"html": "하나", "a": 0, "z": 2}, {"show": True, "html": "난 여기서? <span class=y>상표부터 맞추는</span><br>선택을 해버려", "a": 2, "z": 5, **k}]}]})[0]
+    expect(fun() == [] and fun(snd="두둥") == [] and any("who" in x for x in fun(who="장관")) and any("15자" in x for x in fun(html="한 줄이 너무 길어서 버튼에 가리는 자막")) and any("snd" in x for x in fun(snd="뿅"))
+           and any("snd" in x for x in fun(show=False, snd="두둥")), f"예능 자막(show) 점검이 어긋난다: {fun()}")
+    mark = lambda name, **k: nc.check_spec({**base, "segs": [{**base["segs"][0], name: [{"html": "땡!", "a": 1, "z": 2, **k}]}]})[0]
+    expect(mark("stamps", snd="땡") == [] and mark("tags") == [] and mark("stamps", snd="뿅") and mark("stamps", z=9) and mark("tags", html="여섯 글자가 넘어요"), "번호표·판정 점검이 어긋난다")
+    with tempfile.TemporaryDirectory() as tmp:
+        import wave
+        from array import array
+        loud = {}
+        for kind in nc.CHIME:
+            sec = nc.chime(kind, Path(tmp) / "c.wav")
+            with wave.open(str(Path(tmp) / "c.wav")) as w:
+                x = array("h", w.readframes(w.getnframes()))
+                expect(w.getframerate() == 48000 and w.getnchannels() == 2 and abs(len(x) / 96000 - sec) < 0.01 and 0.8 < sec < 1.5 and max(map(abs, x[-960:])) < 400, f"'{kind}' 소리의 길이나 끝이 이상하다")
+            loud[kind] = max(abs(v) for v in x) / 32768
+        expect(0.14 < loud["두둥"] < 0.22 < loud["땡"] < 0.34 and 0.25 < loud["딩동댕"] < 0.34, f"소리 크기가 달라졌다: {loud}")
     # 인스타 화면이 덮는 자리(12/25 운영자 캡처) — 첫 3초 안내 띠가 '릴스 · 친구' 메뉴에 가렸었다. 그림도 자막도 서로 겹치지 않아야 한다
     expect(nc.SAFE_TOP >= 1920 * .14 and nc.CHIP_Y >= nc.SAFE_TOP and nc.TITLE_Y >= nc.CHIP_Y + 64 and nc.SRC_Y >= nc.TITLE_Y + 180, "위쪽 안내 띠·제목이 인스타 메뉴에 가리거나 서로 겹친다")
     expect(all(nc.BOX_Y[f] >= nc.SRC_Y + 40 and nc.SUB_Y[f] >= nc.BOX_Y[f] + nc.BOX[f][1] for f in ("film", "wide", "stack", "mid"))
@@ -7141,11 +7165,19 @@ def t_reels():
                 (f / "spec.json").write_text(json.dumps({"src": "a.mp4", "title": "기름값이<br>싼 까닭", "segs": [{"ss": 0, "du": 4, "frame": "wide", "subs": [{"html": "기름값", "a": 0, "z": 4}]}],
                                                          "end": {"big": "끝"}, "topic": {k: v for k, v in good.items() if k != "src"}}, ensure_ascii=False), encoding="utf-8")
             ok, stop = R.book("new-ok", "2027-01-05", "점심"), R.book("new-stop", "2027-01-05", "점심")
+            shutil.copytree(Path(tmp) / "instagram" / "new-ok", Path(tmp) / "instagram" / "2026-12-28-news9")   # 연말 선물이 찍힌 편을 새해로 옮길 때
+            old_gift = R.book("2026-12-28-news9", "2027-01-05", "점심")
         finally:
             for n, v in keep.items():
                 setattr(R, n, v)
     expect(ok == [] and saved and saved[0][0]["key"] == "new-ok" and len(saved[0][0]["sha"]) == 16, f"멀쩡한 편을 예약하지 못한다: {ok}")
     expect(any("영상 검수" in x and "멈춤" in x for x in stop) and len(saved) == 1, f"멈춘 영상을 예약한다: {stop}")
+    expect(any("끝 화면의 선물" in x for x in old_gift), f"끝난 선물이 찍힌 릴스를 새해에 예약한다: {old_gift}")
+    import news_clip
+    g = load_config()["gift"]
+    last = dt.date.fromisoformat(g["until"])
+    shown = [news_clip._gift((last - dt.timedelta(days=n)).isoformat()) for n in (3, 2, 0)]
+    expect(shown[0] and shown[1:] == ["", ""] and news_clip._gift(g["from"]) == shown[0], f"사흘 안에 끝나는 선물이 릴스 끝 화면에 찍힌다: {shown}")
     # 취소 — 예약표에 남고, 다시 예약하면 풀리고, 두 주 지나면 지워진다
     with tempfile.TemporaryDirectory() as tmp:
         q, was = Path(tmp) / "queue.json", (R.QUEUE, R.now_kst)
@@ -7419,7 +7451,18 @@ def t_reel_trends():
     expect("sns-" in url and "%" in url and heads == ["1위. 후스 후스", "2위. 두고 갈 것들"] and rt.weekly("없음") == ("", []), f"이번 주 밈을 잘못 읽는다: {url} {heads}")
     farm = '<a class="c" href="https://gogumafarm.kr/meme/"><img></a><a href="https://gogumafarm.kr/meme/">유행 밈 소개 12월 최신 모음</a><a href="https://gogumafarm.kr/tag/sns/">태그 이름이 길어도 뺀다 정말로</a>'
     expect(rt.articles(farm) == [("유행 밈 소개 12월 최신 모음", "https://gogumafarm.kr/meme/")], f"유행 글을 잘못 읽는다: {rt.articles(farm)}")
-    return "숏폼 유행 · 이번 주 밈 · 검색어 · 글"
+    from datetime import date
+    page = ('<article id="meme-a" class="meme" data-cat="meme" data-year="2026" data-text="x"><h3 class="meme-title">이런 선택 <span class="rom">I CHOOSE</span></h3><p>2026년 11월 18일에 나와 40초 쇼츠가 12월 15일 기준 826만 회, 12월 30일에는 더 볼 것.</p></article>'
+            '<article id="meme-b" class="meme" data-cat="food" data-year="2026" data-text="x"><h3 class="meme-title">쪽파라면</h3><p>2026년 12월 21일 53만 7,500회</p></article>'
+            '<article id="meme-c" class="meme" data-cat="meme" data-year="2026" data-text="x"><h3 class="meme-title">거제 야호</h3><p>2026년 7월 3일</p></article>')
+    got = rt.memes(page, today=date(2026, 12, 29))
+    expect([(str(d), n, v, u.rsplit("#")[1]) for d, n, v, u in got] == [("2026-12-21", "쪽파라면", 53.75, "meme-b"), ("2026-12-15", "이런 선택", 826.0, "meme-a")], f"밈 목록을 잘못 읽는다(앞날 날짜·지난 밈을 빼야 한다): {got}")
+    listing = '<a href="/contents/2026-12-08_2026-12-11/analysis-report"></a><a href="/contents/2026-12-16_2026-12-19/analysis-report"></a><a href="/contents/2026-12-japan/thumb"></a>'
+    url, rows = rt.hot_reels(listing, read=lambda u: "<article><h3>뷰티 1위 @a: 특가 화면</h3><p>조회수 742,000은 팔로워 2,065 대비 26.19배다. 이 계정의 최근 11개 평균(이 게시물 제외) 2,178회 대비 340.63배이고</p></article>"
+                             "<article><h3>홈 1위 @b: 긴 우산</h3><p>조회 3,545,439회로 팔로워 5,426명 대비 653.42배다. 이 게시물 제외 최근 11개 평균 165,992회 대비 21.4배, 카테고리</p></article><article><h3>숫자 없음</h3><p>글</p></article>")
+    expect(url.endswith("/2026-12-16_2026-12-19/analysis-report") and [(round(v, 1), t, w[-4:]) for v, t, w in rows] == [(354.5, 21.4, "긴 우산"), (74.2, 340.63, "특가 화면"[-4:])] and rt.hot_reels("") == ("", []),
+           f"인스타 인기 릴스를 잘못 읽는다: {url} {rows}")
+    return "숏폼 유행 · 이번 주 밈 · 밈 날짜·조회수 · 인스타 인기 릴스 · 검색어 · 글"
 
 
 def t_assembly_sync():
@@ -7485,14 +7528,25 @@ def t_find_clips():
 
 
 def t_find_assembly():
-    """국회 영상 주소(12/28~, 운영자 컴퓨터 없이) — 달력에 적힌 회의에서 실제로 열렸던 주소가 그대로 나오는지. 인터넷은 쓰지 않는다."""
+    """국회 영상 주소(12/28~, 운영자 컴퓨터 없이) — 중계 안내(live_play)와 달력에 적힌 회의에서 실제로 열렸던 주소가 그대로 나오는지. 인터넷은 쓰지 않는다."""
     import find_assembly as fa
+    say = lambda folder, ct3: lambda url, referer: json.dumps({"xthmb": folder and f"//thumb.webcast.go.kr/api/thumbnail/{folder}", "xct1": "22", "xct2": "439", "xct3": ct3})   # noqa: E731
     audit = {"xdate": "20261006", "xcode": "56", "xcgcd": "DCM00005622439A101", "xname": "과방위", "xdesc": "10:00"}
     plain = {"xdate": "20261207", "xcode": "37", "xcgcd": "DCM000037224391301", "xname": "국방위", "xdesc": "14:00"}
-    expect(fa.address(audit) == "https://m.webcast.go.kr/vod/_definst_/FULL/2026/gwabang/DHP5622439A1_01_202610061000.mp4", f"국정감사 영상 주소가 어긋난다: {fa.address(audit)}")
-    expect(fa.address(plain, 2) == "https://m.webcast.go.kr/vod/_definst_/FULL/2026/gukbang/DHP372243913_02_202612071400.mp4", f"정회 뒤 영상 주소가 어긋난다: {fa.address(plain, 2)}")
-    expect(fa.address({**plain, "xcode": "10"}) is None and fa.address({**plain, "xdesc": "본회의 산회 직후"}) is None, "폴더나 시각을 모르는 회의의 주소를 지어낸다")
-    return "국정감사·상임위 주소 · 정회 뒤 영상 · 모르는 회의는 주소를 지어내지 않음"
+    law = {"xdate": "20261022", "xcode": "25", "xcgcd": "DCM00002522439A701", "xname": "법사위", "xdesc": "10:00"}
+    base = "https://m.webcast.go.kr/vod/_definst_/FULL/2026"
+    got = fa.address(dict(audit), read=say("gwabang", "A1"))
+    expect(got == f"{base}/gwabang/DHP5622439A1_01_202610061000.mp4", f"국정감사 영상 주소가 어긋난다: {got}")
+    got = fa.address(dict(plain), 2, say("gukbang", "13"))
+    expect(got == f"{base}/gukbang/DHP372243913_02_202612071400.mp4", f"정회 뒤 영상 주소가 어긋난다: {got}")
+    got = fa.address(dict(law), read=say("beopsa", "A8"))
+    expect(got == f"{base}/beopsa/DHP2522439A8_01_202610221000.mp4", f"달력과 영상의 회의 번호가 다른 날(법사위 10/22) 주소가 어긋난다: {got}")
+
+    def broken(url, referer):
+        raise OSError("막힘")
+    expect(fa.address(dict(plain), read=broken) is None and fa.address(dict(plain), read=say("", "13")) is None
+           and fa.address({**plain, "xdesc": "본회의 산회 직후"}, read=say("gukbang", "13")) is None, "폴더나 시각을 모르는 회의의 주소를 지어낸다")
+    return "국정감사·상임위 주소 · 정회 뒤 영상 · 달력과 번호가 다른 날 · 모르는 회의는 주소를 지어내지 않음"
 
 
 def t_check_reel():
