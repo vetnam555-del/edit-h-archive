@@ -11,7 +11,8 @@ GitHub Pages 주소가 하위 경로(/edit-h-archive/)라 키 파일 위치(keyL
   python3 automation/indexnow.py --date 2026-10-31 --dry-run   # 보낼 내용만 출력
 
 페이지가 아직 배포 전이면(푸시 직후 GitHub Pages 가 1~2분 걸린다) 키 파일·페이지가 열릴 때까지 최대 10분 기다린다.
-종료 코드: 0 = 보냄(200·202), 1 = 알릴 호를 못 고름 또는 거절(키·주소 문제 — 400·403·422), 2 = 접속 실패·너무 잦음(429).
+푸시 알림은 config `indexnow_on_push` 를 켠 동안만 나간다(2026-12-29~ 쉬는 중). 손으로 부르는 것은 상관없이 나간다.
+종료 코드: 0 = 보냄(200·202) 또는 쉬는 중, 1 = 알릴 호를 못 고름 또는 거절(키·주소 문제 — 400·403·422), 2 = 접속 실패·너무 잦음(429).
 """
 import argparse
 import json
@@ -118,7 +119,11 @@ def main():
     ap.add_argument("--wait", type=int, default=600, help="페이지·키 파일이 열리길 기다릴 최대 초")
     args = ap.parse_args()
 
-    site, key, key_url = settings()
+    cfg = load_config()
+    site, key, key_url = settings(cfg)
+    if args.push and not cfg.get("indexnow_on_push"):
+        summary(["### IndexNow", "쉬는 중 — 운영자가 정하면 config indexnow_on_push 를 켠다. 보내지 않았다."])
+        return 0
     if args.date:
         dates = args.date
     elif args.push:

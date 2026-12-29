@@ -4451,7 +4451,7 @@ def t_indexnow():
     body = indexnow.payload([f"{site}/"], site, key, key_url)
     expect(body["host"] == "vetnam555-del.github.io" and body["keyLocation"] == key_url and body["key"] == key, f"보낼 내용: {body}")
     with tempfile.TemporaryDirectory() as tmp:
-        origin, here, sent = Path(tmp, "origin"), Path(tmp, "here"), []
+        origin, here, sent, cfg = Path(tmp, "origin"), Path(tmp, "here"), [], load_config()
 
         def git(*a):
             return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=origin, check=True, capture_output=True, text=True).stdout.strip()
@@ -4467,12 +4467,12 @@ def t_indexnow():
             git("commit", "-qm", "x")
             return git("rev-parse", "HEAD")
 
-        def run(*args, net=True):
+        def run(*args, net=True, on=True):
             def submit(b, timeout=30):
                 expect(net, "시험 실행이 네트워크를 썼다")
                 sent.append(b["urlList"])
                 return 200, ""
-            with (mock.patch.multiple(indexnow, ROOT=here, submit=submit, wait_live=lambda *a, **k: expect(net, "시험 실행이 네트워크를 썼다") or True),
+            with (mock.patch.multiple(indexnow, ROOT=here, load_config=lambda: {**cfg, "indexnow_on_push": on}, submit=submit, wait_live=lambda *a, **k: expect(net, "시험 실행이 네트워크를 썼다") or True),
                   mock.patch.object(sys, "argv", ["indexnow.py", *args]), mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}), contextlib.redirect_stdout(io.StringIO())):
                 return indexnow.main()
         origin.mkdir()
@@ -4494,6 +4494,8 @@ def t_indexnow():
             pass
         else:
             raise AssertionError("푸시 앞 커밋을 받지 못했는데 성공으로 끝난다")
+        expect(run("--push", before, after, net=False, on=False) == 0, "꺼 둔 동안에도 푸시마다 알린다")
+        expect(run("--date", "2026-10-31", on=False) == 0 and sent[2:] == [[f"{site}/2026-10-31.html", f"{site}/"]], "꺼 둔 동안 손으로 부른 알림이 나가지 않는다")
         expect(run("--date", "2026-10-31", "--dry-run", net=False) == 0, "시험 실행이 0 으로 끝나지 않았다")
         # 워크플로에 적힌 단계를 그대로 돌려 무엇을 부르는지 본다
         wf = (ROOT / ".github" / "workflows" / "indexnow.yml").read_text(encoding="utf-8")
