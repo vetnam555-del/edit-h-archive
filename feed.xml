@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Tue, 29 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Wed, 30 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.186 공짜로 쓰는 당근, 돈은 누가 낼까?</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-30.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-30.html</guid>
+    <pubDate>Wed, 30 Dec 2026 08:00:00 +0900</pubDate>
+    <description>챗봇에서 샌 대화 제목, 내일 끝나는 홈페이지 보안 지원, 혼인신고 날짜, 올해 새로 깐 앱 1위</description>
+  </item>
   <item>
     <title>VOL.185 스타벅스가 처음 낸 새해 케이크는 양 모양이에요</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-29.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-28.html</guid>
     <pubDate>Sat, 28 Nov 2026 08:00:00 +0900</pubDate>
     <description>삼성전자 역대 최대 30조 배당·정년 65세 초안·대마도 &#x27;스시자로&#x27; 원정·맹장 수술비 인하·블프 직구 맞불 — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.156 경기 좋다며, 금리는 또 올렸다</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-11-27.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-27.html</guid>
-    <pubDate>Fri, 27 Nov 2026 08:00:00 +0900</pubDate>
-    <description>기준금리 3.25%로 인상·스타벅스 200곳 새 단장·가계 쓸 돈 13분기 만에 감소·정부 AI &#x27;KTX 예매&#x27;·머스크도 줄 선 메모리 — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>
