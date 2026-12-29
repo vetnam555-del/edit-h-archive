@@ -1,5 +1,5 @@
 {
- "_note": "릴스 예약표 — automation/reels.py book·cancel 로만 고친다. 올렸는지는 ig_posted/{키}.json 이 말한다. hold 가 있으면 올리지 않는다.",
+ "_note": "릴스 예약표 — automation/reels.py book·cancel 로만 고친다. 올렸는지는 ig_posted/{키}.json 이 말한다. hold 가 있거나 stopped 에 적힌 편은 올리지 않는다.",
  "items": [
   {
    "key": "2026-12-28-news3",
@@ -20,6 +20,16 @@
    "kind": "국내",
    "by": "session",
    "ok": "운영자 승인 — routines/post_reel.md 표"
+  },
+  {
+   "key": "2026-12-29-news5",
+   "at": "2026-12-29T19:30+09:00",
+   "slot": "저녁",
+   "sha": "3330332928e7d2fb",
+   "title": "AI 안경 쓰고 수능을 풀었더니",
+   "kind": "유행",
+   "why": "AI 안경으로 수능을 푼 유튜브 영상이 사흘 만에 60만 회를 넘겼고, 게임 방송인의 같은 도전도 11월에 여러 매체가 다뤘다",
+   "ok": "운영자 12/28 '릴스를 하루에 3개씩 만들어서 올려 줘'"
   },
   {
    "key": "2026-12-30-news2",
