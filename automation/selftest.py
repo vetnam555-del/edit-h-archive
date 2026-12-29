@@ -6755,6 +6755,23 @@ def t_news_clip():
            and any("'mid'" in x for x in nc.check_spec({**base, "segs": [{**{k: v for k, v in held.items() if k != "fx"}}]})[0]), "손에 든 물건 화면(mid)의 자르기·점검·표지가 어긋난다")
     later = lambda **k: nc.check_spec({**base, "segs": [{**base["segs"][0], "cards": [{"html": "<span class=a>9분</span> 뒤", "a": 0, "z": 1.1, "full": True, **k}]}]})[0]
     expect(later() == [] and any("full" in x for x in later(z=3)) and any("full" in x for x in later(html="그로부터 9분이 지난 뒤")) and later(z=3, full=False) == [], "시간이 건너뛴 자리의 큰 글자(full) 점검이 어긋난다")
+    # 번호표·판정(12/29 AI 안경 편)·예능 자막(12/29 캔맥주 편) — 우리가 붙인 말이 그 사람 말로 읽히면 안 되고, 소리는 우리가 만든 셋뿐이다
+    fun = lambda **k: nc.check_spec({**base, "segs": [{**base["segs"][0], "subs": [{"html": "하나", "a": 0, "z": 2}, {"show": True, "html": "난 여기서? <span class=y>상표부터 맞추는</span><br>선택을 해버려", "a": 2, "z": 5, **k}]}]})[0]
+    expect(fun() == [] and fun(snd="두둥") == [] and any("who" in x for x in fun(who="장관")) and any("15자" in x for x in fun(html="한 줄이 너무 길어서 버튼에 가리는 자막")) and any("snd" in x for x in fun(snd="뿅"))
+           and any("snd" in x for x in fun(show=False, snd="두둥")), f"예능 자막(show) 점검이 어긋난다: {fun()}")
+    mark = lambda name, **k: nc.check_spec({**base, "segs": [{**base["segs"][0], name: [{"html": "땡!", "a": 1, "z": 2, **k}]}]})[0]
+    expect(mark("stamps", snd="땡") == [] and mark("tags") == [] and mark("stamps", snd="뿅") and mark("stamps", z=9) and mark("tags", html="여섯 글자가 넘어요"), "번호표·판정 점검이 어긋난다")
+    with tempfile.TemporaryDirectory() as tmp:
+        import wave
+        from array import array
+        loud = {}
+        for kind in nc.CHIME:
+            sec = nc.chime(kind, Path(tmp) / "c.wav")
+            with wave.open(str(Path(tmp) / "c.wav")) as w:
+                x = array("h", w.readframes(w.getnframes()))
+                expect(w.getframerate() == 48000 and w.getnchannels() == 2 and abs(len(x) / 96000 - sec) < 0.01 and 0.8 < sec < 1.5 and max(map(abs, x[-960:])) < 400, f"'{kind}' 소리의 길이나 끝이 이상하다")
+            loud[kind] = max(abs(v) for v in x) / 32768
+        expect(0.14 < loud["두둥"] < 0.22 < loud["땡"] < 0.34 and 0.25 < loud["딩동댕"] < 0.34, f"소리 크기가 달라졌다: {loud}")
     # 인스타 화면이 덮는 자리(12/25 운영자 캡처) — 첫 3초 안내 띠가 '릴스 · 친구' 메뉴에 가렸었다. 그림도 자막도 서로 겹치지 않아야 한다
     expect(nc.SAFE_TOP >= 1920 * .14 and nc.CHIP_Y >= nc.SAFE_TOP and nc.TITLE_Y >= nc.CHIP_Y + 64 and nc.SRC_Y >= nc.TITLE_Y + 180, "위쪽 안내 띠·제목이 인스타 메뉴에 가리거나 서로 겹친다")
     expect(all(nc.BOX_Y[f] >= nc.SRC_Y + 40 and nc.SUB_Y[f] >= nc.BOX_Y[f] + nc.BOX[f][1] for f in ("film", "wide", "stack", "mid"))

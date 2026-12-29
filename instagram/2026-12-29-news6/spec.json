@@ -1,0 +1,310 @@
+{
+ "src": "https://m.webcast.go.kr/vod/_definst_/FULL/2026/sangi/DHP5522439A5_01_202610221000.mp4",
+ "title": "국감장에 캔맥주를<br><span class=a>들고 온 이유</span>",
+ "source": "국회 영상회의록 · 2026.10.22 산자중기위 종합감사 · 편집 EDIT H",
+ "promo": "10월 22일 국정감사 실제 화면이에요",
+ "segs": [
+  {
+   "ss": 1898.95,
+   "du": 2.35,
+   "frame": "mid",
+   "fx": 0.52,
+   "fx2": 0.74,
+   "w": 0.5,
+   "cy": 0.42,
+   "snd": {
+    "src": "https://m.webcast.go.kr/vod/_definst_/FULL/2026/sangi/DHP5522439A5_01_202610221000.mp4",
+    "ss": 1897.1
+   },
+   "subs": [
+    {
+     "who": "차규근 의원",
+     "html": "잠깐 시간 좀<br><span class=a>멈춰주시고요</span>",
+     "a": 0,
+     "z": 2.35
+    }
+   ]
+  },
+  {
+   "ss": 1903.15,
+   "du": 2.1,
+   "frame": "mid",
+   "fx": 0.47,
+   "w": 0.5,
+   "cy": 0.42,
+   "subs": [
+    {
+     "show": true,
+     "snd": "두둥",
+     "html": "난 여기서? <span class=y>직접 배달하는</span><br>선택을 해버려",
+     "a": 0.05,
+     "z": 2.1
+    }
+   ]
+  },
+  {
+   "ss": 1915.26,
+   "du": 2.72,
+   "frame": "mid",
+   "fx": 0.5,
+   "w": 0.5,
+   "cy": 0.42,
+   "cuts": [
+    {
+     "src": "https://m.webcast.go.kr/vod/_definst_/FULL/2026/sangi/DHP5522439A5_01_202610221000.mp4",
+     "ss": 1917.74,
+     "a": 1.55,
+     "z": 2.72,
+     "fx": 0.75,
+     "w": 0.5,
+     "cy": 0.43
+    }
+   ],
+   "subs": [
+    {
+     "who": "차규근 의원",
+     "html": "장관님, 그게 뭔지<br><span class=a>혹시 아시겠습니까?</span>",
+     "a": 0,
+     "z": 2.72
+    }
+   ]
+  },
+  {
+   "ss": 1918.91,
+   "du": 1.95,
+   "frame": "mid",
+   "fx": 0.75,
+   "w": 0.5,
+   "cy": 0.43,
+   "subs": [
+    {
+     "show": true,
+     "html": "(<span class=y>라벨 정독</span> 중)",
+     "a": 0.05,
+     "z": 1.95
+    }
+   ]
+  },
+  {
+   "ss": 1922.2,
+   "du": 1.25,
+   "frame": "mid",
+   "fx": 0.75,
+   "w": 0.5,
+   "cy": 0.43,
+   "subs": [
+    {
+     "who": "김정관 산업통상부 장관",
+     "html": "<span class=a>물이네요</span>",
+     "a": 0.35,
+     "z": 1.25
+    }
+   ]
+  },
+  {
+   "ss": 1930.72,
+   "du": 3.04,
+   "frame": "mid",
+   "fx": 0.25,
+   "w": 0.5,
+   "cy": 0.43,
+   "cuts": [
+    {
+     "src": "https://m.webcast.go.kr/vod/_definst_/FULL/2026/sangi/DHP5522439A5_01_202610221000.mp4",
+     "ss": 1939.72,
+     "a": 1.05,
+     "z": 3.04,
+     "fx": 0.2,
+     "fx2": 0.27,
+     "cy": 0.5,
+     "w": 0.36
+    }
+   ],
+   "subs": [
+    {
+     "who": "차규근 의원",
+     "html": "샤워아워와<br>런드리클럽",
+     "a": 0,
+     "z": 1.05
+    },
+    {
+     "show": true,
+     "html": "이름이 <span class=y>샤워 시간</span>이랑<br><span class=y>빨래 클럽</span>",
+     "a": 1.05,
+     "z": 3.04
+    }
+   ],
+   "tags": [
+    {
+     "html": "미국 맥주",
+     "a": 1.05,
+     "z": 3.04
+    }
+   ]
+  },
+  {
+   "ss": 1933.76,
+   "du": 4.3,
+   "frame": "mid",
+   "fx": 0.75,
+   "w": 0.5,
+   "cy": 0.43,
+   "subs": [
+    {
+     "who": "차규근 의원",
+     "html": "건물에서 사람들이<br><span class=a>샤워하고 빨래한 물</span>을",
+     "a": 0,
+     "z": 2.98
+    },
+    {
+     "who": "차규근 의원",
+     "html": "정화해서 만든<br><span class=a>맥주입니다</span>",
+     "a": 2.98,
+     "z": 4.3
+    }
+   ]
+  },
+  {
+   "ss": 1938.06,
+   "du": 1.4,
+   "frame": "mid",
+   "fx": 0.75,
+   "w": 0.5,
+   "cy": 0.43,
+   "snd": {
+    "src": "https://m.webcast.go.kr/vod/_definst_/FULL/2026/sangi/DHP5522439A5_01_202610221000.mp4",
+    "ss": 1918.25
+   },
+   "subs": [
+    {
+     "show": true,
+     "html": "(맥주라는 말에<br><span class=y>다시 보기</span>)",
+     "a": 0.1,
+     "z": 1.4
+    }
+   ]
+  },
+  {
+   "ss": 1955.86,
+   "du": 5.0,
+   "frame": "mid",
+   "fx": 0.25,
+   "w": 0.5,
+   "cy": 0.43,
+   "cuts": [
+    {
+     "src": "https://m.webcast.go.kr/vod/_definst_/FULL/2026/sangi/DHP5522439A5_01_202610221000.mp4",
+     "ss": 1958.84,
+     "a": 2.98,
+     "z": 5.0,
+     "fx": 0.75,
+     "w": 0.5,
+     "cy": 0.43
+    }
+   ],
+   "subs": [
+    {
+     "who": "차규근 의원",
+     "html": "반도체 공장이 쓰는 물을<br>공장 안에서 다시 쓰는 걸",
+     "a": 0,
+     "z": 2.98
+    },
+    {
+     "who": "차규근 의원",
+     "html": "<span class=a>기술이 없어서 못할 일</span>은<br>또 아니지 않습니까?",
+     "a": 2.98,
+     "z": 5.0
+    }
+   ]
+  },
+  {
+   "ss": 1962.28,
+   "du": 1.32,
+   "frame": "mid",
+   "fx": 0.75,
+   "w": 0.5,
+   "cy": 0.43,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "차규근 의원",
+     "html": "<span class=a>동의하시죠?</span>",
+     "a": 0,
+     "z": 0.7
+    },
+    {
+     "who": "김정관 산업통상부 장관",
+     "html": "<span class=a>네</span>",
+     "a": 0.7,
+     "z": 1.32
+    }
+   ]
+  },
+  {
+   "ss": 1963.25,
+   "du": 3.95,
+   "frame": "mid",
+   "fx": 0.645,
+   "w": 0.3,
+   "cy": 0.775,
+   "snd": {
+    "src": "https://m.webcast.go.kr/vod/_definst_/FULL/2026/sangi/DHP5522439A5_01_202610221000.mp4",
+    "ss": 1918.25
+   },
+   "subs": [
+    {
+     "show": true,
+     "snd": "두둥",
+     "html": "난 여기서? <span class=y>상표부터 맞추는</span><br>선택을 해버려",
+     "a": 0.1,
+     "z": 2.2
+    },
+    {
+     "show": true,
+     "snd": "딩동댕",
+     "html": "(옆 캔까지 <span class=y>정렬 완료</span>)",
+     "a": 2.2,
+     "z": 3.95
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "40일 뒤에 나온 계획<br>공장 물의 <span class=a>46%</span>를<br>다시 쓰는 물로",
+  "small": "호남 반도체 단지에 하루 65만 톤이 필요한데,<br>30만 톤은 하수를 깨끗이 걸러 쓰겠대요.<br>12월 1일 전남광주시 발표"
+ },
+ "cover": {
+  "seg": 4,
+  "ss": 1919.0,
+  "fx": 0.716,
+  "w": 0.42,
+  "cy": 0.428
+ },
+ "topic": {
+  "kind": "유행",
+  "open": "장면",
+  "who": [
+   "차규근",
+   "김정관",
+   "에픽 클린텍"
+  ],
+  "story": "국정감사장에서 의원이 샤워하고 빨래한 물로 만든 맥주를 장관에게 건네고, 장관은 라벨을 읽다가 상표를 앞으로 맞춰 놓는다. 공장도 쓴 물을 다시 쓰자는 말로 이어진다",
+  "made": 2026,
+  "now": {
+   "what": "말투 밈 '난 여기서? 이런 선택을 해버려'가 12월에 퍼졌고, 국정감사를 예능처럼 편집하는 영상이 잇따른다",
+   "date": "2026-12-18",
+   "proof": "https://www.mimmimlab.com/memes.html"
+  },
+  "why": "밈 원조 40초 쇼츠가 826만 회, 이어 나온 편이 200만 회를 넘겼다(밈밈 연구소 12/15~18). 물건이 첫 화면에 나오는 우리 릴스 중간값이 말로 시작한 편의 2.6배",
+  "proof": [
+   "https://www.mimmimlab.com/memes.html",
+   "https://www.careet.net/2057",
+   "https://www.namdonews.com/news/articleView.html?idxno=926963",
+   "https://www.ajunews.com/view/20261022120213902",
+   "https://www.businesswire.com/news/home/20251118328898/en/Epic-Cleantec-Unveils-First-Ever-Commercial-Beer-Made-from-Recycled-Shower-and-Laundry-Water",
+   "https://www.jnilbo.com/news/articleView.html?idxno=90000088555",
+   "https://www.ajunews.com/view/20261201150712412"
+  ],
+  "send": "맥주 좋아하는 친구, 제품 이름 짓는 동료"
+ }
+}
