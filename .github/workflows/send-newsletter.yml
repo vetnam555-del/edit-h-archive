@@ -69,7 +69,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: fix/2026-12-29-git-stall   # 임시 — 합치기 전에 main 으로 되돌린다(메일을 보내지 않는 확인 실행용)
+          ref: main   # 기다리는 동안 올라온 호·다른 실행이 남긴 발송 기록까지 보도록 지금의 main 을 받는다
 
       - name: Send
         env:
