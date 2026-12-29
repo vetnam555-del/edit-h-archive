@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-29T13:08+09:00",
+ "collected_at": "2026-12-29T21:30+09:00",
  "issues": {
   "2026-12-29": {
    "title": "스타벅스가 처음 낸 새해 케이크는 양 모양이에요",
@@ -350,7 +350,7 @@
  },
  "instagram": {
   "followers": 177,
-  "media": 210,
+  "media": 209,
   "insights": true,
   "posts": {
    "2026-12-17": {
@@ -548,15 +548,15 @@
     "profile_visits": 0,
     "follows": 0,
     "story": {
-     "reach": 6,
-     "views": 7,
+     "reach": 13,
+     "views": 15,
      "replies": 0,
      "frames": [
-      6,
-      5,
-      5,
-      0,
-      0
+      13,
+      12,
+      12,
+      12,
+      10
      ]
     }
    }
@@ -650,11 +650,11 @@
    "2026-12-25-news2": {
     "likes": 17,
     "comments": 0,
-    "reach": 2867,
+    "reach": 2900,
     "saved": 4,
     "shares": 1,
-    "views": 3900,
-    "avg_watch_s": 16.8,
+    "views": 3935,
+    "avg_watch_s": 16.9,
     "seconds": 33.7,
     "at": "2026-12-25T12:25:06+09:00"
    },
@@ -698,10 +698,10 @@
    "2026-12-27-news3": {
     "likes": 24,
     "comments": 0,
-    "reach": 6201,
-    "saved": 11,
+    "reach": 6264,
+    "saved": 12,
     "shares": 5,
-    "views": 8124,
+    "views": 8212,
     "avg_watch_s": 19.9,
     "seconds": 33.2,
     "at": "2026-12-27T19:31:33+09:00"
@@ -731,34 +731,45 @@
    "2026-12-29-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 2,
+    "reach": 167,
     "saved": 0,
     "shares": 0,
-    "views": 169,
-    "avg_watch_s": 11.7,
+    "views": 185,
+    "avg_watch_s": 9.2,
     "seconds": 32.4,
     "at": "2026-12-29T12:30:20+09:00"
    },
    "2026-12-29-news3": {
     "likes": 0,
     "comments": 0,
-    "reach": 205,
+    "reach": 208,
     "saved": 0,
     "shares": 0,
-    "views": 220,
-    "avg_watch_s": 9.7,
+    "views": 222,
+    "avg_watch_s": 9.6,
     "seconds": 40.4,
     "at": "2026-12-29T08:41:48+09:00"
+   },
+   "2026-12-29-news7": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 115,
+    "saved": 0,
+    "shares": 0,
+    "views": 132,
+    "avg_watch_s": 6.7,
+    "seconds": 32.3,
+    "at": "2026-12-29T19:30:16+09:00"
    }
   },
   "account": {
    "days": 7,
    "reach": {
-    "FOLLOWER": 53,
-    "NON_FOLLOWER": 13313
+    "FOLLOWER": 50,
+    "NON_FOLLOWER": 13561
    },
    "follows_and_unfollows": {
-    "FOLLOWER": 8,
+    "FOLLOWER": 7,
     "NON_FOLLOWER": 2
    },
    "accounts_engaged": 105
