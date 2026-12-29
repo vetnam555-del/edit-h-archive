@@ -4443,35 +4443,77 @@ def t_mascot():
 
 
 def t_indexnow():
-    """검색 알림(IndexNow, 2026-10-31 경쟁 비교 — 배포 길 넓히기): 키 파일이 키와 같고, 푸시에서 맨 위 호 페이지만 골라,
-    모든 주소가 키 파일 폴더 아래에 있고(IndexNow 규칙 — 하위 경로 사이트), 시험 실행은 네트워크를 쓰지 않는다."""
+    """검색 알림(IndexNow, 2026-10-31 경쟁 비교 — 배포 길 넓히기): 키 파일이 키와 같고, 푸시 앞뒤를 견줘 새로 생기거나 바뀐 맨 위 호 페이지만 골라,
+    모든 주소가 키 파일 폴더 아래에 있고(IndexNow 규칙 — 하위 경로 사이트), 시험 실행은 네트워크를 쓰지 않는다.
+    고르는 것은 한 커밋만 받은 진짜 git 저장소로 본다 — 12/29 까지는 이벤트에 없는 칸을 지어 넣은 자료로 시험해, 한 번도 알리지 못하는 것을 몰랐다."""
+    import textwrap
+    from unittest import mock
+    import alert
     import indexnow
     site, key, key_url = indexnow.settings()
     kf = ROOT / f"{key}.txt"
     expect(kf.exists() and kf.read_text(encoding="utf-8").strip() == key, f"키 파일 {kf.name} 이 없거나 내용이 키와 다르다")
-    commits = json.dumps([{"added": ["2026-11-01.html", "instagram/2026-11-01/index.html", "content/2026-11-01.json"],
-                           "modified": ["index.html", "2026-10-31.html"], "removed": ["2026-10-01.html"]},
-                          {"added": [], "modified": ["2026-11-01.html"]}])
-    dates = indexnow.dates_from_commits(commits)
-    expect(dates == ["2026-11-01", "2026-10-31"], f"푸시에서 고른 호: {dates}")
-    expect(indexnow.dates_from_commits("null") == [] and indexnow.dates_from_commits("") == [], "commits 가 없을 때 빈 목록이 아니다")
-    urls = indexnow.urls_for(dates, site)
-    expect(urls == [f"{site}/2026-11-01.html", f"{site}/2026-10-31.html", f"{site}/"], f"알릴 주소: {urls}")
-    folder = key_url.rsplit("/", 1)[0] + "/"
-    expect(all(u.startswith(folder) for u in urls), "키 파일 폴더 밖 주소를 알린다(IndexNow 가 거절한다)")
-    body = indexnow.payload(urls, site, key, key_url)
+    body = indexnow.payload([f"{site}/"], site, key, key_url)
     expect(body["host"] == "vetnam555-del.github.io" and body["keyLocation"] == key_url and body["key"] == key, f"보낼 내용: {body}")
-    saved = indexnow.submit, indexnow.wait_live, sys.argv
-    indexnow.submit = indexnow.wait_live = lambda *a, **k: (_ for _ in ()).throw(AssertionError("시험 실행이 네트워크를 썼다"))
-    try:
-        sys.argv = ["indexnow.py", "--date", "2026-10-31", "--dry-run"]
-        with contextlib.redirect_stdout(io.StringIO()):
-            expect(indexnow.main() == 0, "시험 실행이 0 으로 끝나지 않았다")
-    finally:
-        indexnow.submit, indexnow.wait_live, sys.argv = saved
-    wf = (ROOT / ".github" / "workflows" / "indexnow.yml").read_text(encoding="utf-8")
-    expect('paths: ["20*.html"]' in wf and "indexnow.py --commits" in wf, "검색 알림 워크플로가 호 페이지 푸시에 걸려 있지 않다")
-    return f"{len(urls)}개 주소 · 키 파일 {kf.name[:8]}…"
+    with tempfile.TemporaryDirectory() as tmp:
+        origin, here, sent, cfg = Path(tmp, "origin"), Path(tmp, "here"), [], load_config()
+
+        def git(*a):
+            return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=origin, check=True, capture_output=True, text=True).stdout.strip()
+
+        def push(*put, drop=()):   # 파일을 고쳐 커밋하고 그 번호를 돌려준다
+            for n in put:
+                (origin / n).parent.mkdir(parents=True, exist_ok=True)
+                with open(origin / n, "a", encoding="utf-8") as f:
+                    f.write("x")
+            for n in drop:
+                (origin / n).unlink()
+            git("add", "-A")
+            git("commit", "-qm", "x")
+            return git("rev-parse", "HEAD")
+
+        def run(*args, net=True, on=True):
+            def submit(b, timeout=30):
+                expect(net, "시험 실행이 네트워크를 썼다")
+                sent.append(b["urlList"])
+                return 200, ""
+            with (mock.patch.multiple(indexnow, ROOT=here, load_config=lambda: {**cfg, "indexnow_on_push": on}, submit=submit, wait_live=lambda *a, **k: expect(net, "시험 실행이 네트워크를 썼다") or True),
+                  mock.patch.object(sys, "argv", ["indexnow.py", *args]), mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}), contextlib.redirect_stdout(io.StringIO())):
+                return indexnow.main()
+        origin.mkdir()
+        git("init", "-q", "-b", "main")
+        git("config", "uploadpack.allowAnySHA1InWant", "true")   # GitHub 처럼 커밋 번호로 받을 수 있게
+        before = push(f"{key}.txt", "2026-10-01.html", "2026-10-31.html", "2026-10-30.html", "index.html")
+        push("2026-11-01.html", "instagram/2026-11-01/index.html", "drafts/2026-11-05.html", "content/2026-11-01.json")
+        after = push("index.html", "2026-10-31.html", drop=["2026-10-01.html"])
+        late = push("2026-11-02.html")   # 그 사이 올라온 다음 푸시는 제 실행이 따로 알린다
+        last = push("automation/x.md", drop=["2026-10-30.html"])
+        subprocess.run(["git", "clone", "-q", "--depth=1", f"file://{origin}", str(here)], check=True, capture_output=True)
+        expect(run("--push", before, after) == 0 and sent == [[f"{site}/2026-10-31.html", f"{site}/2026-11-01.html", f"{site}/"]], f"푸시에서 고른 주소: {sent}")
+        expect(run("--push", after, late) == 0 and sent[1:] == [[f"{site}/2026-11-02.html", f"{site}/"]], f"다음 푸시에서 고른 주소: {sent[1:]}")
+        expect(all(u.startswith(key_url.rsplit("/", 1)[0] + "/") for urls in sent for u in urls), "키 파일 폴더 밖 주소를 알린다(IndexNow 가 거절한다)")
+        expect(run("--push", late, last) == 1 and len(sent) == 2, "알릴 호를 하나도 못 골랐는데 성공으로 끝난다")
+        try:
+            run("--push", "0" * 39 + "1", after)
+        except subprocess.CalledProcessError:
+            pass
+        else:
+            raise AssertionError("푸시 앞 커밋을 받지 못했는데 성공으로 끝난다")
+        expect(run("--push", before, after, net=False, on=False) == 0, "꺼 둔 동안에도 푸시마다 알린다")
+        expect(run("--date", "2026-10-31", on=False) == 0 and sent[2:] == [[f"{site}/2026-10-31.html", f"{site}/"]], "꺼 둔 동안 손으로 부른 알림이 나가지 않는다")
+        expect(run("--date", "2026-10-31", "--dry-run", net=False) == 0, "시험 실행이 0 으로 끝나지 않았다")
+        # 워크플로에 적힌 단계를 그대로 돌려 무엇을 부르는지 본다
+        wf = (ROOT / ".github" / "workflows" / "indexnow.yml").read_text(encoding="utf-8")
+        script = textwrap.dedent(re.match(r"(?: {10}.*\n|\n)+", wf.split("- name: Ping IndexNow\n", 1)[1].split("run: |\n", 1)[1])[0])
+        Path(tmp, "python3").write_text('#!/bin/sh\necho "$@"\n', encoding="utf-8")
+        Path(tmp, "python3").chmod(0o755)
+        for env, want in (({"EVENT": "push", "BEFORE": "a1", "AFTER": "b2"}, "--push a1 b2"), ({"EVENT": "workflow_dispatch", "IN_DATE": "2026-10-31", "IN_DRY": "true"}, "--date 2026-10-31 --dry-run")):
+            got = subprocess.run(["bash", "-e", "-c", script], env={**os.environ, "PATH": f"{tmp}:{os.environ['PATH']}", **env}, capture_output=True, text=True).stdout.strip()
+            expect(got == f"automation/indexnow.py {want}", f"검색 알림 단계가 부르는 것: {got}")
+    expect('paths: ["20*.html"]' in wf and "BEFORE: ${{ github.event.before }}" in wf and "AFTER: ${{ github.sha }}" in wf, "검색 알림 워크플로가 호 페이지 푸시의 앞뒤 커밋을 넘기지 않는다")
+    name = re.search(r"^name: (.+)$", wf, re.M)[1]
+    expect(f"      - {name}\n" in (ROOT / ".github" / "workflows" / "alerts.yml").read_text(encoding="utf-8") and name in alert.WHAT, "검색 알림이 실패해도 알림이 가지 않는다")
+    return f"푸시 앞뒤로 고른 주소 {len(sent[0])}개 · 못 고르면 실패 · 키 파일 {kf.name[:8]}…"
 
 
 def t_home():

@@ -60,6 +60,9 @@ WHAT = {
                            "까닭은 실행 기록의 빨간 줄에 있어요. 못 올린 편은 다음 낮 릴스 작업이 다른 칸으로 옮기고, 남은 편은 예약대로 올라갑니다."),
     "Post EDIT H to Threads": ("스레드 게시", "13:40 예비 실행이 한 번 더 시도합니다. 계속 실패하면 THREADS_ACCESS_TOKEN 이 만료됐을 수 있어요"
                                "(automation/OWNER_TODO.md 순서로 새 토큰)."),
+    "EDIT H search ping": ("검색엔진에 새 호 알리기(네이버·빙)", "메일 발송과 인스타 게시에는 영향이 없고 급하지 않아요. 이번에 못 알린 호는 저절로 다시 나가지 않아요. "
+                           "Actions → EDIT H search ping → Run workflow 에서 '알릴 호'에 그 날짜를 넣어 실행하면 됩니다. "
+                           "어제도 이 메일이 왔다면 실행 기록 맨 아래의 응답 번호를 봐 주세요."),
     "EDIT H reserve issue": ("예비 호 발행", "오늘 호가 없는 채로 남았을 수 있어요. 08:50 점검 루틴이 확인하고, 필요하면 Actions → EDIT H reserve issue 를 "
                              "dry_run 을 끄고 다시 돌리면 됩니다."),
 }

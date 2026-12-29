@@ -7,16 +7,18 @@
 GitHub Pages 주소가 하위 경로(/edit-h-archive/)라 키 파일 위치(keyLocation)를 함께 보내고, 그 아래 주소만 알린다(IndexNow 규칙).
 
   python3 automation/indexnow.py --date 2026-10-31             # 그 호 페이지 + 첫 화면
-  python3 automation/indexnow.py --commits "$EVENT_COMMITS"    # 푸시에서 새로 생기거나 바뀐 호 페이지(워크플로)
+  python3 automation/indexnow.py --push BEFORE AFTER           # 푸시 앞뒤 커밋을 견줘 새로 생기거나 바뀐 호 페이지(워크플로)
   python3 automation/indexnow.py --date 2026-10-31 --dry-run   # 보낼 내용만 출력
 
 페이지가 아직 배포 전이면(푸시 직후 GitHub Pages 가 1~2분 걸린다) 키 파일·페이지가 열릴 때까지 최대 10분 기다린다.
-종료 코드: 0 = 보냄(200·202) 또는 보낼 것 없음, 1 = 거절(키·주소 문제 — 400·403·422), 2 = 접속 실패·너무 잦음(429).
+푸시 알림은 config `indexnow_on_push` 를 켠 동안만 나간다(2026-12-29~ 쉬는 중). 손으로 부르는 것은 상관없이 나간다.
+종료 코드: 0 = 보냄(200·202) 또는 쉬는 중, 1 = 알릴 호를 못 고름 또는 거절(키·주소 문제 — 400·403·422), 2 = 접속 실패·너무 잦음(429).
 """
 import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -49,19 +51,14 @@ def urls_for(dates, site):
     return pages + [f"{site}/"] if pages else []
 
 
-def dates_from_commits(commits_json):
-    """푸시 이벤트의 commits(added·modified)에서 맨 위 호 페이지(YYYY-MM-DD.html) 날짜. 지운 파일은 알리지 않는다."""
-    try:
-        commits = json.loads(commits_json or "null") or []
-    except json.JSONDecodeError:
-        return []
-    out = []
-    for c in commits:
-        for path in (c.get("added") or []) + (c.get("modified") or []):
-            m = ISSUE_PAGE.match(path)
-            if m:
-                out.append(m.group(1))
-    return list(dict.fromkeys(out))
+def dates_from_push(before, after):
+    """푸시 앞뒤 커밋을 견줘 새로 생기거나 바뀐 맨 위 호 페이지(YYYY-MM-DD.html) 날짜. 지운 파일은 알리지 않는다.
+    이벤트의 commits 로는 고를 수 없다 — Actions 가 받는 것에는 added·modified 가 없다(GitHub 문서). 그걸 읽던 10/31~12/29 에는 푸시 56번에 한 번도 알리지 못했다."""
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, check=True, stdout=subprocess.PIPE, text=True).stdout
+    git("fetch", "-q", "--depth=1", "origin", before, after)   # checkout 은 지금의 main 한 커밋만 받아 둔다
+    names = git("diff", "--name-only", "--no-renames", "--diff-filter=AM", before, after).splitlines()
+    return [m.group(1) for m in map(ISSUE_PAGE.match, names) if m]
 
 
 def payload(urls, site, key, key_url):
@@ -116,23 +113,27 @@ def summary(lines):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--date", action="append", help="알릴 호 YYYY-MM-DD(여러 번 줄 수 있다). 없으면 --commits, 그것도 없으면 오늘")
-    ap.add_argument("--commits", help="푸시 이벤트 commits JSON(워크플로의 toJSON(github.event.commits))")
+    ap.add_argument("--date", action="append", help="알릴 호 YYYY-MM-DD(여러 번 줄 수 있다). 없으면 --push, 그것도 없으면 오늘")
+    ap.add_argument("--push", nargs=2, metavar=("BEFORE", "AFTER"), help="푸시 앞뒤 커밋(워크플로의 github.event.before·github.sha)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--wait", type=int, default=600, help="페이지·키 파일이 열리길 기다릴 최대 초")
     args = ap.parse_args()
 
-    site, key, key_url = settings()
+    cfg = load_config()
+    site, key, key_url = settings(cfg)
+    if args.push and not cfg.get("indexnow_on_push"):
+        summary(["### IndexNow", "쉬는 중 — 운영자가 정하면 config indexnow_on_push 를 켠다. 보내지 않았다."])
+        return 0
     if args.date:
         dates = args.date
-    elif args.commits is not None:
-        dates = dates_from_commits(args.commits)
+    elif args.push:
+        dates = dates_from_push(*args.push)
     else:
         dates = [now_kst().date().isoformat()]
     urls = urls_for(dates, site)
-    if not urls:
-        summary(["### IndexNow", "알릴 호 페이지가 없다(이번 푸시에 YYYY-MM-DD.html 변경 없음)."])
-        return 0
+    if not urls:   # 호 페이지가 바뀐 푸시에만 도는 작업이다 — 하나도 없으면 잘못 고른 것이라 실패로 끝낸다
+        summary(["### IndexNow", "호 페이지가 바뀐 푸시인데 알릴 호를 고르지 못했다 — 보내지 않았다."])
+        return 1
     body = payload(urls, site, key, key_url)
     if args.dry_run:
         print(json.dumps(body, ensure_ascii=False, indent=1))
