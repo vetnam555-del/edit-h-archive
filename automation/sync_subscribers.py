@@ -342,6 +342,8 @@ def read_events(imap, me, state, listed, since=None):
     상태가 없고 since 도 없으면(첫 실행) 지금의 마지막 UID 를 기준점으로만 잡고 아무것도 처리하지 않는다."""
     imap.select("INBOX", readonly=True)
     uidvalidity, upcoming = (int(got[0]) if got and got[0] else 0 for _, got in map(imap.response, ("UIDVALIDITY", "UIDNEXT")))
+    if not upcoming:
+        notice("메일함이 다음 번호(UIDNEXT)를 알려 주지 않아 보류한 구독을 저절로 되살리지 않습니다")
     box = _search(imap, "ALL")
     max_uid = max([0] + box)
     if state.get("uidvalidity") == uidvalidity:
