@@ -29,9 +29,18 @@ on:
         type: boolean
         required: false
         default: false
+      again:
+        description: "모두에게 다시 — 이미 받은 사람에게도 보냄(date 와 함께일 때만). 끄면 아직 못 받은 사람에게만 감"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
+
+env:   # GitHub 연결이 2분 동안 말이 없으면 끊는다(checkout 은 알아서 다시 받는다). 2026-12-29 게시 실행이 여기서 25분 멈춰 게시 줄을 막았다
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000   # 1초에 이 바이트보다 적게 오가면 멈춘 것으로 본다
+  GIT_HTTP_LOW_SPEED_TIME: 120     # 초
 
 concurrency:
   group: send-newsletter
@@ -75,11 +84,12 @@ jobs:
           IN_TEST_TO: ${{ inputs.test_to }}
           IN_PAGE: ${{ inputs.page }}
           IN_CHECK: ${{ inputs.check_only }}
+          IN_AGAIN: ${{ inputs.again }}
         run: |
           if [ "$IN_CHECK" = "true" ]; then
             python3 automation/send_newsletter.py --check
           else
-            python3 automation/send_newsletter.py --mode "$EVENT" --date "$IN_DATE" --test-to "$IN_TEST_TO" --page "$IN_PAGE"
+            python3 automation/send_newsletter.py --mode "$EVENT" --date "$IN_DATE" --test-to "$IN_TEST_TO" --page "$IN_PAGE" --again "$IN_AGAIN"
           fi
 
       - name: Record send
@@ -90,7 +100,9 @@ jobs:
             git add automation/sent
             git commit -m "Record newsletter send ($(ls -t automation/sent | head -1 | sed 's/.json//'))"
             for i in 1 2 3 4; do
-              git pull --rebase origin main && git push origin HEAD:main && break
+              git pull --rebase origin main && git push origin HEAD:main && exit 0
               sleep $((i * 5))
             done
+            echo "::error::메일은 나갔는데 발송 기록을 네 번 다 저장하지 못했습니다. 다음 실행이 보낸편지함을 보고 기록을 다시 남깁니다"
+            exit 1   # 조용히 넘어가지 않게 실패로 끝낸다(EDIT H alerts 가 메일로 알린다)
           fi

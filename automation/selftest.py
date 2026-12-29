@@ -210,9 +210,9 @@ def t_alert():
         for now, saved_only in (((rec,), True), (("Sync",), False), (("Sync", rec), False)):
             (mail,) = after(0, last_night, now)
             expect(("위치 저장 실패\n" in mail) == ("따로 할 일은 없어요" in mail) == saved_only == ("SMTP_PASSWORD" not in mail), f"{now} 실패의 제목이나 할 일이 틀리다: {mail}")
-        loop, rest = (text := (ROOT / ".github" / "workflows" / "sync-subscribers.yml").read_text(encoding="utf-8"))[text.index(rec):].split("done", 1)
-        expect("for i in 1 2 3 4; do" in loop and "git push origin HEAD:main && exit 0" in loop and "exit 1" not in loop and "exit 1" in rest,
-               "읽은 위치를 네 번까지 저장해 보고, 다 안 되면 실패로 끝내야 한다")
+        for of, step, title in (("Send EDIT H newsletter", "Record send", "발송 기록 저장 실패\n"), ("Post EDIT H to Instagram", "Record post", "게시 기록 저장 실패\n")):
+            (mail,), (other,) = run(one(step), name=of)[0], run(one("Post", step), name=of)[0]   # 발송과 게시도 같다(12/29~) — 두 번 나가지 않게 다음 실행이 알아서 한다
+            expect(title in mail and "따로 할 일은 없어요" in mail and "SMTP_PASSWORD" not in mail and "토큰" not in mail and title not in other, f"{step} 만 실패한 때의 제목이나 할 일이 틀리다: {mail} / {other}")
         # 자동 다시 실행이 또 실패한 건 발행 점검이 알린다 — 저녁 사슬처럼 10시간 넘게 걸리는 실행도 놓치지 않게(Codex 리뷰)
         runs = [{"id": 7, "name": "EDIT H evening chain", "run_attempt": 2, "updated_at": recent, "html_url": "u7",
                  "triggering_actor": {"login": "github-actions[bot]"}},
@@ -6237,6 +6237,265 @@ def t_no_daily_promise():
         expect("매일 아침" not in f.read_text(encoding="utf-8"), f"gift/{f.name} 이 '매일 아침'을 약속한다")
 
 
+def t_git_stall():
+    """게시 작업이 말 없는 GitHub 연결 하나에 몇 시간 붙잡히지 않는지 — 2026-12-29 08:58 게시 실행이 checkout 에서 25분 멈춰 게시 줄을 막았다."""
+    for name in ("send-newsletter", "post-instagram", "post-threads", "evening", "reels"):
+        head = (ROOT / ".github" / "workflows" / f"{name}.yml").read_text(encoding="utf-8").split("\njobs:")[0]
+        limit, sec = (re.search(rf"(?m)^  GIT_HTTP_LOW_SPEED_{k}: (\d+)", head) for k in ("LIMIT", "TIME"))
+        # checkout 은 길어도 116초 걸렸다(최근 594번) — 그보다 짧으면 멀쩡한 연결을 끊을 수 있다
+        expect(limit and int(limit[1]) > 0 and sec and 120 <= int(sec[1]) <= 300, f"{name}.yml — GitHub 연결이 멈춰도 끊지 않는다(env GIT_HTTP_LOW_SPEED_*)")
+
+
+def t_record_save():
+    """할 일을 마치고 기록을 main 에 네 번 다 못 올리면 실패로 끝나 운영 알림이 간다. 2026-12-29 전에는 발송과 게시가 말없이 성공으로 끝났고, 다음 실행이 또 보낼 수 있었다."""
+    import textwrap
+    for flow, step in (("send-newsletter", "Record send"), ("post-instagram", "Record post"), ("post-threads", "Record post"), ("sync-subscribers", "Record sync position")):
+        text = (ROOT / ".github" / "workflows" / f"{flow}.yml").read_text(encoding="utf-8").split(f"- name: {step}\n", 1)[1]
+        script = textwrap.dedent(re.match(r"(?: {10}.*\n|\n)+", text.split("run: |\n", 1)[1])[0])
+        for fails, want in ((0, (0, 1)), (3, (0, 4)), (9, (1, 4))):   # 막힌 횟수 → (끝난 값, 올려 본 횟수)
+            with tempfile.TemporaryDirectory() as tmp:
+                tries = Path(tmp, "tries")
+                Path(tmp, "git").write_text(f'#!/bin/sh\ncase "$1" in status) echo " M x";; push) echo x >> "{tries}"; [ "$(wc -l < "{tries}")" -gt {fails} ];; esac\n', encoding="utf-8")
+                Path(tmp, "sleep").write_text("#!/bin/sh\n", encoding="utf-8")
+                for f in ("git", "sleep"):
+                    Path(tmp, f).chmod(0o755)
+                end = subprocess.run(["bash", "-e", "-c", script], cwd=tmp, env={**os.environ, "PATH": f"{tmp}:{os.environ['PATH']}"}, capture_output=True).returncode
+                got = (end, len(tries.read_text(encoding="utf-8").split()))
+                expect(got == want, f"{flow}.yml '{step}' — 저장이 {fails}번 막히면 {want} 이어야 한다: {got}")
+
+
+def t_send_once():
+    """같은 호가 같은 사람에게 두 번 가지 않는다(2026-12-29~). 발송 기록이 빠졌거나 보내다 멈춘 날, 보낸편지함을 보고 못 받은 사람에게만 보낸다. 메일함이 답하지 않으면 하던 대로 모두에게."""
+    import email.header
+    import imaplib
+    import smtplib
+    from types import SimpleNamespace
+    from unittest import mock
+    import send_newsletter as sn
+    day, kst, pst = "2026-12-29", now_kst().tzinfo, dt.timezone(dt.timedelta(hours=-8))
+    people = [f"r{i}@example.com" for i in range(12)] + ["Reader@Example.com"]
+    box, st = [], {"cut": None, "bad": None, "mute": False, "opened": 0}   # 보낸편지함 [(보낸 시각, 원문)]
+
+    class Smtp:
+        def __init__(self, *a, timeout=None, **k):
+            expect(timeout, "메일 서버 접속에 제한 시간이 없다")
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def login(self, *a):
+            pass
+
+        def send_message(self, msg):
+            if len(box) == st["cut"]:
+                raise smtplib.SMTPServerDisconnected("closed")
+            if msg["To"] == st["bad"]:
+                raise smtplib.SMTPRecipientsRefused({st["bad"]: (553, f"5.1.3 <{st['bad']}> ".encode() * 20)})
+            box.append((st["now"], msg.as_bytes(policy=msg.policy.clone(linesep="\r\n"))))
+
+    class Imap:   # 한국어 Gmail 꼴 — 폴더 이름은 UTF-7 로 적은 '보낸편지함', 날짜는 태평양 시각
+        def __init__(self, host, port, timeout=None):
+            expect(timeout and timeout <= 30, "보낸편지함 접속에 제한 시간이 없다")
+            st["opened"] += 1
+
+        def login(self, *a):
+            if st["mute"]:
+                raise TimeoutError("timed out")
+
+        def list(self):
+            return "OK", [rb'(\HasNoChildren) "/" "INBOX"', rb'(\HasNoChildren \Sent) "/" "[Gmail]/&vPSwuNO4ycDVaA-"']
+
+        def select(self, name, readonly=False):
+            return ("OK" if name == b'"[Gmail]/&vPSwuNO4ycDVaA-"' and readonly else "NO"), [b""]
+
+        def uid(self, cmd, *args):
+            if cmd == "SEARCH":
+                since = dt.datetime.strptime(args[1], "SINCE %d-%b-%Y").date()
+                return "OK", [" ".join(str(n) for n, (at, _) in enumerate(box, 1) if at.astimezone(pst).date() >= since).encode()]
+            rows = []
+            for n in map(int, args[0].split(",")):
+                at, raw = box[n - 1]
+                head = f"Date: {at.astimezone(pst):%a, %d %b %Y %H:%M:%S} -0800 (PST)\r\n"
+                m = email.message_from_bytes(raw)
+                title = str(email.header.make_header(email.header.decode_header(m["Subject"]))).replace(" ", "  ", 2)   # 긴 제목은 나뉘어 적히며 빈칸이 달라질 수 있다
+                head += f"Subject: {email.header.Header(title, 'utf-8').encode(linesep=chr(13) + chr(10))}\r\nTo: {m['To']}\r\nMessage-ID: {m['Message-ID']}\r\n"
+                rows += [(f"{n} (UID {n} BODY[HEADER.FIELDS (DATE SUBJECT TO MESSAGE-ID)] {{{len(head)}}}".encode(), head.encode()), b")"]
+            return "OK", rows
+
+        def shutdown(self):
+            pass
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root, said = Path(tmp), []
+        rec = root / "sent" / f"{day}.json"
+
+        def issue(title):
+            (root / f"{day}.html").write_text("<p>본문</p>", encoding="utf-8")
+            (root / "manifest.json").write_text(json.dumps({"issues": [{"date": day, "vol": 9, "title": title, "filename": f"{day}.html", "emoji": "🐑"}]}), encoding="utf-8")
+
+        def run(*argv, at="08:00", lose=True):
+            """(끝난 값, 이번에 나간 수, 남은 기록). lose 면 앞 실행의 기록이 main 에 올라가지 못한 때다."""
+            if lose:
+                rec.unlink(missing_ok=True)
+            st["now"], before, out = dt.datetime.combine(parse_date(day), dt.time.fromisoformat(at), kst), len(box), io.StringIO()
+            sys.argv = ["send_newsletter.py", "--mode", "schedule", *argv]
+            with contextlib.redirect_stdout(out):
+                try:
+                    end = sn.main()
+                except smtplib.SMTPServerDisconnected:
+                    end = "끊김"
+            said.append(out.getvalue())
+            return end, len(box) - before, json.loads(rec.read_text(encoding="utf-8")) if rec.exists() else None
+
+        with (mock.patch.multiple(sn, ROOT=root, MANIFEST=root / "manifest.json", SENT_DIR=root / "sent", now_kst=lambda: st["now"], time=SimpleNamespace(sleep=lambda s: None)),
+              mock.patch.object(smtplib, "SMTP_SSL", Smtp), mock.patch.object(imaplib, "IMAP4_SSL", Imap), mock.patch.object(sys, "argv", []),
+              mock.patch.dict(os.environ, {"SMTP_USER": "me@example.com", "SMTP_PASSWORD": "x", "SUBSCRIBERS": ",".join(people)})):
+            issue("스타벅스가 처음 낸 새해 케이크는 양 모양이에요. 제목이 길면 여러 줄로 나뉘어 적혀요")
+            end, n, log = run()
+            expect((end, n, log["sent"], log.get("already")) == (0, 13, 13, None), f"보통 날 발송: {end} {n} {log}")
+            opened = st["opened"]
+            expect(run(at="08:05", lose=False)[:2] == (0, 0) and st["opened"] == opened, "기록이 있는데 또 보내거나 메일함을 연다")
+            end, n, log = run(at="08:05")
+            expect((end, n) == (0, 0) and (log["sent"], log["already"], log["sent_at_kst"][11:16]) == (13, 13, "08:00"), f"기록만 빠진 날 또 보내거나, 다 받았는데 실패로 끝난다: {end} {n} {log}")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                expect(sn.check() == 0 and "호를 받은 사람 13명" in out.getvalue(), f"확인 실행이 보낸편지함에서 받은 사람을 세지 못한다: {out.getvalue()}")
+            said.append(out.getvalue())
+            expect(run("--again", "true")[:2] == (1, 0), "날짜 없이 모두에게 다시 보낸다")
+            expect(run("--again", "true", "--date", day, lose=False)[:2] == (0, 13) and run("--again", "false", "--date", day)[:2] == (0, 0), "again 을 켰을 때만 받은 사람에게도 다시 보내야 한다")
+            issue("같은 날짜와 VOL 로 바꿔 낸 호")
+            expect(run(at="11:50")[:2] == (0, 13), "늦은 발행으로 바꿔 낸 호가 앞의 호를 받은 사람에게 가지 않는다")
+            box.clear()
+            expect(run("--test-to", people[-1]) == (0, 1, None) and run()[:2] == (0, 13), "시험 발송을 받은 사람이 정규 발송에서 빠진다")
+            box.clear()
+            st["cut"] = 5
+            expect(run() == ("끊김", 5, None), "연결이 끊겼는데 다 보낸 것처럼 기록한다")
+            st["cut"] = None
+            end, n, log = run(at="08:05")
+            expect((end, n, log["sent"], log["already"], log["sent_at_kst"][11:16]) == (0, 8, 13, 5, "08:05"), f"보내다 멈춘 날 남은 사람에게만 이어 보내지 않는다: {end} {n} {log}")
+            box[:] = [(at - dt.timedelta(days=1), raw) for at, raw in box]
+            expect(run()[:2] == (0, 13), "전날 같은 제목으로 나간 메일까지 오늘 호로 센다")
+            box.clear()
+            st["bad"] = people[3]
+            end, n, log = run()
+            expect((end, n, log["sent"], log["failed"]) == (0, 12, 12, 1) and "553" in log["failures"][0]["error"] and "r3" not in json.dumps(log), f"한 명이 거절된 날의 기록이 틀리거나, 공개되는 기록에 그 주소가 남는다: {end} {n} {log}")
+            box.clear()
+            st.update(bad=None, mute=True)
+            expect(run(at="08:20")[:2] == (0, 13) and "읽지 못했습니다" in said[-1], "메일함이 답하지 않는다고 발송을 막거나, 확인하지 못한 것을 말하지 않는다")
+        expect(not any(sn.EMAIL.search(x) for x in said), "누구나 보는 실행 기록에 주소를 찍는다")
+    return "기록 빠짐 0통 · 5통 뒤 끊김 8통 · 바꿔 낸 호 13통"
+
+
+def t_post_once():
+    """같은 게시물이 계정에 두 번 올라가지 않는다(2026-12-29~). 게시 기록이 빠졌거나 올리다 멈춘 날, 계정에 올라간 것을 보고 남은 것만 올린다. 계정을 못 읽으면 하던 대로 올린다."""
+    from unittest import mock
+    import post_instagram as pi
+    day, tz = "2026-12-28", now_kst().tzinfo
+    card, news = day, f"{day}-news1"
+    media, stories, made, st = [], [], {}, {}
+
+    class Killed(BaseException):
+        """게시 작업이 통째로 멈춤"""
+
+    def up(where, **what):
+        n = f"180000000000{len(made):05d}"
+        made[n] = what
+        where.append({"id": n, "timestamp": st["now"].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+0000"), "permalink": f"https://i/p/{n}", **what})
+        return n
+
+    class Api:
+        def __init__(self, *a):
+            pass
+
+        def wait_ready(self, *a, **k):
+            pass
+
+        def call(self, method, path, **kw):
+            if method == "GET":
+                if path in ("me/media", "me/stories"):
+                    st["asked"].append(path)
+                    if st.get("down"):
+                        raise pi.IGError("접속 실패: timed out")
+                    return {"data": (media if path == "me/media" else stories)[::-1]}   # 새것부터
+                return {"user_id": "u", "permalink": "https://i/p/x"}
+            if path.endswith("/media"):
+                made[n := f"box{len(made)}"] = kw
+                return {"id": n}
+            if not path.endswith("media_publish"):
+                return {"id": "1"}   # 첫 댓글
+            what, st["now"] = made[kw["creation_id"]], st["now"] + dt.timedelta(seconds=5)
+            if what["media_type"] == "STORIES":
+                if len(stories) == st.get("cut"):
+                    raise Killed
+                return {"id": up(stories, media_type="IMAGE")}
+            got = up(media, media_type="CAROUSEL_ALBUM", media_product_type="FEED", caption=what["caption"])
+            if st.get("hang"):
+                raise pi.IGError("접속 실패: 답이 끊김")
+            return {"id": got}
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        logs = root / "automation" / "ig_posted"
+        for key in (card, news):
+            (root / "instagram" / key / "ig").mkdir(parents=True)
+            (root / "instagram" / key / "caption.txt").write_text(f"첫 줄 {key}\n\n본문 #EDITH", encoding="utf-8")
+        for i in (1, 2):
+            (root / "instagram" / card / "ig" / f"{i}.jpg").write_bytes(b"x")
+        (root / "instagram" / card / "story").mkdir()
+        for i in range(1, 6):
+            (root / "instagram" / card / "story" / f"s{i}_x.jpg").write_bytes(_jpg())
+
+        def run(key=card, lose=True, clean=False, **now):
+            """(이번에 올린 게시물 수, 스토리 수, 남은 기록). lose 면 앞 실행의 기록이 main 에 올라가지 못한 때, clean 이면 빈 계정에서 시작."""
+            if lose:
+                (logs / f"{key}.json").unlink(missing_ok=True)
+            if clean:
+                media.clear(), stories.clear()
+            st.clear()
+            st.update({"asked": [], "now": dt.datetime(2026, 12, 28, 8, 1, tzinfo=tz) + dt.timedelta(minutes=len(made)), **now})
+            before = len(media), len(stories)
+            sys.argv = ["post_instagram.py", "--key", key, "--only", "news" if key == news else "carousel"]
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    pi.main()
+                except (Killed, SystemExit):
+                    pass
+            return len(media) - before[0], len(stories) - before[1], pi.load_log(key)
+
+        with (mock.patch.multiple(pi, ROOT=root, INSTAGRAM_DIR=root / "instagram", LOG_DIR=logs, Graph=Api, maintain_token=lambda t: t, wait_public=lambda *a, **k: None, now_kst=lambda: st["now"],
+                                  reel_cancelled=lambda key: False, post_news=lambda g, uid, key, *a: up(media, media_type="VIDEO", media_product_type="REELS", caption=f"첫 줄 {key}"),
+                                  load_config=lambda: {"site_url": "https://x", "send_time_kst": "08:00", "instagram": {"reel": False, "comic": False, "story_from": "2026-10-22"}}),
+              mock.patch.object(sys, "argv", []), mock.patch.dict(os.environ, {"IG_ACCESS_TOKEN": "t"})):
+            a, b, first = run()
+            expect((a, b, len(first["story"]["ids"])) == (1, 5, 5) and st["asked"] == ["me/media"], f"보통 날 게시: {a} {b} {first} {st['asked']}")
+            expect(run(lose=False)[:2] == (0, 0) and st["asked"] == [], "기록이 있는데 또 올리거나 계정을 뒤진다")
+            media[-1]["caption"] = f"첫 줄 {card}\n\n앱에서 고친 본문"
+            a, b, log = run()
+            expect((a, b) == (0, 0) and log["carousel"]["id"] == first["carousel"]["id"] and log["story"]["ids"] == first["story"]["ids"], f"기록만 빠진 날 카드나 스토리를 또 올린다: {a} {b} {log}")
+            for lose in (True, False):   # 스토리 두 장을 올리고 멈춤 — 기록까지 잃은 때 / 기록은 남은 때
+                a, b, log = run(clean=True, cut=2)
+                expect((a, b, len(log["story_partial"])) == (1, 2, 2) and "story" not in log, f"올리다 멈춘 자리를 적지 않는다: {log}")
+                a, b, log = run(lose=lose)
+                expect((a, b, len(set(log["story"]["ids"]))) == (0, 3, 5) and "story_partial" not in log, f"멈춘 뒤 남은 세 장만 올리지 않는다(기록 잃음 {lose}): {a} {b} {log}")
+            a, b, log = run(clean=True, hang=True)
+            expect((a, b, log) == (1, 0, {}) and run()[:2] == (0, 5), "카드는 올라갔는데 답이 끊긴 날, 카드를 또 올리거나 스토리를 빠뜨린다")
+            run(clean=True)
+            media[-1].update(media_type="VIDEO", media_product_type="REELS")   # 카드와 첫 줄이 같은 릴스
+            expect(run()[0] == 1, "첫 줄이 같은 릴스가 있다고 카드를 올리지 않는다")
+            (logs / f"{card}.json").rename(logs / f"{card}-old.json")   # 같은 캡션으로 일부러 다시 올리는 때(12/08) — 앞의 번호가 다른 기록에 있다
+            expect(run()[0] == 1, "앞의 것이 기록에 있는데도 다시 올리지 않는다")
+            for old in logs.glob("*.json"):
+                old.unlink()
+            for m in media:
+                m["timestamp"] = "2026-12-27T14:59:00+0000"   # 27일 23:59(KST) — 예비 호처럼 첫 줄이 같은 전날 게시물
+            expect(run()[0] == 1, "전날 올린 같은 첫 줄의 게시물을 오늘 것으로 안다")
+            expect(run(down=True)[:2] == (1, 5), "계정을 읽지 못한다고 게시를 막는다")
+            expect((run(news)[0], run(news)[0]) == (1, 0) and pi.load_log(news)["news_reel"]["id"] == media[-1]["id"], "기록만 빠진 날 뉴스 릴스를 또 올린다")
+    return "기록 빠짐 0 · 스토리 2장 뒤 멈춤 3장"
+
+
 def t_send_exclude():
     """수신 제외 요청이 있는 주소는 정기 발송에서 빠진다. 공개 저장소라 주소도 글자도 해시로만 적는다(글자는 12/29~)."""
     import hashlib
@@ -7932,6 +8191,10 @@ def main():
     check("구독 안내의 '매일' 빼기(카드·캡션은 1/6~)", t_no_daily_promise)
     check("빠진 요일 칸 알림 — 월요일 일정·금요일 퀴즈(12/29~)", t_weekday_boxes)
     check("수신 제외 규칙 — 주소·글자를 해시로만(12/29~)", t_send_exclude)
+    check("GitHub 연결이 멈추면 끊고 다시 받기 — 발송·게시·저녁 일정·릴스(12/29~)", t_git_stall)
+    check("기록을 main 에 못 올리면 실패로 끝내기(12/29~)", t_record_save)
+    check("같은 호를 두 번 보내지 않기 — 보낸편지함 확인(12/29~)", t_send_once)
+    check("같은 게시물을 두 번 올리지 않기 — 계정 확인(12/29~)", t_post_once)
     check("트렌드·업계지 소스(12/01~)", t_fetch_trends)
     check("힉스필드 연동 계정 전체 한 달 1,500(11/22~, 11/27~ 계정 기준)", t_higgsfield_budget)
     check("예비 호는 힉스필드 사진 검사 예외(12/16 사고)", t_higgsfield_photo_rewind)

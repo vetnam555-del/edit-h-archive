@@ -112,6 +112,42 @@ def save_log(key, log):
     (LOG_DIR / f"{key}.json").write_text(json.dumps(log, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
+def _recorded():
+    """게시 기록에 적힌 글을 모두 이은 것(바꿔 낸 날 치워 둔 기록도) — 여기에 번호가 있으면 이미 아는 게시물이다."""
+    files = [*LOG_DIR.glob("*.json"), *(LOG_DIR.parent / "replaced").rglob("*.json")]
+    return "\n".join(p.read_text(encoding="utf-8") for p in files)
+
+
+def already_up(g, key, folder, kind):
+    """계정에는 올라갔는데 기록이 없는 이 호의 게시물 → 게시 기록 한 칸. 없거나 못 읽으면 None(하던 대로 올린다).
+    기록을 main 에 올리지 못했거나 인스타의 답이 끊긴 날, 다음 실행이 같은 게시물을 또 올리지 않게 한다(2026-12-29~).
+    그날부터 올라온 같은 종류(CAROUSEL_ALBUM·REELS)이고 캡션 첫 줄이 같은 것 — 뒤쪽은 앱에서 고쳤거나 AI 안내가 붙었을 수 있다.
+    어느 기록에든 번호가 있으면 뺀다: 같은 캡션으로 일부러 다시 올린 적이 있다(12/08·12/10·12/25)."""
+    def first(text):
+        return next(iter((text or "").strip().splitlines()), "").strip()
+    try:
+        want, known, tz = first((folder / "caption.txt").read_text(encoding="utf-8")), _recorded(), now_kst().tzinfo
+        for m in g.call("GET", "me/media", fields="id,caption,timestamp,media_type,media_product_type,permalink", limit=30).get("data") or []:
+            at = dt.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z").astimezone(tz)
+            if (kind in (m.get("media_type"), m.get("media_product_type")) and want and first(m.get("caption")) == want
+                    and at.date().isoformat() >= key[:10] and m["id"] not in known):
+                return {"id": m["id"], "at": at.isoformat(timespec="seconds"), "permalink": m.get("permalink")}
+    except Exception as e:  # noqa: BLE001 — 확인하지 못해도 게시는 막지 않는다
+        print(f"  계정에 올라간 게시물을 읽지 못함({type(e).__name__}) — 기록만 보고 올립니다")
+    return None
+
+
+def stories_up(g, since):
+    """since(카드가 올라간 시각) 뒤에 올라간 사진 스토리 id. 스토리는 캡션이 없어 시각으로 가린다 — 카드 기록이 빠진 날에만 쓴다. 못 읽으면 []."""
+    try:
+        rows = g.call("GET", "me/stories", fields="id,media_type,timestamp").get("data") or []
+        up = sorted((dt.datetime.strptime(r["timestamp"], "%Y-%m-%dT%H:%M:%S%z"), r["id"]) for r in rows if r.get("media_type") == "IMAGE")
+        return [i for at, i in up if at >= dt.datetime.fromisoformat(since)]
+    except Exception as e:  # noqa: BLE001
+        print(f"  올라가 있는 스토리를 읽지 못함({type(e).__name__}) — 처음부터 올립니다")
+        return []
+
+
 def wait_public(urls, timeout=900, kind="jpeg", sizes=None):
     """GitHub Pages 배포가 끝나 이미지(또는 영상, kind="video")가 공개 주소로 열릴 때까지 기다린다(인스타 서버가 이 주소에서 가져간다).
     sizes={url: 바이트} 를 주면 공개 파일 크기가 같아질 때까지도 기다린다 — 12/11 사고: 영상을 다시 편집해 머지한 직후 게시했더니
@@ -765,11 +801,11 @@ def story_size_problems(folder, urls):
     return out
 
 
-def post_story(g, uid, key, folder, site_url, dry, done=(), hook=True, label=None):
+def post_story(g, uid, key, folder, site_url, dry, done=(), hook=True, label=None, keep=None):
     """E9(2026-10-10~): 캐러셀을 올린 뒤 같은 날 스토리를 — 스토리는 팔로워 홈 맨 위에 뜬다.
     2026-10-09 진단: 팔로워 133명 중 이번 주 우리 게시물을 본 사람 36명. 스토리를 보고 프로필·피드로 오게.
     올린 스토리 id 목록을 돌려준다. done(이미 올린 장)은 건너뛰고, 중간에 실패하면 그때까지 올린 id 를 IGError.posted 에 담는다
-    — 다음 실행이 같은 장을 두 번 올리지 않고 이어서 올린다. label 에 dict 를 주면 사진이 든 장마다 'AI 정보' 표시를 붙인다
+    — 다음 실행이 같은 장을 두 번 올리지 않고 이어서 올린다. keep(ids) 은 한 장 올릴 때마다 부른다. label 에 dict 를 주면 사진이 든 장마다 'AI 정보' 표시를 붙인다
     (글만 있는 s*_rest 는 뺀다). 인스타가 표시를 거절하면 표시 없이 올리지 않는다(카드와 같은 기준)."""
     urls = story_images(folder, key, site_url, hook)
     ids = list(done)
@@ -791,6 +827,8 @@ def post_story(g, uid, key, folder, site_url, dry, done=(), hook=True, label=Non
                     print(f"  (dry-run) {name} 컨테이너 준비 완료{' · AI 정보 표시' if photo else ''} — 게시하지 않음")
                     break
                 ids.append(publish(g, uid, cid, name))
+                if keep:
+                    keep(ids)
                 break
             except IGError as e:
                 if attempt == 0 and media_not_found(e):
@@ -1034,6 +1072,12 @@ def main():
         if log.get("news_reel"):
             print("뉴스 클립 릴스는 이미 올렸습니다 — 건너뜀")
             return
+        up = None if args.dry_run else already_up(g, key, folder, "REELS")
+        if up:
+            log["news_reel"] = up
+            save_log(key, log)
+            print(f"뉴스 클립 릴스는 계정에 이미 올라가 있어 기록만 채움 — {up['permalink']}")
+            return
         if not args.dry_run and reel_cancelled(key):
             return
         try:
@@ -1052,6 +1096,12 @@ def main():
             print(f"  ✓ 뉴스 클립 릴스 게시 {log['news_reel'].get('permalink') or media_id}")
         return
 
+    up = None if args.dry_run or args.only == "reel" or log.get("carousel") else already_up(g, key, folder, "CAROUSEL_ALBUM")
+    if up:
+        log["carousel"] = up
+        log.pop("carousel_held", None)   # 사람이 앱에서 올린 카드
+        save_log(key, log)
+        print("캐러셀은 계정에 이미 올라가 있어 기록만 채움")
     held = None if args.dry_run else log.get("carousel_held")   # dry-run 은 보류했거나 이미 올린 카드도 다시 물어본다(게시·기록 없음 — 라벨을 켠 날 미리 확인)
     if held and held.get("need") == "source":   # 출처만 적으면 되는 카드는 다시 물어본다(인스타에는 아직 아무것도 보내지 않았다)
         held = None
@@ -1114,7 +1164,14 @@ def main():
         try:
             print("스토리 게시 중…")
             label = {} if card_ai_label(cfg, key) else None   # 카드와 같은 기준 — AI 사진이 든 장에는 'AI 정보' 표시
-            ids = post_story(g, uid, key, folder, site_url, args.dry_run, done=log.get("story_partial") or [], hook=hook, label=label)
+            done = log.get("story_partial") or (stories_up(g, up["at"]) if up else [])   # 카드 기록이 빠졌던 날은 스토리 기록도 같이 빠졌다
+            if done:
+                print(f"  이미 올라간 {len(done)}장은 건너뜀")
+
+            def keep(ids):   # 올리다 멈춰도 다음 실행이 남은 장부터 올린다
+                log["story_partial"] = list(ids)
+                save_log(key, log)
+            ids = post_story(g, uid, key, folder, site_url, args.dry_run, done=done, hook=hook, label=label, keep=keep)
             if ids:   # id 는 첫 장(도달·조회는 첫 장이 가장 크다 — 성과표 '(스토리 N)')
                 log["story"] = {"id": ids[0], "ids": ids, "at": now_kst().isoformat(timespec="seconds"),
                                 **({"ai_label": label.get("ai_label")} if label else {})}
