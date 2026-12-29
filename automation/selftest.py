@@ -7105,6 +7105,11 @@ def t_reels():
     expect(any("일주일에 한 편" in b and "01/11" in b for b in ask({"made": 1949}, at(10, 12, 30), film, was)), "엿새 만에 옛날 영상을 또 올린다")
     expect(ask({"made": 1949}, at(11, 12, 30), film, was) == [] and ask({}, at(5, 12, 30), film, was) == [], "일주일 지난 옛날 영상이나 요즘 영상을 막는다")
     expect(R.old_from(was, film.get)[1] == dt.date(2027, 1, 11) and R.old_from(line, other.get) == (None, None), "다음 옛날 영상을 올릴 수 있는 날이 틀리다")
+    # 국회 회의장 화면도 일주일에 한 편(운영자 12/29 '국회말고 영상소스를 더 넓혀줘') — 다른 소스는 그대로 받는다
+    hall = {"film": {"kind": "말문", "who": ["딴사람"], "story": "딴이야기", "made": 2026, "src": ["https://m.webcast.go.kr/vod/A.mp4"]}}
+    expect(any("국회 회의장" in x and "01/11" in x for x in ask({"src": ["https://m.webcast.go.kr/vod/B.mp4"]}, at(10, 12, 30), hall, was)), "국회 화면을 일주일 안에 또 올린다")
+    expect(not any("국회" in x for x in ask({"src": ["https://m.webcast.go.kr/vod/B.mp4"]}, at(11, 12, 30), hall, was) + ask({"src": ["https://voa.example/a.mp4"]}, at(5, 12, 30), hall, was)), "일주일 지난 국회 편이나 다른 소스까지 막는다")
+    expect(R.hall_from(was, hall.get)[1] == dt.date(2027, 1, 11), "다음 국회 편을 올릴 수 있는 날이 틀리다")
     expect(R.next_kinds([], now=at(5, 13))[0] == "유행", "다음 형식 제안이 유행으로 시작하지 않는다")
     # 예약(book) 전체를 진짜 영상 검수로 — 12/28 첫 예약에서 검수 결과를 잘못 읽어 멈췄다(가짜 검수로만 시험했다)
     keep = {n: getattr(R, n) for n in ("ROOT", "QUEUE", "now_kst", "load_queue", "save_queue", "timeline")}
@@ -7479,10 +7484,16 @@ def t_find_clips():
     expect([r["cond"] for r in rows] == ["CC BY 4.0", "CC0"] and cut == 1, f"동일조건(BY-SA) 영상을 못 뺀다: {rows}")
     vtt = "WEBVTT\n\n00:00:01.000 --> 00:00:03.000 line:0\nHELLO THERE\n\n00:00:03.000 --> 00:00:05.500\nHELLO THERE\nGENERAL\n\n"
     expect(fc.vtt_lines(vtt) == [(1.0, "HELLO THERE"), (3.0, "GENERAL")], f"굴러가는 자막을 되풀이해 센다: {fc.vtt_lines(vtt)}")
+    # VOA 한국어 코너·CCC 발표(12/29~, 운영자 '국회말고 영상소스를 더 넓혀줘')
+    li = lambda n, slug, day, t: f'<li class="x"><span class="date date--mb" >{day}</span><a href="/a/{slug}{n}.html" ><h4 class="media-block__title" title="{t}">{t}</h4></a></li>'   # noqa: E731
+    rows, cut = fc.voa_parse(li(8237240, "", "2026&#xB144; 12&#xC6D4; 18&#xC77C;", "[오늘의 바이브] 팥붕? 슈붕?") + li(8239995, "the_vibe_ep_14/", "2026년 12월 25일", "&quot;손맛&quot;에 빠진 이유") + li(8241059, "", "2026년 12월 29일", "트럼프 대통령, 쿠바 공습"), "오늘의 바이브")
+    expect([(r["id"], r["date"]) for r in rows] == [("voa:8237240", "2026-12-18"), ("voa:8239995", "2026-12-25")] and cut == 1, f"VOA 목록을 잘못 읽거나 정치 소식을 못 뺀다: {rows}, {cut}")
+    rows, _ = fc.ccc_parse({"events": [{"slug": "a", "title": "A", "persons": ["X"], "view_count": 3, "date": "2026-12-27T10:00", "length": 2351}, {"slug": "b", "title": "B", "persons": [], "view_count": 90, "date": "2026-12-28"}]})
+    expect([r["id"] for r in rows] == ["ccc:b", "ccc:a"] and rows[1]["len"] == "39:11" and rows[1]["date"] == "2026-12-27", f"CCC 발표를 조회수 순으로 못 읽는다: {rows}")
     links = dict(fc.by_hand("TikTok", "틱톡"))
-    expect(any("%ED%8B%B1%ED%86%A1" in u for u in links.values()) and not any(h in " ".join([fc.EU_API, *[u for u, _ in fc.SENATE.values()]]) for h in ("youtube", "nanuri", "gongu", "voakorea", "coverr")),
+    expect(any("%ED%8B%B1%ED%86%A1" in u for u in links.values()) and not any(h in " ".join([fc.EU_API, *[u for u, _ in fc.SENATE.values()]]) for h in ("youtube", "nanuri", "gongu", "coverr")),
            "자동 검색을 막은 곳을 두드리거나 한국어 링크가 깨졌다")
-    return "유럽연합 조건·원래 목소리 · 청문회 날짜·주소 · 옛 필름·위키미디어 조건 · 자막 되풀이"
+    return "VOA 한국어·CCC 목록 · 유럽연합 조건·원래 목소리 · 청문회 날짜·주소 · 옛 필름·위키미디어 조건 · 자막 되풀이"
 
 
 def t_find_assembly():
