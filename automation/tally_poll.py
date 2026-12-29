@@ -16,7 +16,6 @@ import datetime as dt
 import email
 import email.header
 import email.utils
-import imaplib
 import json
 import os
 import re
@@ -25,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from edith.common import AUTOMATION, CONTENT_DIR, load_config, now_kst  # noqa: E402
+from edith.mailbox import open_mailbox  # noqa: E402
 
 POLLS_DIR = AUTOMATION / "polls"
 POLL_SUBJECT = "EDIT H POLL"   # 투표 버튼 메일 제목: '[EDIT H POLL 2026-09-28] A' (send_newsletter.py)
@@ -73,7 +73,7 @@ def email_votes(poll, issue_title, imap=None):
         if not user or not pw:
             print("  메일: SMTP_USER·SMTP_PASSWORD 가 없어 건너뜀")
             return None
-        imap = imaplib.IMAP4_SSL(os.environ.get("IMAP_HOST") or "imap.gmail.com", 993)
+        imap = open_mailbox()
         imap.login(user, pw)
     since = dt.date.fromisoformat(poll["id"]).strftime("%d-%b-%Y")
     imap.select("INBOX", readonly=True)
@@ -191,7 +191,7 @@ def email_ratings(days, imap=None):
         if not user or not pw:
             print("  평가: SMTP_USER·SMTP_PASSWORD 가 없어 건너뜀")
             return None
-        imap = imaplib.IMAP4_SSL(os.environ.get("IMAP_HOST") or "imap.gmail.com", 993)
+        imap = open_mailbox()
         imap.login(user, pw)
     imap.select("INBOX", readonly=True)
     out, me = {}, user.lower()

@@ -6297,7 +6297,7 @@ def t_send_once():
             box.append((st["now"], msg.as_bytes(policy=msg.policy.clone(linesep="\r\n"))))
 
     class Imap:   # 한국어 Gmail 꼴 — 폴더 이름은 UTF-7 로 적은 '보낸편지함', 날짜는 태평양 시각
-        def __init__(self, host, port, timeout=None):
+        def __init__(self, host, port, timeout=None, **k):
             expect(timeout and timeout <= 30, "보낸편지함 접속에 제한 시간이 없다")
             st["opened"] += 1
 
@@ -6386,6 +6386,22 @@ def t_send_once():
             expect(run(at="08:20")[:2] == (0, 13) and "읽지 못했습니다" in said[-1], "메일함이 답하지 않는다고 발송을 막거나, 확인하지 못한 것을 말하지 않는다")
         expect(not any(sn.EMAIL.search(x) for x in said), "누구나 보는 실행 기록에 주소를 찍는다")
     return "기록 빠짐 0통 · 5통 뒤 끊김 8통 · 바꿔 낸 호 13통"
+
+
+def t_mailbox():
+    """메일함(IMAP)은 서버 인증서를 확인하고, 제한 시간을 두고 연다(2026-12-29~). 파이썬 기본값은 인증서를 보지 않는데 이 연결로 앱 비밀번호가 오간다."""
+    import imaplib
+    import ssl
+    from unittest import mock
+    from edith.mailbox import open_mailbox
+    with mock.patch.object(imaplib, "IMAP4_SSL") as box:
+        open_mailbox()
+        open_mailbox(20)
+    for call, wait in zip(box.call_args_list, (60, 20), strict=True):
+        ctx = call.kwargs["ssl_context"]
+        expect(ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname and call.kwargs["timeout"] == wait, f"메일함 서버의 인증서를 확인하지 않거나 제한 시간이 없다: {call}")
+    direct = [p.name for p in (ROOT / "automation").rglob("*.py") if p.name not in ("selftest.py", "mailbox.py") and "IMAP4_SSL(" in p.read_text(encoding="utf-8")]
+    expect(not direct, f"open_mailbox 를 쓰지 않고 메일함을 여는 곳: {direct}")
 
 
 def t_post_once():
@@ -8147,6 +8163,7 @@ def main():
     check("GitHub 연결이 멈추면 끊고 다시 받기 — 발송·게시·저녁 일정·릴스(12/29~)", t_git_stall)
     check("기록을 main 에 못 올리면 실패로 끝내기(12/29~)", t_record_save)
     check("같은 호를 두 번 보내지 않기 — 보낸편지함 확인(12/29~)", t_send_once)
+    check("메일함 접속 — 인증서 확인·제한 시간(12/29~)", t_mailbox)
     check("같은 게시물을 두 번 올리지 않기 — 계정 확인(12/29~)", t_post_once)
     check("트렌드·업계지 소스(12/01~)", t_fetch_trends)
     check("힉스필드 연동 계정 전체 한 달 1,500(11/22~, 11/27~ 계정 기준)", t_higgsfield_budget)

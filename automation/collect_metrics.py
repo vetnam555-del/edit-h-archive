@@ -29,6 +29,7 @@ import day_status  # noqa: E402
 import funnel  # noqa: E402
 import visit_counter  # noqa: E402
 from edith.common import AUTOMATION, CONTENT_DIR, INSTAGRAM_DIR, load_config, now_kst, weekday_ko  # noqa: E402
+from edith.mailbox import open_mailbox  # noqa: E402
 
 METRICS = AUTOMATION / "metrics"
 WEEKLY_DAYS = 28   # 주간 특집 표 — 금요일 4편(E13 판정: 저장각 4편 vs 그 전 특집)
@@ -436,7 +437,7 @@ def mailbox(days, titles):
     if not user or not pw:
         print("  메일: SMTP_USER·SMTP_PASSWORD 가 없어 건너뜀")
         return None
-    imap = imaplib.IMAP4_SSL(os.environ.get("IMAP_HOST") or "imap.gmail.com", 993)
+    imap = open_mailbox()
     imap.login(user, pw)
 
     def read(mid, what):

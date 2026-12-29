@@ -40,6 +40,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from edith.common import AUTOMATION, MANIFEST, ROOT, load_config, now_kst, send_time_ko  # noqa: E402
 from edith.mail_head import new_mail  # noqa: E402
+from edith.mailbox import open_mailbox  # noqa: E402
 from send_newsletter import EMAIL, UNSUB_MAIL, notice  # noqa: E402
 
 STATE = AUTOMATION / "subscribers_sync.json"
@@ -574,7 +575,7 @@ def main():
         notice("SMTP_USER·SMTP_PASSWORD 가 없어 건너뜁니다")
         return 0
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-    imap = imaplib.IMAP4_SSL(os.environ.get("IMAP_HOST") or "imap.gmail.com", 993)
+    imap = open_mailbox()
     try:
         imap.login(user, pw)
     except imaplib.IMAP4.error as e:
