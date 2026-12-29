@@ -37,7 +37,7 @@ SUBJECT = "EDIT H 운영 알림"  # '[EDIT H]' 로 시작하지 않게 — 답�
 WHAT = {
     "Send EDIT H newsletter": (
         "뉴스레터 메일 발송",
-        "08:05 예비 실행과 08:20 점검 루틴이 한 번 더 시도합니다. 같은 알림이 또 오면 Gmail 앱 비밀번호가 바뀌지 않았는지 보고, "
+        "08:05 예비 실행과 08:20 점검 루틴이 아직 못 받은 분에게 다시 보냅니다. 같은 알림이 또 오면 Gmail 앱 비밀번호가 바뀌지 않았는지 보고, "
         "바뀌었다면 GitHub → Settings → Secrets 의 SMTP_PASSWORD 를 새로 넣어 주세요."),
     "Post EDIT H to Instagram": (
         "인스타그램 게시(캐러셀·릴스)",
@@ -174,7 +174,25 @@ def already_done(name):
 
 
 HOURLY = {"Sync EDIT H subscribers"}   # 하루 스무 번 넘게 도는 작업(2026-10-09~ 매시간, 12/28~ 다른 작업 끝에도) — 같은 실패를 매시간 메일로 보내지 않는다
-SAVE_ONLY = ["Record sync position"]   # 구독 반영이 명단은 고치고 읽은 위치만 저장하지 못한 실패
+# 할 일은 마쳤고 기록만 main 에 올리지 못한 실패 — 작업: (그 단계, 제목에 적을 이름, 할 일). 비밀번호·토큰 안내를 하지 않는다
+SAVE_ONLY = {
+    "Sync EDIT H subscribers": (
+        "Record sync position", "구독 반영 위치 저장",
+        "구독자 명단 반영은 끝났고, 어디까지 읽었는지만 저장하지 못했습니다. 다음 실행이 같은 알림을 다시 읽으니 따로 할 일은 없어요. "
+        "실패가 이어지면 하루에 한 번씩 알립니다. 어제도 이 메일이 왔다면 저장소에 커밋이 막혀 있는지 봐 주세요."),
+    "Send EDIT H newsletter": (
+        "Record send", "발송 기록 저장",
+        "메일은 나갔고, 보냈다는 기록만 저장하지 못했습니다. 다음 실행(08:05 예비·08:20 점검)이 보낸편지함을 보고 받은 분을 뺀 뒤 "
+        "기록을 다시 남기니 따로 할 일은 없어요. 이 메일이 또 오면 저장소에 커밋이 막혀 있는지 봐 주세요."),
+    "Post EDIT H to Instagram": (
+        "Record post", "게시 기록 저장",
+        "인스타 게시는 끝났고, 올렸다는 기록만 저장하지 못했습니다. 다음 실행이 계정에 올라간 카드와 뉴스 릴스를 보고 기록을 채우니 "
+        "따로 할 일은 없어요. 이 메일이 또 오면 저장소에 커밋이 막혀 있는지 봐 주세요."),
+}
+
+
+def saved_only(name, steps):
+    return name in SAVE_ONLY and steps == [SAVE_ONLY[name][0]]
 
 
 def alerted_today(name, run_id, steps):
@@ -185,7 +203,7 @@ def alerted_today(name, run_id, steps):
     for r in (_api("GET", "actions/runs?status=failure&per_page=50") or {}).get("workflow_runs", []):
         ended = dt.datetime.fromisoformat((r.get("updated_at") or "1970-01-01T00:00:00Z").replace("Z", "+00:00")).astimezone(now.tzinfo)
         if (r.get("name") == name and int(r.get("id") or 0) < int(run_id or 0) and ended.date() == now.date() and now - ended < dt.timedelta(hours=20)
-                and (steps == SAVE_ONLY or failed_steps(run_jobs(r["id"])) != SAVE_ONLY)):
+                and (saved_only(name, steps) or not saved_only(name, failed_steps(run_jobs(r["id"]))))):
             return True
     return False
 
@@ -267,10 +285,8 @@ def failed():
         todo = "\n".join(t for _, t in held_cards(now_kst().date().isoformat(), began)) or todo
     how = {"schedule": "예약 실행", "push": "원고 푸시", "workflow_dispatch": "수동·점검 실행",
            "workflow_run": "다른 작업 뒤 자동 실행"}.get(os.environ.get("RUN_EVENT", ""), "")
-    if name == "Sync EDIT H subscribers" and steps == SAVE_ONLY:   # 비밀번호 안내가 아니다
-        what = "구독 반영 위치 저장"
-        todo = ("구독자 명단 반영은 끝났고, 어디까지 읽었는지만 저장하지 못했습니다. 다음 실행이 같은 알림을 다시 읽으니 따로 할 일은 없어요. "
-                "실패가 이어지면 하루에 한 번씩 알립니다. 어제도 이 메일이 왔다면 저장소에 커밋이 막혀 있는지 봐 주세요.")
+    if saved_only(name, steps):
+        _, what, todo = SAVE_ONLY[name]
     conclusion = {"timed_out": "시간 초과", "startup_failure": "시작 실패"}.get(run_conclusion, "실패")
     head = f"[{what}] 작업이 {conclusion}로 끝났습니다."
     if infra:

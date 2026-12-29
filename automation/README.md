@@ -106,8 +106,8 @@ Instagram 로그인 API(graph.instagram.com)는 영상 파일 직접 업로드�
 |---|---|
 | 특정 호 다시 빌드 | `python3 automation/build_issue.py 2026-09-24` (JSON 수정 후) |
 | 오늘 발행 여부 확인 | `python3 automation/check_today.py` |
-| 구독자 수·메일 계정 확인 | Actions → Send EDIT H newsletter → Run workflow 에서 `check_only` 체크. 메일은 보내지 않고 로그에 발송 대상 인원과 SMTP 로그인 결과만 나온다(공개 저장소라 주소는 출력하지 않음) |
-| 메일 재발송/특정 날짜 발송 | Actions → Send EDIT H newsletter → Run workflow (`date` 입력). 이미 보낸 날은 `automation/sent/날짜.json` 을 지워야 다시 보낸다 |
+| 구독자 수·메일 계정 확인 | Actions → Send EDIT H newsletter → Run workflow 에서 `check_only` 체크. 메일은 보내지 않고 로그에 발송 대상 인원, SMTP 로그인 결과, 보낸편지함에서 확인한 가장 최근 호 받은 사람 수만 나온다(공개 저장소라 주소는 출력하지 않음) |
+| 메일 재발송/특정 날짜 발송 | Actions → Send EDIT H newsletter → Run workflow (`date` 입력). 이미 보낸 날은 건너뛰고, 기록이 없으면 보낸편지함에서 같은 제목의 메일을 이미 받은 사람을 빼고 보낸다. 받은 사람까지 모두에게 다시 보낼 때만 `again` 도 켠다 |
 | 임시공휴일 추가 | `holidays_kr.json` 에 한 줄 추가 |
 | 발송 시각 변경 | 함께 바꿀 것(2026-11-13 에 08:30 → 08:00 으로 바꾸며 정리 — selftest '발송 시각 이력'이 일부를 본다): ① `config.json` 의 `send_time_kst`(문구·대기 시각이 따라 바뀜)와 `edith/common.SEND_TIME_HISTORY`(지난 호의 시각) ② 예비 호 기한 `build_rewind.DEADLINE`·`alert.ISSUE_DEADLINE`(발송 5분 뒤), `codex_fallback` 의 START·LATEST·CODEX_WAIT_UNTIL·REWIND_DEADLINE, `build_issue.ANJANG_WAIT_UNTIL` ③ 워크플로 `cron`: send-newsletter·post-instagram(발송 1시간쯤 전 대기 실행 + 5분 뒤 예비), rewind(기한 뒤 예비 넷), codex-fallback(START 전 대기 실행), alerts(발송 40분 뒤 감시 — `--at` 과 cron) ④ Claude 예약 시각: 제작(발송 55분 전)·릴스(15분 전)·점검(20분 뒤) ⑤ 문서: AGENTS·RUNBOOK·RUNBOOK_REEL·routines·OWNER_TODO 의 시각과 머지 금지·조용한 시간대 |
 
