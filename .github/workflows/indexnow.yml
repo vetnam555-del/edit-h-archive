@@ -1,5 +1,5 @@
 # EDIT H 검색 알림(IndexNow) — 새 호 페이지가 main 에 올라오면 GitHub Pages 배포를 기다렸다가 네이버·빙 등에 알린다(automation/indexnow.py).
-# 발송·게시와 따로 돈다 — 실패해도 메일·인스타·스레드에는 영향이 없다. 키는 공개 값(저장소 맨 위 {키}.txt, config indexnow_key).
+# 발송·게시와 따로 돈다 — 실패해도 메일·인스타·스레드에는 영향이 없다(실패는 alerts.yml 이 메일로 알린다, 2026-12-29~). 키는 공개 값(저장소 맨 위 {키}.txt, config indexnow_key).
 # 2026-10-31 경쟁 비교 2차: 잘 되는 매체는 웹 검색으로도 독자를 모은다(reviews/2026-10-31-competitors.md).
 name: EDIT H search ping
 
@@ -36,12 +36,13 @@ jobs:
       - name: Ping IndexNow
         env:
           EVENT: ${{ github.event_name }}
-          EVENT_COMMITS: ${{ toJSON(github.event.commits) }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
           IN_DATE: ${{ inputs.date }}
           IN_DRY: ${{ inputs.dry_run }}
         run: |
           if [ "$EVENT" = "push" ]; then
-            python3 automation/indexnow.py --commits "$EVENT_COMMITS"
+            python3 automation/indexnow.py --push "$BEFORE" "$AFTER"
             exit $?
           fi
           args=""
