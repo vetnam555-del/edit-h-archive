@@ -21,6 +21,7 @@ sync-subscribers.yml 이 오늘 호를 올린 직후와 다른 작업이 끝날 
 필요한 환경변수: SMTP_USER·SMTP_PASSWORD(Gmail 앱 비밀번호), SUBSCRIBERS, GH_ADMIN_TOKEN, GITHUB_REPOSITORY
 """
 import argparse
+import contextlib
 import datetime as dt
 import email
 import email.errors
@@ -586,7 +587,8 @@ def main():
         listed = {_addr(e) for e in split_entries(os.environ.get("SUBSCRIBERS"))}
         events, new_state = read_events(imap, user.lower(), {} if since else state, listed, since)
     finally:
-        imap.logout()
+        with contextlib.suppress(OSError, imaplib.IMAP4.error):   # 다 읽었으면 로그아웃에 답이 없어도 반영한다
+            imap.logout()
     n_sub, n_unsub, n_skip = (sum(1 for _, k, _ in events if k == kind) for kind in ("sub", "unsub", "skip"))
     n_hold, n_late = (len({a for _, k, a in events if k in kinds}) for kinds in (("hold",), ("late", "back")))
     if not state and not args.since:
