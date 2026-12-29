@@ -4,9 +4,10 @@
 
   python3 automation/find_clips.py "TikTok" --ko 틱톡          모든 소스에서 찾기(영어 낱말, 한국어 낱말은 직접 열어 볼 링크에)
   python3 automation/find_clips.py "supermarket" --only archive,loc --limit 10
-  python3 automation/find_clips.py --new                       낱말 없이 — VOA 한국어·CCC·유럽연합·미국 상원의 최근 영상
+  python3 automation/find_clips.py --new                       낱말 없이 — VOA 한국어·CCC·NASA·유럽연합·미국 상원의 최근 영상
   python3 automation/find_clips.py get voa:8237240             VOA 한국어 기사 번호(주소의 끝 숫자)로 1080p 주소
   python3 automation/find_clips.py words ccc:40c3-2813-youre-telling-me-a-qr-coded-this --find "logo"
+  python3 automation/find_clips.py words nasa:<번호> --find christmas          NASA 영상 자막에서 그 말이 나온 시각
   python3 automation/find_clips.py get eu:I-299749             받을 주소(1080p, 원래 목소리)와 출처 문구
   python3 automation/find_clips.py get eu:I-299749 --from 182 --sec 15 OUT.mp4     그 대목만 잘라 받기(몇 초면 된다. --from 을 빼면 전체)
   python3 automation/find_clips.py words <상원 청문회 페이지> --find cookie          공식 영어 자막에서 그 말이 나온 시각
@@ -56,11 +57,12 @@ LIKE = re.compile(r"\b(digital|tech|AI|artificial|online|platforms?|social media
                   r"Shein|Temu|AliExpress|IKEA|Netflix|consumers?|privacy|data|surveillance|prices?|pricing|ads?|advertis\w+|brands?|retail\w*|food|airlines?|tickets?|streaming|"
                   r"gaming|scams?|fraud|competition|antitrust|monopol\w+|crypto\w*|credit cards?|fees?|fashion|cosmetics|tourism|jobs?|wages?)\b", re.I)
 VOA = "https://www.voakorea.com"
-VOA_ZONES = {"8567": "오늘의 바이브", "8547": "알고 나면 달라지는 오늘", "8545": "구석구석 USA", "6632": "비디오 리포트"}   # 앞 코너일수록 우리 소재(거리의 유행·생활)
+VOA_ZONES = {"8567": "오늘의 바이브", "8547": "알고 나면 달라지는 오늘", "8545": "구석구석 USA", "6632": "비디오 리포트", "8562": "인물 포커스"}   # 앞 코너일수록 우리 소재(거리의 유행·생활)
 VOA_NO = re.compile(r"북한|탈북|미군|주한|대북|핵|미사일|공습|제재|안보|동맹|의회|의원|대통령|대사|외교|군사|인권|전쟁|쿠바|이란|러시아|우크라|재난|참사")   # 정치·군사는 우리 소재가 아니다
 CCC = "https://api.media.ccc.de/public"
+NASA_API, NASA_NEW = "https://images-api.nasa.gov/search", "https://images-assets.nasa.gov/recent.json"   # 뒤의 것은 영상 도서관 첫 화면의 '새로 올라온 것'(사진과 섞여 있다)
 SRC_KO = {"voa": "미국의소리(VOA) 한국어 — 서울 거리에서 찍은 요즘 유행", "ccc": "독일 CCC 기술 발표(무대·시연)", "eu": "유럽연합(집행위·의회·법원)", "senate": "미국 상원 청문회", "archive": "옛 광고·교육 영화·뉴스릴(인터넷 아카이브)",
-          "loc": "미국 의회도서관 옛 극장 광고·필름", "nasa": "NASA", "commons": "위키미디어 공용"}
+          "loc": "미국 의회도서관 옛 극장 광고·필름", "nasa": "NASA(우주정거장 생활·실험·우주유영·로켓)", "commons": "위키미디어 공용"}
 
 
 def fetch(url, timeout=22, again=0, where=False):
@@ -253,8 +255,22 @@ def nasa_parse(d):
     return out, 0
 
 
+def nasa_new(*got, today=None):
+    """'새로 올라온 것' + 올해 우주비행사 영상 → 최근 것부터. 사진과, 날짜를 앞날로 잘못 적은 것은 뺀다."""
+    today, rows = str(today or date.today()), {}
+    for d in got:
+        items = [i for i in (d.get("collection") or d).get("items") or [] if i["data"][0].get("media_type") == "video"]
+        for x in nasa_parse({"collection": {"items": items}})[0]:
+            if x["date"] <= today:
+                rows.setdefault(x["id"], x)
+    return sorted(rows.values(), key=lambda x: x["date"], reverse=True)
+
+
 def nasa(q, n):
-    return nasa_parse(json.loads(fetch(f"https://images-api.nasa.gov/search?q={urllib.parse.quote(q or 'food')}&media_type=video&page_size={n}")))
+    if q:
+        return nasa_parse(json.loads(fetch(f"{NASA_API}?q={urllib.parse.quote(q)}&media_type=video&page_size={n}")))
+    with ThreadPoolExecutor(2) as ex:   # 낱말이 없으면 최근 영상
+        return nasa_new(*ex.map(lambda u: json.loads(fetch(u, 40)), (NASA_NEW, f"{NASA_API}?q=astronauts&media_type=video&year_start={date.today().year}&page_size=100"))), 0
 
 
 def commons_parse(d):
@@ -436,6 +452,16 @@ def words(ref, find=None, around=2):
         if find:
             show(lines, find, around)
         return lines
+    if ref.startswith("nasa:"):
+        key = ref[5:]
+        u = next((f for t in (".vtt", ".srt") for f in json.loads(fetch(f"https://images-assets.nasa.gov/video/{urllib.parse.quote(key)}/collection.json")) if f.endswith(t)), "")
+        if not u:
+            raise SystemExit("✗ 자막이 없는 영상이에요 — 소리를 받아써서(reel_kit.py hear) 찾아요")
+        lines = vtt_lines(re.sub(r"(\d\d),(\d{3})", r"\1.\2", fetch(urllib.parse.quote(u.replace("http://", "https://"), safe=":/~%"))))   # srt 는 소수점이 쉼표다
+        print(f"자막 {len(lines)}줄 · https://images.nasa.gov/details/{urllib.parse.quote(key)}")
+        if find:
+            show(lines, find, around)
+        return lines
     url, _ = resolve(ref)
     head, url = fetch(url, where=True)   # 끝난 청문회는 보관 서버로 넘어간다 — 자막 주소는 넘어간 곳 기준
     m = re.search(r'TYPE=SUBTITLES[^\n]*URI="([^"]+)"', head)
@@ -460,12 +486,12 @@ def words(ref, find=None, around=2):
 def search(q, ko="", only=None, n=6):
     names = [s for s in FIND if not only or s in only]
     if not q:
-        names = [s for s in names if s in ("voa", "ccc", "eu", "senate")]
+        names = [s for s in names if s in ("voa", "ccc", "nasa", "eu", "senate")]
 
     def one(s):
         try:
             rows, cut, *note = FIND[s](ko if s == "voa" else q, n if q else max(n, 40))
-            if not q and s not in ("voa", "ccc"):   # 최근 영상 — 우리 독자가 볼 만한 것부터(날짜 순서는 그 안에서 그대로)
+            if not q and s not in ("voa", "ccc", "nasa"):   # 최근 영상 — 우리 독자가 볼 만한 것부터(날짜 순서는 그 안에서 그대로)
                 rows = sorted(rows, key=lambda x: not LIKE.search(re.sub(r" \([^()]*\)( ·.*)?$", "", x["title"])))
             if s == "senate":
                 with ThreadPoolExecutor(6) as ex:

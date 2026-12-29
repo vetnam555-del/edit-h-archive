@@ -46,6 +46,8 @@ SAME_SRC = 14       # 일 — 같은 원본 영상
 OLD_YEARS = 5       # 년 — 찍은 지 이만큼 지난 화면은 옛날 영상
 OLD_GAP = 7         # 일 — 옛날 영상은 일주일에 한 편
 HALL_GAP = 7        # 일 — 국회 회의장 화면도 일주일에 한 편(운영자 12/29 '국회말고 영상소스를 더 넓혀줘')
+PLACES = ((r"voakorea|voa-video", "미국의소리 한국어"), (r"media\.ccc\.de", "기술 행사 발표"), (r"nasa\.gov|ntv1\.akamaized", "나사"), (r"\.europa\.eu|parrotfish|europarl", "유럽연합"),
+          (r"senate\.gov|senate-gov", "미국 상원"), (r"webcast\.go\.kr|assembly\.go\.kr", "국회"), (r"wikimedia\.org", "위키미디어"), (r"loc\.gov", "미국 의회도서관"), (r"archive\.org", "인터넷 아카이브"))   # 중심 화면이 나온 곳 — 하루 세 편은 서로 달라야 한다
 NOW_DAYS = 14       # 일 — 나머지 편이 올라탄 요즘 이야기(topic.now)는 이 안에 나온 것
 GONE = "취소한 예약"  # 올리지 않는 게 맞아서 알리지 않고 넘어간다
 API_GAP = 31        # 분 — 30분 안에 두 번 올리면 인스타가 막는다
@@ -118,6 +120,7 @@ def topic_of(key):
     t = {**old, **(spec.get("topic") or {})}
     segs = spec.get("segs") or []
     t["src"] = sorted({s for s in [spec.get("src")] + [g.get("src") for g in segs] + [c.get("src") for g in segs for c in g.get("cuts") or []] if s})
+    t["main"] = spec.get("src") or t.get("main") or ""
     t["title"] = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", spec.get("title") or t.get("title") or "")).strip()
     t["sec"] = round(sum(float(g.get("du", 0)) for g in segs) + 2.5, 1) if segs else t.get("sec")
     t["hold"] = spec.get("hold")
@@ -158,6 +161,12 @@ def hall_from(line, look=topic_of):
     """(마지막 국회 편의 날짜, 다음 국회 편을 올릴 수 있는 날) — 없으면 (None, None)."""
     days = [t.date() for t, k, _ in line if is_hall(look(k))]
     return (max(days), max(days) + dt.timedelta(days=HALL_GAP)) if days else (None, None)
+
+
+def place(topic):
+    """중심 화면(spec 맨 위 src)이 나온 곳. 표에 없으면 주소의 도메인, 주소가 없으면 빈 글."""
+    u = str(topic.get("main") or "")
+    return next((name for rx, name in PLACES if re.search(rx, u)), (re.match(r"https?://([^/]+)", u) or ["", ""])[1])
 
 
 def not_now(topic, at):
@@ -216,6 +225,8 @@ def problems(key, at, topic, line, cfg=None, now=None, look=topic_of):
             bad.append(f"{k}({t:%m/%d}) 도 국회 회의장 화면이에요 — 일주일에 한 편만 올려요({t.date() + dt.timedelta(days=HALL_GAP):%m/%d}부터 돼요). 운영자 12/29 '국회말고'")
         if days == 0 and o.get("kind") == topic.get("kind"):
             bad.append(f"같은 날 {k} 도 '{o.get('kind')}'이에요 — 하루 세 편은 형식이 모두 달라야 해요")
+        if days == 0 and place(topic) and place(o) == place(topic):
+            bad.append(f"같은 날 {k} 도 {place(o)} 영상이에요 — 하루 세 편은 영상이 나온 곳도 모두 달라야 해요(운영자 12/29 '국회말고 영상소스를 더 넓혀줘')")
     return bad
 
 
@@ -588,7 +599,7 @@ def plan(days=3, now=None):
     for t, k, done in line:
         if (now - t).days < 14:
             o = topic_of(k)
-            L.append(f"  {t:%m/%d} {o.get('kind') or '?'} | {o['title']} | {', '.join(o.get('who') or [])} | {o.get('story') or ''}")
+            L.append(f"  {t:%m/%d} {o.get('kind') or '?'} · {place(o) or '?'} | {o['title']} | {', '.join(o.get('who') or [])} | {o.get('story') or ''}")
     L += ["", "다음 세 편의 형식(제안): " + " · ".join(next_kinds(table(), now=now))]
     last, free = old_from(line)
     L += [f"옛날 영상(찍은 지 {OLD_YEARS}년 넘은 화면): " + (f"마지막 {last:%m/%d} → 다음은 {free:%m/%d}부터 한 편" if last else "지금 한 편 올릴 수 있어요")

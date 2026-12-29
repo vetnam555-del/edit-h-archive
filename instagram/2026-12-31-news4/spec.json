@@ -1,0 +1,381 @@
+{
+ "src": "https://ntv1.akamaized.net/hls/live/2004905/spwalk122626/master.m3u8",
+ "title": "연휴에 불려 나간 직장인<br><span class=a>근무지는 우주</span>",
+ "source": "NASA · 2026.12.14~27 · 번역·편집 EDIT H",
+ "promo": "2026년 12월 나사 실제 화면이에요",
+ "segs": [
+  {
+   "src": "https://ntv1.akamaized.net/hls/live/2004905/spwalk122626/master.m3u8",
+   "ss": 16551.0,
+   "du": 2.3,
+   "frame": "one",
+   "fx": 0.31,
+   "w": 0.396,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "루크 · 우주정거장 안",
+     "html": "크리스마스에 바라는 건<br><span class=a>새 펌프 하나뿐이에요</span>",
+     "a": 0,
+     "z": 2.3
+    }
+   ],
+   "snd": {
+    "src": "https://archive.org/download/CSPAN2_20261224_110100_NASA__Canadian_Astronauts_Conduct_Spacewalk_to_Repair_Intl_Space_Station/CSPAN2_20261224_110100_NASA__Canadian_Astronauts_Conduct_Spacewalk_to_Repair_Intl_Space_Station.mp4",
+    "ss": 3902.7
+   }
+  },
+  {
+   "src": "https://ntv1.akamaized.net/hls/live/2004905/spwalk122626/master.m3u8",
+   "ss": 16553.3,
+   "du": 3.36,
+   "frame": "one",
+   "fx": 0.31,
+   "w": 0.396,
+   "cy": 0.5,
+   "fx2": 0.36,
+   "cuts": [
+    {
+     "src": "https://ntv1.akamaized.net/hls/live/2004905/spwalk122626/master.m3u8",
+     "ss": 17043.0,
+     "a": 1.75,
+     "z": 3.36,
+     "fx": 0.47,
+     "w": 0.396,
+     "cy": 0.5,
+     "fx2": 0.44
+    }
+   ],
+   "subs": [
+    {
+     "who": "동료",
+     "html": "고마워요 루크,<br><span class=a>그 소원 이뤄지게 해 볼게요</span>",
+     "a": 0,
+     "z": 3.36
+    }
+   ],
+   "snd": {
+    "src": "https://archive.org/download/CSPAN2_20261224_110100_NASA__Canadian_Astronauts_Conduct_Spacewalk_to_Repair_Intl_Space_Station/CSPAN2_20261224_110100_NASA__Canadian_Astronauts_Conduct_Spacewalk_to_Repair_Intl_Space_Station.mp4",
+    "ss": 3912.04
+   }
+  },
+  {
+   "src": "https://images-assets.nasa.gov/video/jsc2026m000970_Space_Station_Astronauts_Record_Christmas_Message_261222/jsc2026m000970_Space_Station_Astronauts_Record_Christmas_Message_261222~large.mp4",
+   "ss": 89.9,
+   "du": 3.46,
+   "frame": "one",
+   "fx": 0.52,
+   "w": 0.396,
+   "cy": 0.5,
+   "out": 0.06,
+   "cuts": [
+    {
+     "src": "https://images-assets.nasa.gov/video/jsc2026m000970_Space_Station_Astronauts_Record_Christmas_Message_261222/jsc2026m000970_Space_Station_Astronauts_Record_Christmas_Message_261222~large.mp4",
+     "ss": 34.4,
+     "a": 1.72,
+     "z": 3.46,
+     "fx": 0.405,
+     "w": 0.27,
+     "cy": 0.655,
+     "fx2": 0.485
+    }
+   ],
+   "subs": [
+    {
+     "who": "커트릭 · 열흘 전",
+     "html": "집 떠나 보낸<br>크리스마스는 많은데",
+     "a": 0,
+     "z": 1.78
+    },
+    {
+     "who": "커트릭 · 열흘 전",
+     "html": "<span class=a>지구를 떠난 건</span><br>처음이에요",
+     "a": 1.78,
+     "z": 3.46
+    }
+   ]
+  },
+  {
+   "src": "https://ntv1.akamaized.net/hls/live/2004905/spwalk122626/master.m3u8",
+   "ss": 15112.0,
+   "du": 1.75,
+   "frame": "one",
+   "fx": 0.44,
+   "w": 0.32,
+   "cy": 0.58,
+   "fx2": 0.48,
+   "subs": [
+    {
+     "show": true,
+     "html": "일주일 뒤<br><span class=y>냉각 펌프가 멈췄다</span>",
+     "a": 0.05,
+     "z": 1.75,
+     "snd": "두둥"
+    }
+   ],
+   "snd": {
+    "src": "https://images-assets.nasa.gov/video/jsc2026m000970_Space_Station_Astronauts_Record_Christmas_Message_261222/jsc2026m000970_Space_Station_Astronauts_Record_Christmas_Message_261222~large.mp4",
+    "ss": 124.32
+   }
+  },
+  {
+   "src": "https://ntv1.akamaized.net/hls/live/2004905/spwalk122626/master.m3u8",
+   "ss": 8293.5,
+   "du": 1.58,
+   "frame": "one",
+   "fx": 0.44,
+   "w": 0.33,
+   "cy": 0.583,
+   "out": 0.05,
+   "tags": [
+    {
+     "html": "27일 화면",
+     "a": 0,
+     "z": 1.58
+    }
+   ],
+   "subs": [
+    {
+     "who": "크리스마스이브 무전",
+     "html": "방금 <span class=a>진짜 세게</span><br>당겼네요",
+     "a": 0,
+     "z": 1.58
+    }
+   ],
+   "snd": {
+    "src": "https://archive.org/download/CSPAN2_20261224_110100_NASA__Canadian_Astronauts_Conduct_Spacewalk_to_Repair_Intl_Space_Station/CSPAN2_20261224_110100_NASA__Canadian_Astronauts_Conduct_Spacewalk_to_Repair_Intl_Space_Station.mp4",
+    "ss": 9578.56
+   }
+  },
+  {
+   "src": "https://ntv1.akamaized.net/hls/live/2004905/spwalk122626/master.m3u8",
+   "ss": 8361.0,
+   "du": 4.0,
+   "frame": "one",
+   "fx": 0.47,
+   "w": 0.36,
+   "cy": 0.52,
+   "tags": [
+    {
+     "html": "27일 화면",
+     "a": 0,
+     "z": 4.0
+    }
+   ],
+   "subs": [
+    {
+     "who": "크리스마스이브 무전",
+     "html": "소리가 여기까지<br>들렸어요",
+     "a": 0,
+     "z": 2.35
+    },
+    {
+     "who": "크리스마스이브 무전",
+     "html": "근데 <span class=a>꿈쩍도 안 했죠?</span>",
+     "a": 2.5,
+     "z": 4.0
+    }
+   ],
+   "snd": {
+    "src": "https://archive.org/download/CSPAN2_20261224_110100_NASA__Canadian_Astronauts_Conduct_Spacewalk_to_Repair_Intl_Space_Station/CSPAN2_20261224_110100_NASA__Canadian_Astronauts_Conduct_Spacewalk_to_Repair_Intl_Space_Station.mp4",
+    "ss": 9582.14
+   }
+  },
+  {
+   "src": "https://images-assets.nasa.gov/video/jsc2026m000970_Space_Station_Astronauts_Record_Christmas_Message_261222/jsc2026m000970_Space_Station_Astronauts_Record_Christmas_Message_261222~large.mp4",
+   "ss": 125.95,
+   "du": 1.42,
+   "frame": "one",
+   "fx": 0.36,
+   "w": 0.396,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "밖에 나갔던 우주인",
+     "html": "루크한테<br>미안해요",
+     "a": 0,
+     "z": 1.42
+    }
+   ],
+   "snd": {
+    "src": "https://archive.org/download/CSPAN2_20261224_150100_NASA__Canadian_Astronauts_Conduct_Spacewalk_to_Repair_Intl_Space_Station/CSPAN2_20261224_150100_NASA__Canadian_Astronauts_Conduct_Spacewalk_to_Repair_Intl_Space_Station.mp4",
+    "ss": 12810.29
+   }
+  },
+  {
+   "src": "https://ntv1.akamaized.net/hls/live/2004905/spwalk122626/master.m3u8",
+   "ss": 28381.0,
+   "du": 6.42,
+   "frame": "one",
+   "fx": 0.42,
+   "w": 0.396,
+   "cy": 0.5,
+   "cuts": [
+    {
+     "src": "https://images-assets.nasa.gov/video/jsc2026m000970_Space_Station_Astronauts_Record_Christmas_Message_261222/jsc2026m000970_Space_Station_Astronauts_Record_Christmas_Message_261222~large.mp4",
+     "ss": 3.2,
+     "a": 0,
+     "z": 1.95,
+     "fx": 0.255,
+     "w": 0.3,
+     "cy": 0.42,
+     "fx2": 0.475
+    }
+   ],
+   "tags": [
+    {
+     "html": "27일 화면",
+     "a": 1.95,
+     "z": 6.42
+    }
+   ],
+   "subs": [
+    {
+     "who": "밖에 나갔던 우주인",
+     "html": "<span class=a>크리스마스 선물</span>을<br>못 챙겨 왔네요",
+     "a": 0,
+     "z": 3.55
+    },
+    {
+     "who": "밖에 나갔던 우주인",
+     "html": "어떻게든<br><span class=a>보상할게요</span>",
+     "a": 3.9,
+     "z": 6.42
+    }
+   ],
+   "snd": {
+    "src": "https://archive.org/download/CSPAN2_20261224_150100_NASA__Canadian_Astronauts_Conduct_Spacewalk_to_Repair_Intl_Space_Station/CSPAN2_20261224_150100_NASA__Canadian_Astronauts_Conduct_Spacewalk_to_Repair_Intl_Space_Station.mp4",
+    "ss": 12813.03
+   }
+  },
+  {
+   "src": "https://ntv1.akamaized.net/hls/live/2004905/spwalk122626/master.m3u8",
+   "ss": 18362.0,
+   "du": 1.65,
+   "frame": "one",
+   "fx": 0.42,
+   "w": 0.396,
+   "cy": 0.5,
+   "fx2": 0.52,
+   "subs": [
+    {
+     "show": true,
+     "html": "사흘 뒤<br><span class=y>또 출근했다</span>",
+     "a": 0.05,
+     "z": 1.65,
+     "snd": "두둥"
+    }
+   ],
+   "snd": {
+    "src": "https://images-assets.nasa.gov/video/jsc2026m000970_Space_Station_Astronauts_Record_Christmas_Message_261222/jsc2026m000970_Space_Station_Astronauts_Record_Christmas_Message_261222~large.mp4",
+    "ss": 124.32
+   }
+  },
+  {
+   "src": "https://ntv1.akamaized.net/hls/live/2004905/spwalk122626/master.m3u8",
+   "ss": 19201.0,
+   "du": 4.7,
+   "frame": "one",
+   "fx": 0.33,
+   "w": 0.396,
+   "cy": 0.5,
+   "fx2": 0.4,
+   "out": 0.05,
+   "cuts": [
+    {
+     "src": "https://ntv1.akamaized.net/hls/live/2004905/spwalk122626/master.m3u8",
+     "ss": 19205.0,
+     "a": 2.3,
+     "z": 4.7,
+     "fx": 0.35,
+     "w": 0.28,
+     "cy": 0.46,
+     "fx2": 0.4
+    }
+   ],
+   "subs": [
+    {
+     "who": "관제센터",
+     "html": "<span class=a>시험 가동</span><br>성공했어요",
+     "a": 0,
+     "z": 2.3
+    },
+    {
+     "who": "관제센터",
+     "html": "방금 끼워 준<br><span class=a>새 펌프</span>요",
+     "a": 2.3,
+     "z": 4.7
+    }
+   ],
+   "snd": {
+    "src": "https://archive.org/download/CSPAN2_20261227_150100_NASA__Canadian_Astronauts_Conduct_Second_Spacewalk_to_Remove__Replace..../CSPAN2_20261227_150100_NASA__Canadian_Astronauts_Conduct_Second_Spacewalk_to_Remove__Replace.....mp4",
+    "ss": 12564.84
+   }
+  },
+  {
+   "src": "https://ntv1.akamaized.net/hls/live/2004905/spwalk122626/master.m3u8",
+   "ss": 18561.0,
+   "du": 4.72,
+   "frame": "one",
+   "fx": 0.36,
+   "w": 0.396,
+   "cy": 0.5,
+   "fx2": 0.55,
+   "subs": [
+    {
+     "who": "메논 · 우주인",
+     "html": "밖에서는 잘<br>안 보이겠지만",
+     "a": 0,
+     "z": 3.1
+    },
+    {
+     "who": "메논 · 우주인",
+     "html": "다들 <span class=a>크리스마스에도</span><br>일했어요",
+     "a": 3.1,
+     "z": 4.72
+    }
+   ],
+   "snd": {
+    "src": "https://archive.org/download/CSPAN2_20261227_150100_NASA__Canadian_Astronauts_Conduct_Second_Spacewalk_to_Remove__Replace..../CSPAN2_20261227_150100_NASA__Canadian_Astronauts_Conduct_Second_Spacewalk_to_Remove__Replace.....mp4",
+    "ss": 11895.42
+   }
+  }
+ ],
+ "end": {
+  "big": "오늘도 출근했다면<br>올해 고생 많았어요",
+  "small": "쉬는 날 불려 나갔던 동료에게 보내 주세요"
+ },
+ "cover": {
+  "seg": 1,
+  "at": 1.0,
+  "fx": 0.31
+ },
+ "lift": 22,
+ "topic": {
+  "kind": "시연",
+  "open": "장면",
+  "who": [
+   "국제우주정거장",
+   "아닐 메논",
+   "조슈아 커트릭"
+  ],
+  "story": "크리스마스 소원이 새 펌프 하나라던 우주정거장 동료에게, 이브에 고치러 나갔다가 실패하고 사과한 우주인들이 사흘 뒤 다시 나가 새 펌프를 끼운 이야기",
+  "made": "2026",
+  "now": {
+   "what": "국제우주정거장 냉각 펌프가 멈춰 크리스마스이브와 12월 27일 두 번 우주 밖에서 고쳤다",
+   "date": "2026-12-27",
+   "proof": "https://www.nasa.gov/blogs/spacestation/2026/12/27/spacewalkers-successfully-install-spare-pump-module/"
+  },
+  "why": "우주정거장 안을 떠다니는 나사 쇼츠가 467만 회로 그 채널 중간값(68만 5천 회)의 6.8배였다. 올해 직장인 1,000명 조사에서 연말 계획 1위가 집에서 쉬기(46.3%)라 '쉬는 날 불려 나간 사람' 이야기가 가깝다. 물건·행동이 첫 화면인 우리 릴스 중간값은 말로 시작한 편의 2.6배(3,753 대 1,444)",
+  "proof": [
+   "https://www.nasa.gov/blogs/spacestation/2026/12/21/nasa-troubleshooting-space-station-thermal-system-issue/",
+   "https://www.nasa.gov/blogs/spacestation/2026/12/24/astronauts-complete-first-spacewalk-for-thermal-repairs/",
+   "https://www.nasa.gov/blogs/spacestation/2026/12/27/spacewalkers-successfully-install-spare-pump-module/",
+   "https://www.youtube.com/shorts/FKsghZt8bLs",
+   "https://www.segye.com/newsView/20261222505857"
+  ],
+  "send": "쉬는 날 불려 나갔던 동료"
+ }
+}

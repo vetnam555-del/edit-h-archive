@@ -7195,6 +7195,13 @@ def t_reels():
     expect(any("국회 회의장" in x and "01/11" in x for x in ask({"src": ["https://m.webcast.go.kr/vod/B.mp4"]}, at(10, 12, 30), hall, was)), "국회 화면을 일주일 안에 또 올린다")
     expect(not any("국회" in x for x in ask({"src": ["https://m.webcast.go.kr/vod/B.mp4"]}, at(11, 12, 30), hall, was) + ask({"src": ["https://voa.example/a.mp4"]}, at(5, 12, 30), hall, was)), "일주일 지난 국회 편이나 다른 소스까지 막는다")
     expect(R.hall_from(was, hall.get)[1] == dt.date(2027, 1, 11), "다음 국회 편을 올릴 수 있는 날이 틀리다")
+    # 하루 세 편은 영상이 나온 곳도 모두 다르게(12/29 '국회말고 …' — 국회 다음에 한 곳만 몰리지 않게)
+    voa = {"film": {"kind": "유행", "who": ["딴사람"], "story": "딴이야기", "made": 2026, "src": ["x.mp4"], "main": "https://voa-video-ns.akamaized.net/a_1080p.mp4"}}
+    same = {"main": "https://www.voakorea.com/a/1.html"}
+    expect([R.place({"main": u}) for u in ("https://ntv1.akamaized.net/hls/x.m3u8", "https://images-assets.nasa.gov/a.mp4", "https://cdn.media.ccc.de/a.mp4", "https://m.webcast.go.kr/a.mp4", "https://new.example/a.mp4", "")]
+           == ["나사", "나사", "기술 행사 발표", "국회", "new.example", ""], "영상이 나온 곳을 잘못 읽는다")
+    expect(len(ask(same, at(4, 19, 30), voa, was)) == 1 and "같은 날" in ask(same, at(4, 19, 30), voa, was)[0], f"같은 곳 영상을 하루에 두 편 올린다: {ask(same, at(4, 19, 30), voa, was)}")
+    expect(ask(same, at(5, 12, 30), voa, was) == [] and ask({"main": "https://cdn.media.ccc.de/a.mp4"}, at(4, 19, 30), voa, was) == [] and ask({}, at(4, 19, 30), voa, was) == [], "다음 날 같은 곳이나 같은 날 다른 곳까지 막는다")
     expect(R.next_kinds([], now=at(5, 13))[0] == "유행", "다음 형식 제안이 유행으로 시작하지 않는다")
     # 예약(book) 전체를 진짜 영상 검수로 — 12/28 첫 예약에서 검수 결과를 잘못 읽어 멈췄다(가짜 검수로만 시험했다)
     keep = {n: getattr(R, n) for n in ("ROOT", "QUEUE", "now_kst", "load_queue", "save_queue", "timeline")}
@@ -7575,10 +7582,14 @@ def t_find_clips():
     expect([(r["id"], r["date"]) for r in rows] == [("voa:8237240", "2026-12-18"), ("voa:8239995", "2026-12-25")] and cut == 1, f"VOA 목록을 잘못 읽거나 정치 소식을 못 뺀다: {rows}, {cut}")
     rows, _ = fc.ccc_parse({"events": [{"slug": "a", "title": "A", "persons": ["X"], "view_count": 3, "date": "2026-12-27T10:00", "length": 2351}, {"slug": "b", "title": "B", "persons": [], "view_count": 90, "date": "2026-12-28"}]})
     expect([r["id"] for r in rows] == ["ccc:b", "ccc:a"] and rows[1]["len"] == "39:11" and rows[1]["date"] == "2026-12-27", f"CCC 발표를 조회수 순으로 못 읽는다: {rows}")
+    # NASA 최근 영상(12/29~ 2차) — 사진·앞날 날짜·겹친 것은 빼고 최근 것부터
+    n = lambda i, day, kind="video": {"data": [{"nasa_id": i, "date_created": f"{day}T00:00:00Z", "media_type": kind, "title": i}]}   # noqa: E731
+    rows = fc.nasa_new({"items": [n("a", "2026-12-21"), n("p", "2026-12-28", "image")]}, {"collection": {"items": [n("b", "2026-12-23"), n("a", "2026-12-21"), n("late", "2027-12-16")]}}, today=date(2026, 12, 29))
+    expect([r["id"] for r in rows] == ["nasa:b", "nasa:a"], f"NASA 최근 영상을 잘못 고른다: {[r['id'] for r in rows]}")
     links = dict(fc.by_hand("TikTok", "틱톡"))
     expect(any("%ED%8B%B1%ED%86%A1" in u for u in links.values()) and not any(h in " ".join([fc.EU_API, *[u for u, _ in fc.SENATE.values()]]) for h in ("youtube", "nanuri", "gongu", "coverr")),
            "자동 검색을 막은 곳을 두드리거나 한국어 링크가 깨졌다")
-    return "VOA 한국어·CCC 목록 · 유럽연합 조건·원래 목소리 · 청문회 날짜·주소 · 옛 필름·위키미디어 조건 · 자막 되풀이"
+    return "VOA 한국어·CCC·NASA 최근 목록 · 유럽연합 조건·원래 목소리 · 청문회 날짜·주소 · 옛 필름·위키미디어 조건 · 자막 되풀이"
 
 
 def t_find_assembly():
