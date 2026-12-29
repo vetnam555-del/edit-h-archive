@@ -54,6 +54,7 @@ frame — 가로 영상을 세로 화면에 채우는 법. 말하는 사람이 �
            "full": true 는 시간이 건너뛴 자리('9분 뒤')에 — 그림 전체를 고르게 어둡게 하고 큰 글자 한마디. 1.2초 안쪽.
 퀴즈·비교 꼴(12/29~, '정답은 몇 번?') — 중간부터 본 사람도 지금 몇 번째인지, 맞았는지 틀렸는지 알게:
   "tags":   [{"html": "1번", "a": 0, "z": 3.8}]                       그림 왼쪽 위의 작은 번호표
+           "big": true 는 세어 보는 목록('몇 개 해 봤어요?', 12/29~)에 — 빈 네모와 이름을 크게(9자까지). 소리가 없어도 무엇을 세는지 읽힌다.
   "stamps": [{"html": "땡!", "a": 2.3, "z": 3.2, "snd": "땡"}]         그 아래 크게 찍히는 판정. snd 는 "땡"·"딩동댕" 둘뿐(실로폰 소리를 우리가 만든다 — 음원 저작권 없음).
            말이 끝난 자리에 찍는다 — 대사 위에 겹치면 둘 다 안 들린다.
 예능 자막(12/29~, 밈 말투를 얹을 때) — 자막 하나에 "show": true. 굵은 테두리 큰 글씨가 톡 튀어나온다. 누가 한 말이 아니라 우리가 붙인 말이라
@@ -88,6 +89,7 @@ PROMO = "이런 소식, 아침 8시에 메일로 보내드려요"      # 첫 3�
 PROMO_SEC = 3.0
 CARD_Y = 616                                # 숫자(cards) 칸(높이 620) 위쪽
 TAG_Y, STAMP_Y = 610, 690                   # 번호표(높이 76)·판정(높이 230) 위쪽 — 제목·출처 아래, 그림 왼쪽 위 구석
+TAG_BIG = 112                               # 세어 보는 목록의 큰 번호표(big) 높이
 CHIME = {"땡": [(523.25, 0.0)], "딩동댕": [(523.25, 0.0), (659.26, 0.17), (783.99, 0.34)],   # 실로폰 — (음 높이 Hz, 치는 때 초)
          "두둥": [(98.0, 0.0), (82.41, 0.24)]}                                               # 북 — 낮은 음 둘
 END_SEC = 2.5
@@ -219,8 +221,9 @@ def check_spec(spec, caption=""):
         for c in sg.get("cards") or []:
             if c.get("full") and (float(c["z"]) - float(c["a"]) > 1.5 or len(plain(c["html"])) > 6):
                 bad.append(f"{i}번 구간: 화면을 덮는 글자(full) '{plain(c['html'])}' 는 6자·1.5초 안쪽이에요 — 길면 말하는 사람이 안 보여요")
-        for name, most in (("tags", 6), ("stamps", 5)):
+        for name, small in (("tags", 6), ("stamps", 5)):
             for c in sg.get(name) or []:
+                most = 9 if name == "tags" and c.get("big") else small
                 if len(plain(c["html"])) > most or not 0 <= float(c["a"]) < float(c["z"]) <= float(sg["du"]) + 0.01:
                     bad.append(f"{i}번 구간: {name} '{plain(c['html'])}' 은 {most}자 안쪽, a·z 는 구간 길이 안이어야 해요")
                 if c.get("snd") and c["snd"] not in CHIME:
@@ -522,6 +525,12 @@ def build(spec, out):
                                    f"display:flex;align-items:center;justify-content:center;text-align:center;padding:0 90px'><div style='font-weight:900;"
                                    f"font-size:88px;line-height:1.16;letter-spacing:-0.045em;word-break:keep-all'>{c['html']}</div></div>"), 620, tmp / f"cd_{si}_{ci}.png"))
         for ci, c in enumerate(sg.get("tags", [])):
+            if c.get("big"):   # 세어 보는 목록 — 빈 네모 + 이름
+                jobs.append((page(TAG_BIG, f"<div style='position:absolute;left:70px;top:6px;display:flex;align-items:center;gap:18px;background:#fff;color:#161513;"
+                                           f"font-weight:900;font-size:58px;line-height:1;letter-spacing:-0.045em;padding:18px 28px 20px 22px;border-radius:16px;"
+                                           f"box-shadow:0 3px 16px rgba(0,0,0,.4)'><span style='width:44px;height:44px;border:7px solid {ACC};border-radius:10px;"
+                                           f"box-sizing:border-box'></span>{c['html']}</div>"), TAG_BIG, tmp / f"tg_{si}_{ci}.png"))
+                continue
             jobs.append((page(76, f"<div style='position:absolute;left:76px;top:6px;background:#fff;color:#161513;font-weight:800;font-size:38px;line-height:1;"
                                   f"padding:13px 22px 14px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.35)'>{c['html']}</div>"), 76, tmp / f"tg_{si}_{ci}.png"))
         for ci, c in enumerate(sg.get("stamps", [])):
@@ -569,8 +578,8 @@ def build(spec, out):
     hid = [("첫 3초 안내", tmp / "chip.png", CHIP_Y, None), ("제목", tmp / "top.png", TITLE_Y, 190), ("출처", tmp / "src.png", SRC_Y, None)]
     for si, _, _, p in subs:
         hid.append((f"{si + 1}번 구간 자막 {int(p.stem.split('_')[2]) + 1}", p, SUB_Y[frame_of(spec["segs"][si])], 270))
-    hid += [(f"{si + 1}번 구간 {word}", tmp / f"{pre}_{si}_{ci}.png", y, tall) for si, sg in enumerate(spec["segs"])
-            for word, name, pre, y, tall in (("번호표", "tags", "tg", TAG_Y, 76), ("판정", "stamps", "st", STAMP_Y, 230)) for ci in range(len(sg.get(name) or []))]
+    hid += [(f"{si + 1}번 구간 {word}", tmp / f"{pre}_{si}_{ci}.png", y, TAG_BIG if c.get("big") else tall) for si, sg in enumerate(spec["segs"])
+            for word, name, pre, y, tall in (("번호표", "tags", "tg", TAG_Y, 76), ("판정", "stamps", "st", STAMP_Y, 230)) for ci, c in enumerate(sg.get(name) or [])]
     if spec.get("mark"):
         hid += [("출처 표시(mark)", tmp / "mark.png", y, None) for y in {_mark_y(frame_of(sg)) for sg in spec["segs"]}]
     hid = [x for name, png, y, tall in hid for x in covered(name, ink(png), y, tall)]

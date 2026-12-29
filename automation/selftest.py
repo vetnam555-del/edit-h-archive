@@ -7020,6 +7020,9 @@ def t_news_clip():
            and any("snd" in x for x in fun(show=False, snd="두둥")), f"예능 자막(show) 점검이 어긋난다: {fun()}")
     mark = lambda name, **k: nc.check_spec({**base, "segs": [{**base["segs"][0], name: [{"html": "땡!", "a": 1, "z": 2, **k}]}]})[0]
     expect(mark("stamps", snd="땡") == [] and mark("tags") == [] and mark("stamps", snd="뿅") and mark("stamps", z=9) and mark("tags", html="여섯 글자가 넘어요"), "번호표·판정 점검이 어긋난다")
+    # 세어 보는 목록(12/31 '올해 유행한 것 8가지')의 큰 번호표 — 9자까지, 원고 점검과 그림 자리(높이)가 같이 간다
+    expect(mark("tags", html="굿즈 모으기", big=True) == [] and any("9자" in x for x in mark("tags", html="아홉 글자가 넘는 이름표", big=True)) and any("5자" in x for x in mark("stamps", html="다섯 글자 넘음", big=True))
+           and nc.TAG_Y + nc.TAG_BIG <= nc.BOX_Y["one"] + 340 and nc.TAG_BIG > 76, "큰 번호표(big) 점검이 어긋난다")
     with tempfile.TemporaryDirectory() as tmp:
         import wave
         from array import array

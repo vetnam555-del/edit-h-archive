@@ -1,0 +1,448 @@
+{
+ "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/11/8/86/86230ff1-8860-4850-0cb5-08df3efe32e2_1080p.mp4",
+ "title": "올해 유행한 것 8가지<br><span class=a>몇 개 해 봤어요?</span>",
+ "source": "VOA 한국어 · 2026.10~12 · 편집 EDIT H",
+ "promo": "가을부터 찍은 실제 화면이에요",
+ "segs": [
+  {
+   "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/11/8/86/86230ff1-8860-4850-0cb5-08df3efe32e2_1080p.mp4",
+   "ss": 159.1,
+   "du": 3.5,
+   "frame": "one",
+   "fx": 0.17,
+   "cy": 0.531,
+   "w": 0.26,
+   "tags": [
+    {
+     "html": "부처 키링",
+     "a": 0,
+     "z": 3.5,
+     "big": true
+    }
+   ],
+   "cuts": [
+    {
+     "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/11/8/86/86230ff1-8860-4850-0cb5-08df3efe32e2_1080p.mp4",
+     "ss": 159.15,
+     "a": 1.5,
+     "z": 3.5,
+     "fx": 0.387,
+     "cy": 0.651,
+     "w": 0.26
+    }
+   ],
+   "out": 0.06,
+   "subs": [
+    {
+     "who": "VOA 기자",
+     "html": "<span class=a>스쿼트하는</span> 부처부터",
+     "a": 0,
+     "z": 1.5
+    },
+    {
+     "who": "VOA 기자",
+     "html": "<span class=a>풍선껌을 부는</span> 부처까지",
+     "a": 1.5,
+     "z": 3.5
+    }
+   ],
+   "snd": {
+    "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/11/8/86/86230ff1-8860-4850-0cb5-08df3efe32e2_1080p.mp4",
+    "ss": 143.45
+   }
+  },
+  {
+   "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/11/8/86/86230ff1-8860-4850-0cb5-08df3efe32e2_1080p.mp4",
+   "ss": 159.55,
+   "du": 1.65,
+   "frame": "mid",
+   "fx": 0.5,
+   "cy": 0.615,
+   "w": 0.42,
+   "tags": [
+    {
+     "html": "부처 키링",
+     "a": 0,
+     "z": 1.65,
+     "big": true
+    }
+   ],
+   "subs": [
+    {
+     "show": true,
+     "html": "<span class=y>하체가 먼저다</span><br><span class=y>성불은 껌이지</span>",
+     "a": 0.05,
+     "z": 1.65,
+     "snd": "딩동댕"
+    }
+   ],
+   "snd": {
+    "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/11/8/86/86230ff1-8860-4850-0cb5-08df3efe32e2_1080p.mp4",
+    "ss": 169.35
+   }
+  },
+  {
+   "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/10/b/bb/bb659c2a-30aa-48da-3e0d-08df13be6539_1080p.mp4",
+   "ss": 54.2,
+   "du": 2.1,
+   "frame": "one",
+   "fx": 0.52,
+   "cy": 0.5,
+   "w": 0.396,
+   "tags": [
+    {
+     "html": "피자설기",
+     "a": 0,
+     "z": 2.1,
+     "big": true
+    }
+   ],
+   "subs": [
+    {
+     "who": "VOA 기자",
+     "html": "치즈가 정말<br><span class=a>쭉쭉 늘어나는데요</span>",
+     "a": 0,
+     "z": 2.1
+    }
+   ],
+   "snd": {
+    "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/10/b/bb/bb659c2a-30aa-48da-3e0d-08df13be6539_1080p.mp4",
+    "ss": 45.95
+   }
+  },
+  {
+   "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/11/f/fa/fac3fc77-a920-4239-e391-08df3f2283ee_1080p.mp4",
+   "ss": 100.75,
+   "du": 2.8,
+   "frame": "one",
+   "fx": 0.42,
+   "cy": 0.5,
+   "w": 0.396,
+   "tags": [
+    {
+     "html": "사우나템",
+     "a": 0,
+     "z": 2.8,
+     "big": true
+    }
+   ],
+   "cuts": [
+    {
+     "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/11/f/fa/fac3fc77-a920-4239-e391-08df3f2283ee_1080p.mp4",
+     "ss": 102.75,
+     "a": 0.85,
+     "z": 1.68,
+     "fx": 0.52,
+     "cy": 0.5,
+     "w": 0.396
+    },
+    {
+     "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/11/f/fa/fac3fc77-a920-4239-e391-08df3f2283ee_1080p.mp4",
+     "ss": 101.85,
+     "a": 1.68,
+     "z": 2.8,
+     "fx": 0.7,
+     "cy": 0.672,
+     "w": 0.26,
+     "slow": 0.65
+    }
+   ],
+   "subs": [
+    {
+     "who": "VOA 기자",
+     "html": "<span class=a>때수건</span>부터 괄사,",
+     "a": 0,
+     "z": 1.62
+    },
+    {
+     "who": "VOA 기자",
+     "html": "<span class=a>목욕 가방</span>까지",
+     "a": 1.62,
+     "z": 2.8
+    }
+   ],
+   "snd": {
+    "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/11/f/fa/fac3fc77-a920-4239-e391-08df3f2283ee_1080p.mp4",
+    "ss": 100.95
+   }
+  },
+  {
+   "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/10/7/7e/7e952d78-0f08-4403-d6b5-08df13de69b6_1080p.mp4",
+   "ss": 32.2,
+   "du": 4.2,
+   "frame": "one",
+   "fx": 0.45,
+   "cy": 0.5,
+   "w": 0.396,
+   "tags": [
+    {
+     "html": "LP 모으기",
+     "a": 0,
+     "z": 4.2,
+     "big": true
+    }
+   ],
+   "cuts": [
+    {
+     "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/10/7/7e/7e952d78-0f08-4403-d6b5-08df13de69b6_1080p.mp4",
+     "ss": 101.55,
+     "a": 2.0,
+     "z": 4.2,
+     "fx": 0.5,
+     "cy": 0.5,
+     "w": 0.396,
+     "slow": 0.96
+    }
+   ],
+   "subs": [
+    {
+     "who": "VOA 기자",
+     "html": "집에 판을 트는<br>기계가 없는데도",
+     "a": 0,
+     "z": 2.0
+    },
+    {
+     "who": "VOA 기자",
+     "html": "<span class=a>판부터 사는</span> 사람이<br>많습니다",
+     "a": 2.0,
+     "z": 4.2
+    }
+   ],
+   "snd": {
+    "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/10/7/7e/7e952d78-0f08-4403-d6b5-08df13de69b6_1080p.mp4",
+    "ss": 170.03
+   }
+  },
+  {
+   "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/12/8/89/893e637f-70f2-4e76-0e0a-08df3efe32e2_1080p.mp4",
+   "ss": 210.5,
+   "du": 3.32,
+   "frame": "one",
+   "fx": 0.5,
+   "cy": 0.5,
+   "w": 0.396,
+   "tags": [
+    {
+     "html": "뜨개질",
+     "a": 0,
+     "z": 3.32,
+     "big": true
+    }
+   ],
+   "cuts": [
+    {
+     "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/12/8/89/893e637f-70f2-4e76-0e0a-08df3efe32e2_1080p.mp4",
+     "ss": 204.3,
+     "a": 1.65,
+     "z": 3.32,
+     "fx": 0.6,
+     "cy": 0.5,
+     "w": 0.396
+    }
+   ],
+   "subs": [
+    {
+     "who": "VOA 기자",
+     "html": "요즘 2030한테<br><span class=a>힙한 취미</span>가 됐습니다",
+     "a": 0.05,
+     "z": 3.32
+    }
+   ],
+   "snd": {
+    "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/12/8/89/893e637f-70f2-4e76-0e0a-08df3efe32e2_1080p.mp4",
+    "ss": 17.25
+   }
+  },
+  {
+   "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/10/7/75/75d169f0-e997-4ada-78fc-08df13bedfec_1080p.mp4",
+   "ss": 53.3,
+   "du": 3.06,
+   "frame": "one",
+   "fx": 0.42,
+   "cy": 0.5,
+   "w": 0.396,
+   "tags": [
+    {
+     "html": "러닝크루",
+     "a": 0,
+     "z": 3.06,
+     "big": true
+    }
+   ],
+   "fx2": 0.45,
+   "cuts": [
+    {
+     "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/10/7/75/75d169f0-e997-4ada-78fc-08df13bedfec_1080p.mp4",
+     "ss": 57.95,
+     "a": 1.5,
+     "z": 3.06,
+     "fx": 0.48,
+     "cy": 0.5,
+     "w": 0.396,
+     "fx2": 0.6
+    }
+   ],
+   "subs": [
+    {
+     "who": "VOA 기자",
+     "html": "러닝 <span class=a>안 하는 사람이<br>없을 정도로</span> 유행이잖아요",
+     "a": 0,
+     "z": 3.06
+    }
+   ],
+   "snd": {
+    "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/10/7/75/75d169f0-e997-4ada-78fc-08df13bedfec_1080p.mp4",
+    "ss": 15.81
+   }
+  },
+  {
+   "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/10/8/83/83813a06-3ec0-4c37-cb4e-08df13be6519_1080p.mp4",
+   "ss": 60.1,
+   "du": 4.17,
+   "frame": "one",
+   "fx": 0.42,
+   "cy": 0.47,
+   "w": 0.33,
+   "tags": [
+    {
+     "html": "주식 투자",
+     "a": 0,
+     "z": 4.17,
+     "big": true
+    }
+   ],
+   "cuts": [
+    {
+     "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/10/8/83/83813a06-3ec0-4c37-cb4e-08df13be6519_1080p.mp4",
+     "ss": 175.32,
+     "a": 1.37,
+     "z": 4.17,
+     "fx": 0.42,
+     "cy": 0.38,
+     "w": 0.3
+    }
+   ],
+   "subs": [
+    {
+     "who": "대학생",
+     "html": "3년 안에<br>지금 재산의",
+     "a": 0,
+     "z": 1.8
+    },
+    {
+     "who": "대학생",
+     "html": "<span class=a>정확히 3배</span>로<br>불리기가 제 목표입니다",
+     "a": 1.8,
+     "z": 4.17
+    }
+   ],
+   "snd": {
+    "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/10/8/83/83813a06-3ec0-4c37-cb4e-08df13be6519_1080p.mp4",
+    "ss": 173.95
+   }
+  },
+  {
+   "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/11/1/14/142f845f-a66b-4542-14d4-08df13de54d1_1080p.mp4",
+   "ss": 70.93,
+   "du": 4.95,
+   "frame": "one",
+   "fx": 0.5,
+   "cy": 0.5,
+   "w": 0.396,
+   "tags": [
+    {
+     "html": "굿즈 모으기",
+     "a": 0,
+     "z": 4.95,
+     "big": true
+    }
+   ],
+   "cuts": [
+    {
+     "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/11/1/14/142f845f-a66b-4542-14d4-08df13de54d1_1080p.mp4",
+     "ss": 30.45,
+     "a": 0,
+     "z": 1.3,
+     "fx": 0.655,
+     "cy": 0.545,
+     "w": 0.36,
+     "slow": 0.6
+    },
+    {
+     "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/11/1/14/142f845f-a66b-4542-14d4-08df13de54d1_1080p.mp4",
+     "ss": 73.42,
+     "a": 2.4,
+     "z": 4.95,
+     "fx": 0.5,
+     "cy": 0.5,
+     "w": 0.396,
+     "slow": 0.97
+    }
+   ],
+   "subs": [
+    {
+     "who": "VOA 기자",
+     "html": "하나둘 모으다 보면",
+     "a": 0,
+     "z": 1.3
+    },
+    {
+     "who": "VOA 기자",
+     "html": "지갑은 금세 <span class=a>텅 빈</span>",
+     "a": 1.3,
+     "z": 3.2
+    },
+    {
+     "who": "VOA 기자",
+     "html": "<span class=a>텅장</span>이 되기 일쑤입니다",
+     "a": 3.2,
+     "z": 4.95
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "몇 개 해 봤어요?",
+  "small": "<b>0~2개</b> 이불 밖은 위험해<br><b>3~5개</b> 유행 좀 아는 사람<br><b>6개부터</b> 지갑 안부가 궁금해요"
+ },
+ "cover": {
+  "ss": 160.2,
+  "fx": 0.388,
+  "w": 0.234,
+  "cy": 0.619
+ },
+ "lift": 15,
+ "topic": {
+  "kind": "유행",
+  "open": "장면",
+  "who": [
+   "부처 키링",
+   "피자설기",
+   "사우나템"
+  ],
+  "story": "부처 키링부터 피자설기, 사우나템, LP, 뜨개질, 러닝크루, 주식, 굿즈까지 올해 유행한 것 여덟 가지를 빈칸에 하나씩 세어 보는 연말 결산",
+  "made": "2026",
+  "now": {
+   "what": "연말 결산 — 올해 유행을 돌아보며 몇 개나 해 봤는지 세어 보는 글이 이번 주에 이어진다",
+   "date": "2026-12-22",
+   "proof": "https://www.harpersbazaar.co.kr/article/1915347"
+  },
+  "why": "피자설기 SNS 언급이 4월 100건 미만에서 9월 1만 1,600건으로 늘었고(한경·썸트렌드), 2030의 남대문시장 생활용품 이용 건수는 14.8배가 됐다(이코노미스트·삼성카드). 물건이 첫 화면인 우리 릴스는 말로 시작한 릴스보다 중간값이 2.6배(3,753 대 1,444). 새해 앞두고 한 해를 돌아보는 형식이 이번 주 인스타 유행 10가지에 든다(New Engen).",
+  "proof": [
+   "https://www.voakorea.com/a/8228598.html",
+   "https://www.voakorea.com/a/8216621.html",
+   "https://www.voakorea.com/a/8223314.html",
+   "https://www.voakorea.com/a/8211695.html",
+   "https://www.voakorea.com/a/8233901.html",
+   "https://www.voakorea.com/a/8209235.html",
+   "https://www.voakorea.com/a/8214223.html",
+   "https://www.voakorea.com/a/8219396.html",
+   "https://www.hankyung.com/article/202609304908g",
+   "https://segye.com/newsView/20261025502072",
+   "https://economist.co.kr/article/view/ecn202612010071",
+   "https://www.harpersbazaar.co.kr/article/1915347",
+   "https://newengen.com/insights/instagram-trends/"
+  ],
+  "send": "올해 유행을 거의 다 따라다닌 친구"
+ }
+}
