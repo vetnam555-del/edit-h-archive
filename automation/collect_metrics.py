@@ -238,7 +238,7 @@ def _ai_label(g, media_id):
 
 
 def _stories_today(g, now=None):
-    """오늘 올라가 지금 떠 있는 스토리 수 — 사람이 앱에서 올린 것도 센다(크리에이터 계정은 우리가 올릴 수 없어 올라갔는지 알 길이 없었다, 2026-12-27~).
+    """오늘 올라가 지금 떠 있는 스토리 수 — 사람이 앱에서 올린 것도 센다(2026-12-27~).
     못 읽으면 None. 남의 스토리를 다시 나눈 것은 인스타가 주지 않는다."""
     from post_instagram import IGError
     now = now or now_kst()

@@ -32,8 +32,8 @@
     "from_name": "EDIT H",
     "subject_prefix": "[EDIT H]",
     "welcome": true,
-    "exclude_contains": ["hll"],
-    "_exclude_contains_note": "주소 어디든 이 글자가 들어 있으면 보내지 않는다(대소문자 무시). 2026-09-25 요청: hll 들어간 주소 제외",
+    "exclude_contains_sha256": ["3:9851677e785225e1f257977c1d592ed9833cc819871dfe85d49d3a80f4b8a13e"],
+    "_exclude_contains_note": "주소 어디든 이 글자가 들어 있으면 보내지 않는다(대소문자 무시, 2026-09-25 요청). 공개 저장소라 글자 대신 '글자 수:해시'를 적는다 — cd automation && python3 -c \"import send_newsletter as s;print(s.contains_mark('글자'))\"",
     "exclude_sha256": [
       "0dbd74c2021f88c355fdf82722b8293ba90626e97197a8ff87f5a2031d61810b",
       "f97ab7d41b89dc4eb36595e119c62a3da9d5a7b6a4b20f74091f5b334a52a2db"
@@ -89,6 +89,8 @@
     "ai_video_weekdays_from": "2026-11-13",
     "ai_video_weekly": {"from": "2026-11-18", "weekday": 0},
     "ai_video_daily_from": "2026-11-21",
+    "ai_video_off_from": "2026-12-11",
+    "_ai_video_off_note": "2026-12-11 운영자 '릴스 이제 올리지 말자 — 토큰 부족' 부터 AI 영상 릴스를 쉰다. 이 날짜부터는 어느 요일도 영상 날이 아니다 — 월요일이 영상 날로 남아 있어 아침 카드 스토리가 빠지고 저녁에야 대신 올라가던 것을 고쳤다(12/28 19:33). 다시 만들게 되면 지운다.",
     "ai_video_days_2": {"from": "2026-11-28", "weekdays": [0]},
     "_ai_video_days_2_note": "2026-11-27 운영자 '앞으로 릴스는 월·금만 올리자' → 같은 날 힉스필드 한 달 1,500(12/17 까지 남은 몫 약 51) 을 보고 '그러면 매주 한 개만 올리도록 하자' — 이 날짜부터 AI 영상 릴스는 주 1회 월요일(0)만(ai_video_days 보다 먼저 본다, 그 전 11/23~11/27 은 월·수·금). 다른 날은 릴스 없이 08:00 캐러셀 실행이 아침 카드 스토리를 올린다. 07:45 릴스 배차 예약도 월요일만.",
     "ai_video_days": {"from": "2026-11-23", "weekdays": [0, 2, 4]},

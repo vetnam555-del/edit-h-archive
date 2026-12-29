@@ -52,13 +52,20 @@ frame — 가로 영상을 세로 화면에 채우는 법. 말하는 사람이 �
   "cards": [{"html": "<span class=a>5억 9,478만</span><br>가구 평균 자산", "a": 10.0, "z": 12.5}]
            a~z 동안 그림 위에 숫자를 반투명으로 얹는다(밑 영상이 비쳐 움직임이 남는다). 3초 안쪽 권장.
            "full": true 는 시간이 건너뛴 자리('9분 뒤')에 — 그림 전체를 고르게 어둡게 하고 큰 글자 한마디. 1.2초 안쪽.
+퀴즈·비교 꼴(12/29~, '정답은 몇 번?') — 중간부터 본 사람도 지금 몇 번째인지, 맞았는지 틀렸는지 알게:
+  "tags":   [{"html": "1번", "a": 0, "z": 3.8}]                       그림 왼쪽 위의 작은 번호표
+  "stamps": [{"html": "땡!", "a": 2.3, "z": 3.2, "snd": "땡"}]         그 아래 크게 찍히는 판정. snd 는 "땡"·"딩동댕" 둘뿐(실로폰 소리를 우리가 만든다 — 음원 저작권 없음).
+           말이 끝난 자리에 찍는다 — 대사 위에 겹치면 둘 다 안 들린다.
 """
 import json
+import math
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import wave
+from array import array
 from pathlib import Path
 
 # GitHub Actions(news-clip.yml)에서는 EDITH_CLIP_FONT 로 받은 글꼴 경로를 준다(12/18~ 릴스 빌드를 Actions 로 옮김).
@@ -78,6 +85,8 @@ CHIP_Y, TITLE_Y, SRC_Y = 270, 340, 522      # 12/25 까지는 214·284·466 — 
 PROMO = "이런 소식, 아침 8시에 메일로 보내드려요"      # 첫 3초 — 끝까지 보는 사람이 적어(평균 시청 중간값 12초) 구독 안내를 앞에도 둔다
 PROMO_SEC = 3.0
 CARD_Y = 616                                # 숫자(cards) 칸(높이 620) 위쪽
+TAG_Y, STAMP_Y = 610, 690                   # 번호표(높이 76)·판정(높이 230) 위쪽 — 제목·출처 아래, 그림 왼쪽 위 구석
+CHIME = {"땡": [(523.25, 0.0)], "딩동댕": [(523.25, 0.0), (659.26, 0.17), (783.99, 0.34)]}   # 실로폰 — (음 높이 Hz, 치는 때 초)
 END_SEC = 2.5
 # 옛 필름은 낟알 때문에 27초가 25MB 였다(7.3Mbps). 인스타가 다시 압축하니 4Mbps 를 넘기지 않는다 — 공개 사이트가 1GB 를 넘어 배포 경고가 떴다(12/28)
 ENC = ("-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "4M", "-bufsize", "8M")
@@ -207,6 +216,12 @@ def check_spec(spec, caption=""):
         for c in sg.get("cards") or []:
             if c.get("full") and (float(c["z"]) - float(c["a"]) > 1.5 or len(plain(c["html"])) > 6):
                 bad.append(f"{i}번 구간: 화면을 덮는 글자(full) '{plain(c['html'])}' 는 6자·1.5초 안쪽이에요 — 길면 말하는 사람이 안 보여요")
+        for name, most in (("tags", 6), ("stamps", 5)):
+            for c in sg.get(name) or []:
+                if len(plain(c["html"])) > most or not 0 <= float(c["a"]) < float(c["z"]) <= float(sg["du"]) + 0.01:
+                    bad.append(f"{i}번 구간: {name} '{plain(c['html'])}' 은 {most}자 안쪽, a·z 는 구간 길이 안이어야 해요")
+                if c.get("snd") and c["snd"] not in CHIME:
+                    bad.append(f"{i}번 구간: 판정 소리(snd)는 {'·'.join(CHIME)} 뿐이에요 — 다른 소리는 저작권을 알 수 없어요")
         subs = sorted(sg.get("subs") or [], key=lambda x: x["a"])
         for x, y in zip(subs, subs[1:]):
             if y["a"] < x["z"] - 0.01:
@@ -395,6 +410,24 @@ def speech_mean(x):
     return sum(d * v for d, v in x) / sum(d for d, _ in x)
 
 
+def chime(kind, path, peak=0.3):
+    """'땡'·'딩동댕' — 실로폰 한 음을 배음 셋으로 직접 만든다(48kHz, 두 채널). 끝은 저절로 사라진다."""
+    rate, notes = 48000, CHIME[kind]
+    n = int(rate * (notes[-1][1] + 0.9))
+    x = [0.0] * n
+    for f, at in notes:
+        k0 = int(at * rate)
+        for k in range(k0, n):
+            t = (k - k0) / rate
+            x[k] += min(1, t / 0.002) * (math.exp(-t / 0.19) * math.sin(2 * math.pi * f * t) + 0.32 * math.exp(-t / 0.07) * math.sin(2 * math.pi * 3.93 * f * t)
+                                         + 0.08 * math.exp(-t / 0.025) * math.sin(2 * math.pi * 9.2 * f * t))
+    top = max(abs(v) for v in x)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2), w.setsampwidth(2), w.setframerate(rate)
+        w.writeframes(array("h", [int(v / top * peak * 32767) for v in x for _ in (0, 1)]).tobytes())
+    return n / rate
+
+
 def level_up(mean, lift=10.0):
     """{원본: 음량} → {원본: 키울 dB}. 가장 큰 쪽에 맞추되 lift(기본 10dB)까지만, 1dB 안쪽 차이는 그대로."""
     top = max(mean.values(), default=0)
@@ -462,6 +495,15 @@ def build(spec, out):
             jobs.append((page(620, f"<div style='position:absolute;inset:0;background:radial-gradient(closest-side,rgba(13,12,10,.82) 55%,rgba(13,12,10,0));"
                                    f"display:flex;align-items:center;justify-content:center;text-align:center;padding:0 90px'><div style='font-weight:900;"
                                    f"font-size:88px;line-height:1.16;letter-spacing:-0.045em;word-break:keep-all'>{c['html']}</div></div>"), 620, tmp / f"cd_{si}_{ci}.png"))
+        for ci, c in enumerate(sg.get("tags", [])):
+            jobs.append((page(76, f"<div style='position:absolute;left:76px;top:6px;background:#fff;color:#161513;font-weight:800;font-size:38px;line-height:1;"
+                                  f"padding:13px 22px 14px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.35)'>{c['html']}</div>"), 76, tmp / f"tg_{si}_{ci}.png"))
+        for ci, c in enumerate(sg.get("stamps", [])):
+            jobs.append((page(230, f"<div style='position:absolute;left:76px;top:26px;font-weight:900;font-size:150px;line-height:1.1;letter-spacing:-0.05em;color:{ACC};"
+                                   f"-webkit-text-stroke:18px #fff;paint-order:stroke fill;transform:rotate(-7deg);transform-origin:0 50%;"
+                                   f"filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))'>{c['html']}</div>"), 230, tmp / f"st_{si}_{ci}.png"))
+            if c.get("snd"):
+                chime(c["snd"], tmp / f"st_{si}_{ci}.wav")
     e = spec["end"]
     extra = f"<div style='margin-top:14px'>지금 구독하면 {gift}도 드려요.</div>" if gift else ""
     # 끝 화면 — 카드뉴스 끝 장과 같은 흰 바탕(12/24~). '그래서?' 머리말과 '매일'(못 나가는 날이 있다)은 뺐다
@@ -501,6 +543,8 @@ def build(spec, out):
     hid = [("첫 3초 안내", tmp / "chip.png", CHIP_Y, None), ("제목", tmp / "top.png", TITLE_Y, 190), ("출처", tmp / "src.png", SRC_Y, None)]
     for si, _, _, p in subs:
         hid.append((f"{si + 1}번 구간 자막 {int(p.stem.split('_')[2]) + 1}", p, SUB_Y[frame_of(spec["segs"][si])], 270))
+    hid += [(f"{si + 1}번 구간 {word}", tmp / f"{pre}_{si}_{ci}.png", y, tall) for si, sg in enumerate(spec["segs"])
+            for word, name, pre, y, tall in (("번호표", "tags", "tg", TAG_Y, 76), ("판정", "stamps", "st", STAMP_Y, 230)) for ci in range(len(sg.get(name) or []))]
     if spec.get("mark"):
         hid += [("출처 표시(mark)", tmp / "mark.png", y, None) for y in {_mark_y(frame_of(sg)) for sg in spec["segs"]}]
     hid = [x for name, png, y, tall in hid for x in covered(name, ink(png), y, tall)]
@@ -570,13 +614,24 @@ def build(spec, out):
         for sj, a, z, p in subs:
             if sj == si:
                 put(p, SUB_Y[f], a, z)
+        for ci, c in enumerate(sg.get("tags", [])):
+            put(tmp / f"tg_{si}_{ci}.png", TAG_Y, c["a"], c["z"])
+        for ci, c in enumerate(sg.get("stamps", [])):   # 위에서 툭 떨어져 찍힌다(0.1초)
+            put(tmp / f"st_{si}_{ci}.png", f"'{STAMP_Y}-70*max(0,1-(t-{c['a']})/0.1)'", c["a"], c["z"])
         if spec.get("mark"):
             put(tmp / "mark.png", _mark_y(f))
+        bells = []
+        for ci, c in enumerate(sg.get("stamps", [])):
+            if c.get("snd"):
+                ins += ["-i", str(tmp / f"st_{si}_{ci}.wav")]
+                filt += f";[{i}:a]adelay={round(float(c['a']) * 1000)}:all=1[bell{ci}]"
+                bells, i = bells + [f"[bell{ci}]"], i + 1
         up, gone = (louder.get(snd_of(spec, sg)[0]) or 0) + float(sg.get("up", 0)), float(sg.get("out", 0.2))
         filt += (f";[{last}]format=yuv420p[vo];[{voice}]atrim=start={vs:.3f}:duration={du:.3f},asetpts=PTS-STARTPTS,"
                  + (f"volume={up}dB,alimiter=limit=0.95:level=0," if up else "")
                  + ("" if joined(si - 1, si) else "afade=t=in:st=0:d=0.05,")
-                 + ("" if joined(si, si + 1) else f"afade=t=out:st={max(0, du - gone):.3f}:d={min(gone, du):.3f},") + "aresample=48000[ao]")
+                 + ("" if joined(si, si + 1) else f"afade=t=out:st={max(0, du - gone):.3f}:d={min(gone, du):.3f},") + "aresample=48000"
+                 + (f",aformat=channel_layouts=stereo[say];[say]{''.join(bells)}amix=inputs={len(bells) + 1}:duration=first:normalize=0[ao]" if bells else "[ao]"))
         sp = tmp / f"seg_{si}.mkv"   # 소리는 끝까지 무손실로 — AAC 조각을 이으면 이음매마다 짧게 빈다
         ff(*ins, "-filter_complex", filt, "-map", "[vo]", "-map", "[ao]", "-t", f"{du:.3f}", "-r", "30",
            *ENC, "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(sp))
