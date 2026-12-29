@@ -4,12 +4,14 @@
 운영자 2026-12-28 '인스타그램 릴스를 하루에 3개씩 만들어서 올려 줘 … 데이터를 분석해서 … 같은 주제나 소재가 반복되지 않게 …
 올린 뒤에는 조회수, 저장, 공유를 비교해서 다음 릴스에 반영해 줘'.
 
+운영자 2026-12-29 '옛날영상 너무 주구장창올리지말고 옛날영상은 주 1회 올리고 나머지는 좀 최신 트렌드로 올려줘' — problems() 가 막는다.
+
 만드는 일은 하루 한 번 작업 세션(routines/reels.md)이 다음 날 세 편을 만들어 예약표(reels/queue.json)에 적고,
 올리는 일은 GitHub(reels.yml)이 시각에 맞춰 토큰 없이 한다. 분석과 규칙은 reels/PLAYBOOK.md.
 
   python3 automation/reels.py plan                          # 오늘 만들어도 되나 · 앞으로 사흘 칸 · 지난 2주 이야기 · 다음 형식
   python3 automation/reels.py book 2026-12-29-news3 --date 2026-12-29 --slot 아침    # 검수·중복·간격을 보고 예약표에 적는다
-  python3 automation/reels.py cancel 2026-12-29-news3       # 예약 빼기(파일은 그대로)
+  python3 automation/reels.py cancel 2026-12-29-news3       # 예약 빼기 — 푸시하면 이미 뜬 게시 실행도 멈춘다(파일은 그대로)
   python3 automation/reels.py results                       # 올린 릴스를 같은 나이(하루 뒤)로 견준 표 → reels/results.md
   python3 automation/reels.py chain                         # GitHub Actions 만 — 다음 예약까지 기다렸다 올린다
 """
@@ -35,12 +37,16 @@ QUEUE = AUTOMATION / "reels" / "queue.json"
 OLD_TOPICS = AUTOMATION / "reels" / "topics.json"      # 12/28 까지 올린 편의 형식·인물(그 뒤는 spec.json 의 topic)
 RESULTS = AUTOMATION / "reels" / "results.md"
 NAMES = ("아침", "점심", "저녁")
-KINDS = {"시연": "눈앞에서 해 보이거나 만드는 과정", "물건": "유명한 사람과 눈에 보이는 물건", "말문": "쉬운 질문에 말문이 막힌 사람",
+KINDS = {"유행": "지금 퍼지는 밈·말버릇·물건·챌린지", "시연": "눈앞에서 해 보이거나 만드는 과정", "물건": "유명한 사람과 눈에 보이는 물건", "말문": "쉬운 질문에 말문이 막힌 사람",
          "이유": "값·장사·물건에 숨은 까닭", "비법": "파는 쪽만 알던 기술, 저장해 둘 정보", "국내": "지금 국내에서 이야기되는 일"}
 OPENS = ("장면", "말")  # 첫 화면 — 물건·행동이 먼저 보이나, 사람 말이 먼저 들리나
 LEAD = 2            # 분 — 게시 실행이 뜨고 올라가기까지 걸리는 시간만큼 먼저 부른다
 SAME_WHO = 7        # 일 — 같은 사람·회사
 SAME_SRC = 14       # 일 — 같은 원본 영상
+OLD_YEARS = 5       # 년 — 찍은 지 이만큼 지난 화면은 옛날 영상
+OLD_GAP = 7         # 일 — 옛날 영상은 일주일에 한 편
+NOW_DAYS = 14       # 일 — 나머지 편이 올라탄 요즘 이야기(topic.now)는 이 안에 나온 것
+GONE = "취소한 예약"  # 올리지 않는 게 맞아서 알리지 않고 넘어간다
 API_GAP = 31        # 분 — 30분 안에 두 번 올리면 인스타가 막는다
 
 
@@ -62,11 +68,26 @@ def load_queue(path=None):
     return sorted(json.loads(p.read_text(encoding="utf-8")).get("items") or [], key=lambda x: x["at"]) if p.exists() else []
 
 
-def save_queue(items, path=None):
+def load_stopped(path=None, fresh=False):
+    """{취소한 키: 취소한 때}. fresh 는 방금 푸시한 취소까지 본다 — 12/29 08:40 편은 예약을 뺐는데도 이미 뜬 게시 실행이 그대로 올렸다."""
+    text = ""
+    if fresh:
+        subprocess.run(["git", "-C", str(ROOT), "fetch", "-q", "origin", "main"], capture_output=True)
+        text = subprocess.run(["git", "-C", str(ROOT), "show", "origin/main:automation/reels/queue.json"], capture_output=True, text=True).stdout
+    try:
+        return json.loads(text or Path(path or QUEUE).read_text(encoding="utf-8")).get("stopped") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_queue(items, path=None, stopped=None):
+    """stopped 를 안 주면 적혀 있던 취소 기록을 그대로 둔다(두 주 지난 것은 뺀다)."""
     p = Path(path or QUEUE)
     p.parent.mkdir(parents=True, exist_ok=True)
-    note = "릴스 예약표 — automation/reels.py book·cancel 로만 고친다. 올렸는지는 ig_posted/{키}.json 이 말한다. hold 가 있으면 올리지 않는다."
-    p.write_text(json.dumps({"_note": note, "items": sorted(items, key=lambda x: x["at"])}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    note = "릴스 예약표 — automation/reels.py book·cancel 로만 고친다. 올렸는지는 ig_posted/{키}.json 이 말한다. hold 가 있거나 stopped 에 적힌 편은 올리지 않는다."
+    since = (now_kst() - dt.timedelta(days=14)).isoformat()
+    stopped = {k: t for k, t in sorted((load_stopped(p) if stopped is None else stopped).items()) if t >= since}
+    p.write_text(json.dumps({"_note": note, "items": sorted(items, key=lambda x: x["at"]), **({"stopped": stopped} if stopped else {})}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def posted(key, root=None):
@@ -116,6 +137,29 @@ def timeline(items=None, root=None):
 
 
 # ── 예약하기 전 검사 ─────────────────────────────────────────────
+def is_old(topic, at):
+    """찍은 지 다섯 해가 넘은 화면인가. topic.made(찍은 해)를 안 적었으면 None."""
+    return at.year - int(topic["made"]) >= OLD_YEARS if str(topic.get("made") or "").isdigit() else None
+
+
+def old_from(line, look=topic_of):
+    """(마지막 옛날 영상의 날짜, 다음 옛날 영상을 올릴 수 있는 날) — 없으면 (None, None)."""
+    days = [t.date() for t, k, _ in line if is_old(look(k), t)]
+    return (max(days), max(days) + dt.timedelta(days=OLD_GAP)) if days else (None, None)
+
+
+def not_now(topic, at):
+    """요즘 이야기에 올라탄 편이 아니면 그 까닭."""
+    n = topic.get("now") if isinstance(topic.get("now"), dict) else {}
+    try:
+        age = (at.date() - dt.date.fromisoformat(str(n.get("date")))).days
+    except ValueError:
+        age = None
+    if n.get("what") and str(n.get("proof") or "").startswith("http") and age is not None and 0 <= age <= NOW_DAYS:
+        return ""
+    return f"topic.now 에 이 편이 올라탄 요즘 이야기를 적어요 — what(무엇이 화제인가)·date({NOW_DAYS}일 안에 나온 날짜, YYYY-MM-DD)·proof(출처 주소). 없으면 만들지 않아요(운영자 12/29 '나머지는 최신 트렌드로')"
+
+
 def problems(key, at, topic, line, cfg=None, now=None, look=topic_of):
     """예약하면 안 되는 까닭들. line = timeline() 값, look(키) → topic."""
     s, now, bad = settings(cfg), now or now_kst(), []
@@ -134,6 +178,11 @@ def problems(key, at, topic, line, cfg=None, now=None, look=topic_of):
         bad.append("topic.who(사람·회사)와 topic.story(한 줄 이야기)를 적어요 — 반복을 막는 데 써요")
     if not re.search(r"\d", topic.get("why") or "") or not any(str(u).startswith("http") for u in topic.get("proof") or []):
         bad.append("topic.why 에 고른 까닭을 숫자로, topic.proof 에 그 출처 주소를 적어요(운영자 '감이 아니라 데이터로')")
+    old = is_old(topic, at)
+    if old is None:
+        bad.append("topic.made 에 중심 화면을 찍은 해를 적어요(예: 2026)")
+    elif not old and not_now(topic, at):
+        bad.append(not_now(topic, at))
     gap = int(s.get("gap_min", 180))
     for t, k, done in line:
         if k == key:
@@ -149,6 +198,8 @@ def problems(key, at, topic, line, cfg=None, now=None, look=topic_of):
             bad.append(f"{k}({t:%m/%d}) 와 같은 사람·회사예요: {', '.join(sorted(both))} — {SAME_WHO}일은 띄워요")
         if days < SAME_SRC and set(topic.get("src") or []) & set(o.get("src") or []):
             bad.append(f"{k}({t:%m/%d}) 와 같은 원본 영상이에요 — {SAME_SRC}일은 띄워요")
+        if old and days < OLD_GAP and is_old(o, t):
+            bad.append(f"{k}({t:%m/%d}) 도 옛날 영상이에요 — 일주일에 한 편만 올려요({t.date() + dt.timedelta(days=OLD_GAP):%m/%d}부터 돼요). 운영자 12/29")
         if days == 0 and o.get("kind") == topic.get("kind"):
             bad.append(f"같은 날 {k} 도 '{o.get('kind')}'이에요 — 하루 세 편은 형식이 모두 달라야 해요")
     return bad
@@ -180,7 +231,7 @@ def book(key, day, slot, ok="운영자 12/28 '릴스를 하루에 3개씩 만들
         return bad
     rest.append({"key": key, "at": at.isoformat(timespec="minutes"), "slot": slot, "sha": sha16(folder / "news_reel.mp4"),
                  "title": topic["title"], "kind": topic["kind"], "why": topic["why"], "ok": ok})
-    save_queue(rest)
+    save_queue(rest, stopped={k: t for k, t in load_stopped().items() if k != key})
     return []
 
 
@@ -240,6 +291,9 @@ def post_one(x):
         return why
     wf, stop = f"repos/{REPO}/actions/workflows/post-instagram.yml", time.time() + 60 * 60   # 앞 실행이 게시 줄을 잡고 있을 수 있다
     while time.time() < stop:
+        _pull()
+        if x["key"] in load_stopped() or all(y["key"] != x["key"] or y.get("hold") for y in load_queue()):   # 기다리거나 밀려난 사이에 취소했다
+            return GONE
         before = {r["id"] for r in (_gh(f"{wf}/runs?event=workflow_dispatch&per_page=20") or {}).get("workflow_runs", [])}
         if _gh("-X", "POST", f"{wf}/dispatches", "-f", "ref=main", "-f", "inputs[mode]=post", "-f", f"inputs[key]={x['key']}", "-f", "inputs[only]=news") is None:
             time.sleep(30)
@@ -258,6 +312,8 @@ def post_one(x):
                 print(f"  ✓ {x['key']} 게시 {posted(x['key']).get('permalink')}", flush=True)
                 return ""
             time.sleep(15)
+        if x["key"] in load_stopped():      # 게시 실행이 공개 직전에 취소를 보고 멈췄다
+            return GONE
         if not run or run.get("conclusion") != "cancelled":   # 줄을 서다 밀려난 것만 다시 부른다 — 실패는 이미 올라갔을 수 있어 다시 하지 않는다
             return f"게시 실행이 {(run or {}).get('conclusion') or '끝나지 않음'}(으)로 끝났어요"
         print("    다른 게시 실행에 밀려 취소됨 — 다시 부른다", flush=True)
@@ -325,6 +381,10 @@ def chain(max_min=290, skip=(), horizon_h=9):
             continue
         print(f"{now:%H:%M} 올린다: {x['key']} {x['title']}", flush=True)
         why = post_one(x)
+        if why == GONE:
+            print(f"  {x['key']} 는 예약을 취소해 올리지 않음", flush=True)
+            skip.add(x["key"])
+            continue
         if why:
             print(f"::error::릴스 {x['key']} 를 못 올렸어요 — {why}")
             skip.add(x["key"])
@@ -413,12 +473,12 @@ def part(t):
 
 
 def next_kinds(rows, days=14, now=None):
-    """다음 날 세 편의 형식 — 최근 2주에 하루 뒤 조회 중간값이 높은 둘(두 편 넘게 올린 것 중) + 가장 덜 해 본 하나."""
+    """다음 날 세 편의 형식 — '유행' 하나(운영자 12/29 '최신 트렌드로') + 최근 2주에 하루 뒤 조회 중간값이 가장 높은 것(두 편 넘게 올린 것 중) + 가장 덜 해 본 것."""
     now = now or now_kst()
     new = [r for r in fair(rows) if r["kind"] in KINDS and (now - r["at"]).days < days]
     med = [g for g, n, _, _ in group(new, lambda r: r["kind"]) if n >= 2]
     count = {k: sum(r["kind"] == k for r in new) for k in KINDS}
-    best = med[:2]
+    best = ["유행"] + [g for g in med if g != "유행"][:1]
     for k in sorted(KINDS, key=lambda k: count[k]):       # 아직 표본이 모자라면 덜 해 본 것부터 채운다
         if len(best) < 3 and k not in best:
             best.append(k)
@@ -434,7 +494,7 @@ def results(write=True):
     for name, by in (("첫 화면", lambda r: r["open"]), ("형식", lambda r: r["kind"] if r["kind"] in KINDS else None), ("시간대", lambda r: part(r["at"])), ("길이", lambda r: band(r["sec"]))):
         L += ["", f"## {name}별 (조회 중간값 순)", "", f"| {name} | 편수 | 조회 중간값 | 저장+공유 합 |", "|---|---|---|---|"]
         L += [f"| {g} | {n} | {med:,} | {ss} |" for g, n, med, ss in group(fair(rows), by)]
-    L += ["", f"**다음 세 편의 형식(제안)**: {' · '.join(next_kinds(rows))} — 최근 2주에 잘된 둘 + 덜 해 본 하나. 두 편도 안 올린 형식은 아직 판단하지 않는다."]
+    L += ["", f"**다음 세 편의 형식(제안)**: {' · '.join(next_kinds(rows))} — 요즘 유행 하나 + 최근 2주에 가장 잘된 것 + 덜 해 본 것. 두 편도 안 올린 형식은 아직 판단하지 않는다."]
     text = "\n".join(L) + "\n"
     if write:
         RESULTS.write_text(text, encoding="utf-8")
@@ -513,6 +573,9 @@ def plan(days=3, now=None):
             o = topic_of(k)
             L.append(f"  {t:%m/%d} {o.get('kind') or '?'} | {o['title']} | {', '.join(o.get('who') or [])} | {o.get('story') or ''}")
     L += ["", "다음 세 편의 형식(제안): " + " · ".join(next_kinds(table(), now=now))]
+    last, free = old_from(line)
+    L += [f"옛날 영상(찍은 지 {OLD_YEARS}년 넘은 화면): " + (f"마지막 {last:%m/%d} → 다음은 {free:%m/%d}부터 한 편" if last else "지금 한 편 올릴 수 있어요")
+          + f". 나머지는 {NOW_DAYS}일 안의 요즘 이야기(topic.now)가 있어야 예약돼요 — reel_trends.py"]
     mb = site_mb()
     if mb:
         L.append(f"사이트 크기 {mb:,}MB" + (" — 1GB 를 넘겨 배포가 실패할 수 있어요. tidy 를 돌리고, 그래도 넘으면 보고 첫머리에 적는다" if mb > 1000 else ""))
@@ -547,8 +610,10 @@ def main(argv=None):
         ap.error("키를 적어요")
     elif a.cmd == "cancel":
         items = load_queue()
-        save_queue([x for x in items if x["key"] != a.key])
-        print("뺐어요" if any(x["key"] == a.key for x in items) else "예약표에 없는 키예요")
+        hit = any(x["key"] == a.key for x in items)
+        if hit:
+            save_queue([x for x in items if x["key"] != a.key], stopped={**load_stopped(), a.key: now_kst().isoformat(timespec="minutes")})
+        print("뺐어요 — 커밋·푸시해야 멈춰요(이미 뜬 게시 실행도 공개 직전에 이 기록을 봐요). 다른 칸에 올리려면 다시 book" if hit else "예약표에 없는 키예요")
     else:
         if not a.date or not a.slot:
             ap.error("--date 와 --slot 을 적어요")

@@ -555,7 +555,18 @@ def post_news(g, uid, key, folder, dry, site_url):
         params["thumb_offset"] = "1000"
         cid = g.call("POST", f"{uid}/media", **params)["id"]
     g.wait_ready(cid, "릴스", timeout=900)
+    if reel_cancelled(key):
+        return None
     return publish(g, uid, cid, "릴스")
+
+
+def reel_cancelled(key):
+    """예약을 취소한 릴스인가 — 준비를 시작하기 전과 공개 직전에 방금 푸시한 예약표를 다시 읽는다(12/29 08:41 — 취소했는데 이미 뜬 실행이 올렸다)."""
+    import reels
+    at = reels.load_stopped(fresh=True).get(key)
+    if at:
+        print(f"  {key} 는 {at} 에 예약을 취소해 올리지 않음")
+    return bool(at)
 
 
 def story_on(cfg, key):
@@ -1022,6 +1033,8 @@ def main():
     if args.only == "news":   # 뉴스 클립 릴스만 — 이것만 올리고 끝낸다(한 번만)
         if log.get("news_reel"):
             print("뉴스 클립 릴스는 이미 올렸습니다 — 건너뜀")
+            return
+        if not args.dry_run and reel_cancelled(key):
             return
         try:
             print("뉴스 클립 릴스 게시 중…")

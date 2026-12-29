@@ -5,7 +5,8 @@
   python3 automation/reel_kit.py fetch <주소> OUT.mp4                     # 느린 서버(인터넷 아카이브)에서 여섯 조각으로 나눠 받기
   python3 automation/reel_kit.py sheet IN.mp4 OUT.jpg --from 0 --to 60    # 시각이 적힌 장면표 한 장(Read 로 본다)
   python3 automation/reel_kit.py cuts IN.mp4 --from 0 --to 60             # 화면이 바뀌는 시각(초)
-  python3 automation/reel_kit.py hear IN.mp4 --from 0 --to 60 --words     # 받아쓰기(영어). 한국어는 --lang ko --model medium
+  python3 automation/reel_kit.py hear IN.mp4 --from 0 --to 60 --words     # 받아쓰기(영어). 한국어는 --lang ko
+  python3 automation/reel_kit.py skim <국회 스트림 주소> OUT.jpg --every 45   # 회의 영상을 받지 않고 훑기 — 100분이 35초(12/29~)
 
 받은 영상은 저장소 밖(scratchpad)에 둔다. 받아쓰기는 초안이다 — 고유명사·숫자·짧은 대답은 공식 자막·속기와 맞춘다.
 """
@@ -83,6 +84,40 @@ def sheet(src, out, a, b, every, cols):
     print(f"✓ {out} — {every:.2f}초마다 {cols}×{rows}칸")
 
 
+def skim(base, out, a=0, b=None, every=None, cols=10):
+    """국회 영상(find_assembly.py 가 준 주소)을 다 받지 않고 장면표로 — 조각마다 앞부분만 받아 첫 화면 한 장. 물건이 나온 대목을 찾을 때."""
+    every, b = every or 45, b or 1e9
+
+    def get(u, first=0):
+        head = ["-r", f"0-{first}"] if first else []
+        return subprocess.run(["curl", "-sL", "--fail", "--retry", "3", "--max-time", "25", "-A", "Mozilla/5.0", "-e", "https://w3.assembly.go.kr/", *head, f"{base}/{u}"], capture_output=True).stdout
+    lines = get(next((x for x in get("playlist.m3u8").decode("utf-8", "ignore").splitlines() if x and x[0] != "#"), "x")).decode("utf-8", "ignore").splitlines()
+    init = next((m[1] for m in (re.search(r'#EXT-X-MAP:URI="([^"]+)"', x) for x in lines) if m), None)
+    if not init:
+        sys.exit("✗ 영상 목록을 못 읽었어요 — find_assembly.py 가 준 주소인지 보세요")
+    init, at, picks, due = get(init), 0.0, [], a
+    for x, u in zip(lines, lines[1:]):
+        if x.startswith("#EXTINF:"):
+            if due <= at <= b:
+                picks.append((at, u))
+                due = at + every
+            at += float(x[8:].split(",")[0])
+    with tempfile.TemporaryDirectory() as d:
+        def one(p):
+            f = Path(d) / f"{int(p[0]):06d}.jpg"
+            subprocess.run(["ffmpeg", "-loglevel", "quiet", "-y", "-i", "pipe:0", "-frames:v", "1", "-vf",
+                            f"scale=256:144,drawtext=text='{int(p[0])}':fontsize=18:fontcolor=yellow:box=1:boxcolor=black@0.6:x=3:y=3", str(f)], input=init + get(p[1], 420000))
+            return f.exists()
+        with ThreadPoolExecutor(10) as ex:
+            n = sum(ex.map(one, picks))
+        if not n:
+            sys.exit("✗ 장면을 하나도 못 받았어요")
+        r = run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-framerate", "1", "-pattern_type", "glob", "-i", f"{d}/*.jpg", "-vf", f"tile={cols}x{-(-n // cols)}", "-frames:v", "1", "-q:v", "3", str(out)])
+        if r.returncode:
+            fail(r)
+    print(f"✓ {out} — 전체 {at:.0f}초 · {every:.0f}초마다 {n}장(못 받은 것 {len(picks) - n}). 노란 숫자가 원본의 초")
+
+
 def cuts(src, a, b, level=0.22):
     r = run(["ffmpeg", "-nostdin", "-ss", str(a), "-t", str(b - a), "-i", src, "-vf", f"select='gt(scene,{level})',metadata=print", "-an", "-f", "null", "-"])
     t = [a + float(x) for x in re.findall(r"pts_time:([\d.]+)", r.stderr)]
@@ -109,7 +144,7 @@ def setup():
     r = run([str(VENV / "bin" / "pip"), "install", "-q", "faster-whisper"])
     if r.returncode:
         fail(r)
-    r = run([str(VENV / "bin" / "python"), "-I", "-W", "ignore", "-c", "from faster_whisper import WhisperModel as W\nfor n in ('small', 'medium'): W(n, device='cpu', compute_type='int8')"])
+    r = run([str(VENV / "bin" / "python"), "-I", "-W", "ignore", "-c", "from faster_whisper import WhisperModel as W\nfor n in ('small', 'large-v3-turbo'): W(n, device='cpu', compute_type='int8')"])
     if r.returncode:
         fail(r)
     print(f"✓ 받아쓰기 준비됨 — {VENV}")
@@ -117,7 +152,7 @@ def setup():
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="릴스 손질 도구")
-    ap.add_argument("cmd", choices=["setup", "fetch", "sheet", "cuts", "hear"])
+    ap.add_argument("cmd", choices=["setup", "fetch", "sheet", "skim", "cuts", "hear"])
     ap.add_argument("src", nargs="?")
     ap.add_argument("out", nargs="?")
     ap.add_argument("--from", dest="a", type=float, default=0)
@@ -125,22 +160,24 @@ def main(argv=None):
     ap.add_argument("--every", type=float)
     ap.add_argument("--cols", type=int, default=10)
     ap.add_argument("--lang", default="en")
-    ap.add_argument("--model", default="small")
+    ap.add_argument("--model", help="안 적으면 영어 small, 한국어 large-v3-turbo")
     ap.add_argument("--words", action="store_true")
     x = ap.parse_args(argv)
     if x.cmd == "setup":
         return setup()
-    if not x.src or (x.cmd in ("fetch", "sheet") and not x.out):
+    if not x.src or (x.cmd in ("fetch", "sheet", "skim") and not x.out):
         ap.error("파일이나 주소를 적어요")
     if x.cmd == "fetch":
         return fetch(x.src, x.out)
+    if x.cmd == "skim":
+        return skim(x.src, x.out, x.a, x.b, x.every, x.cols)
     if x.b is None and x.cmd != "hear":
         x.b = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", x.src]).stdout.strip() or 0)
     if x.cmd == "sheet":
         return sheet(x.src, x.out, x.a, x.b, x.every, x.cols)
     if x.cmd == "cuts":
         return cuts(x.src, x.a, x.b)
-    return hear(x.src, x.a, x.b, x.lang, x.model, x.words)
+    return hear(x.src, x.a, x.b, x.lang, x.model or ("large-v3-turbo" if x.lang == "ko" else "small"), x.words)
 
 
 if __name__ == "__main__":

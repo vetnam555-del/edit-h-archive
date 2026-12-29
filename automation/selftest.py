@@ -6777,7 +6777,8 @@ def t_reels():
         expect(all(a.hour >= 8 for a in t), f"{day} 제작 시간(06:30~08:00)이나 새벽에 칸이 있다")
     # 예약 전 검사
     at = lambda d, h, m=0: dt.datetime(2027, 1, d, h, m, tzinfo=tz)   # noqa: E731
-    good = dict(kind="이유", open="장면", who=["코스트코"], story="기름값이 싼 까닭", why="쇼츠 21만 회", proof=["https://x.y"], src=["a.mp4"])
+    good = dict(kind="이유", open="장면", who=["코스트코"], story="기름값이 싼 까닭", why="쇼츠 21만 회", proof=["https://x.y"], src=["a.mp4"],
+                made=2026, now=dict(what="기름값이 석 달 만에 내렸다", date="2027-01-03", proof="https://n.ews"))
     other = {"old": dict(kind="시연", open="장면", who=["누텔라"], src=["b.mp4"])}
     line = [(at(4, 12, 30), "old", True)]
     ask = lambda t, a=at(5, 12, 30), o=other, ln=line: R.problems("new", a, {**good, **t}, ln, cfg, at(4, 13), o.get)   # noqa: E731
@@ -6786,11 +6787,24 @@ def t_reels():
                       ("같은 날 같은 형식", ask({"kind": "시연"}, at(4, 19, 30))), ("숫자 없는 까닭", ask({"why": "재미있어 보여서"})), ("출처 없음", ask({"proof": []})),
                       ("새벽", ask({}, at(6, 2))), ("모르는 형식", ask({"kind": "그냥"})), ("이미 올림", ask({}, ln=[(at(4, 12, 30), "new", True)]))):
         expect(len(bad) == 1, f"예약 전 검사가 '{name}'을(를) 못 막는다: {bad}")
+    # 옛날 영상은 일주일에 한 편, 나머지는 요즘 이야기에 올라탄 편만(운영자 12/29)
+    now = good["now"]
+    for name, bad in (("찍은 해 없음", ask({"made": None})), ("요즘 이야기 없음", ask({"now": None})), ("요즘 이야기 출처 없음", ask({"now": {**now, "proof": ""}})),
+                      ("보름 넘은 이야기", ask({"now": {**now, "date": "2026-12-20"}})), ("날짜 꼴이 아님", ask({"now": {**now, "date": "1월 초"}})), ("아직 안 온 날짜", ask({"now": {**now, "date": "2027-01-09"}}))):
+        expect(len(bad) == 1 and "topic." in bad[0], f"예약 전 검사가 '{name}'을(를) 못 막는다: {bad}")
+    film = {"film": dict(kind="비법", open="장면", who=["듀폰"], src=["c.mp4"], made=1954)}
+    was = [(at(4, 12, 30), "film", True)]
+    expect(ask({"made": 1949, "now": None}) == [], f"일주일에 한 편인 옛날 영상까지 막는다: {ask({'made': 1949, 'now': None})}")
+    expect(any("일주일에 한 편" in b and "01/11" in b for b in ask({"made": 1949}, at(10, 12, 30), film, was)), "엿새 만에 옛날 영상을 또 올린다")
+    expect(ask({"made": 1949}, at(11, 12, 30), film, was) == [] and ask({}, at(5, 12, 30), film, was) == [], "일주일 지난 옛날 영상이나 요즘 영상을 막는다")
+    expect(R.old_from(was, film.get)[1] == dt.date(2027, 1, 11) and R.old_from(line, other.get) == (None, None), "다음 옛날 영상을 올릴 수 있는 날이 틀리다")
+    expect(R.next_kinds([], now=at(5, 13))[0] == "유행", "다음 형식 제안이 유행으로 시작하지 않는다")
     # 예약(book) 전체를 진짜 영상 검수로 — 12/28 첫 예약에서 검수 결과를 잘못 읽어 멈췄다(가짜 검수로만 시험했다)
-    keep = {n: getattr(R, n) for n in ("ROOT", "now_kst", "load_queue", "save_queue", "timeline")}
+    keep = {n: getattr(R, n) for n in ("ROOT", "QUEUE", "now_kst", "load_queue", "save_queue", "timeline")}
     with tempfile.TemporaryDirectory() as tmp:
         saved = []
-        R.ROOT, R.now_kst, R.load_queue, R.save_queue, R.timeline = Path(tmp), lambda: at(4, 13), lambda path=None: [], saved.append, lambda *a: []
+        R.ROOT, R.now_kst, R.load_queue, R.timeline = Path(tmp), lambda: at(4, 13), lambda path=None: [], lambda *a: []
+        R.QUEUE, R.save_queue = Path(tmp) / "queue.json", lambda items, path=None, stopped=None: saved.append(items)
         try:
             for name, pic in (("new-ok", "testsrc2=s=1080x1920:r=30:d=6"), ("new-stop", "color=c=gray:s=1080x1920:r=30:d=6")):
                 f = Path(tmp) / "instagram" / name
@@ -6807,6 +6821,60 @@ def t_reels():
                 setattr(R, n, v)
     expect(ok == [] and saved and saved[0][0]["key"] == "new-ok" and len(saved[0][0]["sha"]) == 16, f"멀쩡한 편을 예약하지 못한다: {ok}")
     expect(any("영상 검수" in x and "멈춤" in x for x in stop) and len(saved) == 1, f"멈춘 영상을 예약한다: {stop}")
+    # 취소 — 예약표에 남고, 다시 예약하면 풀리고, 두 주 지나면 지워진다
+    with tempfile.TemporaryDirectory() as tmp:
+        q, was = Path(tmp) / "queue.json", (R.QUEUE, R.now_kst)
+        R.QUEUE, R.now_kst = q, lambda: at(5, 8, 38)
+        try:
+            R.save_queue([dict(key="k1", at=at(5, 8, 40).isoformat()), dict(key="k2", at=at(5, 12, 30).isoformat())], stopped={"old": "2026-12-01T09:00+09:00"})
+            expect(R.load_stopped() == {}, "두 주 지난 취소 기록이 남는다")
+            with contextlib.redirect_stdout(io.StringIO()):
+                R.main(["cancel", "k1"])
+            expect([x["key"] for x in R.load_queue()] == ["k2"] and list(R.load_stopped()) == ["k1"], "취소한 편이 예약표에 취소로 남지 않는다")
+            R.save_queue(R.load_queue())
+            expect(list(R.load_stopped()) == ["k1"], "다른 편을 고치면 취소 기록이 사라진다")
+            # 게시 실행이 밀려났을 때 다시 부르기 전에 취소를 본다(12/29 08:38 사고 — 취소했는데 다시 불러 올라갔다)
+            keep, slept, asked = {n: getattr(R, n) for n in ("public_is", "_pull", "_gh", "posted")}, R.time.sleep, []
+            R.public_is, R._pull, R.posted, R.time.sleep = lambda k, sha: "", lambda: None, lambda k, root=None: None, lambda sec: None
+
+            def gh(*a):
+                if a[0] == "-X":
+                    asked.append(a)
+                    R.main(["cancel", "k2"])      # 부른 바로 뒤에 취소했다
+                    return {}
+                return {"workflow_runs": [{"id": 9, "status": "completed", "conclusion": "cancelled"}] if asked else []}
+            R._gh = gh
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    why = R.post_one(dict(key="k2", sha="2"))
+            finally:
+                for n, f in keep.items():
+                    setattr(R, n, f)
+                R.time.sleep = slept
+            expect(why == R.GONE and len(asked) == 1, f"취소한 편을 다시 부른다: {why} · {len(asked)}번")
+        finally:
+            R.QUEUE, R.now_kst = was
+    # 게시 실행 쪽 — 준비하는 사이에 취소하면 공개하지 않는다
+    import post_instagram as pi
+    keep, seen = {n: getattr(pi, n) for n in ("publish_video", "wait_public", "reel_cover_params", "publish")}, []
+    stops = R.load_stopped
+    with tempfile.TemporaryDirectory() as tmp:
+        for n in ("news_reel.mp4", "caption.txt"):
+            (Path(tmp) / n).write_text("글", encoding="utf-8")
+        pi.publish_video, pi.wait_public, pi.reel_cover_params = lambda *a: None, lambda *a, **k: None, lambda *a: {"cover_url": "https://x/c.jpg"}
+        pi.publish = lambda g, uid, cid, what: seen.append(cid) or "77"
+        g = type("G", (), {"call": lambda self, *a, **k: {"id": "c1"}, "wait_ready": lambda self, *a, **k: None})()
+        try:
+            got = []
+            for off in ({}, {"k9": "2027-01-05T08:38+09:00"}):
+                R.load_stopped = lambda path=None, fresh=False: off if fresh else {}
+                with contextlib.redirect_stdout(io.StringIO()):
+                    got.append(pi.post_news(g, "u", "k9", Path(tmp), False, "https://x"))
+        finally:
+            R.load_stopped = stops
+            for n, f in keep.items():
+                setattr(pi, n, f)
+    expect(got == ["77", None] and seen == ["c1"], f"취소한 릴스를 공개하거나 멀쩡한 릴스를 막는다: {got} {seen}")
     # 사슬 — 가짜 시계
     items = [dict(key="k1", at=at(5, 8, 40).isoformat(), slot="아침", sha="1", title="하나"), dict(key="k2", at=at(5, 12, 30).isoformat(), slot="점심", sha="2", title="둘"),
              dict(key="s1", at=at(5, 16, 30).isoformat(), slot="저녁", sha="3", title="세션이 올림", by="session"), dict(key="k3", at=at(6, 8, 40).isoformat(), slot="아침", sha="4", title="다음 날")]
@@ -6822,7 +6890,7 @@ def t_reels():
 
         def post(x):
             if x["key"] in fail:
-                return "못 올림"
+                return fail[x["key"]] if isinstance(fail, dict) else "못 올림"
             done.append((clock[0].strftime("%d %H:%M"), x["key"]))
             return ""
         R.post_one = post
@@ -6843,6 +6911,8 @@ def t_reels():
         code, done, calls, _ = day(at(5, 7, 25), fail=["k1"])
         expect(code == 1 and not done and len(calls) == 1 and "inputs[skip]=k1" in calls[0], f"못 올린 편을 빼고 남은 편을 새 실행에 넘기지 않는다: {calls}")
         expect(told == [("k1", "하나", "못 올림")], f"못 올린 이유를 알리지 않는다: {told}")
+        code, done, calls, _ = day(at(5, 8, 30), fail={"k1": R.GONE})
+        expect(code == 0 and done == [("05 12:28", "k2")] and not calls and [k for k, *_ in told] == ["k2"], f"취소한 편을 실패로 알리거나 남은 편을 올리지 않는다: {done} {told}")
         code, done, *_ = day(at(5, 8, 30), busy=[at(5, 8, 20)])
         expect(done[0] == ("05 08:51", "k1"), f"다른 게시물과 31분을 띄우지 않는다: {done}")
         code, done, calls, _ = day(at(5, 10, 31), skip=["k2"])
@@ -7007,6 +7077,46 @@ def t_reel_tools():
             rk.sheet(v, f"{tmp}/s.jpg", 0, 3, 0.5, 6)
         expect(buf.getvalue().startswith("1번") and Path(f"{tmp}/s.jpg").stat().st_size > 1000, f"장면이 바뀐 자리를 못 찾는다: {buf.getvalue()}")
     return "조회수 · 평소의 몇 배 · 새로 는 편 · 장면 바뀜"
+
+
+def t_reel_trends():
+    """요즘 유행 모아 보기(reel_trends, 12/29~ 운영자 '최신 트렌드로') — 네 곳의 글에서 이름·날짜·주소만 읽는다. 인터넷은 쓰지 않는다."""
+    import reel_trends as rt
+    md = ("# 모음\n\n### 1. 신발 챌린지 (챌린지)\n\n설명이에요.\n**예시 영상:** [가](https://www.youtube.com/watch?v=abc-1)\n\n"
+          "### 2. 연애의 조건 (댄스)\n\n11월 28일에 처음 목록에 오름\n[나](https://www.youtube.com/shorts/xyz_2)\n")
+    expect(rt.shorts(md) == [("신발 챌린지", "챌린지", "?", "https://www.youtube.com/watch?v=abc-1"), ("연애의 조건", "댄스", "11/28", "https://www.youtube.com/shorts/xyz_2")], f"숏폼 유행을 잘못 읽는다: {rt.shorts(md)}")
+    rss = ('<?xml version="1.0"?><rss xmlns:ht="https://trends.google.com/trending/rss"><channel><item><title>스크린골프</title><ht:approx_traffic>1000+</ht:approx_traffic><ht:news_item>'
+           '<ht:news_item_title>골프 &amp;quot;대회&amp;quot;</ht:news_item_title><ht:news_item_url>https://n/1</ht:news_item_url><ht:news_item_source>조선일보</ht:news_item_source></ht:news_item></item>'
+           '<item><title>김은지</title></item></channel></rss>')
+    expect(rt.searches(rss) == [("스크린골프", "1000+", '골프 "대회"', "조선일보", "https://n/1"), ("김은지", "", "", "", "")] and rt.searches("막힘") == [], f"검색어를 잘못 읽는다: {rt.searches(rss)}")
+    home = '<a href="/post/2026%EB%85%84-ai-%EC%A0%95%EB%A6%AC">x</a><a href="/post/2026년-12월-마지막-주-sns-트렌드밈-top-10">y</a>'
+    url, heads = rt.weekly(home, read=lambda u: "<h2>1위. 후스 후스</h2><h2>들어가며</h2><h3>2위. <b>두고 갈 것들</b></h3>")
+    expect("sns-" in url and "%" in url and heads == ["1위. 후스 후스", "2위. 두고 갈 것들"] and rt.weekly("없음") == ("", []), f"이번 주 밈을 잘못 읽는다: {url} {heads}")
+    farm = '<a class="c" href="https://gogumafarm.kr/meme/"><img></a><a href="https://gogumafarm.kr/meme/">유행 밈 소개 12월 최신 모음</a><a href="https://gogumafarm.kr/tag/sns/">태그 이름이 길어도 뺀다 정말로</a>'
+    expect(rt.articles(farm) == [("유행 밈 소개 12월 최신 모음", "https://gogumafarm.kr/meme/")], f"유행 글을 잘못 읽는다: {rt.articles(farm)}")
+    return "숏폼 유행 · 이번 주 밈 · 검색어 · 글"
+
+
+def t_assembly_sync():
+    """국회 영상 받기 — 시작초가 조각 경계에 걸려도 소리와 화면이 맞나(12/29 — 소리 조각이 0.02초 길어 12초 앞 조각부터 받았다). 가짜 스트림으로 잰다."""
+    with tempfile.TemporaryDirectory() as tmp:
+        cut = lambda n: ["-hls_time", "2", "-hls_playlist_type", "vod", "-hls_segment_type", "fmp4", "-hls_fmp4_init_filename", f"{n}_init.mp4", "-hls_segment_filename", f"{n}%d.m4s", f"{n}.m3u8"]   # noqa: E731
+        on = "between(t,4.5,4.8)"
+        for n, src, enc in (("v", f"color=c=black:s=160x90:r=30:d=8,drawbox=c=white:t=fill:enable='{on}'", ["-c:v", "libx264", "-g", "60", "-keyint_min", "60", "-sc_threshold", "0", "-pix_fmt", "yuv420p"]),
+                            ("a", f"sine=frequency=1000:d=8:r=44100,volume='{on}':eval=frame", ["-c:a", "aac"])):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", src, *enc, *cut(n)], check=True, cwd=tmp)
+        (Path(tmp) / "playlist.m3u8").write_text('#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="a",URI="a.m3u8"\n#EXT-X-STREAM-INF:BANDWIDTH=1,AUDIO="a"\nv.m3u8\n', encoding="utf-8")
+        got = {}
+        for name, more in (("구운 것", []), ("--copy", ["--copy"])):
+            out = f"{tmp}/out{len(more)}.mp4"
+            subprocess.run([sys.executable, str(Path(__file__).with_name("fetch_assembly_hls.py")), f"file://{tmp}", "4", "2", out, *more], check=True, capture_output=True)
+            pic = subprocess.run(["ffmpeg", "-v", "error", "-i", out, "-vf", "fps=30,scale=1:1,format=gray", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+            snd = subprocess.run(["ffmpeg", "-v", "error", "-i", out, "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+            loud = next(i for i in range(0, len(snd), 2) if abs(int.from_bytes(snd[i:i + 2], "little", signed=True)) > 1500) / 16000
+            got[name] = (next(i for i, b in enumerate(pic) if b > 128) / 30, loud)
+        expect(all(abs(v - a) < 0.1 and 0.35 < v < 0.65 for v, a in got.values()), f"소리와 화면이 어긋난다(화면, 소리): {got}")
+        expect(not [p for p in Path(tmp).iterdir() if p.is_dir()], "받다 만 조각 폴더를 남긴다")
+    return " · ".join(f"{k} 화면 {v:.2f}초 = 소리 {a:.2f}초" for k, (v, a) in got.items())
 
 
 def t_find_clips():
@@ -7657,6 +7767,8 @@ def main():
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
     check("뉴스 클립 릴스 — 꽉 찬 화면·첫 3초 안내(12/24~)", t_news_clip)
     check("릴스 하루 세 편 — 시간표·중복·게시 사슬·성과 비교(12/29~)", t_reels)
+    check("요즘 유행 모아 보기(12/29~)", t_reel_trends)
+    check("국회 영상 받기 — 소리와 화면 맞춤(12/29~)", t_assembly_sync)
     check("릴스 링크 메일(12/28~)", t_reel_link)
     check("공개 사이트에 안 올리는 카드 원본(12/28~)", t_site_exclude)
     check("터진 쇼츠 찾기·영상 보기 도구(12/28~)", t_reel_tools)
