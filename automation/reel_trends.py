@@ -4,7 +4,7 @@
 운영자 12/29 '릴스 최신 트렌드로도 올려줘 밈이라던지 최근사람들에게 인기있는 트렌드라던지' ·
 '옛날영상은 주 1회 올리고 나머지는 좀 최신 트렌드로 올려줘'.
 
-  python3 automation/reel_trends.py            # 숏폼 유행 · 이번 주 밈 · 지금 뜨는 검색어
+  python3 automation/reel_trends.py            # 밈(날짜·조회수) · 인스타 인기 릴스 · 숏폼 유행 · 지금 뜨는 검색어
 
 이름·처음 오른 날·링크만 보여 준다(남의 설명글은 옮기지 않는다). 여기서는 무엇이 화제인지만 얻고,
 영상은 쓸 수 있는 **최근** 원본에서 따로 찾는다(reels/PLAYBOOK.md 1-1). 고른 유행은 spec.json 의 topic.now 에 적는다.
@@ -22,6 +22,7 @@ from edith.common import now_kst  # noqa: E402
 
 UA = "Mozilla/5.0 (compatible; edit-reader/1.0)"
 CUT, RSS, YONG, FARM = "https://cutmarketing.app/ko/trends", "https://trends.google.com/trending/rss?geo=KR", "https://yongdev.dev", "https://gogumafarm.kr/"
+MIM, HYPE = "https://www.mimmimlab.com/memes.html", "https://www.hypenow.io"     # 12/29~ 운영자 '레퍼런스나 경쟁사도 분석해서 조회수 높은것좀 찾아봐'
 
 
 def get(url):
@@ -79,8 +80,54 @@ def articles(home):
     return out[:8]
 
 
+def big(text):
+    """글에 적힌 조회수 가운데 가장 큰 것(만 회) — '826만 회 이상 재생' · '1,400만 뷰' · '53만 7,500회'"""
+    n = [float(a.replace(",", "")) + (float(b.replace(",", "")) / 10000 if b else 0) for a, b in re.findall(r"([\d,]+(?:\.\d+)?)만(?: ?([\d,]{3,5}))? ?(?:회|뷰)", text)]
+    return max(n, default=0)
+
+
+def memes(page, today=None, days=45):
+    """밈밈 연구소 — 올해 밈 가운데 유래에 최근 날짜가 적힌 것만 [(가장 새 날짜, 이름, 조회수(만), 주소)], 새 것부터"""
+    today = today or now_kst().date()
+    out = []
+    for slug, year, body in re.findall(r'(?s)<article id="(meme-[\w-]+)" class="meme"[^>]*?data-year="(\d{4})"[^>]*>(.*?)</article>', page):
+        name = plain(re.sub(r'(?s)<span class="rom">.*?</span>', "", (re.search(r'(?s)<h3 class="meme-title">(.*?)</h3>', body) or ["", ""])[1]))
+        text, y, at = plain(body), today.year, []
+        for yy, m, d in re.findall(r"(?:(20\d\d)년 )?(\d{1,2})월 (\d{1,2})일", text):
+            y = int(yy) if yy else y
+            try:
+                at.append(today.replace(year=y, month=int(m), day=int(d)))
+            except ValueError:
+                pass
+        at = [d for d in at if d <= today]
+        if name and at and (today - max(at)).days <= days:
+            out.append((max(at), name, big(text), f"{MIM}#{slug}"))
+    return sorted(out, key=lambda r: (r[0], r[2]), reverse=True)
+
+
+def hot_reels(home, read=get):
+    """하이프나우 인스타 인기 릴스 보고서 가운데 가장 새 것 — (주소, [(조회수(만), 평소의 몇 배, 무엇)]) 조회수 큰 순서"""
+    days = sorted(set(re.findall(r"/contents/(20\d\d-\d\d-\d\d_20\d\d-\d\d-\d\d)/analysis-report", home)))
+    if not days:
+        return "", []
+    url, out = f"{HYPE}/contents/{days[-1]}/analysis-report", []
+    for title, body in re.findall(r"(?s)<article><h3>(.*?)</h3>(.*?)</article>", read(url)):
+        text = plain(body)
+        views, times = re.search(r"조회수? ([\d,]{3,})", text), re.search(r"최근 \d+개 평균[^배]*?대비는? (?:약 )?([\d.,]+)배", text)
+        if views:
+            out.append((int(views[1].replace(",", "")) / 10000, float(times[1].strip(".,").replace(",", "")) if times else 0, plain(title)))
+    return url, sorted(out, reverse=True)
+
+
 def main():
     print(f"{now_kst():%m/%d %H:%M} 요즘 유행 — 이름만 빌리고 영상·문구는 옮기지 않는다")
+    print(f"\n요즘 밈 — 최근 45일 안에 새 소식이 있는 것 ({MIM})")
+    for day, name, views, link in memes(get(MIM)):
+        print(f"  {day:%m/%d} | {name}" + (f" | 가장 많이 본 것 {views:,.1f}만 회" if views else "") + f" | {link}")
+    url, rows = hot_reels(get(HYPE + "/contents"))
+    print(f"\n인스타에서 실제로 많이 본 릴스 ({url or '못 읽음'}) — 무엇이 먹혔는지만 본다")
+    for views, times, what in rows[:15]:
+        print(f"  {views:6.1f}만" + (f" 평소의 {times:g}배" if times else "") + f" | {what[:90]}")
     rows = shorts(get(CUT + ".md"))
     print(f"\n숏폼에서 여러 사람이 따라 하는 것 {len(rows)}개 ({CUT})")
     for name, kind, day, link in rows:

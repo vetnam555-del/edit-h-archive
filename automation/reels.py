@@ -227,6 +227,9 @@ def book(key, day, slot, ok="운영자 12/28 '릴스를 하루에 3개씩 만들
     spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
     bad += news_clip.check_spec(spec, (folder / "caption.txt").read_text(encoding="utf-8"))[0]
     bad += [f"영상 검수: {m}" for m in check_reel.check(str(folder / "news_reel.mp4"))[1]]
+    made, then = news_clip._gift(key[:10]), news_clip._gift(day)   # 끝 화면 선물은 폴더 이름의 날짜로 찍힌다(12/29~)
+    if made and made != then:
+        bad.append(f"끝 화면의 선물 '{made}' 은 올리는 날 무렵 끝나요 — 폴더 이름을 {day}-news… 로 바꿔 다시 만들어요")
     if bad:
         return bad
     rest.append({"key": key, "at": at.isoformat(timespec="minutes"), "slot": slot, "sha": sha16(folder / "news_reel.mp4"),

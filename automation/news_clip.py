@@ -56,6 +56,8 @@ frame — 가로 영상을 세로 화면에 채우는 법. 말하는 사람이 �
   "tags":   [{"html": "1번", "a": 0, "z": 3.8}]                       그림 왼쪽 위의 작은 번호표
   "stamps": [{"html": "땡!", "a": 2.3, "z": 3.2, "snd": "땡"}]         그 아래 크게 찍히는 판정. snd 는 "땡"·"딩동댕" 둘뿐(실로폰 소리를 우리가 만든다 — 음원 저작권 없음).
            말이 끝난 자리에 찍는다 — 대사 위에 겹치면 둘 다 안 들린다.
+예능 자막(12/29~, 밈 말투를 얹을 때) — 자막 하나에 "show": true. 굵은 테두리 큰 글씨가 톡 튀어나온다. 누가 한 말이 아니라 우리가 붙인 말이라
+           who 를 쓰지 않는다. 강조는 <span class=y>노랑</span>. "snd": "두둥" 을 쓰면 뜨는 순간 북소리가 난다(말이 없는 자리에만).
 """
 import json
 import math
@@ -86,7 +88,8 @@ PROMO = "이런 소식, 아침 8시에 메일로 보내드려요"      # 첫 3�
 PROMO_SEC = 3.0
 CARD_Y = 616                                # 숫자(cards) 칸(높이 620) 위쪽
 TAG_Y, STAMP_Y = 610, 690                   # 번호표(높이 76)·판정(높이 230) 위쪽 — 제목·출처 아래, 그림 왼쪽 위 구석
-CHIME = {"땡": [(523.25, 0.0)], "딩동댕": [(523.25, 0.0), (659.26, 0.17), (783.99, 0.34)]}   # 실로폰 — (음 높이 Hz, 치는 때 초)
+CHIME = {"땡": [(523.25, 0.0)], "딩동댕": [(523.25, 0.0), (659.26, 0.17), (783.99, 0.34)],   # 실로폰 — (음 높이 Hz, 치는 때 초)
+         "두둥": [(98.0, 0.0), (82.41, 0.24)]}                                               # 북 — 낮은 음 둘
 END_SEC = 2.5
 # 옛 필름은 낟알 때문에 27초가 25MB 였다(7.3Mbps). 인스타가 다시 압축하니 4Mbps 를 넘기지 않는다 — 공개 사이트가 1GB 를 넘어 배포 경고가 떴다(12/28)
 ENC = ("-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "4M", "-bufsize", "8M")
@@ -95,7 +98,7 @@ MARK_RIGHT = 190                            # 출처 표시의 오른쪽 여백 
 HEAD = ("<!DOCTYPE html><html><head><meta charset='utf-8'><style>"
         "@font-face{font-family:'Pretendard';font-weight:45 920;src:url('%s') format('woff2-variations');}"
         "*{margin:0;box-sizing:border-box}html,body{background:transparent;font-family:Pretendard,sans-serif;"
-        "color:#fff;letter-spacing:-0.02em;-webkit-font-smoothing:antialiased}.a{color:%s}"
+        "color:#fff;letter-spacing:-0.02em;-webkit-font-smoothing:antialiased}.a{color:%s}.y{color:#FFD93B}"
         "body{width:1080px;height:%dpx;position:relative;background:%s}</style></head><body>%s</body></html>")
 
 
@@ -222,6 +225,13 @@ def check_spec(spec, caption=""):
                     bad.append(f"{i}번 구간: {name} '{plain(c['html'])}' 은 {most}자 안쪽, a·z 는 구간 길이 안이어야 해요")
                 if c.get("snd") and c["snd"] not in CHIME:
                     bad.append(f"{i}번 구간: 판정 소리(snd)는 {'·'.join(CHIME)} 뿐이에요 — 다른 소리는 저작권을 알 수 없어요")
+        for c in sg.get("subs") or []:
+            if c.get("snd") and (not c.get("show") or c["snd"] not in CHIME):
+                bad.append(f"{i}번 구간: 자막 소리(snd)는 예능 자막(show)에만, {'·'.join(CHIME)} 가운데서 골라요")
+            if c.get("show") and c.get("who"):
+                bad.append(f"{i}번 구간: 예능 자막 '{plain(c['html'])}' 에는 who 를 쓰지 않아요 — 그 사람이 한 말로 읽혀요")
+            if c.get("show") and max(len(re.sub(r"<[^>]+>", "", x)) for x in re.split(r"<br\s*/?>", c["html"])) > 15:
+                bad.append(f"{i}번 구간: 예능 자막은 한 줄 15자까지예요: {plain(c['html'])}")
         subs = sorted(sg.get("subs") or [], key=lambda x: x["a"])
         for x, y in zip(subs, subs[1:]):
             if y["a"] < x["z"] - 0.01:
@@ -246,11 +256,15 @@ def check_spec(spec, caption=""):
 
 
 def _gift(day):
+    """끝 화면 '지금 구독하면 …도 드려요' 의 선물 이름. 릴스는 올린 뒤 며칠 동안 보이므로 사흘 안에 끝나는 선물은 적지 않는다
+    (12/29~ — 12/31 에 올릴 편에 그날 끝나는 선물이 찍혀 나왔다)."""
     try:
+        import datetime as dt
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        from edith.gift import active_gift
-        g = active_gift(day)
-        return g["short"] if g else ""
+        from edith.gift import active_gift, now_kst
+        day = str(day or now_kst().date().isoformat())[:10]
+        g, later = (active_gift(d) for d in (day, (dt.date.fromisoformat(day) + dt.timedelta(days=3)).isoformat()))
+        return g["short"] if g and later and later["slug"] == g["slug"] else ""
     except Exception as e:  # noqa: BLE001 — 선물 줄이 없어도 릴스는 나가야 한다
         print(f"  (선물 줄 생략: {type(e).__name__})")
         return ""
@@ -410,15 +424,19 @@ def speech_mean(x):
     return sum(d * v for d, v in x) / sum(d for d, _ in x)
 
 
-def chime(kind, path, peak=0.3):
-    """'땡'·'딩동댕' — 실로폰 한 음을 배음 셋으로 직접 만든다(48kHz, 두 채널). 끝은 저절로 사라진다."""
+def chime(kind, path, peak=None):
+    """'땡'·'딩동댕'·'두둥' — 실로폰은 배음 셋, 북은 음이 툭 떨어지는 낮은 소리로 직접 만든다(48kHz, 두 채널). 끝은 저절로 사라진다."""
     rate, notes = 48000, CHIME[kind]
+    peak = peak or (0.18 if kind == "두둥" else 0.3)   # 북은 꽉 찬 소리라 같은 높이면 말소리보다 5dB 크게 들린다(12/29 재 봄)
     n = int(rate * (notes[-1][1] + 0.9))
     x = [0.0] * n
     for f, at in notes:
         k0 = int(at * rate)
         for k in range(k0, n):
             t = (k - k0) / rate
+            if kind == "두둥":   # 휴대폰 스피커는 낮은 음을 못 낸다 — 살짝 찌그러뜨려 위쪽 배음도 들리게
+                x[k] += min(1, t / 0.003) * math.exp(-t / 0.2) * math.tanh(2.6 * math.sin(2 * math.pi * (f * t + 2.6 * (1 - math.exp(-t / 0.03)))))
+                continue
             x[k] += min(1, t / 0.002) * (math.exp(-t / 0.19) * math.sin(2 * math.pi * f * t) + 0.32 * math.exp(-t / 0.07) * math.sin(2 * math.pi * 3.93 * f * t)
                                          + 0.08 * math.exp(-t / 0.025) * math.sin(2 * math.pi * 9.2 * f * t))
     top = max(abs(v) for v in x)
@@ -477,6 +495,14 @@ def build(spec, out):
                        f"padding:5px 15px;border-radius:7px'>{sb['who']}</div>")
             else:
                 who = f"<div style='font-weight:700;font-size:29px;color:#E9E5DC;{shade}'>{sb['who']}</div>" if sb.get("who") else ""
+            if sb.get("show"):   # 예능 자막 — 오른쪽 버튼 줄(x 900)을 피해 왼쪽으로 조금 치우친 칸
+                jobs.append((page(270, f"<div style='position:absolute;left:66px;right:186px;top:34px;text-align:center;font-weight:900;font-size:78px;line-height:1.2;"
+                                       f"letter-spacing:-0.045em;word-break:keep-all;-webkit-text-stroke:15px #161513;paint-order:stroke fill;"
+                                       f"filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))'>{sb['html']}</div>"), 270, p))
+                if sb.get("snd"):
+                    chime(sb["snd"], tmp / f"sub_{si}_{ui}.wav")
+                subs.append((si, sb["a"], sb["z"], p))
+                continue
             size = int(spec.get("sub_size", 62))
             jobs.append((page(270, f"<div style='position:absolute;left:110px;right:130px;top:6px;text-align:center'>{who}"
                                    f"<div style='margin-top:10px;font-weight:800;font-size:{size}px;line-height:1.28;"
@@ -612,8 +638,9 @@ def build(spec, out):
             if c.get("credit"):
                 put(tmp / f"cr_{si}_{ci}.png", SRC_Y + 32, c["a"], c["z"])
         for sj, a, z, p in subs:
-            if sj == si:
-                put(p, SUB_Y[f], a, z)
+            if sj == si:   # 예능 자막은 아래에서 톡 튀어 오른다(0.12초)
+                pop = sg["subs"][int(p.stem.split("_")[2])].get("show")
+                put(p, f"'{SUB_Y[f]}+46*max(0,1-(t-{a})/0.12)'" if pop else SUB_Y[f], a, z)
         for ci, c in enumerate(sg.get("tags", [])):
             put(tmp / f"tg_{si}_{ci}.png", TAG_Y, c["a"], c["z"])
         for ci, c in enumerate(sg.get("stamps", [])):   # 위에서 툭 떨어져 찍힌다(0.1초)
@@ -621,11 +648,11 @@ def build(spec, out):
         if spec.get("mark"):
             put(tmp / "mark.png", _mark_y(f))
         bells = []
-        for ci, c in enumerate(sg.get("stamps", [])):
+        for name, c in [(f"st_{si}_{ci}", c) for ci, c in enumerate(sg.get("stamps", []))] + [(f"sub_{si}_{ui}", c) for ui, c in enumerate(sg["subs"])]:
             if c.get("snd"):
-                ins += ["-i", str(tmp / f"st_{si}_{ci}.wav")]
-                filt += f";[{i}:a]adelay={round(float(c['a']) * 1000)}:all=1[bell{ci}]"
-                bells, i = bells + [f"[bell{ci}]"], i + 1
+                ins += ["-i", str(tmp / f"{name}.wav")]
+                filt += f";[{i}:a]adelay={round(float(c['a']) * 1000)}:all=1[bell{i}]"
+                bells, i = bells + [f"[bell{i}]"], i + 1
         up, gone = (louder.get(snd_of(spec, sg)[0]) or 0) + float(sg.get("up", 0)), float(sg.get("out", 0.2))
         filt += (f";[{last}]format=yuv420p[vo];[{voice}]atrim=start={vs:.3f}:duration={du:.3f},asetpts=PTS-STARTPTS,"
                  + (f"volume={up}dB,alimiter=limit=0.95:level=0," if up else "")
@@ -699,7 +726,7 @@ def previews(reel, dur, out, phone_ui=None, times=None):
 if __name__ == "__main__":
     argv = [x for x in sys.argv[1:] if x != "--check"]
     spec = json.loads(Path(argv[0]).read_text(encoding="utf-8"))
-    out = Path(argv[1])
+    out = Path(argv[1]).resolve()            # 브라우저가 file:// 로 읽는다 — 'instagram/키' 처럼 짧게 적으면 미리보기에서 멈췄다(12/29)
     cap = out / "caption.txt"
     bad, tip = check_spec(spec, cap.read_text(encoding="utf-8") if cap.exists() else "")
     for t in tip:
