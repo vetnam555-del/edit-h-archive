@@ -4,7 +4,9 @@
 
   python3 automation/find_clips.py "TikTok" --ko 틱톡          모든 소스에서 찾기(영어 낱말, 한국어 낱말은 직접 열어 볼 링크에)
   python3 automation/find_clips.py "supermarket" --only archive,loc --limit 10
-  python3 automation/find_clips.py --new                       낱말 없이 — 유럽연합·미국 상원의 최근 영상
+  python3 automation/find_clips.py --new                       낱말 없이 — VOA 한국어·CCC·유럽연합·미국 상원의 최근 영상
+  python3 automation/find_clips.py get voa:8237240             VOA 한국어 기사 번호(주소의 끝 숫자)로 1080p 주소
+  python3 automation/find_clips.py words ccc:40c3-2813-youre-telling-me-a-qr-coded-this --find "logo"
   python3 automation/find_clips.py get eu:I-299749             받을 주소(1080p, 원래 목소리)와 출처 문구
   python3 automation/find_clips.py get eu:I-299749 --from 182 --sec 15 OUT.mp4     그 대목만 잘라 받기(몇 초면 된다. --from 을 빼면 전체)
   python3 automation/find_clips.py words <상원 청문회 페이지> --find cookie          공식 영어 자막에서 그 말이 나온 시각
@@ -14,7 +16,8 @@
 지키는 것
   · 조건이 걸린 영상(일부만 허용·비상업·교육용·모든 권리 보유)은 목록에서 빼고 몇 건 뺐는지만 알린다. 동일조건(BY-SA)도 뺀다.
   · 그래도 화면 속 남의 것(방송 로고·영화 장면·노래)과 일반인 얼굴은 여기서 못 거른다 — 눈으로 보고 뺀다(기자·방청객 얼굴은 목소리만).
-  · robots 나 로그인으로 자동 검색을 막은 곳(유튜브·나누리·공유마당·VOA·Coverr)은 두드리지 않고 사람이 열 링크만 준다.
+  · robots 나 로그인으로 자동 검색을 막은 곳(유튜브·나누리·공유마당·Coverr)은 두드리지 않고 사람이 열 링크만 준다.
+    VOA 는 검색(/s?k=)과 지난 목록만 막아 두어, 코너 첫 장(/z/번호)과 기사(/a/번호)만 읽는다(2026-12-29 robots 확인).
 """
 import argparse
 import html
@@ -52,7 +55,11 @@ MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct no
 LIKE = re.compile(r"\b(digital|tech|AI|artificial|online|platforms?|social media|TikTok|Meta|Facebook|Instagram|Google|YouTube|Apple|Amazon|Microsoft|OpenAI|X|Roblox|Snap|"
                   r"Shein|Temu|AliExpress|IKEA|Netflix|consumers?|privacy|data|surveillance|prices?|pricing|ads?|advertis\w+|brands?|retail\w*|food|airlines?|tickets?|streaming|"
                   r"gaming|scams?|fraud|competition|antitrust|monopol\w+|crypto\w*|credit cards?|fees?|fashion|cosmetics|tourism|jobs?|wages?)\b", re.I)
-SRC_KO = {"eu": "유럽연합(집행위·의회·법원)", "senate": "미국 상원 청문회", "archive": "옛 광고·교육 영화·뉴스릴(인터넷 아카이브)",
+VOA = "https://www.voakorea.com"
+VOA_ZONES = {"8567": "오늘의 바이브", "8547": "알고 나면 달라지는 오늘", "8545": "구석구석 USA", "6632": "비디오 리포트"}   # 앞 코너일수록 우리 소재(거리의 유행·생활)
+VOA_NO = re.compile(r"북한|탈북|미군|주한|대북|핵|미사일|공습|제재|안보|동맹|의회|의원|대통령|대사|외교|군사|인권|전쟁|쿠바|이란|러시아|우크라|재난|참사")   # 정치·군사는 우리 소재가 아니다
+CCC = "https://api.media.ccc.de/public"
+SRC_KO = {"voa": "미국의소리(VOA) 한국어 — 서울 거리에서 찍은 요즘 유행", "ccc": "독일 CCC 기술 발표(무대·시연)", "eu": "유럽연합(집행위·의회·법원)", "senate": "미국 상원 청문회", "archive": "옛 광고·교육 영화·뉴스릴(인터넷 아카이브)",
           "loc": "미국 의회도서관 옛 극장 광고·필름", "nasa": "NASA", "commons": "위키미디어 공용"}
 
 
@@ -272,7 +279,46 @@ def commons(q, n):
     return commons_parse(json.loads(fetch("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p), again=6)))
 
 
-FIND = {"eu": eu, "senate": senate, "archive": archive, "loc": loc, "nasa": nasa, "commons": commons}
+def voa_parse(page, zone):
+    """코너 첫 장 → 기사들. 정치·군사 소식은 뺀다."""
+    out, cut = [], 0
+    for li in re.findall(r"<li\b.*?</li>", page, re.S):
+        a, d = re.search(r'href="/a/(?:[^"/]+/)?(\d+)\.html"', li), re.search(r"(\d{4})\D+(\d{1,2})\D+(\d{1,2})", html.unescape(clean((re.search(r'<span class="date[^>]*>(.*?)</span>', li, re.S) or ["", ""])[1])))
+        t = re.search(r'<h4[^>]*title="([^"]*)"', li)
+        if not (a and d and t) or any(x["id"] == f"voa:{a.group(1)}" for x in out):
+            continue
+        title = clean(html.unescape(t.group(1)))
+        if VOA_NO.search(title):
+            cut += 1
+            continue
+        day = "%s-%02d-%02d" % (d.group(1), int(d.group(2)), int(d.group(3)))
+        out.append({"id": f"voa:{a.group(1)}", "date": day, "len": "", "title": f"{title} ({zone})", "cond": "퍼블릭 도메인 — VOA 가 직접 찍은 화면만('출처: 인스타그램'·지도·AP·AFP·로이터 화면과 방송 배경음악은 빼기)",
+                    "page": f"{VOA}/a/{a.group(1)}.html", "file": "", "credit": f"영상: 미국의소리(VOA) 한국어, {day}(퍼블릭 도메인)"})
+    return out, cut
+
+
+def voa(q, n):   # 낱말 검색은 robots 가 막아서 코너 첫 장의 제목에서만 고른다
+    with ThreadPoolExecutor(4) as ex:
+        got = list(ex.map(lambda z: voa_parse(fetch(f"{VOA}/z/{z}"), VOA_ZONES[z]), VOA_ZONES))
+    rows = [x for r, _ in got for x in r]
+    return [x for x in rows if not q or re.search(re.escape(q), x["title"], re.I)], sum(c for _, c in got)
+
+
+def ccc_parse(d, today=None):
+    out = []
+    for x in d.get("events") or []:
+        who = ", ".join(x.get("persons") or [])
+        out.append({"id": f"ccc:{x['slug']}", "date": str(x.get("date") or x.get("release_date") or "")[:10], "len": mmss(x.get("duration") or x.get("length")), "title": f"{clean(x['title'])} · {who} · {x.get('view_count') or 0:,}회 ({x.get('original_language')})",
+                    "views": x.get("view_count") or 0, "cond": "CC BY 4.0 이 많다 — get 이 발표마다 표시를 확인한다", "page": x.get("frontend_link") or f"https://media.ccc.de/v/{x['slug']}", "file": "",
+                    "credit": f"영상: {who} ‘{clean(x['title'])}’, media.ccc.de"})
+    return sorted(out, key=lambda r: -r["views"]), 0
+
+
+def ccc(q, n):
+    return ccc_parse(json.loads(fetch(f"{CCC}/events/search?q={urllib.parse.quote(q)}" if q else f"{CCC}/events/recent")))
+
+
+FIND = {"voa": voa, "ccc": ccc, "eu": eu, "senate": senate, "archive": archive, "loc": loc, "nasa": nasa, "commons": commons}
 
 
 def by_hand(q, ko):
@@ -281,7 +327,7 @@ def by_hand(q, ko):
     return [("유튜브 — ‘크리에이티브 커먼즈’만 걸러 보기(영상 설명에 CC BY 표시가 있는지 한 번 더)", f"https://www.youtube.com/results?search_query={e}&sp=EgIwAQ%253D%253D"),
             ("KTV 나누리 — 정부 행사·인터뷰(로그인 뒤 받기, 제1유형만)", f"https://nanuri.ktv.go.kr/collection/contentCollectionList.do?searchKeyword={k}"),
             ("공유마당 — 저작권이 끝났거나 기증된 우리 영상(만료·CC BY·기증)", f"https://gongu.copyright.or.kr/gongu/wrt/wrtCl/listWrtVideo.do?menuNo=200026&searchWrd={k}"),
-            ("미국의 소리(VOA) 한국어 — VOA 가 직접 찍은 것만(AP·AFP·로이터 화면은 안 됨)", f"https://www.voakorea.com/s?k={k}"),
+            ("미국의 소리(VOA) 한국어 지난 영상 — 기사 주소 끝 번호를 get voa:번호 에(VOA 가 직접 찍은 것만)", f"https://www.voakorea.com/s?k={k}"),
             ("Coverr — 장면 채우기(사람 말 없음, AI 로 만든 것은 빼기)", f"https://coverr.co/s?q={e}")]
 
 
@@ -291,6 +337,21 @@ def resolve(ref):
     if ref.startswith("http") and "senate.gov" in ref:
         ref = "senate:" + ref
     src, _, key = ref.partition(":")
+    if src == "voa":
+        page = fetch(f"{VOA}/a/{key}.html")
+        u = next((m for t in ("1080p", "720p") for m in re.findall(r'https://voa-video-ns\.akamaized\.net/[^"?&]+_%s\.mp4' % t, page)), "")
+        day = (re.search(r'datePublished"\s*:\s*"(\d{4}-\d\d-\d\d)', page) or ["", ""])[1]
+        if not u:
+            raise SystemExit(f"✗ {VOA}/a/{key}.html 에 내려받을 영상이 없어요")
+        return u, f"영상: 미국의소리(VOA) 한국어, {day}(퍼블릭 도메인)"
+    if src == "ccc":
+        x = json.loads(fetch(f"{CCC}/events/{urllib.parse.quote(key)}"))
+        if not re.search(r"creativecommons\.org/licenses/by/\d", x.get("description") or ""):
+            raise SystemExit("✗ 발표 설명에 CC BY 표시가 없어요 — 쓰지 않아요")
+        own = str(x.get("original_language") or "")
+        mp4 = [r for r in x.get("recordings") or [] if r.get("mime_type") == "video/mp4"]
+        mp4.sort(key=lambda r: (r.get("language") != own, -(r.get("width") or 0)))   # 통역 없이 원래 말만 든 파일부터
+        return mp4[0]["recording_url"], f"영상: {', '.join(x.get('persons') or [])} ‘{clean(x['title'])}’({x.get('conference_title')}, media.ccc.de), CC BY 4.0 · 번역·편집 EDIT H"
     if src == "eu":
         got, _ = eu_parse(json.loads(fetch(EU_API + "?" + urllib.parse.urlencode({"mediaType": "VIDEO", "references": key, "offset": 1, "limit": 3}))))
         if got and got[0]["file"]:
@@ -356,7 +417,25 @@ def vtt_lines(text, base=0.0):
     return out
 
 
+def show(lines, find, around=2):
+    rx, last = re.compile(find, re.I), -9
+    for i, (t, ln) in enumerate(lines):
+        if rx.search(ln) and i > last + around:
+            last = i
+            print(f"\n[{t:.1f}초]", " / ".join(x for _, x in lines[max(0, i - around):i + around + 1]))
+
+
 def words(ref, find=None, around=2):
+    if ref.startswith("ccc:"):
+        x = json.loads(fetch(f"{CCC}/events/{urllib.parse.quote(ref[4:])}"))
+        u = next((r["recording_url"] for r in x.get("recordings") or [] if r.get("mime_type") == "text/vtt"), "")
+        if not u:
+            raise SystemExit("✗ 자막이 없는 발표예요 — 소리를 받아써서(reel_kit.py hear) 찾아요")
+        lines = vtt_lines(fetch(u.replace("//cdn.media.ccc.de/", "//static.media.ccc.de/media/")))
+        print(f"자막 {len(lines)}줄 · {x.get('frontend_link')}")
+        if find:
+            show(lines, find, around)
+        return lines
     url, _ = resolve(ref)
     head, url = fetch(url, where=True)   # 끝난 청문회는 보관 서버로 넘어간다 — 자막 주소는 넘어간 곳 기준
     m = re.search(r'TYPE=SUBTITLES[^\n]*URI="([^"]+)"', head)
@@ -374,24 +453,19 @@ def words(ref, find=None, around=2):
     print(f"자막 {len(lines)}줄 · {url}")
     if not find:
         return lines
-    rx = re.compile(find, re.I)
-    last = -9
-    for i, (t, ln) in enumerate(lines):
-        if rx.search(ln) and i > last + around:
-            last = i
-            print(f"\n[{t:.1f}초]", " / ".join(x for _, x in lines[max(0, i - around):i + around + 1]))
+    show(lines, find, around)
     return lines
 
 
 def search(q, ko="", only=None, n=6):
     names = [s for s in FIND if not only or s in only]
     if not q:
-        names = [s for s in names if s in ("eu", "senate")]
+        names = [s for s in names if s in ("voa", "ccc", "eu", "senate")]
 
     def one(s):
         try:
-            rows, cut, *note = FIND[s](q, n if q else max(n, 40))
-            if not q:   # 최근 영상 — 우리 독자가 볼 만한 것부터(날짜 순서는 그 안에서 그대로)
+            rows, cut, *note = FIND[s](ko if s == "voa" else q, n if q else max(n, 40))
+            if not q and s not in ("voa", "ccc"):   # 최근 영상 — 우리 독자가 볼 만한 것부터(날짜 순서는 그 안에서 그대로)
                 rows = sorted(rows, key=lambda x: not LIKE.search(re.sub(r" \([^()]*\)( ·.*)?$", "", x["title"])))
             if s == "senate":
                 with ThreadPoolExecutor(6) as ex:

@@ -1,0 +1,310 @@
+{
+ "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/12/c/ce/ceb39d1d-703b-43fe-0cc4-08df5c402d69_1080p.mp4",
+ "title": "3,300원짜리 붕어빵<br><span class=a>안 비싸게 느끼는 법</span>",
+ "source": "VOA 한국어 · 2026.12.18 · 편집 EDIT H",
+ "promo": "올겨울 서울에서 찍은 실제 화면이에요",
+ "segs": [
+  {
+   "ss": 26.72,
+   "du": 3.25,
+   "frame": "one",
+   "fx": 0.5,
+   "cy": 0.5,
+   "w": 0.396,
+   "cuts": [
+    {
+     "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/12/c/ce/ceb39d1d-703b-43fe-0cc4-08df5c402d69_1080p.mp4",
+     "ss": 143.8,
+     "a": 0,
+     "z": 1.5,
+     "fx": 0.63,
+     "cy": 0.5,
+     "w": 0.396,
+     "fx2": 0.645
+    },
+    {
+     "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/12/c/ce/ceb39d1d-703b-43fe-0cc4-08df5c402d69_1080p.mp4",
+     "ss": 28.3,
+     "a": 1.5,
+     "z": 3.25,
+     "fx": 0.835,
+     "cy": 0.58,
+     "w": 0.33,
+     "slow": 0.42
+    }
+   ],
+   "subs": [
+    {
+     "who": "VOA 기자",
+     "html": "메뉴가 너무 많아서<br><span class=a>고르지 못할 정도인데요?</span>",
+     "a": 0.1,
+     "z": 3.25
+    }
+   ],
+   "tags": [
+    {
+     "html": "3,300원",
+     "a": 1.5,
+     "z": 3.25
+    }
+   ]
+  },
+  {
+   "ss": 12.15,
+   "du": 3.22,
+   "frame": "one",
+   "fx": 0.5,
+   "cy": 0.5,
+   "w": 0.396,
+   "snd": {
+    "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/12/c/ce/ceb39d1d-703b-43fe-0cc4-08df5c402d69_1080p.mp4",
+    "ss": 75.18
+   },
+   "cuts": [
+    {
+     "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/12/c/ce/ceb39d1d-703b-43fe-0cc4-08df5c402d69_1080p.mp4",
+     "ss": 28.36,
+     "a": 1.75,
+     "z": 3.22,
+     "fx": 0.165,
+     "cy": 0.58,
+     "w": 0.33,
+     "slow": 0.42
+    }
+   ],
+   "subs": [
+    {
+     "who": "VOA 기자",
+     "html": "노점은 많이 사라졌고",
+     "a": 0,
+     "z": 1.75
+    },
+    {
+     "who": "VOA 기자",
+     "html": "<span class=a>가격도 많이 올랐는데요</span>",
+     "a": 1.75,
+     "z": 3.22
+    }
+   ],
+   "tags": [
+    {
+     "html": "5,000원",
+     "a": 1.75,
+     "z": 3.22
+    }
+   ]
+  },
+  {
+   "ss": 72.6,
+   "du": 2.0,
+   "frame": "one",
+   "fx": 0.47,
+   "cy": 0.5,
+   "w": 0.396,
+   "snd": {
+    "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/12/c/ce/ceb39d1d-703b-43fe-0cc4-08df5c402d69_1080p.mp4",
+    "ss": 47.1
+   },
+   "subs": [
+    {
+     "show": true,
+     "html": "그래도 <span class=y>손님은 온다</span>",
+     "a": 0.1,
+     "z": 2.0,
+     "snd": "두둥"
+    }
+   ]
+  },
+  {
+   "ss": 98.0,
+   "du": 1.84,
+   "frame": "one",
+   "fx": 0.38,
+   "cy": 0.5,
+   "w": 0.396,
+   "subs": [
+    {
+     "who": "손님",
+     "html": "진짜 피자 맛이 나고",
+     "a": 0,
+     "z": 1.84
+    }
+   ]
+  },
+  {
+   "ss": 99.92,
+   "du": 2.92,
+   "frame": "one",
+   "fx": 0.56,
+   "cy": 0.38,
+   "w": 0.3,
+   "subs": [
+    {
+     "who": "손님",
+     "html": "안에 소고기도 엄청 많아서<br><span class=a>진짜 맛있어요</span>",
+     "a": 0,
+     "z": 2.92
+    }
+   ]
+  },
+  {
+   "ss": 14.75,
+   "du": 1.68,
+   "frame": "one",
+   "fx": 0.52,
+   "cy": 0.5,
+   "w": 0.396,
+   "fx2": 0.47,
+   "snd": {
+    "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/12/c/ce/ceb39d1d-703b-43fe-0cc4-08df5c402d69_1080p.mp4",
+    "ss": 144.5
+   },
+   "subs": [
+    {
+     "who": "손님",
+     "html": "제가 <span class=a>릴스</span>에서",
+     "a": 0,
+     "z": 1.68
+    }
+   ]
+  },
+  {
+   "ss": 147.05,
+   "du": 2.9,
+   "frame": "one",
+   "fx": 0.38,
+   "cy": 0.38,
+   "w": 0.3,
+   "cuts": [
+    {
+     "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/12/c/ce/ceb39d1d-703b-43fe-0cc4-08df5c402d69_1080p.mp4",
+     "ss": 138.6,
+     "a": 1.05,
+     "z": 2.9,
+     "fx": 0.68,
+     "cy": 0.5,
+     "w": 0.396
+    }
+   ],
+   "subs": [
+    {
+     "who": "손님",
+     "html": "붕어빵 <span class=a>치즈 늘리기</span>를 봤는데",
+     "a": 0,
+     "z": 2.9
+    }
+   ]
+  },
+  {
+   "ss": 153.5,
+   "du": 2.8,
+   "frame": "one",
+   "fx": 0.42,
+   "cy": 0.46,
+   "w": 0.36,
+   "subs": [
+    {
+     "who": "손님",
+     "html": "제가 뿌링클 좋아해 가지고<br><span class=a>이거 골랐어요</span>",
+     "a": 0,
+     "z": 2.8
+    }
+   ]
+  },
+  {
+   "ss": 201.0,
+   "du": 7.2,
+   "frame": "one",
+   "fx": 0.42,
+   "cy": 0.46,
+   "w": 0.36,
+   "cuts": [
+    {
+     "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/12/c/ce/ceb39d1d-703b-43fe-0cc4-08df5c402d69_1080p.mp4",
+     "ss": 17.75,
+     "a": 2.0,
+     "z": 4.45,
+     "fx": 0.55,
+     "cy": 0.55,
+     "w": 0.396,
+     "fx2": 0.6
+    }
+   ],
+   "subs": [
+    {
+     "who": "다른 가게 손님",
+     "html": "붕어빵이라고<br><span class=a>생각하지 말고</span>",
+     "a": 0,
+     "z": 2.0
+    },
+    {
+     "who": "다른 가게 손님",
+     "html": "그냥 <span class=a>붕어 모양의</span><br><span class=a>특색 있는 간식</span>이라고",
+     "a": 2.0,
+     "z": 4.68
+    },
+    {
+     "who": "다른 가게 손님",
+     "html": "생각하면 그렇게 비싸게<br><span class=a>느껴지지 않습니다</span>",
+     "a": 4.68,
+     "z": 7.2
+    }
+   ]
+  },
+  {
+   "ss": 193.55,
+   "du": 1.9,
+   "frame": "one",
+   "fx": 0.42,
+   "cy": 0.5,
+   "w": 0.396,
+   "snd": {
+    "src": "https://voa-video-ns.akamaized.net/pangeavideo/2026/12/c/ce/ceb39d1d-703b-43fe-0cc4-08df5c402d69_1080p.mp4",
+    "ss": 156.4
+   },
+   "subs": [
+    {
+     "show": true,
+     "html": "생각만 바꿨더니<br><span class=y>가격이 납득됨</span>",
+     "a": 0.1,
+     "z": 1.9,
+     "snd": "딩동댕"
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "길거리에서는<br><span class=a>3개 2,000원</span>",
+  "small": "요즘 서울 노점에서 흔한 값이에요(서울경제, 12월 8일).<br>개당 1,000원을 받는 곳도 늘고 있대요."
+ },
+ "cover": {
+  "ss": 144.0,
+  "fx": 0.635,
+  "w": 0.396,
+  "cy": 0.5
+ },
+ "topic": {
+  "kind": "유행",
+  "open": "장면",
+  "who": [
+   "붕어빵",
+   "뿡어당"
+  ],
+  "story": "릴스에서 본 3,300원짜리 치즈 붕어빵을 먹으러 찾아온 손님과, 붕어 모양의 특색 있는 간식이라고 생각하면 비싸게 느껴지지 않는다는 다른 가게 손님",
+  "made": 2026,
+  "now": {
+   "what": "겨울 간식 붕어빵 — 이색 붕어빵 가게를 찾아다니고 값이 또 올랐다는 소식이 이어진다",
+   "date": "2026-12-18",
+   "proof": "https://www.voakorea.com/a/8237240.html"
+  },
+  "why": "당근 동네지도에서 붕어빵 검색이 2주 만에 61% 늘었고(조세일보 12/14), 12월 인스타에서 많이 본 릴스는 첫 화면에 물건 하나와 값이 보인다(다이소 긴 우산 354만). 물건이 첫 화면인 우리 릴스 중간값도 말로 시작한 편의 2.6배",
+  "proof": [
+   "https://www.voakorea.com/a/8237240.html",
+   "https://news.nate.com/view/20261208n27436",
+   "https://news.nate.com/view/20261214n10850",
+   "https://www.dailian.co.kr/news/view/1726243/",
+   "https://www.hypenow.io/contents/2026-12-16_2026-12-19/analysis-report"
+  ],
+  "send": "팥붕이냐 슈붕이냐로 싸우는 친구"
+ }
+}
