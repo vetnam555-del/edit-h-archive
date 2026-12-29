@@ -46,7 +46,8 @@ WHAT = {
     "Sync EDIT H subscribers": (
         "구독 신청·수신 거부 반영",
         "다음 매시간 실행이 밀린 신청까지 다시 반영합니다. 그 사이 수신 거부한 분에게 한 번 더 발송될 수 있어요. "
-        "매시간 도는 작업이라 같은 실패가 이어져도 알림은 20시간에 한 번만 보냅니다 — 계속되면 Gmail 앱 비밀번호(SMTP_PASSWORD)를 확인해 주세요."),
+        "실패가 이어지면 하루에 한 번씩 알립니다. 어제도 이 메일이 왔다면 실행 기록에서 까닭을 보고 Gmail 앱 비밀번호(SMTP_PASSWORD)나 "
+        "GitHub 토큰(GH_ADMIN_TOKEN)을 확인해 주세요."),
     "Tally EDIT H poll": ("독자 투표 집계", "내일 06:20 에 다시 셉니다. 결과 공개일(금)에 실패하면 그날은 결과 없이 발행됩니다."),
     "Collect EDIT H metrics": ("성과 수집", "회고·제작은 직전 성과표로 진행하고, 다음 수집 때 따라잡습니다."),
     "Fetch reel music": ("릴스 음원 받기", "기존 음원으로 릴스를 만듭니다. 급하지 않아요."),
@@ -173,16 +174,18 @@ def already_done(name):
 
 
 HOURLY = {"Sync EDIT H subscribers"}   # 하루 스무 번 넘게 도는 작업(2026-10-09~ 매시간, 12/28~ 다른 작업 끝에도) — 같은 실패를 매시간 메일로 보내지 않는다
-QUIET_H = 20
+SAVE_ONLY = ["Record sync position"]   # 구독 반영이 명단은 고치고 읽은 위치만 저장하지 못한 실패
 
 
-def alerted_recently(name, run_id, hours=QUIET_H):
-    """같은 작업의 다른 실행이 최근 hours 시간 안에 실패로 끝났나 — 그때 이미 알렸으니 이번엔 조용히."""
-    edge = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours)
+def alerted_today(name, run_id, steps):
+    """같은 작업의 앞선 실행이 오늘(KST), 20시간 안에 이미 실패했나. 그때 알렸으니 이번엔 조용히. 이어지는 실패는 날마다 한 번씩 알린다
+    (2026-12-29 전에는 날짜를 보지 않아, 실패가 이어지면 첫날 한 통뿐이었다).
+    할 일이 없다고 알린 저장 실패(SAVE_ONLY)는 뒤에 온 다른 실패를 막지 않는다."""
+    now = now_kst()
     for r in (_api("GET", "actions/runs?status=failure&per_page=50") or {}).get("workflow_runs", []):
-        if r.get("name") != name or str(r.get("id")) == str(run_id):
-            continue
-        if dt.datetime.fromisoformat((r.get("updated_at") or "1970-01-01T00:00:00Z").replace("Z", "+00:00")) >= edge:
+        ended = dt.datetime.fromisoformat((r.get("updated_at") or "1970-01-01T00:00:00Z").replace("Z", "+00:00")).astimezone(now.tzinfo)
+        if (r.get("name") == name and int(r.get("id") or 0) < int(run_id or 0) and ended.date() == now.date() and now - ended < dt.timedelta(hours=20)
+                and (steps == SAVE_ONLY or failed_steps(run_jobs(r["id"])) != SAVE_ONLY)):
             return True
     return False
 
@@ -250,8 +253,9 @@ def failed():
             print(f"{name}: GitHub 서버(러너)를 못 잡아 시작하지 못함 — 한 번 다시 실행했다. "
                   "또 실패하면 발행 점검(08:40·20:45·22:25)이 알린다")
             return 0
-    if name in HOURLY and alerted_recently(name, run_id):
-        print(f"{name}: {QUIET_H}시간 안에 같은 작업의 실패를 이미 알렸다 — 매시간 반복 알림은 보내지 않음")
+    steps = failed_steps(jobs)
+    if name in HOURLY and alerted_today(name, run_id, steps):
+        print(f"{name}: 오늘 같은 작업의 실패를 이미 알렸다 — 매시간 반복 알림은 보내지 않음")
         return 0
     started, began = os.environ.get("RUN_STARTED", ""), None
     try:
@@ -263,7 +267,10 @@ def failed():
         todo = "\n".join(t for _, t in held_cards(now_kst().date().isoformat(), began)) or todo
     how = {"schedule": "예약 실행", "push": "원고 푸시", "workflow_dispatch": "수동·점검 실행",
            "workflow_run": "다른 작업 뒤 자동 실행"}.get(os.environ.get("RUN_EVENT", ""), "")
-    steps = failed_steps(jobs)
+    if name == "Sync EDIT H subscribers" and steps == SAVE_ONLY:   # 비밀번호 안내가 아니다
+        what = "구독 반영 위치 저장"
+        todo = ("구독자 명단 반영은 끝났고, 어디까지 읽었는지만 저장하지 못했습니다. 다음 실행이 같은 알림을 다시 읽으니 따로 할 일은 없어요. "
+                "실패가 이어지면 하루에 한 번씩 알립니다. 어제도 이 메일이 왔다면 저장소에 커밋이 막혀 있는지 봐 주세요.")
     conclusion = {"timed_out": "시간 초과", "startup_failure": "시작 실패"}.get(run_conclusion, "실패")
     head = f"[{what}] 작업이 {conclusion}로 끝났습니다."
     if infra:

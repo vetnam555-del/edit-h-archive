@@ -137,12 +137,12 @@ def t_alert():
     broke = [{"conclusion": "success", "steps": [{"name": "a", "conclusion": "success"}], "runner_name": "r1"},
              {"conclusion": "failure", "steps": [{"name": "Send", "conclusion": "failure"}], "runner_name": "r2"}]
     expect(alert.never_started(no_runner) and not alert.never_started(broke) and not alert.never_started([]), "시작 못 한 실패 구분")
-    saved = {k: getattr(alert, k) for k in ("run_jobs", "rerun", "send_mail", "already_done", "_api", "routine_paused")}
+    saved = {k: getattr(alert, k) for k in ("run_jobs", "rerun", "send_mail", "already_done", "_api", "routine_paused", "now_kst")}
     env = {k: os.environ.get(k) for k in ("RUN_NAME", "RUN_ATTEMPT", "RUN_ID", "RUN_EVENT", "RUN_CONCLUSION", "RUN_TRIGGERED_BY")}
     try:
-        def run(jobs, attempt=1, done=False, event="schedule", by="vetnam555-del", name="Collect EDIT H metrics"):
+        def run(jobs, attempt=1, done=False, event="schedule", by="vetnam555-del", name="Collect EDIT H metrics", before=()):
             mails, reruns = [], []
-            alert.run_jobs, alert.already_done = (lambda _id: jobs), (lambda _name: done)
+            alert.run_jobs, alert.already_done = (lambda rid: jobs if rid == "1" else before), (lambda _name: done)   # before = 앞선 실행의 작업 목록
             alert.rerun = lambda rid: reruns.append(rid) or True
             alert.send_mail = lambda subject, body, dry=False: mails.append(subject + "\n" + body)
             os.environ.update(RUN_NAME=name, RUN_ATTEMPT=str(attempt), RUN_ID="1", RUN_EVENT=event,
@@ -187,12 +187,32 @@ def t_alert():
         expect(not alert.retro_missing(day, morning.replace(hour=22)), "밤 점검이 어제 회고를 다시 찾는다")
         alert._api = lambda method, path: None
         expect(not alert.retro_missing(day, morning), "API 를 못 쓰는데 회고 빠짐으로 알린다")
-        # 매시간 도는 구독 반영은 같은 실패를 20시간에 한 번만 알린다(2026-10-09 매시간 예비 실행)
-        recent = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        alert._api = lambda method, path: {"workflow_runs": [{"id": 5, "name": "Sync EDIT H subscribers", "updated_at": recent}]}
-        expect(run(broke, name="Sync EDIT H subscribers") == ([], []), "매시간 구독 반영이 같은 실패를 또 알린다")
-        alert._api = lambda method, path: {"workflow_runs": [{"id": 5, "name": "Sync EDIT H subscribers", "updated_at": "2026-01-01T00:00:00Z"}]}
-        expect(len(run(broke, name="Sync EDIT H subscribers")[0]) == 1, "구독 반영의 첫 실패를 알리지 않는다")
+        # 매시간 도는 구독 반영은 같은 실패를 하루(KST)에 한 번만 알린다(2026-10-09 매시간 예비 실행, 2026-12-29~ 이어지면 날마다)
+        sync_name, rec = "Sync EDIT H subscribers", "Record sync position"
+        utc = lambda t: t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        recent, last_night = utc(now_kst()), utc(now_kst().replace(hour=0, minute=0, second=0, microsecond=0) - dt.timedelta(seconds=1))
+        one = lambda *steps: [{"conclusion": "failure", "steps": [{"name": s, "conclusion": "failure"} for s in steps], "runner_name": "r"}]
+
+        def after(rid, ended, now, before=("Sync",), of=sync_name):   # of 작업의 rid 번 실행이 before 단계에서 실패해 ended 에 끝난 뒤, 1번 실행이 now 단계에서 실패
+            alert._api = lambda method, path: {"workflow_runs": [{"id": rid, "name": of, "updated_at": ended}]}
+            return run(one(*now), name=sync_name, before=one(*before))[0]
+        expect(after(0, recent, ("Sync",)) == [], "매시간 구독 반영이 같은 실패를 또 알린다")
+        expect(len(after(0, last_night, ("Sync",))) == 1, "어제부터 이어지는 구독 반영 실패를 오늘 다시 알리지 않는다")
+        expect(len(after(5, recent, ("Sync",))) == 1, "뒤에 돈 실행도 실패했다고 앞선 첫 실패를 알리지 않는다")
+        expect(len(after(0, recent, ("Sync",), of="Send EDIT H newsletter")) == 1, "다른 작업이 실패했다고 구독 반영 실패를 알리지 않는다")
+        late = now_kst().replace(hour=23, minute=0, second=0, microsecond=0)
+        alert.now_kst = lambda: late   # 밤 11시. 새벽에 한 번 실패하고 20시간 넘게 멀쩡했으면 다시 알린다
+        expect([len(after(0, utc(late - dt.timedelta(hours=h)), ("Sync",))) for h in (19, 21)] == [0, 1], "같은 날이라도 20시간이 지난 실패는 다시 알려야 한다")
+        alert.now_kst = saved["now_kst"]
+        # 읽은 위치만 저장하지 못한 실패(2026-12-29~ 네 번 다 실패하면 실패로 끝난다)는 명단을 고친 뒤라 비밀번호 안내를 하지 않고, 뒤에 온 다른 실패를 막지도 않는다
+        for before, now, told in (((rec,), ("Sync",), 1), ((rec,), ("Sync", rec), 1), (("Sync", rec), ("Sync",), 0), (("Sync",), (rec,), 0), ((rec,), (rec,), 0)):
+            expect(len(after(0, recent, now, before)) == told, f"{before} 뒤에 {now} 단계가 실패하면 알림이 {told}통이어야 한다")
+        for now, saved_only in (((rec,), True), (("Sync",), False), (("Sync", rec), False)):
+            (mail,) = after(0, last_night, now)
+            expect(("위치 저장 실패\n" in mail) == ("따로 할 일은 없어요" in mail) == saved_only == ("SMTP_PASSWORD" not in mail), f"{now} 실패의 제목이나 할 일이 틀리다: {mail}")
+        loop, rest = (text := (ROOT / ".github" / "workflows" / "sync-subscribers.yml").read_text(encoding="utf-8"))[text.index(rec):].split("done", 1)
+        expect("for i in 1 2 3 4; do" in loop and "git push origin HEAD:main && exit 0" in loop and "exit 1" not in loop and "exit 1" in rest,
+               "읽은 위치를 네 번까지 저장해 보고, 다 안 되면 실패로 끝내야 한다")
         # 자동 다시 실행이 또 실패한 건 발행 점검이 알린다 — 저녁 사슬처럼 10시간 넘게 걸리는 실행도 놓치지 않게(Codex 리뷰)
         runs = [{"id": 7, "name": "EDIT H evening chain", "run_attempt": 2, "updated_at": recent, "html_url": "u7",
                  "triggering_actor": {"login": "github-actions[bot]"}},
@@ -3263,7 +3283,12 @@ def t_sync_flow():
                 expect((got := run(noted, {**until(102), **mails})) == ({"uidvalidity": 1, "last_uid": max(u for u in mails if mails[u])}, want, []), f"{what}이 치워진 뒤 되살릴 구독이 {want} 이어야 하는데 {got}")
             told, Box.response = Box.response, lambda self, name: (name, [b"1"] if name == "UIDVALIDITY" else [None])
             expect(run(noted, until(103)) == ({"uidvalidity": 1, "last_uid": 103}, None, []), "메일함이 다음 번호를 알려 주지 않아 맨 끝에서 치워진 메일을 알 수 없는데 되살린다")
+            with contextlib.redirect_stdout(io.StringIO()) as log:
+                ss.read_events(Box(until(103)), "me@example.com", noted, {"a@example.com"})
             Box.response = told
+            with contextlib.redirect_stdout(io.StringIO()) as usual:
+                ss.read_events(Box(until(103)), "me@example.com", noted, {"a@example.com"})
+            expect("UIDNEXT" in log.getvalue() and "UIDNEXT" not in usual.getvalue(), "메일함이 다음 번호를 안 알려 줄 때만 로그에 남겨야 한다")
             expect(run(noted, {**until(102), 103: None, 104: form(sub, 3, who="a@example.com")})[0] == {"uidvalidity": 1, "last_uid": 104}, "치워진 메일이 있는데 다른 분의 신청을 읽으며 보류 기록을 남긴다")
             # 해지 알림이 60일이 지나 안 읽히면 남은 구독이 확실해 보인다(여기서는 그 자리에 광고를 뒀다). 그분에게서 새로 온 알림이 없으면 순서가 확인된 것이 아니다
             expect((got := run(noted, {101: soon, 102: ("광고", ""), 103: stranger})) == ({"uidvalidity": 1, "last_uid": 103}, "a@example.com,\nc@example.com", ["c@example.com"]), f"보류한 분의 새 알림도 없이 다른 분의 신청만 읽고 되살린다: {got}")
