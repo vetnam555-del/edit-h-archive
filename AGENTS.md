@@ -20,7 +20,7 @@
 | 토 10:47 | 'WEEKLY EDIT' — 이번 주 소식 5개를 한 장에(인스타 피드 2장·스토리). Claude 루틴(`automation/routines/weekly_recap.md`, 2026-12-06~)이 `weekly_recap.py` 로 만들어 `post-instagram.yml` 로 올린다 | (루틴) |
 | 18:30 | ~~저녁 카드 게시~~ — **2026-12-23~ 쉼**(운영자 12/23 '네 가지 모두 진행' — 토큰이 떨어져 발행이 빠지지 않게. 저녁 카드 11개 도달 중간값 11명·저장 0). 스위치 `config.json` `routines.daily_until.evening`, 다시 할 때 `automation/routines/evening_pick.md` | (쉼) |
 | 09:17부터 하루 여섯 번(06~08시 빼고) | 업계지·종합지 유통면 RSS 를 '수집 창고'(`automation/trends/pool.json`, 48시간)에 모아 둠 — 아침 제작의 `fetch_trends.py` 가 합친다(2026-12-17~) | `trends-pool.yml` |
-| 새 호 푸시 직후 | 네이버·빙에 새 호 페이지 알림(IndexNow, 2026-10-31~) | `indexnow.yml` |
+| 새 호 푸시 직후 | 네이버·빙에 새 호 페이지 알림(IndexNow, 2026-12-30 호부터) | `indexnow.yml` |
 | 07~00시 20분마다 | 댓글 '에디트'·'구독' → 구독 링크 DM(공식 API 비공개 답장, 권한 없으면 공개 답글로 안내, 2026-11-02~) | `comment-dm.yml` |
 | 일요일 12:00 | 경쟁 매체 인스타 지표(공식 API, 운영자 토큰을 넣은 뒤부터, 2026-11-01~) | `competitors-ig.yml` |
 | 일요일 12:10 | 경쟁 매체 웹 — 이번 주 다룬 주제 vs 우리(토큰 없이, robots 지킴, 2026-11-01~) | `competitors-web.yml` |
