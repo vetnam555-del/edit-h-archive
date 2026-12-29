@@ -16,7 +16,6 @@ import datetime as dt
 import email
 import email.header
 import email.utils
-import imaplib
 import json
 import os
 import re
@@ -25,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from edith.common import AUTOMATION, CONTENT_DIR, load_config, now_kst  # noqa: E402
+from edith.mailbox import open_mailbox  # noqa: E402
 
 POLLS_DIR = AUTOMATION / "polls"
 POLL_SUBJECT = "EDIT H POLL"   # 투표 버튼 메일 제목: '[EDIT H POLL 2026-09-28] A' (send_newsletter.py)
@@ -73,7 +73,7 @@ def email_votes(poll, issue_title, imap=None):
         if not user or not pw:
             print("  메일: SMTP_USER·SMTP_PASSWORD 가 없어 건너뜀")
             return None
-        imap = imaplib.IMAP4_SSL(os.environ.get("IMAP_HOST") or "imap.gmail.com", 993)
+        imap = open_mailbox()
         imap.login(user, pw)
     since = dt.date.fromisoformat(poll["id"]).strftime("%d-%b-%Y")
     imap.select("INBOX", readonly=True)
@@ -156,20 +156,20 @@ def open_polls(days=14, only=None):
 
 def tally(poll, issue_title, imap=None, graph=None):
     counts = {"A": 0, "B": 0}
-    channels = {}
+    channels, missed = {}, False
     for name, fn in (("email", lambda: email_votes(poll, issue_title, imap)), ("instagram", lambda: instagram_votes(poll, graph))):
         try:
             got = fn()
         except Exception as e:  # noqa: BLE001 — 한 채널이 막혀도 다른 채널은 센다
-            print(f"  {name}: 집계 실패({type(e).__name__}) — 이 채널은 이번에 빼고 저장")
-            got = None
+            print(f"  {name}: 집계 실패({type(e).__name__}) — 이 채널은 이번에 빼고 셈")
+            got, missed = None, True
         if got is None:
             continue
         channels[name] = len(got)
         for v in got.values():
             counts[v] += 1
     return {"id": poll["id"], "question": poll["question"], "options": poll["options"], "votes": counts,
-            "channels": channels, "updated_at": now_kst().isoformat(timespec="seconds")}
+            "channels": channels, "updated_at": now_kst().isoformat(timespec="seconds")}, missed
 
 
 RATINGS_DIR = AUTOMATION / "ratings"
@@ -191,7 +191,7 @@ def email_ratings(days, imap=None):
         if not user or not pw:
             print("  평가: SMTP_USER·SMTP_PASSWORD 가 없어 건너뜀")
             return None
-        imap = imaplib.IMAP4_SSL(os.environ.get("IMAP_HOST") or "imap.gmail.com", 993)
+        imap = open_mailbox()
         imap.login(user, pw)
     imap.select("INBOX", readonly=True)
     out, me = {}, user.lower()
@@ -261,12 +261,15 @@ def main():
         return
     for poll, title in polls:
         print(f"■ {poll['id']} 투표 — {poll['question']}")
-        res = tally(poll, title)
+        res, missed = tally(poll, title)
         total = sum(res["votes"].values())
         print(f"  A {res['votes']['A']} · B {res['votes']['B']} (총 {total}명, 채널별 {res['channels']})")
-        if not args.dry_run:
+        path = POLLS_DIR / f"{poll['id']}.json"
+        if missed and path.exists() and sum(json.loads(path.read_text(encoding="utf-8"))["votes"].values()) > total:
+            print("  못 센 채널이 있고 먼저 센 표보다 적음 — 먼저 센 결과를 그대로 둠")
+        elif not args.dry_run:
             POLLS_DIR.mkdir(parents=True, exist_ok=True)
-            (POLLS_DIR / f"{poll['id']}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

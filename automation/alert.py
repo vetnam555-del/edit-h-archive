@@ -37,8 +37,8 @@ SUBJECT = "EDIT H 운영 알림"  # '[EDIT H]' 로 시작하지 않게 — 답�
 WHAT = {
     "Send EDIT H newsletter": (
         "뉴스레터 메일 발송",
-        "08:05 예비 실행과 08:20 점검 루틴이 아직 못 받은 분에게 다시 보냅니다. 그 뒤에 실패했다면 Actions → Send EDIT H newsletter 를 date 만 넣어 "
-        "다시 돌려 주세요. 못 받은 분에게만 갑니다. 같은 알림이 또 오면 Gmail 앱 비밀번호가 바뀌지 않았는지 보고, "
+        "08:05 예비 실행과 08:20 점검 루틴이 아직 못 받은 분에게 다시 보냅니다. 그 뒤에 실패했다면 Actions → Send EDIT H newsletter → Run workflow "
+        "에서 '보낼 호 날짜'만 넣어 실행해 주세요. 못 받은 분에게만 갑니다. 같은 알림이 또 오면 Gmail 앱 비밀번호가 바뀌지 않았는지 보고, "
         "바뀌었다면 GitHub → Settings → Secrets 의 SMTP_PASSWORD 를 새로 넣어 주세요."),
     "Post EDIT H to Instagram": (
         "인스타그램 게시(캐러셀·릴스)",
@@ -109,7 +109,7 @@ def post_issue(subject, body, err):
     hint = (f"\n\n⚠ 이 알림은 메일로 보내지 못했어요(메일 서버: {type(err).__name__}). 발송용 Gmail 로그인이 막힌 것이면 "
             "뉴스레터·환영 메일·알림 메일이 모두 멈춘 상태예요 — 발송용 Gmail 계정에서 앱 비밀번호를 새로 만들어 "
             "GitHub 저장소 Settings → Secrets and variables → Actions 의 SMTP_PASSWORD 에 넣은 뒤, "
-            "Actions → Send EDIT H newsletter → Run workflow(date=그날)로 다시 보내 주세요.")
+            "Actions → Send EDIT H newsletter → Run workflow 에서 '보낼 호 날짜'에 그날을 넣어 다시 보내 주세요.")
     text = (f"@{owner} " if owner else "") + f"**{subject}**\n\n{body}{hint}\n\n— EDIT H 자동 알림 (automation/alert.py)"
     issues = _api("GET", "issues?state=open&per_page=50")
     if issues is None:

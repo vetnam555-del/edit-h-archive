@@ -21,6 +21,7 @@ sync-subscribers.yml 이 오늘 호를 올린 직후와 다른 작업이 끝날 
 필요한 환경변수: SMTP_USER·SMTP_PASSWORD(Gmail 앱 비밀번호), SUBSCRIBERS, GH_ADMIN_TOKEN, GITHUB_REPOSITORY
 """
 import argparse
+import contextlib
 import datetime as dt
 import email
 import email.errors
@@ -40,6 +41,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from edith.common import AUTOMATION, MANIFEST, ROOT, load_config, now_kst, send_time_ko  # noqa: E402
 from edith.mail_head import new_mail  # noqa: E402
+from edith.mailbox import open_mailbox  # noqa: E402
 from send_newsletter import EMAIL, UNSUB_MAIL, notice  # noqa: E402
 
 STATE = AUTOMATION / "subscribers_sync.json"
@@ -574,7 +576,7 @@ def main():
         notice("SMTP_USER·SMTP_PASSWORD 가 없어 건너뜁니다")
         return 0
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-    imap = imaplib.IMAP4_SSL(os.environ.get("IMAP_HOST") or "imap.gmail.com", 993)
+    imap = open_mailbox()
     try:
         imap.login(user, pw)
     except imaplib.IMAP4.error as e:
@@ -585,7 +587,8 @@ def main():
         listed = {_addr(e) for e in split_entries(os.environ.get("SUBSCRIBERS"))}
         events, new_state = read_events(imap, user.lower(), {} if since else state, listed, since)
     finally:
-        imap.logout()
+        with contextlib.suppress(OSError, imaplib.IMAP4.error):   # 다 읽었으면 로그아웃에 답이 없어도 반영한다
+            imap.logout()
     n_sub, n_unsub, n_skip = (sum(1 for _, k, _ in events if k == kind) for kind in ("sub", "unsub", "skip"))
     n_hold, n_late = (len({a for _, k, a in events if k in kinds}) for kinds in (("hold",), ("late", "back")))
     if not state and not args.since:

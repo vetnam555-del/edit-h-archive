@@ -41,6 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from edith.common import AUTOMATION, MANIFEST, ROOT, load_config, now_kst  # noqa: E402
 from edith.mail_head import new_mail  # noqa: E402
+from edith.mailbox import open_mailbox  # noqa: E402
 
 SENT_DIR = AUTOMATION / "sent"
 
@@ -147,7 +148,7 @@ def got_already(user, password, subject, day):
     first, tz, got, imap = dt.date.fromisoformat(day), now_kst().tzinfo, {}, None
     try:
         from sync_subscribers import _search, _subject
-        imap = imaplib.IMAP4_SSL(os.environ.get("IMAP_HOST") or "imap.gmail.com", 993, timeout=IMAP_WAIT)
+        imap = open_mailbox(IMAP_WAIT)
         imap.login(user, password)
         # 폴더 이름은 계정 언어를 따라가서('보낸편지함') \Sent 표시로 찾는다
         box = next((m[1] for f in imap.list()[1] if isinstance(f, bytes) and (m := re.match(rb'\([^)]*\\Sent\b[^)]*\) (?:"[^"]*"|NIL) (.+)', f))), None)

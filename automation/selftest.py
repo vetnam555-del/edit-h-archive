@@ -2913,12 +2913,16 @@ def t_sync_flow():
     saved = (ss.STATE, ss.welcome, imaplib.IMAP4_SSL, smtplib.SMTP_SSL, post_instagram._save_secret, sys.argv, {k: os.environ.get(k) for k in env})
     secrets, hello = {}, []
 
-    def run(state, mails):
+    class Mute(Box):   # 다 읽은 뒤 로그아웃에만 답이 없는 메일함
+        def logout(self):
+            raise TimeoutError
+
+    def run(state, mails, box=Box):
         """(끝난 뒤 위치 기록, SUBSCRIBERS 에 쓴 값, 환영 메일 받은 주소)."""
         secrets.clear()
         hello.clear()
         ss.STATE.write_text(json.dumps(state) + "\n", encoding="utf-8")
-        imaplib.IMAP4_SSL = Box(mails)
+        imaplib.IMAP4_SSL = box(mails)
         with contextlib.redirect_stdout(io.StringIO()):
             expect(ss.main() == 0, "구독 반영이 실패로 끝났다")
         return json.loads(ss.STATE.read_text(encoding="utf-8")), secrets.get("SUBSCRIBERS"), list(hello)
@@ -2942,6 +2946,7 @@ def t_sync_flow():
             state, listed, sent = run(at, {101: (sub, "new@example.com"), 102: (unsub, "b@example.com")})
             expect(state["last_uid"] == 102 and listed.split(",\n") == ["a@example.com", "new@example.com"] and sent == ["new@example.com"]
                    and secrets.get("SUBSCRIBERS_BACKUP") == env["SUBSCRIBERS"], f"신청·거부가 명단에 제대로 안 들어간다: {listed} · 환영 {sent}")
+            expect(run(at, {101: (sub, "new@example.com")}, Mute)[2] == ["new@example.com"], "다 읽고도 로그아웃에 답이 없으면 반영하지 않는다")
             expect(run(at, {101: (sub, "oops@example.com"), 102: (unsub, "oops@example.com")}) == ({"uidvalidity": 1, "last_uid": 102, "held": [[101, 0]]}, None, []),
                    "신청하고 바로 거부한 주소를 명단에 넣거나 환영 메일을 보낸다")
             answer = "Re: 🍞 [EDIT H] 토스트 매출은 왜 뛰었을까"
@@ -6297,7 +6302,7 @@ def t_send_once():
             box.append((st["now"], msg.as_bytes(policy=msg.policy.clone(linesep="\r\n"))))
 
     class Imap:   # 한국어 Gmail 꼴 — 폴더 이름은 UTF-7 로 적은 '보낸편지함', 날짜는 태평양 시각
-        def __init__(self, host, port, timeout=None):
+        def __init__(self, host, port, timeout=None, **k):
             expect(timeout and timeout <= 30, "보낸편지함 접속에 제한 시간이 없다")
             st["opened"] += 1
 
@@ -6386,6 +6391,41 @@ def t_send_once():
             expect(run(at="08:20")[:2] == (0, 13) and "읽지 못했습니다" in said[-1], "메일함이 답하지 않는다고 발송을 막거나, 확인하지 못한 것을 말하지 않는다")
         expect(not any(sn.EMAIL.search(x) for x in said), "누구나 보는 실행 기록에 주소를 찍는다")
     return "기록 빠짐 0통 · 5통 뒤 끊김 8통 · 바꿔 낸 호 13통"
+
+
+def t_mailbox():
+    """메일함(IMAP)은 서버 인증서를 확인하고, 제한 시간을 두고 연다(2026-12-29~). 파이썬 기본값은 인증서를 보지 않는데 이 연결로 앱 비밀번호가 오간다."""
+    import imaplib
+    import ssl
+    from unittest import mock
+    from edith.mailbox import open_mailbox
+    with mock.patch.object(imaplib, "IMAP4_SSL") as box:
+        open_mailbox()
+        open_mailbox(20)
+    for call, wait in zip(box.call_args_list, (180, 20), strict=True):
+        ctx = call.kwargs["ssl_context"]
+        expect(ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname and call.kwargs["timeout"] == wait, f"메일함 서버의 인증서를 확인하지 않거나 제한 시간이 없다: {call}")
+    direct = [p.name for p in (ROOT / "automation").rglob("*.py") if p.name not in ("selftest.py", "mailbox.py") and "IMAP4_SSL(" in p.read_text(encoding="utf-8")]
+    expect(not direct, f"open_mailbox 를 쓰지 않고 메일함을 여는 곳: {direct}")
+
+
+def t_tally_keep():
+    """투표 집계 — 메일함이나 인스타를 못 읽은 날, 먼저 센 표를 0 으로 덮지 않는다(2026-12-29~). 늘었으면 못 센 채널이 있어도 적는다."""
+    import tally_poll as tp
+    from unittest import mock
+    poll, stuck = {"id": "2026-10-12", "question": "?", "options": ["가", "나"]}, mock.Mock(side_effect=TimeoutError)
+    ab = {f"{i}@example.com": "A" if i < 3 else "B" for i in range(5)}
+    with tempfile.TemporaryDirectory() as tmp:
+        def run(mail, insta):
+            with (mock.patch.multiple(tp, POLLS_DIR=Path(tmp), open_polls=lambda **k: [(poll, "제목")], tally_ratings=lambda **k: {}, email_votes=mail, instagram_votes=insta),
+                  mock.patch.object(sys, "argv", ["tally_poll.py"]), contextlib.redirect_stdout(io.StringIO())):
+                tp.main()
+            return json.loads(Path(tmp, "2026-10-12.json").read_text(encoding="utf-8"))["votes"]
+        three = {"a": "A"}
+        expect(run(lambda *a: ab, lambda *a: {}) == {"A": 3, "B": 2}, "표를 세지 못한다")
+        expect(run(stuck, lambda *a: three) == {"A": 3, "B": 2}, "메일함을 못 읽은 날 먼저 센 표를 덮는다")
+        expect(run(lambda *a: {**ab, "new": "B"}, stuck) == {"A": 3, "B": 3}, "한 채널이 막혔다고 늘어난 표를 적지 않는다")
+        expect(run(lambda *a: three, lambda *a: {}) == {"A": 1, "B": 0}, "다 센 날의 결과를 적지 않는다")
 
 
 def t_post_once():
@@ -8208,6 +8248,8 @@ def main():
     check("GitHub 연결이 멈추면 끊고 다시 받기 — 발송·게시·저녁 일정·릴스(12/29~)", t_git_stall)
     check("기록을 main 에 못 올리면 실패로 끝내기(12/29~)", t_record_save)
     check("같은 호를 두 번 보내지 않기 — 보낸편지함 확인(12/29~)", t_send_once)
+    check("메일함 접속 — 인증서 확인·제한 시간(12/29~)", t_mailbox)
+    check("투표 집계 — 못 센 날 먼저 센 표를 지키기(12/29~)", t_tally_keep)
     check("같은 게시물을 두 번 올리지 않기 — 계정 확인(12/29~)", t_post_once)
     check("트렌드·업계지 소스(12/01~)", t_fetch_trends)
     check("힉스필드 연동 계정 전체 한 달 1,500(11/22~, 11/27~ 계정 기준)", t_higgsfield_budget)
