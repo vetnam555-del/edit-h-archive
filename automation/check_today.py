@@ -95,7 +95,7 @@ def main():
 
     se = cfg.get("series") or {}
     series_due = None
-    if reason is None and se.get("from") and date >= se["from"] and wd == se.get("weekday"):
+    if reason is None and se.get("from") and se["from"] <= date <= (se.get("until") or "9999") and wd == se.get("weekday"):
         series_due = {"name": se["name"], "no": series_no(se["name"], date), "about": se.get("about")}
 
     print(json.dumps({
