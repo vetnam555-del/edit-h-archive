@@ -41,7 +41,7 @@
    ```
 3. `python3 automation/news_clip.py spec.json OUT --check` → 만들기 → `phone_preview.png` 와 장면표를 Read 로 본다. 얼굴·물건이 제목이나 자막에 가리지 않았는지, 말과 자막이 맞는지.
 4. 사실(값·연도·회사)은 **서로 다른 두 곳**. 하나면 '○○가 전한 바로는'이라고 쓰거나 뺀다.
-5. `instagram/{올릴 날짜}-news{n}/` 에 news_reel.mp4 · reel_cover.jpg · caption.txt · spec.json. 번호는 그날 비어 있는 것. **어사이드 몫 news1 은 쓰지 않는다.**
+5. `instagram/{올릴 날짜}-news{n}/` 에 news_reel.mp4 · reel_cover.jpg · caption.txt · spec.json. 번호는 그날 비어 있는 것. **어사이드 몫 news1 은 쓰지 않는다.** 끝 화면의 구독 선물도 이 날짜로 정해진다(사흘 안에 끝나는 선물은 안 적힌다) — 올리는 날을 옮기면 폴더 이름을 바꿔 다시 만든다. 안 맞으면 `book` 이 막는다. 새해로 넘기는 편은 캡션의 '올해·작년·이달'도 날짜로 고친다.
 
 ## 4. 예약 (10분)
 0. `python3 automation/reels.py tidy` — 올린 지 하루 지난 영상 파일을 뺀다(인스타에는 그대로 있다). 공개 사이트가 1GB 를 넘으면 메일 사진까지 배포가 막힐 수 있다.

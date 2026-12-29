@@ -256,11 +256,15 @@ def check_spec(spec, caption=""):
 
 
 def _gift(day):
+    """끝 화면 '지금 구독하면 …도 드려요' 의 선물 이름. 릴스는 올린 뒤 며칠 동안 보이므로 사흘 안에 끝나는 선물은 적지 않는다
+    (12/29~ — 12/31 에 올릴 편에 그날 끝나는 선물이 찍혀 나왔다)."""
     try:
+        import datetime as dt
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        from edith.gift import active_gift
-        g = active_gift(day)
-        return g["short"] if g else ""
+        from edith.gift import active_gift, now_kst
+        day = str(day or now_kst().date().isoformat())[:10]
+        g, later = (active_gift(d) for d in (day, (dt.date.fromisoformat(day) + dt.timedelta(days=3)).isoformat()))
+        return g["short"] if g and later and later["slug"] == g["slug"] else ""
     except Exception as e:  # noqa: BLE001 — 선물 줄이 없어도 릴스는 나가야 한다
         print(f"  (선물 줄 생략: {type(e).__name__})")
         return ""
