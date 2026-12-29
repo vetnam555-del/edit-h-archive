@@ -5,7 +5,7 @@
   python3 automation/find_assembly.py 2026-10-06 과방위    # 그날 그 위원회 영상 주소와 길이(정회할 때마다 01·02·03 으로 나뉜다)
 
 나온 주소에서 필요한 대목만 받는다: python3 automation/fetch_assembly_hls.py <주소> <시작초> <길이초> <저장.mp4>
-목록은 국회 의사중계(assembly.webcast.go.kr) 달력, 주소는 달력의 회의 번호(xcgcd)와 시작 시각으로 정해진다.
+목록은 국회 의사중계(assembly.webcast.go.kr) 달력, 주소는 중계 안내(live_play)의 폴더·회의 번호와 달력의 시작 시각으로 정해진다(12/29~ 본회의·운영위·법사위·외통위·산자위·국토위·예결위도).
 출처는 '국회 영상회의록 · 날짜 위원회' 로 적는다(RUNBOOK_NEWS_CLIP '국회 영상회의록')."""
 import json
 import re
@@ -13,9 +13,8 @@ import sys
 import urllib.request
 
 CAL = "https://assembly.webcast.go.kr/main/service/calendar.asp?qdate="
+PLAY = "https://assembly.webcast.go.kr/main/service/live_play.asp?xcode={}&xcgcd={}&vv=1&"
 VOD = "https://m.webcast.go.kr/vod/_definst_/FULL"
-# 위원회마다 정해진 폴더 — 실제로 열어 본 것만 적는다. 없는 위원회는 주소를 만들지 않는다(국토위·산자중기위·재경위·기후노동위·본회의는 아직 모름)
-FOLDER = {"26": "jeongmu", "33": "bokji", "37": "gukbang", "45": "haengan", "53": "nonghae", "56": "gwabang", "58": "gyoyuk", "59": "munche"}
 
 
 def get(url, referer):
@@ -29,13 +28,26 @@ def meetings(month):
     return [y for x in json.loads(s[s.index("{"):])["xdays"] for y in (x.get("xlist") or [])]
 
 
-def address(m, part=1):
+def place(m, read=get):
+    """(폴더, 회의 번호) — 중계 안내(live_play)가 알려 주는 대로. 달력 번호와 다를 때가 있어(법사위 10/22 는 달력 A7, 영상 A8) 이쪽을 쓴다.
+    재경위·기후노동위·성평등가족위 일부는 안내된 폴더에 영상이 없었다(2026-12-29 확인)."""
+    if "place" not in m:
+        try:
+            d = json.loads(read(PLAY.format(m["xcode"], m["xcgcd"]), "https://assembly.webcast.go.kr/main/player.asp"))
+            folder = (d.get("xthmb") or "").rsplit("/", 1)[-1]
+            m["place"] = (folder, f"{m['xcode']}{d['xct1']}{d['xct2']}{d['xct3']}") if re.fullmatch(r"\w+", folder) else None
+        except Exception:  # noqa: BLE001 — 안내가 없으면 주소를 만들지 않는다
+            m["place"] = None
+    return m["place"]
+
+
+def address(m, part=1, read=get):
     """회의 하나의 part 번째 영상 주소. 폴더를 모르거나 시작 시각이 '본회의 산회 직후'처럼 숫자가 아니면 None."""
-    t, code = re.fullmatch(r"(\d\d?):(\d\d)", (m.get("xdesc") or "").strip()), m.get("xcgcd") or ""
-    folder = FOLDER.get(str(m.get("xcode")))
-    if not (t and folder and len(code) == 18):
+    t = re.fullmatch(r"(\d\d?):(\d\d)", (m.get("xdesc") or "").strip())
+    at = place(m, read) if t else None
+    if not at:
         return None
-    return f"{VOD}/{m['xdate'][:4]}/{folder}/DHP{code[7:16]}_{part:02d}_{m['xdate']}{int(t[1]):02d}{t[2]}.mp4"
+    return f"{VOD}/{m['xdate'][:4]}/{at[0]}/DHP{at[1]}_{part:02d}_{m['xdate']}{int(t[1]):02d}{t[2]}.mp4"
 
 
 def minutes(base):
