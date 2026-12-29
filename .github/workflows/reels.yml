@@ -31,6 +31,10 @@ permissions:
   actions: write   # post-instagram.yml 과 자기 자신을 workflow_dispatch 로 부른다
   issues: write    # 링크·실패 메일을 못 보내면 GitHub 이슈로 대신(alert.post_issue)
 
+env:   # GitHub 연결이 2분 동안 말이 없으면 끊는다(checkout 은 알아서 다시 받는다). 2026-12-29 게시 실행이 여기서 25분 멈춰 게시 줄을 막았다
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000   # 1초에 이 바이트보다 적게 오가면 멈춘 것으로 본다
+  GIT_HTTP_LOW_SPEED_TIME: 120     # 초
+
 concurrency:
   group: reels-chain
   cancel-in-progress: false
