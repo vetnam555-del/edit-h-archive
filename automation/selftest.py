@@ -1456,11 +1456,17 @@ def t_check_today():
     for day, want in (("2027-01-04", ["week_ahead"]), ("2027-01-08", ["quiz"]), ("2027-01-05", []), ("2026-11-20", [])):   # 요일 칸을 넣을 날을 제작 세션에 알려 준다
         got = json.loads(subprocess.run([sys.executable, str(AUTOMATION / "check_today.py"), day], capture_output=True, text=True, check=True).stdout)["boxes_due"]
         expect(list(got) == want and all(got.values()), f"{day} 에 넣을 칸이 {want} 인데 {got}")
+    for day, on in (("2026-12-23", True), ("2026-12-30", True), ("2027-01-06", False)):   # 수요일 연재는 config.series.until 편이 마지막
+        got = json.loads(subprocess.run([sys.executable, str(AUTOMATION / "check_today.py"), day], capture_output=True, text=True, check=True).stdout)["series_due"]
+        expect(bool(got) == on, f"{day} 는 연재 날이 {'맞는데' if on else '아닌데'} {got}")
     return f"{d['date']} publish={d['publish']} VOL.{d['next_vol']}"
 
 
 def t_series_and_style():
-    from edith import content, style
+    from edith import content, site, style
+    d = content.prepare(json.loads((ROOT / "content" / "2026-12-23.json").read_text(encoding="utf-8")), "2026-12-23")
+    said = ["다음 편" in site.instagram_caption(dict(d, date=day, send_time_kst="08:00"), "https://example.com") for day in ("2026-12-23", "2026-12-30")]
+    expect(said == [True, False], f"연재 캡션의 '다음 편' 줄은 마지막 편(12/30)에서만 빠져야 한다: {said}")
     expect(content.series_no("없는 연재", "2999-01-01") == 1, "연재 첫 회는 1")
     fake = {"format": 2, "date": "2999-01-01", "title": "x", "lead": "이용자가 늘어난 것으로 나타났습니다.",
             "items": [{"title": "y", "body": "DSR 이 바뀌었어요.", "takeaway": "반드시 확인하세요"}]}
