@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-29T08:45+09:00",
+ "collected_at": "2026-12-29T09:30+09:00",
  "issues": {
   "2026-12-29": {
    "title": "스타벅스가 처음 낸 새해 케이크는 양 모양이에요",
@@ -526,7 +526,7 @@
     "follows": 0,
     "story": {
      "reach": 18,
-     "views": 23,
+     "views": 24,
      "replies": 0,
      "frames": [
       18,
@@ -540,16 +540,28 @@
    "2026-12-29": {
     "likes": 0,
     "comments": 0,
-    "reach": 1,
+    "reach": 2,
     "saved": 0,
     "shares": 0,
-    "views": 3,
+    "views": 7,
     "ai_label": true,
     "profile_visits": 0,
-    "follows": 0
+    "follows": 0,
+    "story": {
+     "reach": 0,
+     "views": 4,
+     "replies": 0,
+     "frames": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
    }
   },
-  "stories_today": 0,
+  "stories_today": 5,
   "evening": {
    "2026-12-17-evening": {
     "likes": 0,
@@ -641,7 +653,7 @@
     "reach": 2851,
     "saved": 4,
     "shares": 1,
-    "views": 3875,
+    "views": 3876,
     "avg_watch_s": 16.8,
     "seconds": 33.7,
     "at": "2026-12-25T12:25:06+09:00"
@@ -686,10 +698,10 @@
    "2026-12-27-news3": {
     "likes": 24,
     "comments": 0,
-    "reach": 6186,
+    "reach": 6187,
     "saved": 11,
     "shares": 5,
-    "views": 8101,
+    "views": 8103,
     "avg_watch_s": 19.9,
     "seconds": 33.2,
     "at": "2026-12-27T19:31:33+09:00"
@@ -719,11 +731,11 @@
    "2026-12-29-news3": {
     "likes": 0,
     "comments": 0,
-    "reach": 0,
+    "reach": 186,
     "saved": 0,
     "shares": 0,
-    "views": 2,
-    "avg_watch_s": 0.0,
+    "views": 212,
+    "avg_watch_s": 8.7,
     "seconds": 40.4,
     "at": "2026-12-29T08:41:48+09:00"
    }
@@ -732,7 +744,7 @@
    "days": 7,
    "reach": {
     "FOLLOWER": 52,
-    "NON_FOLLOWER": 13079
+    "NON_FOLLOWER": 13251
    },
    "follows_and_unfollows": {
     "FOLLOWER": 8,
