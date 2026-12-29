@@ -6274,7 +6274,7 @@ def t_send_once():
     import send_newsletter as sn
     day, kst, pst = "2026-12-29", now_kst().tzinfo, dt.timezone(dt.timedelta(hours=-8))
     people = [f"r{i}@example.com" for i in range(12)] + ["Reader@Example.com"]
-    box, st = [], {"cut": None, "mute": False, "opened": 0}   # 보낸편지함 [(보낸 시각, 원문)]
+    box, st = [], {"cut": None, "bad": None, "mute": False, "opened": 0}   # 보낸편지함 [(보낸 시각, 원문)]
 
     class Smtp:
         def __init__(self, *a, timeout=None, **k):
@@ -6292,6 +6292,8 @@ def t_send_once():
         def send_message(self, msg):
             if len(box) == st["cut"]:
                 raise smtplib.SMTPServerDisconnected("closed")
+            if msg["To"] == st["bad"]:
+                raise smtplib.SMTPRecipientsRefused({st["bad"]: (553, f"5.1.3 <{st['bad']}> ".encode() * 20)})
             box.append((st["now"], msg.as_bytes(policy=msg.policy.clone(linesep="\r\n"))))
 
     class Imap:   # 한국어 Gmail 꼴 — 폴더 이름은 UTF-7 로 적은 '보낸편지함', 날짜는 태평양 시각
@@ -6375,7 +6377,12 @@ def t_send_once():
             expect((end, n, log["sent"], log["already"], log["sent_at_kst"][11:16]) == (0, 8, 13, 5, "08:05"), f"보내다 멈춘 날 남은 사람에게만 이어 보내지 않는다: {end} {n} {log}")
             box[:] = [(at - dt.timedelta(days=1), raw) for at, raw in box]
             expect(run()[:2] == (0, 13), "전날 같은 제목으로 나간 메일까지 오늘 호로 센다")
-            st["mute"] = True
+            box.clear()
+            st["bad"] = people[3]
+            end, n, log = run()
+            expect((end, n, log["sent"], log["failed"]) == (0, 12, 12, 1) and "553" in log["failures"][0]["error"] and "r3" not in json.dumps(log), f"한 명이 거절된 날의 기록이 틀리거나, 공개되는 기록에 그 주소가 남는다: {end} {n} {log}")
+            box.clear()
+            st.update(bad=None, mute=True)
             expect(run(at="08:20")[:2] == (0, 13) and "읽지 못했습니다" in said[-1], "메일함이 답하지 않는다고 발송을 막거나, 확인하지 못한 것을 말하지 않는다")
         expect(not any(sn.EMAIL.search(x) for x in said), "누구나 보는 실행 기록에 주소를 찍는다")
     return "기록 빠짐 0통 · 5통 뒤 끊김 8통 · 바꿔 낸 호 13통"
