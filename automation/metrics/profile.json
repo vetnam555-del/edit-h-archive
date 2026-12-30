@@ -1,24 +1,45 @@
 {
- "collected_at": "2026-12-30T05:14+09:00",
+ "collected_at": "2026-12-30T21:31+09:00",
  "days": 28,
  "metrics": {
-  "profile_views": 139,
+  "profile_views": 224,
   "profile_links_taps": 0,
-  "website_clicks": 4,
-  "views": 31132,
-  "reach": 22545,
-  "accounts_engaged": 181,
-  "total_interactions": 328
+  "website_clicks": 10,
+  "views": 82963,
+  "reach": 60189,
+  "accounts_engaged": 1867,
+  "total_interactions": 2525
  },
  "errors": {},
  "name": "EDIT H | 마케터 실무·트렌드 뉴스레터",
  "biography": "현직 퍼포먼스 마케터가 고른 소식 10가지\n숫자는 기사 두 곳에서 확인해요\n아침 8시, 무료 메일로 받아 보세요\n🎁 구독하면 연말정산 카드 계산기 ↓",
  "website": "https://litt.ly/edit.h",
  "profile_picture_url": true,
- "followers_count": 178,
+ "followers_count": 197,
  "follows_count": 377,
- "media_count": 209,
+ "media_count": 212,
  "recent": [
+  {
+   "id": "18109187846552576",
+   "at": "2026-12-30T10:30:18+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/DhkcIz2w4N1/",
+   "caption": "AI가 다 만들어 주는 시대에 20대가 찾는 건 '손맛'이래요 🏺"
+  },
+  {
+   "id": "18382679665212105",
+   "at": "2026-12-29T23:40:48+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/DhjRyDxyUa1/",
+   "caption": "낙서처럼 보이는데 찍으면 홈페이지가 열려요 ✍️"
+  },
+  {
+   "id": "18145110259621892",
+   "at": "2026-12-29T23:01:01+0000",
+   "type": "FEED",
+   "permalink": "https://www.instagram.com/p/DhjNXmnG7br/",
+   "caption": "당근에서 이웃한테 물건 팔 때 수수료 낸 적 없죠. 그런데 이 회사, 올해 9월까지 446억원을 남겼어요."
+  },
   {
    "id": "18145293925728582",
    "at": "2026-12-29T10:30:06+0000",
@@ -165,27 +186,6 @@
    "type": "FEED",
    "permalink": "https://www.instagram.com/p/DhSUiN7lTsg/",
    "caption": "올리브영 가방을 들고 무신사 앞에 줄을 섰대요 🛍️"
-  },
-  {
-   "id": "18136782826842468",
-   "at": "2026-12-23T08:36:56+0000",
-   "type": "FEED",
-   "permalink": "https://www.instagram.com/p/DhSNs1Mm98M/",
-   "caption": "뉴스 볼 시간 없는 마케터라면, 아침 8시 메일 한 통만 받아 보세요 ☕"
-  },
-  {
-   "id": "17983888433915375",
-   "at": "2026-12-23T08:09:57+0000",
-   "type": "REELS",
-   "permalink": "https://www.instagram.com/reel/DhSKkbtumQ5/",
-   "caption": "“인스타는 마약이야.” 메타 직원들이 사내 대화에 남긴 말이에요 📱"
-  },
-  {
-   "id": "18664185919038280",
-   "at": "2026-12-23T07:35:09+0000",
-   "type": "REELS",
-   "permalink": "https://www.instagram.com/reel/DhSGk7hl0lX/",
-   "caption": "항공권이 하루 만에 230달러 올랐다고 하자, 항공사가 쿠키를 지워 보라고 했어요 ✈️"
   }
  ],
  "windows": {
@@ -205,9 +205,9 @@
    "to": "2027-01-15",
    "done": false,
    "metrics": {
-    "reach": 10310,
-    "profile_views": 23,
-    "website_clicks": 0,
+    "reach": 47312,
+    "profile_views": 119,
+    "website_clicks": 6,
     "follows": 4
    }
   }
