@@ -3,6 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
+<script>
+(function () {
+  // 번호는 주소를 찾거나 해지를 승인하는 수단이 아니다. 폼과 저장소에 넘기지 않는다.
+  var query = new URLSearchParams(location.search), emails = query.getAll('email');
+  var numbered = /^#id=[0-9a-f]{48}$/.test(location.hash);
+  var legacy = !location.hash && !query.has('id') && emails.length === 1
+    ? emails[0].trim().replace(/ /g, '+') : '';
+  if (emails.length || query.has('id') || location.hash.indexOf('#id=') === 0) {
+    try { history.replaceState(null, '', location.pathname); } catch (_) {}
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var field = document.getElementById('email'), lead = document.getElementById('lead');
+    if (numbered) lead.textContent = '뉴스레터를 받는 이메일 주소를 입력해 주세요.';
+    if (/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(legacy)) {
+      field.value = legacy;
+      lead.textContent = '이메일 주소가 맞으면 아래에서 그만 받기를 눌러 주세요.';
+    }
+  }, { once: true });
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>수신 거부 | EDIT H</title>
 <meta name="description" content="EDIT H 뉴스레터를 그만 받고 싶을 때 신청하는 페이지예요.">
@@ -18,7 +38,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<!-- 색·글꼴·머리·바닥은 subscribe.html 과 같다. 방문 집계(assets/visit.js)는 넣지 않는다. 이 페이지 주소에는 받는 사람 이메일이 들어 있다. -->
+<!-- 색·글꼴·머리·바닥은 subscribe.html 과 같다. 방문 집계(assets/visit.js)는 넣지 않는다. 예전 메일에는 주소가 들어 있어 외부로 넘기지 않는다. -->
 <style>
   :root {
     --bg: #FFFFFF; --ink: #111111; --sub: #57534C; --mute: #8A857C; --line: #E9E5DD;
@@ -93,7 +113,7 @@
 <main class="wrap">
   <div class="box">
     <h1>수신 거부</h1>
-    <p class="lead" id="lead">주소가 맞는지 보고 버튼을 눌러 주세요. 늦어도 다음 날 아침 메일부터는 가지 않아요.</p>
+    <p class="lead" id="lead">뉴스레터를 받는 이메일 주소를 입력하고 버튼을 눌러 주세요.</p>
 
     <form id="unsubForm" action="https://formspree.io/f/xredaojr" data-also="https://formspree.io/f/xwvznwyw" method="POST">
       <label for="email">이메일 주소</label>
@@ -105,12 +125,12 @@
       <input type="hidden" name="unsubscribed_at" id="unsubscribed_at">
       <input type="hidden" name="message" id="message" value="EDIT H 뉴스레터를 그만 받을게요. 이 주소를 발송 목록에서 빼 주세요.">
       <button type="submit" id="submitBtn">그만 받기</button>
-      <p class="error" id="errorMsg" role="alert" hidden>신청을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요. 계속 안 되면 받은 메일에 '수신 거부'라고 답장해 주세요.</p>
+      <p class="error" id="errorMsg" role="alert" hidden>신청이 접수됐는지 확인하지 못했어요. 다시 시도하거나 받은 메일에 '수신 거부'라고 답장해 주세요.</p>
     </form>
     <!-- 접수 문구는 폼 밖에: 접수되면 폼을 숨기는데, 폼 안에 두면 이 문구도 같이 숨는다(2026-12-27 까지 그랬다) -->
     <div class="success" id="successMsg" role="status" tabindex="-1" hidden>
-      <p><b>수신 거부 신청을 받았어요.</b></p>
-      <p>늦어도 다음 날 아침 메일부터는 가지 않아요. 지금 나가고 있는 메일은 한 통 더 갈 수 있어요. 그 뒤에도 오면 받은 메일에 '수신 거부'라고 답장해 주세요.</p>
+      <p><b>수신 거부 신청을 보냈어요.</b></p>
+      <p>이미 발송 중인 메일은 한 통 더 올 수 있어요. 다음 날 아침에도 메일이 오면 받은 메일에 '수신 거부'라고 답장해 주세요.</p>
       <p>그동안 읽어 주셔서 고마워요.</p>
     </div>
 
@@ -134,29 +154,31 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  // 이전에 발송한 링크도 계속 받는다. 입력값을 채운 뒤 브라우저 기록에서 주소를 지운다.
-  var params = new URLSearchParams(location.search), all = params.getAll('email');
-  var to = all.length === 1 ? all[0] : '';
-  if (to && to !== 'PLACEHOLDER') $('email').value = to.trim().replace(/ /g, '+');
-  if (params.has('email')) {
-    params.delete('email');
-    var rest = params.toString();
-    try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + (location.hash || '')); } catch (_) {}
-  }
-
   var form = $('unsubForm'), btn = $('submitBtn'), ok = $('successMsg'), err = $('errorMsg'), note = $('message').value;
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!form.reportValidity()) return;
+    if (btn.disabled || !form.reportValidity()) return;
     $('unsubscribed_at').value = new Date().toISOString();
-    // 접수처(Formspree)가 '접수했다'고 답했는데 알림이 안 올 때가 있다. 2026-12-28 시험에서 이 폼은 10건 중 4건이 그랬고 구독 폼은 4건 모두 왔다(까닭은 아직 모른다).
-    // 그래서 보낸 시각을 적어 매번 다른 글로, 구독 폼에도 같이 보낸다. 둘 다 와도 한 번만 빠지고, 하나가 늦게 와도 그 뒤에 다시 구독한 것은 지우지 않는다(sync_subscribers.latest_only)
+    // 한쪽에서 알림이 누락될 때를 대비해 두 폼에 같은 신청 번호를 보낸다.
     $('message').value = note + ' ' + new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'medium' }) + '에 보냈어요.';
     btn.disabled = true; btn.textContent = '신청하는 중…'; err.hidden = true;
     var body = new FormData(form), id = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);   // 이 신청의 번호. 누를 때마다 새로 뽑아 두 폼에 같이 싣는다
     body.append('press_id', id);
     var post = function (url) {
-      return fetch(url, { method: 'POST', body: body, headers: { 'Accept': 'application/json' } }).then(function (r) { return r.ok; }, function () { return false; });
+      // HTTP 2xx만으로는 접수를 알 수 없다. 전송 확인과 명단 반영도 구분한다.
+      var controller = typeof AbortController === 'function' ? new AbortController() : null;
+      var timer;
+      var timeout = new Promise(function (resolve) {
+        timer = setTimeout(function () { resolve(false); if (controller) controller.abort(); }, 12000);
+      });
+      var sent = Promise.resolve().then(function () {
+        return fetch(url, { method: 'POST', body: body, headers: { 'Accept': 'application/json' },
+          credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: controller ? controller.signal : undefined });
+      }).then(function (r) {
+        if (!r.ok || r.redirected) return false;
+        return r.json().then(function (data) { return !!data && data.ok === true && !data.error && (!data.errors || (Array.isArray(data.errors) && !data.errors.length)); });
+      }).catch(function () { return false; });
+      return Promise.race([sent, timeout]).then(function (result) { clearTimeout(timer); return result; });
     };
     var send = function (pressed) {
       body.append('pressed_between', pressed);   // 서버 시계로 잰 때(assets/clock.js). 못 쟀으면 빈 값

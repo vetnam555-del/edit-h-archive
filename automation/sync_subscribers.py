@@ -42,7 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from edith.common import AUTOMATION, MANIFEST, ROOT, load_config, now_kst, send_time_ko  # noqa: E402
 from edith.mail_head import new_mail  # noqa: E402
 from edith.mailbox import open_mailbox  # noqa: E402
-from send_newsletter import EMAIL, UNSUB_MAIL, notice  # noqa: E402
+from send_newsletter import EMAIL, UNSUB_MAIL, notice, unsubscribe_url  # noqa: E402
 
 STATE = AUTOMATION / "subscribers_sync.json"
 SUB_SUBJECT, UNSUB_SUBJECT = "신규 구독 신청", "수신 거부 신청"
@@ -475,7 +475,7 @@ def welcome_message(sender, to_addr, cfg, now=None, first=None):
     # 발송 작업은 발송 시각(08:00)에 새로 시작하며 그때 Secret 을 읽는다(send-newsletter.yml wait → send). 반영이 그 전이면 오늘 호부터 간다.
     day = "오늘" if now.hour * 60 + now.minute < hh * 60 + mm - 5 else "내일"
     picks, by_score = best_issues()
-    unsub = f"{site}/unsubscribe.html?email={urllib.parse.quote(to_addr)}"
+    unsub = unsubscribe_url(site)
     insta = "https://www.instagram.com/edit.h.kr/"
     lead = "반응이 좋았던 지난 호" if by_score else "최근 호"
     from edith.gift import active_gift

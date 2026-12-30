@@ -2032,7 +2032,7 @@ async function press(name,how,search='',hops=2){   // search 를 단 주소로 �
   class Form{constructor(){this.rows=fields.map(([k,id,v])=>[k,id?$(id).value:v]);} append(k,v){this.rows.push([k,v]);}}
   const links=html.match(/<a [^>]*href="[^"]*"/g).map(x=>attr(x,'href')).map(raw=>({raw,href:new URL(raw,site).href})), ways=()=>links.map(a=>new URL(a.href,site).href);   // 브라우저처럼 href 를 읽으면 온 주소다
   const all=s=>links.filter(a=>s.split(', ').some(x=>x.startsWith('a[href^="')&&a.raw.startsWith(x.slice(9,-2))));
-  const post=(url,o)=>o&&o.method==='POST'?(sent.push([url,o.body]),Promise.resolve({ok:how!=='refused'||early.length>1})):new Promise(()=>{});
+  const post=(url,o)=>o&&o.method==='POST'?(sent.push([url,o.body]),Promise.resolve({ok:how!=='refused'||early.length>1,json:async()=>({ok:true})})):new Promise(()=>{});
   const clock=how==='none'?undefined:f=>{ready=f;}, doc={getElementById:$,querySelector:()=>null,querySelectorAll:all,referrer:''};
   new Function('window','document','location','localStorage','fetch','FormData','EdithClock',code)({EdithClock:clock,matchMedia:()=>({matches:true})},doc,{search},{getItem:()=>null,setItem(){}},post,Form,clock);
   do{ $('email').value='b@example.com'; form.onsubmit({preventDefault(){}}); await settle(); early.push([sent.length,$('submitBtn').disabled,ways().some(x=>/after=/.test(x))]); if(ready)ready(how==='blank'?'':mark); await settle(); }while(!$('errorMsg').hidden&&early.length<2);
@@ -2778,7 +2778,7 @@ def t_first_issue():
         root = Path(tmp)
         (root / "sent").mkdir()
         page = ('<html><body><table role="presentation" width="100%"><tr><td>'
-                '<table role="presentation" width="600" cellpadding="0" cellspacing="0"><tr><td>본문 email=PLACEHOLDER</td></tr></table>'
+                '<table role="presentation" width="600" cellpadding="0" cellspacing="0"><tr><td>본문 <a href="unsubscribe.html?email=PLACEHOLDER">수신거부</a></td></tr></table>'
                 '</td></tr></table></body></html>')
         issues = [{"date": d, "vol": v, "title": f"{d} 호", "filename": f"{d}.html"} for d, v in (("2026-10-08", "107"), ("2026-10-09", "108"))]
         for i in issues:
@@ -2797,7 +2797,7 @@ def t_first_issue():
             msg = ss.first_issue_message("a@example.com", "new@example.com", load_config(), first)
             body = msg.get_body(preferencelist=("html",)).get_content()
             expect("첫 메일" in msg["Subject"] and msg["To"] == "new@example.com" and "가장 최근 호(10/9)" in body
-                   and "email=new%40example.com" in body, "첫 메일 제목·받는 사람·맨 위 안내·수신 거부 주소가 이상하다")
+                   and re.search(r'unsubscribe\.html#id=[0-9a-f]{48}"', body) and "email=" not in body, "첫 메일 제목·받는 사람·맨 위 안내·수신 거부 주소가 이상하다")
             w = ss.welcome_message("a@example.com", "new@example.com", load_config(), now=dt.datetime(2026, 10, 9, 9, 0, tzinfo=tz), first=first)
             expect("바로 보내드려요" in w.get_body(preferencelist=("plain",)).get_content(), "환영 메일이 최근 호를 바로 보낸다고 알리지 않는다")
             # 2026-12-23 '편지' 양식 — 새 구독자가 처음 보는 메일이라 옛 색·긴 줄표·H PICK 이 돌아오지 않게
@@ -2806,7 +2806,9 @@ def t_first_issue():
                 texts = [m["Subject"], *(m.get_body(preferencelist=(k,)).get_content() for k in ("plain", "html"))]
                 for bad in ("—", "–", "H PICK", "#B91C1C", "#FAFAF7", "🎁", "쉬어", "못한 날"):
                     expect(not any(bad in t for t in texts), f"환영 메일에 옛 양식의 '{bad}' 가 남았다")
-                expect("email=new%40example.com" in texts[1] and "email=new%40example.com" in texts[2] and m["List-Unsubscribe"], "환영 메일에 수신 거부 주소가 없다")
+                url = re.findall(r"<([^>]+)>", m["List-Unsubscribe"])[-1]
+                expect(re.fullmatch(re.escape(load_config()["site_url"].rstrip("/")) + r"/unsubscribe\.html#id=[0-9a-f]{48}", url)
+                       and all(url in t and "email=" not in t for t in texts[1:]), "환영 메일의 수신 거부 링크가 다르거나 주소가 남았다")
             expect("—" not in msg["Subject"], "첫 메일 제목에 긴 줄표가 남았다")
         finally:
             ss.MANIFEST, ss.SENT_DIR, ss.ROOT = saved
@@ -7719,7 +7721,8 @@ def t_mail_head():
     for msg in (sn.build_message(issues[-1], "<p>x</p>", reader, cfg, me), ss.welcome_message(me, reader, cfg, first=issues[-1])):
         head = arrive(msg)[0]["List-Unsubscribe"]
         links = re.findall(r"<([^>]+)>", head)
-        expect("=?" not in head and links[1:] == [f"{cfg['site_url']}/unsubscribe.html?email={urllib.parse.quote(reader)}"], f"메일 앱이 수신 거부 주소를 읽을 수 없다: {head}")
+        expect("=?" not in head and len(links) == 2 and re.fullmatch(re.escape(cfg["site_url"].rstrip("/")) + r"/unsubscribe\.html#id=[0-9a-f]{48}", links[1]),
+               "메일 앱의 수신 거부 링크가 잘못됐다")
         subject = urllib.parse.unquote(links[0].split("?subject=")[1])
         expect(links[0].startswith(f"mailto:{me}?") and ss.UNSUB_SUBJECT in subject and subject.startswith("[EDIT H]"), f"'구독 취소'로 온 메일을 명단 정리가 못 찾는다: {subject}")
     asks = {"구독 취소 버튼": ({"From": f"Reader <{reader}>"}, "This message was automatically generated by Gmail. help@other.com", reader),

@@ -29,6 +29,7 @@ import imaplib
 import json
 import os
 import re
+import secrets
 import smtplib
 import ssl
 import sys
@@ -261,11 +262,30 @@ def subject_line(issue, cfg):
 UNSUB_MAIL = "[EDIT H] 수신 거부 신청"
 
 
+def unsubscribe_url(site):
+    """메일 한 통에만 쓸 임의 번호. 주소와 연결하지 않으며 해지 권한으로 쓰지 않는다."""
+    return f"{site.rstrip('/')}/unsubscribe.html#id={secrets.token_hex(24)}"
+
+
+def _unsubscribe_links(page, site, url):
+    """웹 원본은 그대로 두고 이 호의 메일 사본에서만 이전 링크를 바꾼다."""
+    base = re.escape(site.rstrip("/"))
+    link = rf'''(?i)(\bhref\s*=\s*)(["'])(?:{base}/|\.?/)?unsubscribe\.html(?:[?#][^'"<>]*)?\2'''
+    body, count = re.subn(link, lambda m: m[1] + m[2] + url + m[2], page)
+    if re.search(r"(?i)unsubscribe\.html\?email=", body):
+        raise ValueError("기존 수신 거부 주소가 남아 발송을 중단했습니다")
+    if not count:  # 수신 거부 링크가 없던 초기 호도 다시 보낼 때는 넣는다.
+        footer = f'<p><a href="{url}">수신거부</a></p>'
+        end = re.search(r"(?i)</body\s*>", body)
+        at = end.start() if end else len(body)
+        body = body[:at] + footer + body[at:]
+    return body
+
+
 def build_message(issue, page, to_addr, cfg, sender):
     site = cfg["site_url"]
-    q = urllib.parse.quote(to_addr)
-    unsub = f"{site}/unsubscribe.html?email={q}"
-    body = poll_links(page.replace("email=PLACEHOLDER", f"email={q}"), site, sender)
+    unsub = unsubscribe_url(site)
+    body = poll_links(_unsubscribe_links(page, site, unsub), site, sender)
     body = plain_refs(LD_JSON.sub("", body))   # 검색엔진용 구조화 데이터는 웹 아카이브에만 — 메일엔 스크립트를 넣지 않는다
     msg = new_mail()
     msg["Subject"] = subject_line(issue, cfg)
