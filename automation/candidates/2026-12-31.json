@@ -1,0 +1,423 @@
+{
+ "date": "2026-12-31",
+ "made_at": "2026-12-31T07:09+09:00",
+ "top": [
+  {
+   "score": 14.0,
+   "tier": "플랫폼",
+   "title": "네이버-두나무, 거물의 결합 ‘불허’…“독과점 우려”",
+   "outlets": 16,
+   "big": 135,
+   "save": true,
+   "sources": [
+    "KBS",
+    "국민일보",
+    "뉴시스",
+    "더피알",
+    "디지털투데이",
+    "매일경제"
+   ],
+   "urls": [
+    "https://www.kmib.co.kr/article/20261230501913",
+    "https://www.kmib.co.kr/article/20261230501850",
+    "https://www.kmib.co.kr/article/20261230501847"
+   ],
+   "titles": [
+    "공정위, ‘네이버-두나무’ 기업결합 불허",
+    "‘원화 코인’ 때문? 네이버·두나무 결합 ‘전면 금지’ 배경",
+    "‘금융 슈퍼앱’ 길 막힌 네이버·두나무⋯ 업계 “혁신 싹 잘렸다”",
+    "[공정위 파국전선:멈춰 선 네이버·두나무⑰] 메이드 인 코리아 스테이블코인, 중환자실로"
+   ]
+  },
+  {
+   "score": 12.5,
+   "tier": "플랫폼",
+   "title": "온라인 주민번호 1323만개 유출…티빙에 과태료 1125만원",
+   "outlets": 4,
+   "big": 18,
+   "save": true,
+   "sources": [
+    "디지털투데이",
+    "머니투데이",
+    "아이뉴스24",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=726653",
+    "https://zdnet.co.kr/view/?no=20261230160546",
+    "https://www.inews24.com/view/9993643"
+   ],
+   "titles": [
+    "연계정보 관리 1년 넘게 소홀...티빙에 과태료 1125만원 제재",
+    "방미통위, 티빙에 연계정보 관리 개선 명령",
+    "연계정보 1323만건 유출⋯방미통위, 티빙에 과태료 1125만원",
+    "온라인 주민번호 1323만개 유출…티빙에 과태료 1125만원"
+   ]
+  },
+  {
+   "score": 11.5,
+   "tier": "플랫폼",
+   "title": "법무부 출입국 사이트 뚫렸다…외국인 40만명 개인정보 유출",
+   "outlets": 5,
+   "big": 32,
+   "save": false,
+   "sources": [
+    "블로터",
+    "싱크푸드",
+    "이코노믹리뷰",
+    "지디넷코리아",
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.bloter.net/news/articleView.html?idxno=682849",
+    "https://zdnet.co.kr/view/?no=20261230110318",
+    "https://www.thinkfood.co.kr/news/articleView.html?idxno=202007"
+   ],
+   "titles": [
+    "네오위즈 '피망' 개인정보 유출…해킹 인지 18일 만에 늦장 공지 논란",
+    "네오위즈 피망, 이용자 5만6926명 개인정보 유출",
+    "연말 식품·외식업계 ‘개인정보 유출’ 도미노…콜센터 해킹에 자사몰·내부망까지 뚫렸다",
+    "금융권 개인정보 유출 도미노…보안 관리 허점 도마"
+   ]
+  },
+  {
+   "score": 11.0,
+   "tier": "플랫폼",
+   "title": "구글 '제미나이' 코드 유출에 한미 보안주 강세...지니언스 52주 신고가",
+   "outlets": 5,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "디지털투데이",
+    "아이뉴스24",
+    "전자신문",
+    "테크M"
+   ],
+   "urls": [
+    "https://www.inews24.com/view/9993506",
+    "https://www.techm.kr/news/articleView.html?idxno=158780",
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=726222"
+   ],
+   "titles": [
+    "\"핵무기 설계도 빼앗긴 격\"...구글 제미나이 코드 유출에 국내서도 우려",
+    "구글 '제미나이' 코드 유출에 한미 보안주 강세...지니언스 52주 신고가",
+    "구글 클라우드 테스트 환경 해킹...제미나이 4 모델 2종 코드 유출",
+    "구글도 뚫렸다…해킹에 '제미나이 4' 2종 코드 털려"
+   ]
+  },
+  {
+   "score": 10.5,
+   "tier": "플랫폼",
+   "title": "\"30가지 잡곡 담았더니 불티\" CJ제일제당, '햇반 30곡밥' 14만개 완판",
+   "outlets": 4,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "조선비즈",
+    "투데이코리아",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.fnnews.com/news/202612301814549029",
+    "https://www.todaykorea.co.kr/news/articleView.html?idxno=411244",
+    "https://www.newsis.com/view/NISX20261230_0003928834"
+   ],
+   "titles": [
+    "\"햇반 30곡밥 구해요\" CJ제일제당, 햇반 30주년 한정판 4주만에 완판",
+    "CJ제일제당 ‘햇반 30곡밥’, 본판매 시작 4주 만에 완판",
+    "\"30가지 잡곡 담았더니 불티\" CJ제일제당, '햇반 30곡밥' 14만개 완판",
+    "CJ제일제당, 햇반 30주년 한정 기획 ‘30곡밥’ 14만4000개 완판"
+   ]
+  },
+  {
+   "score": 10.0,
+   "tier": "광고·커머스·소비",
+   "title": "KGM, ‘렉스턴 PHEV’ 팝업스토어 운영…“고객 브랜드 경험 확대”",
+   "outlets": 4,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매일경제",
+    "아시아경제",
+    "이코노믹리뷰",
+    "헤럴드경제"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=762825",
+    "https://www.mk.co.kr/news/business/12245807",
+    "https://biz.heraldcorp.com/article/10983708"
+   ],
+   "titles": [
+    "KGM, 렉스턴 PHEV 팝업스토어 운영…마케팅 본격화",
+    "KGM, 수도권·부산 4곳서 ‘렉스턴 PHEV’ 팝업스토어 선보인다",
+    "KGM, ‘렉스턴 PHEV’ 팝업스토어 운영…“고객 브랜드 경험 확대”",
+    "KGM, 대형 쇼핑몰서 '렉스턴 PHEV' 팝업스토어"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "\"할인에 행운까지 잡아라\" 백화점 3사, 새해 첫 정기세일 돌입",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "연합뉴스",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.yna.co.kr/view/AKR20261230116600054",
+    "https://www.fnnews.com/news/202612300920505624",
+    "https://www.newsis.com/view/NISX20261229_0003928396"
+   ],
+   "titles": [
+    "롯데백화점 광주점, 1월 2∼17일 신년 첫 정기세일",
+    "\"새해 첫 쇼핑객 잡아라\"…백화점 3사, 신년 정기세일 돌입",
+    "\"할인에 행운까지 잡아라\" 백화점 3사, 새해 첫 정기세일 돌입"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "무신사 올해 일본 팝업에 23만명 방문...오프라인 사업 키운다",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "조선비즈",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.fnnews.com/news/202612301444106684",
+    "https://biz.chosun.com/distribution/fashion-beauty/2026/12/30/7ZDT67Y5DVBVHHLV4T5JHYRPF4/"
+   ],
+   "titles": [
+    "무신사 올해 일본 팝업에 23만명 방문...오프라인 사업 키운다",
+    "무신사, 일본 팝업에 23만명 방문… 내년 오프라인 사업 본격화"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "설 선물세트도 '웰니스'가 대세…이마트, 상품 라인업 확대",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "연합뉴스"
+   ],
+   "urls": [
+    "https://www.yna.co.kr/view/AKR20261230146400030",
+    "https://www.newsis.com/view/NISX20261230_0003930122"
+   ],
+   "titles": [
+    "이마트, 웰니스 브랜드 '자연주의' 설 선물 세트 확대",
+    "설 선물세트도 '웰니스'가 대세…이마트, 상품 라인업 확대"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "플랫폼",
+   "title": "카카오뱅크, 대화형 AI 이용자 700만명 시대 열었다",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "이코노믹리뷰",
+    "전자신문"
+   ],
+   "urls": [
+    "https://www.etnews.com/20261230000262",
+    "https://www.econovill.com/news/articleView.html?idxno=762742"
+   ],
+   "titles": [
+    "카카오뱅크, 대화형 AI 이용자 700만명 시대 열었다",
+    "카카오뱅크, 대화형 AI 서비스 이용자 700만명 돌파"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "광고·커머스·소비",
+   "title": "[AI 몰래 트렌드 커닝] 손톱만 한 거북이에 왜 줄을 설까? 2030이 ‘행운템’을 사는 이유",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "모비인사이드"
+   ],
+   "urls": [
+    "https://www.mobiinside.co.kr/2026/12/30/lucky-turtle-haengun-item-marketing/"
+   ],
+   "titles": [
+    "[AI 몰래 트렌드 커닝] 손톱만 한 거북이에 왜 줄을 설까? 2030이 ‘행운템’을 사는 이유"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "광고·커머스·소비",
+   "title": "마케팅비 줄이고 수익은 키웠다…연매출 50억 ‘라익디스’의 반전",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30209"
+   ],
+   "titles": [
+    "마케팅비 줄이고 수익은 키웠다…연매출 50억 ‘라익디스’의 반전"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "플랫폼",
+   "title": "에버랜드, 오픈런 부른 '먼작귀' 열풍에 포토타임 추가 운영",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261230_0003929178"
+   ],
+   "titles": [
+    "에버랜드, 오픈런 부른 '먼작귀' 열풍에 포토타임 추가 운영"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "쿠팡로지스틱스서비스 노사, 위기 극복·경쟁력 강화 공동선언",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "이코노믹리뷰",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.fnnews.com/news/202612301814596725",
+    "https://www.econovill.com/news/articleView.html?idxno=762888",
+    "https://www.newsis.com/view/NISX20261230_0003928781"
+   ],
+   "titles": [
+    "\"위기 함께 극복\" 손잡은 쿠팡로지스틱스 노사",
+    "쿠팡로지스틱스 노사, 위기 극복 ‘한목소리’",
+    "쿠팡로지스틱스서비스 노사, 위기 극복·경쟁력 강화 공동선언",
+    "쿠팡CLS 노사, 위기 극복 위해 손잡았다"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "갤Z폴드8 '107만원'·다이슨 청소기 '0원 구독'…하이마트 새해 첫 세일",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "아시아경제",
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.hankyung.com/article/202612301003i",
+    "https://view.asiae.co.kr/article/2026122917130600089"
+   ],
+   "titles": [
+    "갤Z폴드8 '107만원'·다이슨 청소기 '0원 구독'…하이마트 새해 첫 세일",
+    "갤럭시Z폴드8 107만원에…롯데하이마트, 새해 첫 세일"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "롯데마트, 설 선물세트 사전예약 돌입",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "서울신문"
+   ],
+   "urls": [
+    "https://www.seoul.co.kr/news/newsView.php?id=20261231022002"
+   ],
+   "titles": [
+    "롯데마트, 설 선물세트 사전예약 돌입"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "무신사, 日 내 팝업스토어 누적 방문객 23만명 달성",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "투데이코리아"
+   ],
+   "urls": [
+    "https://www.todaykorea.co.kr/news/articleView.html?idxno=411238"
+   ],
+   "titles": [
+    "무신사, 日 내 팝업스토어 누적 방문객 23만명 달성"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "배민·쿠팡이츠, 새해도 1인분 배달 지원 이어간다…소액 주문 경쟁 가속",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "전자신문"
+   ],
+   "urls": [
+    "https://www.etnews.com/20261230000316"
+   ],
+   "titles": [
+    "배민·쿠팡이츠, 새해도 1인분 배달 지원 이어간다…소액 주문 경쟁 가속"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "카카오톡 공식 채널 친구 30만명 돌파⋯ 온·오프라인 브랜드 경험 다변화",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "국민일보"
+   ],
+   "urls": [
+    "https://www.kmib.co.kr/article/20261229501959"
+   ],
+   "titles": [
+    "카카오톡 공식 채널 친구 30만명 돌파⋯ 온·오프라인 브랜드 경험 다변화"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "햄버거 때문에 5시간 줄 섰다…뜻밖의 '새벽 오픈런' 속사정 [2026 트렌드워치 ②]",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.hankyung.com/article/202612297693i"
+   ],
+   "titles": [
+    "햄버거 때문에 5시간 줄 섰다…뜻밖의 '새벽 오픈런' 속사정 [2026 트렌드워치 ②]"
+   ]
+  }
+ ]
+}
