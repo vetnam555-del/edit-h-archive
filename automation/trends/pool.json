@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-31T02:43+09:00",
+"updated": "2026-12-31T05:16+09:00",
 "hours": 48,
 "feeds": [
 {
@@ -40,6 +40,34 @@
 {
 "source": "이코노믹리뷰",
 "kind": "산업·유통",
+"title": "“어쨌든, 밥은 먹여야 하니까요” 헌혈 104회·누적 기부금 1억원 조필규 씨 [ER+적십자사 시리즈 인터뷰]",
+"url": "https://www.econovill.com/news/articleView.html?idxno=762280",
+"at": "2026-12-31T05:06:00+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "기회격차 | 10달러 지폐에 새겨진 가난한 이민자 〈해밀턴〉",
+"url": "https://www.econovill.com/news/articleView.html?idxno=761539",
+"at": "2026-12-31T04:23:00+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "권력집중 | 메시아, 왜 폭군이 됐는가? 〈듄: 파트 3〉",
+"url": "https://www.econovill.com/news/articleView.html?idxno=761540",
+"at": "2026-12-31T03:23:00+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "테스트뮤 AI, Linux와 macOS에서 GitHub Actions 워크플로 실행하는 TestMu Embody Runners 출시",
+"url": "https://zdnet.co.kr/view/?no=20261231031003",
+"at": "2026-12-31T03:10:03+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
 "title": "각자도생 | 종말, 우리의 적은 당신의 영웅이다 〈어벤져스: 둠스데이〉",
 "url": "https://www.econovill.com/news/articleView.html?idxno=761562",
 "at": "2026-12-31T02:23:00+09:00"
@@ -64,6 +92,13 @@
 "title": "겨울, 검은 코트에 색을 더하고 싶다면…패션 아이템 4",
 "url": "https://www.econovill.com/news/articleView.html?idxno=762975",
 "at": "2026-12-31T01:14:29+09:00"
+},
+{
+"source": "지디넷코리아",
+"kind": "IT·플랫폼",
+"title": "웨이하이, 프린터와 스마트 기기의 국가 제조 거점 구축 추진",
+"url": "https://zdnet.co.kr/view/?no=20261231011002",
+"at": "2026-12-31T01:10:02+09:00"
 },
 {
 "source": "이코노믹리뷰",
@@ -11642,34 +11677,6 @@
 "title": "황병우 iM금융지주 회장 연임 사실상 확정",
 "url": "https://www.econovill.com/news/articleView.html?idxno=762534",
 "at": "2026-12-29T05:40:00+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "비급여 가격 상한제, 누구에게 유리할까? [김진오의 처방전 없는 이야기]",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762526",
-"at": "2026-12-29T05:05:00+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "12월 29일 화요일 띠별 오늘의 운세 ‘유종지미(有終之美)’",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762337",
-"at": "2026-12-29T05:01:00+09:00"
-},
-{
-"source": "뉴시스",
-"kind": "유통·소비(종합지)",
-"title": "불황 속 달라진 소비 공식…초저가·중고 거래로 몰린다",
-"url": "https://www.newsis.com/view/NISX20261228_0003926411",
-"at": "2026-12-29T05:00:00+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "트럼프, 쿠바 공습 후 “아직 끝난 게 아니다”…다우·S&P500·나스닥 약보합권",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762531",
-"at": "2026-12-29T03:43:18+09:00"
 }
 ]
 }
