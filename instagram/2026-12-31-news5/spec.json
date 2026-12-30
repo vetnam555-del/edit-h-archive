@@ -1,0 +1,278 @@
+{
+ "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+ "title": "같은 QR을 찍었더니<br><span class=a>나는 승진, 너는 퇴사</span>",
+ "source": "40C3 · 2026.12.27 · Lyra Rebane · CC BY 4.0 · 번역·편집 EDIT H",
+ "promo": "QR 2편이에요. 1편은 프로필에 있어요",
+ "segs": [
+  {
+   "src": "instagram/2026-12-31-news5/hook.mp4",
+   "ss": 0,
+   "du": 2.6,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 0.56,
+   "cy": 0.5,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 2334.4
+   },
+   "out": 0.3,
+   "subs": [
+    {
+     "show": true,
+     "html": "찍을 때마다<br><span class=y>결과가 바뀐다고?</span>",
+     "a": 0.05,
+     "z": 2.6
+    }
+   ]
+  },
+  {
+   "src": "instagram/2026-12-31-news5/explain.mp4",
+   "ss": 0,
+   "du": 2.5,
+   "frame": "mid",
+   "fx": 0.4945,
+   "fx2": 0.5055,
+   "w": 0.56,
+   "cy": 0.5,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 773.14
+   },
+   "out": 0.06,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "스캐너는 칸마다<br><span class=a>한가운데만</span> 봐요",
+     "a": 0,
+     "z": 2.5
+    }
+   ]
+  },
+  {
+   "src": "instagram/2026-12-31-news5/explain.mp4",
+   "ss": 2.5,
+   "du": 2.78,
+   "frame": "mid",
+   "fx": 0.5055,
+   "fx2": 0.4945,
+   "w": 0.56,
+   "cy": 0.5,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 776.5
+   },
+   "out": 0.06,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "그런데 한가운데가<br><span class=a>없다면요?</span>",
+     "a": 0,
+     "z": 2.78
+    }
+   ]
+  },
+  {
+   "src": "instagram/2026-12-31-news5/explain.mp4",
+   "ss": 5.28,
+   "du": 2.55,
+   "frame": "mid",
+   "fx": 0.4945,
+   "fx2": 0.5055,
+   "w": 0.56,
+   "cy": 0.5,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 780.4
+   },
+   "out": 0.06,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "칸을 <span class=a>반으로</span><br>갈라 버리면요?",
+     "a": 0,
+     "z": 2.55
+    }
+   ]
+  },
+  {
+   "src": "instagram/2026-12-31-news5/explain.mp4",
+   "ss": 7.83,
+   "du": 4.78,
+   "frame": "mid",
+   "fx": 0.5055,
+   "fx2": 0.49,
+   "w": 0.56,
+   "cy": 0.5,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 789.52
+   },
+   "out": 0.06,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "그럼 <span class=a>나오는 글</span>이<br>달라져요",
+     "a": 0,
+     "z": 2.36
+    },
+    {
+     "who": "발표자",
+     "html": "<span class=a>어느 쪽에서</span><br>찍느냐에 따라서요",
+     "a": 2.4,
+     "z": 4.78
+    }
+   ]
+  },
+  {
+   "ss": 799.86,
+   "du": 2.78,
+   "frame": "stack",
+   "out": 0.08,
+   "boxes": [
+    {
+     "cx": 0.365,
+     "cy": 0.358,
+     "w": 0.7,
+     "h": 400
+    },
+    {
+     "cx": 0.6026,
+     "cy": 0.8215,
+     "w": 0.2245,
+     "h": 460
+    }
+   ],
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "왼쪽 글이 나온 분,<br><span class=a>손 들어 보세요</span>",
+     "a": 0,
+     "z": 2.78
+    }
+   ]
+  },
+  {
+   "ss": 806.4,
+   "du": 4.3,
+   "frame": "stack",
+   "out": 0.08,
+   "boxes": [
+    {
+     "cx": 0.365,
+     "cy": 0.358,
+     "w": 0.7,
+     "h": 400
+    },
+    {
+     "cx": 0.6026,
+     "cy": 0.8215,
+     "w": 0.2245,
+     "h": 460
+    }
+   ],
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "대부분 <span class=a>왼쪽</span>이네요",
+     "a": 0,
+     "z": 1.45
+    },
+    {
+     "who": "발표자",
+     "html": "오른쪽 나온 분도<br><span class=a>손 들어 보세요</span>",
+     "a": 1.58,
+     "z": 4.3
+    }
+   ]
+  },
+  {
+   "ss": 813.46,
+   "du": 1.5,
+   "frame": "mid",
+   "fx": 0.368,
+   "fx2": 0.376,
+   "w": 0.7,
+   "cy": 0.5,
+   "out": 0.06,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "꽤 재밌죠?",
+     "a": 0,
+     "z": 1.5
+    }
+   ]
+  },
+  {
+   "src": "instagram/2026-12-31-news5/last.mp4",
+   "ss": 0,
+   "du": 5.6,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 0.56,
+   "cy": 0.5,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 2337.1
+   },
+   "out": 0.3,
+   "subs": [
+    {
+     "show": true,
+     "html": "우리도 <span class=y>새해 운세</span>로<br>만들어 봤어요",
+     "a": 0.1,
+     "z": 2.5,
+     "snd": "두둥"
+    },
+    {
+     "show": true,
+     "html": "지금 화면을<br><span class=y>캡처해 보세요</span>",
+     "a": 2.7,
+     "z": 5.6
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "승진일까?<br>퇴사일까?",
+  "small": "캡처한 사진에서 QR을 눌러 보고<br>뭐가 나왔는지 댓글에 적어 주세요<div style='height:530px'></div>",
+  "clip": {
+   "src": "instagram/2026-12-31-news5/qr_end.mp4",
+   "w": 534,
+   "y": 822
+  }
+ },
+ "cover": {
+  "seg": 1,
+  "at": 0.35,
+  "fx": 0.5,
+  "w": 0.56,
+  "cy": 0.5
+ },
+ "topic": {
+  "kind": "시연",
+  "open": "장면",
+  "sequel": "2026-12-30-news4",
+  "who": [
+   "Lyra Rebane",
+   "40C3"
+  ],
+  "story": "칸을 반으로 갈라 글 두 개를 담으면 찍는 쪽에 따라 다른 글이 나온다는 시연, 그 방법으로 만든 새해 운세 QR(승진·퇴사)",
+  "made": "2026",
+  "now": {
+   "what": "12월 27~30일 독일 함부르크에서 열린 기술 행사 40C3의 발표",
+   "date": "2026-12-27",
+   "proof": "https://media.ccc.de/v/40c3-2813-youre-telling-me-a-qr-coded-this"
+  },
+  "why": "1편 '낙서를 찍었더니 홈페이지가 열렸다'가 하루 만에 조회 65,269회·저장 947·공유 702로 우리 릴스 가운데 가장 컸다(12/31 08:07). 이 발표는 행사 영상 214편 가운데 조회수 5위(16,706회)",
+  "proof": [
+   "https://media.ccc.de/v/40c3-2813-youre-telling-me-a-qr-coded-this",
+   "https://api.media.ccc.de/public/conferences/40c3",
+   "https://www.instagram.com/reel/DhjRyDxyUa1/"
+  ],
+  "send": "퇴사 얘기를 자주 하는 직장 동료"
+ }
+}

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 직장인 운세 | EDIT H</title>
+<meta name="description" content="찍는 순간에 따라 승진이 나오기도, 퇴사가 나오기도 하는 QR. 내 2027년은 어느 쪽일까요?">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:title" content="승진일까, 퇴사일까?">
+<meta property="og:description" content="찍는 순간마다 다르게 열리는 QR로 뽑는 2027 직장인 운세">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://vetnam555-del.github.io/edit-h-archive/og_image.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- 2026-12-31 릴스 '찍는 사람마다 다르게 열리는 QR'(instagram/2026-12-31-news5)이 여는 화면. ?1 = 승진, ?2 = 퇴사, 없으면 QR 을 보여 준다.
+     QR 한 장에 주소 둘이 들어 있다(칸의 왼쪽 부분 = ?1, 나머지 = ?2). 주소를 바꾸면 이미 올린 릴스의 QR 이 안 열린다 — 이 파일 이름과 ?1·?2 는 그대로 둔다. -->
+<style>
+  :root { --ink: #161513; --sub: #57534C; --mute: #8A857C; --line: #E9E5DD; --band: #F6F4EF; --brand: #FF5233; --deep: #C2410C; --focus: #2563EB; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #fff; color: var(--ink); line-height: 1.6; letter-spacing: -0.015em; word-break: keep-all; -webkit-font-smoothing: antialiased;
+    font-family: 'Pretendard Variable','Pretendard','Apple SD Gothic Neo','Malgun Gothic',-apple-system,sans-serif; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 460px; margin: 0 auto; padding: 0 22px; }
+  .top { display: flex; align-items: center; gap: 9px; height: 60px; font-size: 18px; font-weight: 800; letter-spacing: -0.04em; text-decoration: none; }
+  .top img { width: 30px; height: 30px; border-radius: 50%; }
+  .top i { font-style: normal; color: var(--brand); }
+  main { text-align: center; }
+  main > section[hidden] { display: none; }
+  .ask { margin: 14px 0 0; font-size: 17px; font-weight: 700; color: var(--sub); }
+  h1 { margin: 2px 0 0; font-size: clamp(84px, 27vw, 118px); line-height: 1.12; font-weight: 900; letter-spacing: -0.07em; }
+  .one { margin: 12px 0 0; font-size: 20px; line-height: 1.5; font-weight: 700; letter-spacing: -0.03em; }
+  .art { position: relative; height: 262px; margin: 6px 0 0; }
+
+  /* 승진 — 사원증 */
+  .strap { position: absolute; left: 50%; top: 0; width: 92px; height: 66px; margin-left: -46px; }
+  .strap::before, .strap::after { content: ""; position: absolute; top: -8px; width: 13px; height: 78px; background: var(--brand); }
+  .strap::before { left: 14px; transform: rotate(-24deg); }
+  .strap::after { right: 14px; transform: rotate(24deg); }
+  .badge { position: absolute; left: 50%; top: 52px; width: 172px; height: 206px; margin-left: -86px; padding: 32px 0 0; background: #fff; border: 2px solid var(--ink); border-radius: 18px;
+    transform: rotate(-3deg); transform-origin: 50% 0; animation: swing 2.6s ease-in-out infinite; }
+  .badge::before { content: ""; position: absolute; left: 50%; top: 11px; width: 46px; height: 9px; margin-left: -23px; border-radius: 9px; background: var(--ink); }
+  .me { position: relative; width: 74px; height: 74px; margin: 0 auto; border-radius: 14px; background: #FFE3D8; overflow: hidden; }
+  .me::before { content: ""; position: absolute; left: 25px; top: 16px; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); }
+  .me::after { content: ""; position: absolute; left: 13px; top: 46px; width: 48px; height: 40px; border-radius: 24px 24px 0 0; background: var(--ink); }
+  .rank { margin: 9px 0 0; font-size: 14px; font-weight: 600; color: var(--mute); }
+  .rank s { text-decoration-thickness: 2px; }
+  .up { margin: -2px 0 0; font-size: 24px; font-weight: 900; letter-spacing: -0.05em; }
+  .up b { color: var(--brand); }
+  @keyframes swing { 50% { transform: rotate(3deg); } }
+
+  /* 퇴사 — 사직서 봉투 */
+  .env { position: absolute; left: 50%; top: 40px; width: 268px; height: 172px; margin-left: -134px; background: #FDFBF6; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden;
+    box-shadow: 0 16px 30px -18px rgba(0,0,0,.4); transform: rotate(-4deg); animation: slip 2.6s ease-in-out infinite; }
+  .env::before { content: ""; position: absolute; left: -2px; right: -2px; top: -2px; height: 74px; background: var(--ink); clip-path: polygon(0 0, 50% 100%, 100% 0, 100% 3px, 50% calc(100% + 0px), 0 3px); opacity: .92; }
+  .env::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 69px; background: #F4F0E6; clip-path: polygon(0 0, 50% 100%, 100% 0); }
+  .env span { position: absolute; left: 0; right: 0; bottom: 17px; z-index: 1; font-family: 'Nanum Myeongjo','AppleMyungjo','Batang',serif; font-weight: 800; font-size: 40px; line-height: 1.3; letter-spacing: .26em; text-indent: .26em; }
+  @keyframes slip { 50% { transform: rotate(1deg) translateY(-7px); } }
+
+  .rows { margin: 26px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); text-align: left; }
+  .rows li { display: flex; gap: 14px; padding: 13px 2px; border-bottom: 1px solid var(--line); font-size: 16px; }
+  .rows b { flex: none; width: 92px; font-weight: 600; color: var(--mute); }
+  .rows span { font-weight: 700; }
+  .btn { display: block; width: 100%; margin: 22px 0 0; padding: 17px 0; border: 0; border-radius: 14px; background: var(--ink); color: #fff; font: inherit; font-size: 17px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+  .btn.line { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); margin-top: 10px; }
+  .fun { margin: 12px 0 0; font-size: 13px; color: var(--mute); }
+  canvas { display: block; width: min(82vw, 340px); height: auto; margin: 10px auto 0; image-rendering: pixelated; }
+  .how { margin: 6px auto 0; max-width: 21em; font-size: 17px; font-weight: 600; color: var(--sub); }
+  .big { margin: 4px 0 0; font-size: 40px; line-height: 1.2; font-weight: 900; letter-spacing: -0.05em; }
+
+  .why { margin: 44px 0 0; text-align: left; }
+  h2 { margin: 0; font-size: 21px; line-height: 1.35; font-weight: 800; letter-spacing: -0.04em; }
+  .why p { margin: 9px 0 0; font-size: 15.5px; line-height: 1.7; color: var(--sub); }
+  .why a { color: var(--ink); font-weight: 600; }
+  .mail { margin: 40px 0 0; padding: 32px 0 38px; background: var(--band); }
+  .mail p { margin: 8px 0 0; font-size: 15.5px; color: var(--sub); }
+  .mail .btn { background: var(--brand); color: var(--ink); font-weight: 800; }
+  .mail small { display: block; margin: 14px 0 0; font-size: 14px; color: var(--sub); text-align: center; }
+  .mail small a { color: var(--ink); font-weight: 700; }
+  @media (prefers-reduced-motion: reduce) { .badge, .env { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap"><a class="top" href="index.html"><img src="apple-touch-icon.png" alt="" width="30" height="30"><span>EDIT <i>H</i></span></a></div>
+<main class="wrap">
+  <section id="r1" hidden>
+    <p class="ask">나의 2027년은</p>
+    <h1>승진</h1>
+    <div class="art" aria-hidden="true"><div class="strap"></div><div class="badge"><div class="me"></div><p class="rank"><s>지금 직급</s></p><p class="up">한 칸 <b>위</b></p></div></div>
+    <p class="one">일은 벌써 그 직급만큼 해요.<br>명함만 남았어요.</p>
+    <ul class="rows"><li><b>행운의 말</b><span>“숫자로 정리해 뒀습니다”</span></li><li><b>행운의 시간</b><span>월요일 오전 10시</span></li><li><b>조심할 말</b><span>“잠깐 시간 괜찮아?”</span></li></ul>
+  </section>
+  <section id="r2" hidden>
+    <p class="ask">나의 2027년은</p>
+    <h1>퇴사</h1>
+    <div class="art" aria-hidden="true"><div class="env"><span>사직서</span></div></div>
+    <p class="one">마음은 벌써 냈어요.<br>종이만 남았어요.</p>
+    <ul class="rows"><li><b>행운의 말</b><span>“인수인계 문서 여기 있어요”</span></li><li><b>행운의 시간</b><span>월급날 다음 날</span></li><li><b>조심할 것</b><span>밤 11시에 쓰는 사직서</span></li></ul>
+  </section>
+  <section id="r0" hidden>
+    <p class="ask">2027 직장인 운세</p>
+    <p class="big">승진일까, 퇴사일까?</p>
+    <canvas id="qr" width="410" height="410" role="img" aria-label="찍는 순간에 따라 승진 또는 퇴사가 열리는 QR코드"></canvas>
+    <p class="how">다른 휴대폰으로 찍거나<br>화면을 캡처해서 QR을 눌러 보세요</p>
+    <button class="btn" id="pick" type="button">번거로우면 여기서 뽑기</button>
+  </section>
+  <div id="after" hidden>
+    <button class="btn" id="share" type="button">친구 운세도 뽑아 주기</button>
+    <a class="btn line" href="fortune">QR 다시 보기</a>
+    <p class="fun">재미로 보는 운세예요.</p>
+  </div>
+  <section class="why">
+    <h2>같은 QR인데 왜 사람마다 달라요?</h2>
+    <p>QR 한 장에 주소를 두 개 넣었어요. 칸을 세로로 갈라 왼쪽에는 승진, 오른쪽에는 퇴사를 넣고, 가르는 자리를 좌우로 계속 움직여요. 스캐너는 칸마다 한가운데만 보기 때문에 찍는 순간 가운데에 걸린 쪽이 열려요.</p>
+    <p>방법은 이번 주 독일 기술 행사 40C3의 <a href="https://media.ccc.de/v/40c3-2813-youre-telling-me-a-qr-coded-this" target="_blank" rel="noopener">Lyra Rebane 발표</a>에서 배웠어요.</p>
+  </section>
+</main>
+<section class="mail"><div class="wrap">
+  <h2>이런 이야기, 아침 메일로도 받아 보세요</h2>
+  <p>현직 마케터가 경제, 트렌드, 마케팅, 테크 소식 열 가지를 골라 아침 8시에 보내요. 무료예요.</p>
+  <a class="btn" href="subscribe.html?ref=ig-qr2">EDIT H 구독하기</a>
+  <small>다음 QR 편은 <a href="https://www.instagram.com/edit.h.kr/" target="_blank" rel="noopener">@edit.h.kr</a> 에 올라와요</small>
+</div></section>
+<script>
+(function () {
+  var A = '1fcf1ea7f104e2844117575595d17550a45d1755ff25d105609c411fd55557f001755d0017cec837c093c87e6d00fbe1dd60dae81e9e07767d3ba192423a6f0be138de605a561dfc0ed3283b104201f6ed06e4f853602ae31cbf0dc86d5bb17277bac111d784c8e119792f5c1269981f9001893f151fc0e57541050a1b1f1753c75fb1757a7b9f175061f641040a7c141fd16a362', B = '1fc71ea7f104e2844117575595d17550a45d1757ff25d105409c411fd55557f001655d0017cec837c183487e6d01f7e1dd60ca681e9e1f6f7d3ba1d9423a6f0bd038de6078461dfc0ed3283b105281f6ed16ecf853603aa71cbf16dc6d5bb13927bac113d584c8e17b792f5c124b981f9001813f151fc82d754105425b1f175b075fb1754e7b9f175361f641040a7c141fd36a362';
+  var $ = function (id) { return document.getElementById(id); }, m = (location.search + location.hash).match(/[?#&]([12])(?![0-9])/), who = m ? m[1] : '';
+  if (who) { $('r' + who).hidden = false; $('after').hidden = false; document.title = '2027년은 ' + (who === '1' ? '승진' : '퇴사') + ' | EDIT H'; return ready(); }
+  $('r0').hidden = false;
+  var bits = function (h) { var o = []; for (var y = 0; y < 33; y++) { o.push(('0'.repeat(36) + parseInt(h.substr(y * 9, 9), 16).toString(2)).slice(-33)); } return o; };
+  var a = bits(A), b = bits(B), c = $('qr').getContext('2d'), S = 10, Q = 4;
+  function draw(f) {   // 칸마다 왼쪽 f 만큼은 a(승진), 나머지는 b(퇴사)
+    c.fillStyle = '#fff'; c.fillRect(0, 0, 410, 410); c.fillStyle = '#161513'; var w = Math.round(S * f);
+    for (var y = 0; y < 33; y++) for (var x = 0; x < 33; x++) {
+      var X = (x + Q) * S, Y = (y + Q) * S;
+      if (a[y][x] === '1') c.fillRect(X, Y, w, S);
+      if (b[y][x] === '1') c.fillRect(X + w, Y, S - w, S);
+    }
+  }
+  var t0 = performance.now(), last = -1;
+  function side(t) { return ((t - t0) % 1000) < 500 ? 1 : 2; }
+  (function loop(t) { var s = side(t); if (s !== last) { last = s; draw(s === 1 ? .74 : .26); } requestAnimationFrame(loop); })(t0);
+  $('pick').onclick = function () { location.href = 'fortune?' + (Math.random() < .5 ? 1 : 2); };
+  ready();
+  function ready() {
+    $('share').onclick = function () {
+      var d = { title: '승진일까, 퇴사일까?', text: '찍는 순간마다 다르게 열리는 QR이래. 뭐 나오는지 해 봐', url: new URL('fortune', location.href).href }, btn = this;
+      if (navigator.share) { navigator.share(d).catch(function () {}); return; }
+      navigator.clipboard.writeText(d.url).then(function () { btn.textContent = '주소를 복사했어요'; });
+    };
+  }
+})();
+</script>
+</body>
+</html>

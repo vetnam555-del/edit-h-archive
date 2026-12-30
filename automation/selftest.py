@@ -7212,6 +7212,19 @@ def t_reels():
            == ["나사", "나사", "기술 행사 발표", "국회", "new.example", ""], "영상이 나온 곳을 잘못 읽는다")
     expect(len(ask(same, at(4, 19, 30), voa, was)) == 1 and "같은 날" in ask(same, at(4, 19, 30), voa, was)[0], f"같은 곳 영상을 하루에 두 편 올린다: {ask(same, at(4, 19, 30), voa, was)}")
     expect(ask(same, at(5, 12, 30), voa, was) == [] and ask({"main": "https://cdn.media.ccc.de/a.mp4"}, at(4, 19, 30), voa, was) == [] and ask({}, at(4, 19, 30), voa, was) == [], "다음 날 같은 곳이나 같은 날 다른 곳까지 막는다")
+    # 크게 터진 편의 2편·3편은 같은 사람·원본이어도 된다(운영자 12/31 '참고해서 영상 더 만들어서 업로드해줘') — 새 내용으로, 하루에 하나, 세 편까지
+    hit = {"one": dict(kind="시연", who=["라이라"], src=["qr.mp4"], main="https://cdn.media.ccc.de/qr.mp4", story="점만 남겨도 찍힌다"),
+           "two": dict(kind="비법", who=["라이라"], src=["qr.mp4"], main="https://cdn.media.ccc.de/qr.mp4", story="둘로 갈라진다", sequel="one"),
+           "three": dict(kind="이유", who=["라이라"], src=["qr.mp4"], main="https://cdn.media.ccc.de/qr.mp4", story="로고를 넣는다", sequel="one")}
+    part2 = dict(who=["라이라"], src=["qr.mp4"], main="https://cdn.media.ccc.de/qr.mp4", sequel="one", story="반으로 가르면 두 글이 나온다")
+    was1 = [(at(4, 12, 30), "one", True)]
+    more = lambda t=part2, ln=was1, v=65000, a=at(5, 12, 30): R.problems("new", a, {**good, **t}, ln, cfg, at(4, 13), hit.get, lambda k: v)   # noqa: E731
+    expect(more() == [], f"크게 터진 편의 2편을 막는다: {more()}")
+    expect(len(more({k: v for k, v in part2.items() if k != "sequel"})) == 2, "2편이라고 적지 않아도 같은 사람·원본을 받는다")
+    for name, bad in (("덜 터진 편", more(v=3000)), ("1편과 같은 이야기", more({**part2, "story": "점만 남겨도 찍힌다"})), ("올린 적 없는 1편", more({**part2, "sequel": "none"})),
+                      ("네 번째 편", more(ln=was1 + [(at(5, 19, 30), "two", True), (at(6, 19, 30), "three", False)], a=at(7, 19, 30)))):
+        expect(len(bad) >= 1 and ("1편" in bad[0] or "편까지만" in bad[0]), f"이어지는 편 검사가 '{name}'을(를) 못 막는다: {bad}")
+    expect(any("하루에 하나" in x for x in more(ln=was1 + [(at(5, 19, 30), "two", False)], a=at(5, 12, 30))), "같은 이야기를 하루에 두 편 올린다")
     expect(R.next_kinds([], now=at(5, 13))[0] == "유행", "다음 형식 제안이 유행으로 시작하지 않는다")
     # 예약(book) 전체를 진짜 영상 검수로 — 12/28 첫 예약에서 검수 결과를 잘못 읽어 멈췄다(가짜 검수로만 시험했다)
     keep = {n: getattr(R, n) for n in ("ROOT", "QUEUE", "now_kst", "load_queue", "save_queue", "timeline")}

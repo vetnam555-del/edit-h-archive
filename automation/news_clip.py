@@ -18,7 +18,8 @@ spec.json:
             "src": "https://…/other.mp4",   # 이 구간만 다른 영상에서(12/26~ — '일주일 전 청문회 → 오늘 브리핑'처럼 두 영상을 잇는다). 안 쓰면 맨 위 src
             "frame": "one", "fx": 0.45,
             "subs": [{"who": "국가데이터처", "html": "가구 평균 자산<br><span class=a>5억 9,478만 원</span>", "a": 0, "z": 9.2}]}],
-  "end": {"big": "…", "small": "…"},
+  "end": {"big": "…", "small": "…"},      # "clip": {"src": "….mp4", "w": 533, "y": 700} 을 더 쓰면 끝 화면 가운데에 움직이는 그림을 얹는다(12/31 — 움직이는 QR).
+                                          # 그 자리만큼 small 끝에 <div style='height:533px'></div> 로 비워 두고 frames.jpg 로 겹치지 않는지 본다
   "cover": {"seg": 1, "at": 2.5, "fx": 0.5}   # 프로필 격자에 남는 표지 — seg 번째 구간의 at 초 장면(표정·손짓이 가장 센 곳), fx 는 얼굴 자리
 }                                              # 안 쓰면 첫 'one' 구간의 가운데 장면. "ss": 292.1 을 쓰면 구간 밖이라도 원본의 그 시각 장면을 쓴다
 자막 html 의 줄은 직접 <br> 로 나누고, 붙어야 할 말은 &nbsp; 로 묶는다(RUNBOOK_NEWS_CLIP).
@@ -247,6 +248,9 @@ def check_spec(spec, caption=""):
     elif segs and not c:
         tip.append("표지(cover)를 안 적어 첫 구간 가운데 장면을 써요 — 표정·손짓이 가장 센 장면을 seg·at 으로 고르면 프로필 격자가 살아나요")
     end = spec.get("end") or {}
+    clip = end.get("clip")
+    if clip and not (clip.get("src") and SAFE_TOP <= int(clip.get("y", 0)) and 100 <= int(clip.get("w", 0)) <= 960):
+        bad.append(f"끝 화면의 움직이는 그림(end.clip)에는 src · w(너비 100~960px) · y(위쪽 자리, {SAFE_TOP}px 아래)를 적어요")
     words = [("제목", plain(spec.get("title"))), ("끝 화면", plain(end.get("big"))), ("끝 화면 설명", plain(end.get("small"))), ("첫 3초 안내", spec.get("promo") or ""), ("캡션", caption)]
     for name, rx in (("긴 줄표(—)", voice.DASH), ("'A가 아니라 B'", voice.CONTRAST), ("틀에 박힌 말", voice.STOCK)):
         hit = [f"{w}: {m.group(0).strip()}" for w, t in words for m in rx.finditer(t)]
@@ -676,9 +680,12 @@ def build(spec, out):
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=max(1, min(3, (os.cpu_count() or 2) // 2))) as ex:
         segs = list(ex.map(one_seg, range(len(spec["segs"]))))
-    endv = tmp / "seg_end.mkv"
-    ff("-loop", "1", "-i", str(tmp / "end.png"), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", str(END_SEC),
-       "-vf", "format=yuv420p,fps=30", *ENC, "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", "-shortest", str(endv))
+    endv, clip = tmp / "seg_end.mkv", e.get("clip")
+    more = ["-i", str(clip["src"])] if clip else []      # 끝 화면에 얹는 움직이는 그림(12/31 — 찍는 순간마다 달라지는 QR). QR 칸이 번지지 않게 neighbor 로 맞춘다
+    put_clip = (f"[0:v]fps=30[b];[2:v]setpts=PTS-STARTPTS,scale={int(clip['w'])}:-2:flags=neighbor,fps=30[c];"
+                f"[b][c]overlay=(W-w)/2:{int(clip['y'])}:eof_action=repeat,format=yuv420p[v]" if clip else "[0:v]format=yuv420p,fps=30[v]")
+    ff("-loop", "1", "-framerate", "30", "-i", str(tmp / "end.png"), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", *more, "-t", str(END_SEC),
+       "-filter_complex", put_clip, "-map", "[v]", "-map", "1:a", *ENC, "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(endv))
     segs.append(endv)
     lst = tmp / "list.txt"
     lst.write_text("".join(f"file '{s}'\n" for s in segs))

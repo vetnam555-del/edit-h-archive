@@ -48,6 +48,8 @@ OLD_GAP = 7         # 일 — 옛날 영상은 일주일에 한 편
 HALL_GAP = 7        # 일 — 국회 회의장 화면도 일주일에 한 편(운영자 12/29 '국회말고 영상소스를 더 넓혀줘')
 PLACES = ((r"voakorea|voa-video", "미국의소리 한국어"), (r"media\.ccc\.de", "기술 행사 발표"), (r"nasa\.gov|ntv1\.akamaized", "나사"), (r"\.europa\.eu|parrotfish|europarl", "유럽연합"),
           (r"senate\.gov|senate-gov", "미국 상원"), (r"webcast\.go\.kr|assembly\.go\.kr", "국회"), (r"wikimedia\.org", "위키미디어"), (r"loc\.gov", "미국 의회도서관"), (r"archive\.org", "인터넷 아카이브"))   # 중심 화면이 나온 곳 — 하루 세 편은 서로 달라야 한다
+HIT = 10000         # 회 — 이만큼 터진 편은 2편·3편을 낼 수 있다(운영자 12/31 'QR 영상반응이 좋았거든? … 참고해서 영상 더 만들어서 업로드해줘')
+SERIES_MAX = 3      # 편 — 한 이야기로 보름 안에 이만큼까지. 하루에 하나, 내용은 새것으로(운영자 12/08 '중복이여서 재미없다')
 NOW_DAYS = 14       # 일 — 나머지 편이 올라탄 요즘 이야기(topic.now)는 이 안에 나온 것
 GONE = "취소한 예약"  # 올리지 않는 게 맞아서 알리지 않고 넘어간다
 API_GAP = 31        # 분 — 30분 안에 두 번 올리면 인스타가 막는다
@@ -181,8 +183,28 @@ def not_now(topic, at):
     return f"topic.now 에 이 편이 올라탄 요즘 이야기를 적어요 — what(무엇이 화제인가)·date({NOW_DAYS}일 안에 나온 날짜, YYYY-MM-DD)·proof(출처 주소). 없으면 만들지 않아요(운영자 12/29 '나머지는 최신 트렌드로')"
 
 
-def problems(key, at, topic, line, cfg=None, now=None, look=topic_of):
-    """예약하면 안 되는 까닭들. line = timeline() 값, look(키) → topic."""
+def top_views(key):
+    """지금까지 잰 가장 큰 조회수 — metrics/daily 에서."""
+    return max((m.get("views") or 0 for _, m in collect().get(key, [])), default=0)
+
+
+def sequel_problems(topic, line, look, views):
+    """topic.sequel = 크게 터진 1편의 키. 터진 편의 다음 편만, 새 내용으로, 세 편까지."""
+    root, bad = topic["sequel"], []
+    if not any(k == root and done for _, k, done in line):
+        return [f"topic.sequel '{root}' 은 올린 릴스가 아니에요 — 1편의 키를 적어요"]
+    if views(root) < HIT:
+        bad.append(f"1편 {root} 의 조회수가 {views(root):,}회예요 — {HIT:,}회를 넘긴 편만 2편을 내요")
+    if (topic.get("story") or "").strip() == (look(root).get("story") or "").strip():
+        bad.append("1편과 이야기(topic.story)가 같아요 — 1편에 없던 것을 보여 줘요")
+    same = [k for _, k, _ in line if k == root or look(k).get("sequel") == root]
+    if len(same) >= SERIES_MAX:
+        bad.append(f"같은 이야기가 벌써 {len(same)}편이에요({', '.join(same)}) — {SERIES_MAX}편까지만 내요")
+    return bad
+
+
+def problems(key, at, topic, line, cfg=None, now=None, look=topic_of, views=top_views):
+    """예약하면 안 되는 까닭들. line = timeline() 값, look(키) → topic, views(키) → 조회수."""
     s, now, bad = settings(cfg), now or now_kst(), []
     if at <= now:
         bad.append(f"이미 지난 시각이에요({at:%m/%d %H:%M})")
@@ -204,7 +226,9 @@ def problems(key, at, topic, line, cfg=None, now=None, look=topic_of):
         bad.append("topic.made 에 중심 화면을 찍은 해를 적어요(예: 2026)")
     elif not old and not_now(topic, at):
         bad.append(not_now(topic, at))
-    gap = int(s.get("gap_min", 180))
+    gap, root = int(s.get("gap_min", 180)), topic.get("sequel")
+    if root:
+        bad += sequel_problems(topic, [x for x in line if x[1] != key], look, views)
     for t, k, done in line:
         if k == key:
             if done:
@@ -215,9 +239,12 @@ def problems(key, at, topic, line, cfg=None, now=None, look=topic_of):
             bad.append(f"{k}({t:%m/%d %H:%M})와 {near:.0f}분 차이예요 — {gap}분은 띄워요(가까이 올린 네 번 모두 한 편은 264회 이하였어요)")
         days, o = abs((t.date() - at.date()).days), look(k)
         both = who & set(o.get("who") or [])
-        if days < SAME_WHO and both:
+        series = bool(root) and (k == root or o.get("sequel") == root)      # 터진 편의 다음 편 — 같은 사람·원본이어도 된다
+        if series and days == 0:
+            bad.append(f"같은 날 {k} 도 같은 이야기예요 — 이어지는 편은 하루에 하나예요")
+        if days < SAME_WHO and both and not series:
             bad.append(f"{k}({t:%m/%d}) 와 같은 사람·회사예요: {', '.join(sorted(both))} — {SAME_WHO}일은 띄워요")
-        if days < SAME_SRC and set(topic.get("src") or []) & set(o.get("src") or []):
+        if days < SAME_SRC and not series and set(topic.get("src") or []) & set(o.get("src") or []):
             bad.append(f"{k}({t:%m/%d}) 와 같은 원본 영상이에요 — {SAME_SRC}일은 띄워요")
         if old and days < OLD_GAP and is_old(o, t):
             bad.append(f"{k}({t:%m/%d}) 도 옛날 영상이에요 — 일주일에 한 편만 올려요({t.date() + dt.timedelta(days=OLD_GAP):%m/%d}부터 돼요). 운영자 12/29")
