@@ -7,3 +7,9 @@ exclude:
   - "instagram/*/[1-9][0-9]_edit_h_*.png"
   - "instagram/*/phone_preview.png"
   - "instagram/*/src/*.png"
+  # 발송과 제작에만 쓰는 자료는 독자 사이트에 싣지 않는다.
+  - "automation"
+  - "content"
+  - "drafts"
+  - "AGENTS.md"
+  - "README.md"

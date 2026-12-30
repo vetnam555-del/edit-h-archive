@@ -4531,10 +4531,18 @@ def t_home():
                  'id="privacy"', 'href="#privacy"', "og_image.png", "assets/mascot/avatar-96.png"):
         expect(need in home, f"첫 화면에 {need} 가 없다")
     expect("-home" in home and "utm_source" in home, "첫 화면 구독 경로(ref …-home, utm_source=ig)를 남기지 않는다")
-    # 2026-11-01 운영자: 문의 주소는 makefair@naver.com (예전 주소가 공개 페이지에 남지 않게)
-    for name in ("index.html", "subscribe.html", "unsubscribe.html"):
+    # 메일 주소를 공개하지 않고 문의를 받는다. 문의가 구독 신청이나 해지로 분류되면 안 된다.
+    for name in ("index.html", "subscribe.html", "unsubscribe.html", "contact.html"):
         page = (ROOT / name).read_text(encoding="utf-8")
-        expect(set(re.findall(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", page)) == {"makefair@naver.com"}, f"{name} 에 makefair@naver.com 말고 다른 메일 주소가 있다")
+        expect(not re.search(r"[\w.+-]+(?:@|%40)[\w.-]+\.[A-Za-z]{2,}", page), f"{name}: 이메일 주소 노출")
+        if name != "contact.html":
+            expect('href="contact.html"' in page, f"{name}: 문의 링크 누락")
+    contact = (ROOT / "contact.html").read_text(encoding="utf-8")
+    import sync_subscribers as sync
+    subject = re.search(r'name="_subject" value="([^"]+)"', contact).group(1)
+    expect(sync.mail_kind(subject) is None and 'name="consent_marketing"' not in contact, "문의가 구독이나 해지로 분류된다")
+    leave = (ROOT / "unsubscribe.html").read_text(encoding="utf-8")
+    expect('name="referrer" content="no-referrer"' in leave and 'history.replaceState' in leave, "해지 주소 보호 누락")
     manifest = {"issues": [
         {"vol": "098", "date": "2026-09-29", "weekday": "화", "emoji": "📈", "title": "구월 호", "subtitle": "s", "filename": "2026-09-29.html", "key_keywords": ["금리"]},
         {"vol": "099", "date": "2026-10-01", "weekday": "목", "emoji": "🧭", "title": "시월 호", "subtitle": "s", "filename": "2026-10-01.html", "key_keywords": ["연말정산", "청약"]},
@@ -7441,13 +7449,16 @@ def t_site_exclude():
     expect(keys == ["exclude"], f"_config.yml 에 다른 설정이 있다 — 사이트 만드는 방식이 바뀐다: {keys}")
     pats = R.unpublished()
     expect(len(pats) == len(re.findall(r"^\s*-", text, re.M)) >= 4, f"빼는 목록을 다 못 읽는다: {pats}")
-    hid = lambda path: any(fnmatch.fnmatchcase(path, p) for p in pats)   # noqa: E731
+    private = {"automation", "content", "drafts", "AGENTS.md", "README.md"}
+    expect(private.issubset(set(pats)), "독자 사이트에 운영 자료가 들어간다")
+    hid = lambda path: any(fnmatch.fnmatchcase(path, p) or path.startswith(p + "/") for p in pats)   # noqa: E731
     ls = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True).stdout.splitlines()
     out = [f for f in ls if hid(f)]
-    bad = [f for f in out if not (f.startswith("instagram/") and f.endswith(".png")) or "_cover.png" in f]
+    bad = [f for f in out if f.split("/", 1)[0] not in private and (not (f.startswith("instagram/") and f.endswith(".png")) or "_cover.png" in f)]
+    expect(all(hid(f) for f in ("automation/subscribers_sync.json", "automation/sent/2026-12-30.json", "content/2026-12-30.json", "drafts/check.html")), "운영 파일이 사이트에 포함된다")
     expect(not bad, f"빼면 안 되는 파일이 빠진다: {bad[:3]}")
     day = "2026-12-28"
-    need = [f"{day}.html", "index.html", "story.html", "og_image.png", "assets/mascot/avatar-192.png", f"instagram/{day}/01_edit_h_{day}_cover.png", f"instagram/{day}/ig/02_edit_h_{day}_today.jpg",
+    need = [f"{day}.html", "index.html", "contact.html", "subscribe.html", "unsubscribe.html", "manifest.json", "story.html", "og_image.png", "assets/mascot/avatar-192.png", f"instagram/{day}/01_edit_h_{day}_cover.png", f"instagram/{day}/ig/02_edit_h_{day}_today.jpg",
             f"instagram/{day}/story/s1_pick.jpg", f"instagram/{day}-news3/news_reel.mp4", f"instagram/{day}-news3/reel_cover.jpg", f"assets/photos/{day}_x.jpg"]
     expect(not [f for f in need if hid(f)], f"공개해야 할 것이 빠진다: {[f for f in need if hid(f)]}")
     # 공개 페이지가 부르는 그림
@@ -7465,7 +7476,7 @@ def t_site_exclude():
     for f in pages:
         lost = [r for r in re.findall(r'(?:src|href)="([^":]+\.(?:png|jpg))"', f.read_text(encoding="utf-8")) if hid(f"instagram/{f.parent.name}/{r}")]
         expect(not lost, f"instagram/{f.parent.name}/ 가 빠진 그림을 부른다: {lost[:2]}")
-    return f"원본 {len(out)}장 빠짐 · 공개 페이지 그림 {seen}개와 카드 모음 {len(pages)}장 그대로"
+    return f"운영 자료와 비공개 원본 {len(out)}개 제외 · 공개 페이지 그림 {seen}개와 카드 모음 {len(pages)}장 그대로"
 
 
 def t_reel_tools():

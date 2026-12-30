@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>수신 거부 | EDIT H</title>
 <meta name="description" content="EDIT H 뉴스레터를 그만 받고 싶을 때 신청하는 페이지예요.">
@@ -104,7 +105,7 @@
       <input type="hidden" name="unsubscribed_at" id="unsubscribed_at">
       <input type="hidden" name="message" id="message" value="EDIT H 뉴스레터를 그만 받을게요. 이 주소를 발송 목록에서 빼 주세요.">
       <button type="submit" id="submitBtn">그만 받기</button>
-      <p class="error" id="errorMsg" role="alert" hidden>신청을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요. 계속 안 되면 makefair@naver.com으로 알려 주세요.</p>
+      <p class="error" id="errorMsg" role="alert" hidden>신청을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요. 계속 안 되면 받은 메일에 '수신 거부'라고 답장해 주세요.</p>
     </form>
     <!-- 접수 문구는 폼 밖에: 접수되면 폼을 숨기는데, 폼 안에 두면 이 문구도 같이 숨는다(2026-12-27 까지 그랬다) -->
     <div class="success" id="successMsg" role="status" tabindex="-1" hidden>
@@ -114,7 +115,7 @@
     </div>
 
     <p class="note">지난 호는 구독하지 않아도 <a href="index.html#archive">아카이브</a>에서 볼 수 있어요. 다시 받고 싶을 땐 <a href="subscribe.html?ref=web">구독 페이지</a>에서 신청해 주세요.</p>
-    <p class="note">주소와 이유, 신청 시각은 Formspree로 받아 발송 목록에서 빼고 뉴스레터를 고치는 데만 써요. 신청 기록까지 지우고 싶으면 makefair@naver.com으로 알려 주세요.</p>
+    <p class="note">주소와 이유, 신청 시각은 Formspree로 받아 발송 목록에서 빼고 뉴스레터를 고치는 데만 써요. 신청 기록까지 지우고 싶으면 <a href="contact.html">문의해 주세요.</a></p>
   </div>
 </main>
 
@@ -133,9 +134,15 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  // 메일 속 링크(?email=…)로 왔으면 주소를 채워 둔다. 주소에 + 가 그대로 들어오면 빈칸으로 읽히므로 되돌린다
-  var to = new URLSearchParams(location.search).get('email');
+  // 이전에 발송한 링크도 계속 받는다. 입력값을 채운 뒤 브라우저 기록에서 주소를 지운다.
+  var params = new URLSearchParams(location.search), all = params.getAll('email');
+  var to = all.length === 1 ? all[0] : '';
   if (to && to !== 'PLACEHOLDER') $('email').value = to.trim().replace(/ /g, '+');
+  if (params.has('email')) {
+    params.delete('email');
+    var rest = params.toString();
+    try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + (location.hash || '')); } catch (_) {}
+  }
 
   var form = $('unsubForm'), btn = $('submitBtn'), ok = $('successMsg'), err = $('errorMsg'), note = $('message').value;
   form.addEventListener('submit', function (e) {
