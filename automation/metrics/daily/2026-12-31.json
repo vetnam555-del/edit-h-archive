@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-31T19:58+09:00",
+ "collected_at": "2026-12-31T21:31+09:00",
  "issues": {
   "2026-12-31": {
    "title": "네이버랑 업비트, 결혼을 왜 막았을까?",
@@ -380,7 +380,7 @@
   }
  },
  "instagram": {
-  "followers": 208,
+  "followers": 209,
   "media": 212,
   "insights": true,
   "posts": {
@@ -514,10 +514,10 @@
    "2026-12-27": {
     "likes": 2,
     "comments": 1,
-    "reach": 33,
+    "reach": 34,
     "saved": 0,
     "shares": 0,
-    "views": 79,
+    "views": 80,
     "ai_label": false,
     "profile_visits": 1,
     "follows": 0
@@ -594,23 +594,23 @@
    "2026-12-31": {
     "likes": 0,
     "comments": 0,
-    "reach": 65,
+    "reach": 72,
     "saved": 0,
     "shares": 1,
-    "views": 134,
+    "views": 139,
     "ai_label": true,
-    "profile_visits": 7,
+    "profile_visits": 9,
     "follows": 0,
     "story": {
-     "reach": 22,
+     "reach": 23,
      "views": 30,
      "replies": 0,
      "frames": [
-      22,
+      23,
       20,
       17,
-      14,
-      14
+      16,
+      15
      ]
     }
    }
@@ -635,7 +635,7 @@
     "reach": 2591,
     "saved": 4,
     "shares": 3,
-    "views": 3030,
+    "views": 3031,
     "avg_watch_s": 13.8,
     "skip": 25.9,
     "seconds": 28.6,
@@ -680,12 +680,12 @@
    "2026-12-25-news2": {
     "likes": 17,
     "comments": 0,
-    "reach": 2954,
+    "reach": 2959,
     "saved": 4,
     "shares": 1,
-    "views": 4052,
+    "views": 4054,
     "avg_watch_s": 16.9,
-    "skip": 23.8,
+    "skip": 23.9,
     "seconds": 33.7,
     "at": "2026-12-25T12:25:06+09:00"
    },
@@ -708,10 +708,10 @@
    "2026-12-26-news4": {
     "likes": 4,
     "comments": 0,
-    "reach": 1225,
+    "reach": 1227,
     "saved": 1,
     "shares": 0,
-    "views": 1480,
+    "views": 1482,
     "avg_watch_s": 14.3,
     "skip": 40.6,
     "seconds": 30.8,
@@ -720,12 +720,12 @@
    "2026-12-27-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 214,
+    "reach": 215,
     "saved": 0,
     "shares": 0,
-    "views": 317,
+    "views": 318,
     "avg_watch_s": 15.1,
-    "skip": 34.1,
+    "skip": 34.0,
     "seconds": 22.7,
     "at": "2026-12-27T17:48:08+09:00"
    },
@@ -814,12 +814,12 @@
     "at": "2026-12-30T19:30:26+09:00"
    },
    "2026-12-30-news4": {
-    "likes": 1001,
+    "likes": 1007,
     "comments": 10,
-    "reach": 53511,
-    "saved": 1091,
-    "shares": 799,
-    "views": 74879,
+    "reach": 53554,
+    "saved": 1098,
+    "shares": 801,
+    "views": 75291,
     "avg_watch_s": 19.3,
     "skip": 40.4,
     "seconds": 35.6,
@@ -840,24 +840,24 @@
    "2026-12-31-news5": {
     "likes": 0,
     "comments": 0,
-    "reach": 3,
-    "saved": 0,
-    "shares": 0,
-    "views": 75,
-    "avg_watch_s": 8.2,
-    "skip": 1.5,
+    "reach": 396,
+    "saved": 1,
+    "shares": 1,
+    "views": 582,
+    "avg_watch_s": 10.3,
+    "skip": 41.4,
     "seconds": 31.9,
     "at": "2026-12-31T19:30:37+09:00"
    },
    "2026-12-31-news6": {
     "likes": 2,
     "comments": 0,
-    "reach": 167,
+    "reach": 168,
     "saved": 0,
     "shares": 0,
-    "views": 190,
-    "avg_watch_s": 10.7,
-    "skip": 38.3,
+    "views": 191,
+    "avg_watch_s": 10.6,
+    "skip": 38.7,
     "seconds": 29.8,
     "at": "2026-12-31T14:30:46+09:00"
    }
@@ -885,14 +885,14 @@
   "account": {
    "days": 7,
    "reach": {
-    "FOLLOWER": 75,
-    "NON_FOLLOWER": 63020
+    "NON_FOLLOWER": 63235,
+    "FOLLOWER": 76
    },
    "follows_and_unfollows": {
     "FOLLOWER": 20,
     "NON_FOLLOWER": 3
    },
-   "accounts_engaged": 2501
+   "accounts_engaged": 2518
   }
  },
  "mail": {
