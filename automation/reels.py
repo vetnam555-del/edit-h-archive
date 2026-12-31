@@ -60,10 +60,17 @@ def settings(cfg=None):
     return (cfg or load_config()).get("reels") or {}
 
 
+def holidays():
+    """{날짜: 이름} — 나라가 쉬는 날(holidays_kr.json, 뉴스레터와 같은 목록)."""
+    p = AUTOMATION / "holidays_kr.json"
+    years = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    return {d: name for y, days in years.items() if not y.startswith("_") for d, name in days.items()}
+
+
 def slots(day, cfg=None):
-    """[(이름, 시각)] — 그날 세 칸. 요일마다 다르다(config.reels.slots)."""
+    """[(이름, 시각)] — 그날 세 칸. 요일마다 다르고(config.reels.slots), 공휴일은 일요일 시간표다(2027-01-01~ — 출근길이 없는 날)."""
     d = parse_date(str(day))
-    times = (settings(cfg).get("slots") or {}).get(weekday_ko(d)) or []
+    times = (settings(cfg).get("slots") or {}).get("일" if d.isoformat() in holidays() else weekday_ko(d)) or []
     tz = now_kst().tzinfo
     return [(n, dt.datetime.combine(d, dt.time(*map(int, t.split(":"))), tzinfo=tz)) for n, t in zip(NAMES, times)]
 

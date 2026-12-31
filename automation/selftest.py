@@ -7229,6 +7229,9 @@ def t_reels():
         t = [a for _, a in R.slots(day, cfg)]
         expect(len(t) == 3 and all((b - a).total_seconds() / 60 >= s["gap_min"] for a, b in zip(t, t[1:])), f"{day} 세 칸이 {s['gap_min']}분씩 떨어져 있지 않다")
         expect(all(a.hour >= 8 for a in t), f"{day} 제작 시간(06:30~08:00)이나 새벽에 칸이 있다")
+    clock = lambda day: [f"{a:%H:%M}" for _, a in R.slots(day, cfg)]   # noqa: E731
+    expect(clock("2027-01-01") == clock("2027-02-09") == s["slots"]["일"], "공휴일(신정·설 대체공휴일)이 주말 시간표가 아니다")
+    expect(clock("2027-01-08") == s["slots"]["금"], "보통 금요일 시간표가 바뀌었다")
     # 예약 전 검사
     at = lambda d, h, m=0: dt.datetime(2027, 1, d, h, m, tzinfo=tz)   # noqa: E731
     good = dict(kind="이유", open="장면", who=["코스트코"], story="기름값이 싼 까닭", why="쇼츠 21만 회", proof=["https://x.y"], src=["a.mp4"],
