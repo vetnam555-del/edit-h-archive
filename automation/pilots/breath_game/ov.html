@@ -1,0 +1,44 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:P;src:url(file:///root/.cache/edit-h-fonts/PretendardVariable.woff2);font-weight:45 920}
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:860px;background:transparent;overflow:hidden;font-family:P;position:relative}
+#date{position:absolute;right:32px;top:36px;background:rgba(10,8,8,.58);color:#fff;font-weight:650;font-size:32px;border-radius:16px;padding:9px 18px}
+#clock{position:absolute;left:32px;top:34px;background:rgba(10,8,8,.64);border-radius:24px;padding:12px 26px 14px;color:#fff;font-weight:800;font-size:76px;letter-spacing:-2.5px;line-height:1.08;font-variant-numeric:tabular-nums}
+#clock small{display:block;font-size:28px;font-weight:600;letter-spacing:-.3px;opacity:.88}
+#num{position:absolute;left:0;right:0;top:150px;text-align:center;font-weight:900;font-size:330px;color:#fff;line-height:1;text-shadow:0 8px 40px rgba(0,0,0,.65),0 0 6px rgba(0,0,0,.6)}
+svg{position:absolute;left:0;top:0}
+</style><div id=date></div><div id=clock></div><div id=num></div><svg id=s width=1080 height=860 viewBox="0 0 1080 860"></svg><script>
+const $=i=>document.getElementById(i),S=23,X=s=>90+900*Math.max(0,Math.min(1,s/S)),lerp=(a,b,p)=>a+(b-a)*p,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const mix=(st,p)=>{p=cl(p)*(st.length-1);const i=Math.min(st.length-2,Math.floor(p)),q=p-i;return 'rgb('+st[i].map((v,k)=>Math.round(lerp(v,st[i+1][k],q))).join(',')+')'};
+function face(x,s,mode,T){ // mode: in(들이마시기) hold(참기) out(내쉬기)
+ const p=cl(s/S),sh=mode=='hold'&&p>.55?(p-.55)/.45*7:0,dx=Math.sin(T*47)*sh,dy=Math.cos(T*61)*sh*.6;
+ const col=mode=='out'?'rgb(150,214,255)':mode=='in'?'rgb(255,214,72)':mix([[255,214,72],[255,186,60],[255,128,48],[240,58,42],[196,20,66]],p);
+ const dk=mode=='out'?'#1d5f8a':'#5b1a10', puff=mode=='in'?lerp(.35,1,cl((T-2.6)/1.9)):mode=='out'?.25:lerp(1,1.38,p);
+ const r=70*(mode=='hold'?1+.05*Math.sin(T*(6+p*14)):1);
+ let e='';
+ if(mode=='out')e=`<path d="M-38 -14q12 -16 24 0M14 -14q12 -16 24 0" stroke="${dk}" stroke-width=7 fill=none stroke-linecap=round />`;
+ else if(p<.36||mode=='in')e=`<circle cx=-26 cy=-14 r=8.5 fill="${dk}"/><circle cx=26 cy=-14 r=8.5 fill="${dk}"/><circle cx=-23 cy=-17 r=3 fill=#fff /><circle cx=29 cy=-17 r=3 fill=#fff />`;
+ else if(p<.66)e=`<path d="M-38 -12h23M15 -12h23M-40 -30l24 7M40 -30l-24 7" stroke="${dk}" stroke-width=7 fill=none stroke-linecap=round />`;
+ else e=`<path d="M-40 -26l22 13l-22 13M40 -26l-22 13l22 13" stroke="${dk}" stroke-width=8 fill=none stroke-linecap=round stroke-linejoin=round />`;
+ const m=mode=='out'?`<ellipse cx=0 cy=28 rx=17 ry=20 fill="${dk}"/>`:mode=='in'?`<ellipse cx=0 cy=26 rx=${9+3*Math.sin(T*9)} ry=11 fill="${dk}"/>`:`<path d="M-11 ${24}q5.5 -7 11 0t11 0" stroke="${dk}" stroke-width=7 fill=none stroke-linecap=round />`;
+ const ch=puff<.5?"":`<ellipse cx=${-50} cy=20 rx=${27*puff} ry=${24*puff} fill="${col}" stroke="rgba(60,10,0,.28)" stroke-width=3 /><ellipse cx=50 cy=20 rx=${27*puff} ry=${24*puff} fill="${col}" stroke="rgba(60,10,0,.28)" stroke-width=3 />`;
+ let sw='';if(mode=='hold'&&p>.45)for(const [a,b,o] of [[-74,-52,0],[76,-46,.5],[-60,-78,.8]]){const q=((T*1.3+o)%1);sw+=`<path d="M${a} ${b+q*34}q-9 15 0 20q9 -5 0 -20z" fill="rgba(130,205,255,${1-q*.7})"/>`}
+ let st='';if(mode=='hold'&&p>.8)for(const k of[-1,1]){const q=((T*2.2+(k>0?.4:0))%1);st+=`<circle cx=${k*(84+q*34)} cy=${-36-q*30} r=${8+q*13} fill="rgba(255,255,255,${.75*(1-q)})"/>`}
+ return `<g transform="translate(${x+dx} ${616+dy})"><circle r=${r} fill="${col}" stroke="rgba(60,10,0,.35)" stroke-width=4 />${ch}<ellipse cx=0 cy=8 rx=${r*.62} ry=${r*.5} fill="${col}"/>${e}${m}${sw}${st}</g>`}
+function bub(x,t,dir){const w=t.length*38+56,cx=cl(x,w/2+24,1056-w/2);return `<g><rect x=${cx-w/2} y=446 width=${w} height=72 rx=30 fill="#fff"/><path d="M${x-14} 514l14 22l14 -22z" fill=#fff /><text x=${cx} y=497 text-anchor=middle font-size=43 font-weight=800 fill=#1b1512 font-family=P>${t}</text></g>`}
+function gauge(s,mode){const x=X(s),L='ABC';let g=`<rect x=78 y=686 width=924 height=30 rx=15 fill="rgba(10,8,8,.6)"/><rect x=84 y=691 width=912 height=20 rx=10 fill="rgba(255,255,255,.3)"/>`;
+ g+=`<defs><linearGradient id=g x1=84 x2=996 y1=0 y2=0 gradientUnits=userSpaceOnUse><stop offset=0 stop-color=#ffd94a /><stop offset=.55 stop-color=#ff8a1f /><stop offset=1 stop-color=#ff2a1c /></linearGradient></defs><rect x=84 y=691 width=${Math.max(20,x-84)} height=20 rx=10 fill="${mode=='out'?'#5fd38a':'url(#g)'}"/>`;
+ for(let h=1;h<=6;h++){const hx=90+900*((h*60-15)/345),on=x>=hx-1;g+=`<rect x=${hx-2} y=686 width=4 height=30 fill="rgba(255,255,255,.85)"/><text x=${h==6?1000:hx} y=754 text-anchor=${h==6?'end':'middle'} font-family=P font-size=${h==6?36:32} font-weight=800 fill="${h==6?'#ffe14d':on?'#fff':'rgba(255,255,255,.78)'}" stroke="rgba(0,0,0,.7)" stroke-width=7 paint-order=stroke>${h}시${h==6?' 끝':''}</text>`}
+ return g}
+window.drawCover=()=>{for(const i of['date','clock','num'])$(i).style.display='none';$('s').innerHTML=`<g transform="translate(806 520) scale(2.15) translate(0 -616)">${face(0,22.4,'hold',.35)}</g><g transform="translate(806 258) scale(1.55) translate(-806 -482)">${bub(806,'읍읍읍!')}</g>`}
+window.draw=T=>{ // T = 완성 영상의 초
+ $('date').textContent='';$('date').style.display=$('clock').style.display=$('num').style.display='none';$('s').innerHTML='';
+ const D=t=>{$('date').style.display='';$('date').textContent=t};
+ if(T<2.4){D('하와이 · 2026년 3월');return}
+ if(T>=29.4){D(T<31.8?'하와이 · 11월 23일 아침':'하와이 · 12월 28일');return}
+ let mode=T<4.8?'in':T<27.8?'hold':'out',s=mode=='in'?0:mode=='hold'?T-4.8:23,x=X(s);
+ if(mode=='in'){D('하와이 · 2026년 3월');const k=3-Math.floor((T-2.4)/.8+1e-6),q=((T-2.4)/.8)%1;$('num').style.display='';$('num').textContent=Math.max(1,k);$('num').style.transform=`scale(${1.25-.25*cl(q*5)})`;$('num').style.opacity=1-cl((q-.75)*4)*.5}
+ else{D('하와이 · 11월 23일');const m=15+Math.min(345,Math.floor(s*15/5+1e-6)*5),h=Math.floor(m/60),mm=String(m%60).padStart(2,'0');$('clock').style.display='';$('clock').innerHTML=`<small>하와이 시각</small>${h?'새벽 '+h:'밤 12'}:${mm}`;$('clock').style.color=mode=='out'?'#7ff0a8':'#fff'}
+ let g=gauge(s,mode)+face(x,s,mode,T),b='';
+ if(mode=='in')b='스읍';else if(mode=='out')b='푸하~';else if(s<1.6)b='흡!';else if(s>=7.2&&s<9)b='음…';else if(s>=13.2&&s<15)b='으읍';else if(s>=17.4&&s<19.2)b='읍읍';else if(s>=21)b='읍읍읍!';
+ $('s').innerHTML=g+(b?bub(x,b):'')}
+</script>

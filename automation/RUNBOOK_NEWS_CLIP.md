@@ -55,6 +55,10 @@ python3 automation/find_clips.py words <상원 청문회 페이지> --find "scar
 | **Freesound** 현장 녹음 (12/31~) | 파도·공사장·거리·비행기처럼 화면에 소리가 없을 때 까는 실제 소리 | **CC0 표시만**. 캡션에 `소리: Freesound 현장 녹음(CC0)`. 만든 배경음악으로 쓰지 않는다 | 소리 페이지의 미리듣기 mp3. 여러 소리를 한 트랙으로 섞어 `snd` 로 |
 | 위키미디어 공용 | CC0·CC BY 영상 | 동일조건(BY-SA)은 뺀다 | 한 번에(자주 막힌다) |
 | **천문대** NOIRLab `noirlab.edu/public/videos/` · ESO `eso.org/public/videos/` | 밤하늘 시간 경과(4K) — 유성우 밤 영상에는 진짜 별똥별이 찍혀 있다. 망원경·은하수·오로라빛 하늘 | **CC BY 4.0**(두 곳 다, 영상 포함). 화면과 캡션에 이름을 적고 무엇을 바꿨는지 밝힌다. 제품을 추천하는 것처럼 쓰지 않고, 알아볼 수 있는 사람은 빼고 | `https://storage.noirlab.edu/media/archives/videos/ultra_hd/{id}.mp4` · `https://cdn.eso.org/videos/ultra_hd/{id}.mp4`(그대로 받힌다) |
+| **나사 '이름 쓰기'** `science.nasa.gov/specials/your-name-in-landsat/` ★ (12/31~) | 알파벳·숫자 모양의 진짜 땅 117곳(땅 이름·좌표까지) — 이름·연도·낱말을 지구가 써 준다. 보고 바로 따라 할 수 있다 | 퍼블릭 도메인(나사 로고는 화면에서 가린다). 이름만 같은 다른 사이트가 있어 `nasa.gov` 를 고르라고 적는다 | 그림 `…/your-name-in-landsat/images/<글자>_<번호>.jpg`, 만드는 코드 `automation/pilots/earth_letters/` |
+| **미국 지질조사국(USGS)** ★ (12/31~) | 며칠 전 화산 분화까지 올라온다(하와이 킬라우에아), 지진·산불·빙하. 고정 카메라라 시간 경과로 쓰기 좋다 | 퍼블릭 도메인(다른 이름이 적힌 것은 뺀다) | 목록 `usgs.gov/volcanoes/kilauea/multimedia/videos?page=N` → 영상 쪽의 `.mp4`. 참여형 견본 `automation/pilots/breath_game/` |
+| **숲 무인카메라** `wingeds.world`·GBIF (12/31~) | 야생동물이 지나가는 순간(맞히기·숨은 동물 찾기) | **CC BY 4.0·CC0 표시만** | `api.gbif.org/v1/occurrence/search?mediaType=MovingImage&license=CC_BY_4_0&license=CC0_1_0&year=2023,2026&limit=300` |
+| **PeerTube** `sepiasearch.org` (12/31~) | 사람들이 올린 CC BY·퍼블릭 도메인 영상 | 남의 영상을 다시 올린 것이 섞여 있다 — 찍은 사람과 찍은 날을 확인하고, 모르면 쓰지 않는다 | `sepiasearch.org/api/v1/search/videos?licenceOneOf[]=1&licenceOneOf[]=7&startDate=2023-01-01T00:00:00Z&search=낱말` |
 | **KTV 나누리** `nanuri.ktv.go.kr` | 정부 행사·간담회·브리핑 원본을 장면별로(관광객 소감, 우리술 축제, 거래소, '모두의 AI') | **공공누리 제1유형만**(수익 나는 SNS·편집 됨). 화면 오른쪽 아래 5초 이상 출처 → `"mark": "출처 : KTV"`. 배경 음악은 따로 허락 | 회원가입(본인인증)·로그인 뒤 → 운영자 맥. 로그인을 건너뛰어 스트림을 긁지 않는다 |
 | **대한뉴스**(나누리 '기록영상', 2,040편) | '세계로 뻗는 우리 상품'·'겨울을 준비한다' | 신청하면 유형을 붙여 준다 | 구간 시각을 적어 '영상요청' → 업무일 10일쯤, 무료 |
 | **공익광고**(코바코) | 1980년대부터의 우리 공익광고 | 신청해서 허락 | 운영자가 신청(OWNER_TODO) → 5일 안에 메일 |

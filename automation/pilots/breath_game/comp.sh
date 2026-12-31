@@ -1,0 +1,1 @@
+cd GAME_DIR/b && ffmpeg -nostdin -v error -y -f concat -safe 0 -i l.txt -framerate 30 -i ../ov30/%05d.png -i ../mix.wav -filter_complex "[0:v]fps=30,setpts=N/30/TB[a];[a][1:v]overlay=0:0:format=auto:eof_action=pass,format=yuv420p[v];[2:a]apad=pad_dur=0.6[s]" -map "[v]" -map "[s]" -t 34.6 -r 30 -c:v libx264 -crf 15 -preset veryfast -c:a aac -b:a 192k ../game.mp4

@@ -1,0 +1,40 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:P;src:url(file:///root/.cache/edit-h-fonts/PretendardVariable.woff2);font-weight:45 920}
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:860px;background:transparent;overflow:hidden;font-family:P}
+#r{position:relative;width:1080px;height:860px;overflow:hidden}
+.bg{position:absolute;inset:-40px;background:url(nv/bg.png) center/cover;filter:brightness(.42) saturate(1.1) blur(3px)}
+.t{position:absolute;border:7px solid #fff;border-radius:10px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5);background:#111}
+.t img{display:block;width:100%;height:100%;object-fit:cover}.t svg{position:absolute;inset:0}
+.bar{position:absolute;left:170px;top:634px;width:740px;height:104px;background:#fff;border-radius:26px;display:flex;align-items:center;padding:0 16px 0 36px;font-size:58px;font-weight:750;color:#111;letter-spacing:1px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.bar b{margin-left:auto;background:#111;color:#fff;font-size:34px;font-weight:750;border-radius:18px;padding:19px 30px;letter-spacing:0}
+.big{position:absolute;font-weight:900;color:#fff;font-size:214px;line-height:1;text-align:center;width:300px;text-shadow:0 6px 34px rgba(0,0,0,.75),0 0 4px rgba(0,0,0,.6)}
+.y{color:#ffe14d}
+</style><div id=r></div><script>
+const R=document.getElementById('r'),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),io=u=>u<.5?2*u*u:1-(-2*u+2)**2/2,pop=u=>{u=cl(u);return u>=1?1:1+2.2*(u-1)**3+1.2*(u-1)**2};
+// 글자마다 땅 위의 길을 따라 그은 획(글자 그림 282×675 좌표)
+const D={'2_2':'M52 266C70 282 96 266 122 256C158 243 190 258 195 292C199 326 160 348 122 368C86 386 68 398 76 418C84 432 140 428 278 438',
+'0_0':'M136 232C190 226 212 292 212 340C214 404 188 446 142 446C96 444 70 398 68 344C68 288 92 236 136 232Z',
+'2_0':'M8 284C60 272 118 262 164 254C206 252 214 296 186 326C152 354 112 384 92 422C128 430 200 420 276 412',
+'7_1':'M76 268L168 268L168 424','k_0':'M108 138C104 190 98 240 96 300C96 360 82 420 72 492M104 338C150 334 176 300 190 262L214 220M112 344C160 344 196 376 226 412L268 440',
+'l_0':'M150 224C140 250 126 270 112 288C94 314 86 334 84 360L80 432L236 433','p_1':'M96 512C104 480 116 430 118 392C116 340 114 300 110 264C130 250 160 246 182 256C200 268 192 292 176 312C158 330 136 342 119 352',
+'c_0':'M206 262A92 92 0 1 0 206 422','j_0':'M190 256C194 300 194 350 184 388C172 420 138 434 112 428C92 420 80 404 74 386'};
+const path=(k,u,w=17)=>`<svg viewBox="0 0 282 675" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><path d="${D[k]}" pathLength=1 fill=none stroke="rgba(20,12,0,.55)" stroke-width=${w+9} stroke-linecap=round stroke-linejoin=round stroke-dasharray="${u} 2"/><path d="${D[k]}" pathLength=1 fill=none stroke="#ffe14d" stroke-width=${w} stroke-linecap=round stroke-linejoin=round stroke-dasharray="${u} 2"/></svg>`;
+const dash=(k,u,w)=>u<=.001?'':path(k,u,w);
+const Z=[['zero',2.6,2.4,'0_0',1],['two',5.0,2.4,'2_2',0],['k',9.2,2.5,'k_0','김','K'],['l',11.7,2.5,'l_0','이','L'],['p1',14.2,2.5,'p_1','박','P'],['c',16.7,2.5,'c_0','최','C'],['j',19.2,2.5,'j_0','정','J']];
+window.draw=T=>{let h='';
+ if(T<2.6||T>=27.5){const cov=T>=27.5,K=['2_2','0_0','2_0','7_1'],t=cov?9:T;h='<div class=bg></div>';
+  K.forEach((k,i)=>{const dy=cov?0:5*Math.sin(T*2.2+i*1.1);h+=`<div class=t style="left:${cov?117+i*216:64+i*242}px;top:${(cov?188:58)+dy}px;width:${cov?198:226}px;height:${cov?476:536}px"><img src="nv/${k}.jpg">${dash(k,io(cl((t-.1-i*.3)/.45)),20)}</div>`});
+  if(!cov){h+=`<div class=bar>2027<b>Enter</b></div>`}}
+ else if(T>=7.4&&T<9.2){const t=T-7.4;h='<div class=bg></div>';[['김','k_0'],['이','l_0'],['박','p_1'],['최','c_0'],['정','j_0']].forEach(([n,k],i)=>{const u=pop((t-.05-i*.09)/.3),x=43+i*202;
+  h+=`<div style="position:absolute;left:${x}px;top:84px;width:186px;text-align:center;font-weight:900;font-size:104px;color:#fff;transform:scale(${Math.max(.01,u)});text-shadow:0 4px 20px rgba(0,0,0,.7)">${n}</div><div class=t style="left:${x}px;top:226px;width:186px;height:446px;transform:scale(${Math.max(.01,u)}) translateY(${4*Math.sin(t*5+i)}px)"><img src="nv/${k}.jpg" style="filter:blur(13px) brightness(.72);transform:scale(1.2)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:150px;color:#ffe14d;text-shadow:0 4px 22px rgba(0,0,0,.6)">?</div></div>`})}
+ else if(T>=21.7&&T<24.1){const t=T-21.7,q='your name in landsat',n=Math.floor(cl((t-.08)/.85)*q.length+1e-6),u=.9+.1*pop((t-1.1)/.2);h=`<div class=bg></div><div class=bar style="left:80px;top:196px;width:920px;height:124px;font-size:56px;letter-spacing:-.5px;border-radius:62px;padding:0 44px"><svg width=52 height=52 viewBox="0 0 24 24" style="margin-right:24px"><circle cx=10.5 cy=10.5 r=6.5 fill=none stroke=#555 stroke-width=2.6 /><path d="M15.5 15.5L21 21" stroke=#555 stroke-width=2.8 stroke-linecap=round /></svg>${q.slice(0,n)}<span style="width:4px;height:62px;background:#111;margin-left:5px;opacity:${n<q.length||T%0.6<.3?1:0}"></span></div>`;
+  if(t>=1.1-1e-3)h+=`<div style="position:absolute;left:80px;top:366px;width:920px;background:#fff;border-radius:28px;padding:34px 44px 40px;transform:scale(${Math.max(.01,u)});box-shadow:0 14px 40px rgba(0,0,0,.45)"><div style="font-size:48px;color:#111;font-weight:850;display:inline-block;position:relative;padding:4px 14px;margin-left:-14px;background:linear-gradient(#ffe14d,#ffe14d) left/${100*cl((t-1.35)/.3)}% 100% no-repeat;border-radius:10px">science.nasa.gov</div><div style="font-size:58px;font-weight:800;color:#1a3fb8;margin-top:14px;letter-spacing:-1px">Your Name in Landsat</div></div>`}
+ else if(T>=24.1){const t=T-24.1;h=`<div style="position:absolute;left:0;top:0;width:1080px;height:109px;background:#0b0b0b;color:#fff;font-size:42px;font-weight:750;display:flex;align-items:center;justify-content:center">Your Name in Landsat</div>`;
+  if(t>1.75&&t<2.2){const q=cl((t-1.85)/.3);h+=`<svg style="position:absolute;inset:0" width=1080 height=860><circle cx=351 cy=330 r=${26+q*46} fill=none stroke="#ffe14d" stroke-width=${10*(1-q)+1} opacity=${1-q} /><circle cx=351 cy=330 r=${t<1.85?30:24} fill="rgba(255,225,77,.9)" stroke="rgba(0,0,0,.65)" stroke-width=6 /></svg>`}}
+ else for(const [n,a,du,k,L,E] of Z)if(T>=a&&T<a+du){const t=T-a,F=1.62*2**(t>1.2?.05*(t-1.2)/(du-1.2):0),w=282*F,H=675*F;
+  if(t<1.12){const q=(t*1.6)%1,al=(1-cl((t-.9)/.2));h+=`<svg style="position:absolute;inset:0;opacity:${al}" width=1080 height=860><circle cx=540 cy=430 r=${30+q*70} fill=none stroke="#ffe14d" stroke-width=${9*(1-q)+1} opacity=${1-q} /><circle cx=540 cy=430 r=17 fill=#ffe14d stroke="rgba(0,0,0,.6)" stroke-width=5 /></svg>`}
+  if(t>=1.2-1e-3){h+=`<div style="position:absolute;left:${540-w/2}px;top:${430-H/2}px;width:${w}px;height:${H}px">${dash(k,io(cl((t-1.32)/.5)),15)}</div>`;const u=pop((t-1.17)/.24);
+   if(E)h+=`<div class=big style="left:8px;top:302px;transform:scale(${u})">${L}</div><div class="big y" style="left:772px;top:302px;transform:scale(${u})">${E}</div>`;
+   else h+=`<div class=big style="left:6px;top:366px;font-size:100px;letter-spacing:-3px;transform:scale(${u})">${[...'2027'].map((c,i)=>`<span style="${i==L?'color:#ffe14d':'opacity:.5'}">${c}</span>`).join('')}</div>`}}
+ R.innerHTML=h}
+</script>

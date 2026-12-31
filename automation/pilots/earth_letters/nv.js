@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');(async()=>{const [dir,...ts]=process.argv.slice(2);const br=await chromium.launch();let L=[];if(ts[0]=='all'){for(let i=+(ts[1]||0);i<+(ts[2]||843);i++)L.push([i,i/30+1e-4])}else L=ts.map((t,i)=>[i,+t]);
+await Promise.all([0,1,2,3].map(async w=>{const p=await br.newPage({viewport:{width:1080,height:860}});await p.goto('file://'+__dirname+'/nv.html');await p.evaluate(()=>document.fonts.load('800 40px P'));
+await p.evaluate(async()=>{for(const k of ['2_2','0_0','2_0','7_1','k_0','l_0','p_1','c_0','j_0']){const i=new Image();i.src='nv/'+k+'.jpg';await i.decode()}const i=new Image();i.src='nv/bg.png';await i.decode()});
+for(let j=w;j<L.length;j+=4){await p.evaluate(t=>draw(t),L[j][1]);await p.evaluate(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))));await p.screenshot({path:`${dir}/${String(L[j][0]).padStart(5,'0')}.png`,omitBackground:true})}}));await br.close()})()
