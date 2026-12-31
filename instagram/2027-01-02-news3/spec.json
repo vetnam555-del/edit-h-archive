@@ -1,0 +1,451 @@
+{
+ "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+ "title": "둘 중 하나는 안 찍힌다<br><span class=a>어느 QR일까요?</span>",
+ "source": "40C3 · 2026.12.27 · Lyra Rebane · CC BY 4.0 · 번역·편집 EDIT H",
+ "promo": "QR 3편이에요. 1·2편은 프로필에 있어요",
+ "segs": [
+  {
+   "src": "instagram/2027-01-02-news3/hook.mp4",
+   "ss": 0,
+   "du": 3.3,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "show": true,
+     "html": "둘 중 하나는<br><span class=y>안 찍혀요</span>",
+     "a": 0.05,
+     "z": 1.65
+    },
+    {
+     "show": true,
+     "html": "어느 쪽일까요?",
+     "a": 1.7,
+     "z": 3.28
+    }
+   ]
+  },
+  {
+   "ss": 829.85,
+   "du": 1.75,
+   "frame": "mid",
+   "fx": 0.17,
+   "fx2": 0.36,
+   "w": 0.5,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "간단히 하나<br>보여 드릴게요",
+     "a": 0.03,
+     "z": 1.72
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/duo.mp4",
+   "ss": 0.0,
+   "du": 2.9,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 849.7
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "<span class=a>3분의 1</span>을<br>지워 볼게요",
+     "a": 0.05,
+     "z": 2.85
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/duo.mp4",
+   "ss": 2.9,
+   "du": 2.8,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 853.35
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "찍어 보세요<br>그래도 <span class=a>돼야 해요</span>",
+     "a": 0.05,
+     "z": 2.78
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/duo.mp4",
+   "ss": 5.7,
+   "du": 1.0,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 857.45
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "되나요?",
+     "a": 0.03,
+     "z": 0.98
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/duo.mp4",
+   "ss": 6.7,
+   "du": 1.1,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 860.4
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "좋아요!",
+     "a": 0.05,
+     "z": 1.08
+    }
+   ],
+   "stamps": [
+    {
+     "html": "찍힘",
+     "a": 0.25,
+     "z": 1.08,
+     "snd": "딩동댕"
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/duo.mp4",
+   "ss": 7.8,
+   "du": 3.5,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 864.85
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "이번엔 <span class=a>점 열두 개만</span><br>골라서",
+     "a": 0.05,
+     "z": 3.48
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/duo.mp4",
+   "ss": 11.3,
+   "du": 1.2,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 868.95
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "뒤집어 볼게요",
+     "a": 0.03,
+     "z": 1.18
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/duo.mp4",
+   "ss": 12.5,
+   "du": 1.5,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 871.42
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "이제 찍히나요?",
+     "a": 0.05,
+     "z": 1.48
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/duo.mp4",
+   "ss": 14.0,
+   "du": 3.0,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 878.15
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "이번 건 다들<br><span class=a>잘 안 되나 봐요</span>",
+     "a": 0.05,
+     "z": 2.98
+    }
+   ],
+   "stamps": [
+    {
+     "html": "안 찍힘",
+     "a": 0.6,
+     "z": 2.9,
+     "snd": "땡"
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/why.mp4",
+   "ss": 0.0,
+   "du": 3.0,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 1198.3
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "틀린 점 네 개가<br><span class=a>한 묶음</span>에 있으면",
+     "a": 0.05,
+     "z": 2.98
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/why.mp4",
+   "ss": 3.0,
+   "du": 1.4,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 1202.2
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "잘 찍혀요",
+     "a": 0.03,
+     "z": 1.38
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/why.mp4",
+   "ss": 4.4,
+   "du": 0.9,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 1208.68
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "그런데 네 점을",
+     "a": 0.03,
+     "z": 0.88
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/why.mp4",
+   "ss": 5.3,
+   "du": 2.1,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 1210.65
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "<span class=a>이렇게</span> 놓으면",
+     "a": 0.02,
+     "z": 2.08
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/why.mp4",
+   "ss": 7.4,
+   "du": 2.4,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 1215.15
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "<span class=a>네 묶음</span>이<br>망가져요",
+     "a": 0.05,
+     "z": 2.38
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/why.mp4",
+   "ss": 9.8,
+   "du": 1.8,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 1218.55
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "더는 안 찍혀요",
+     "a": 0.05,
+     "z": 1.78
+    }
+   ]
+  },
+  {
+   "src": "instagram/2027-01-02-news3/tip.mp4",
+   "ss": 0,
+   "du": 2.6,
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-2813-eng-youre_telling_me_a_QR_coded_this.mp4",
+    "ss": 2337.1
+   },
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.05,
+   "subs": [
+    {
+     "show": true,
+     "html": "그래서 로고는<br><span class=y>한 덩어리로</span> 모아요",
+     "a": 0.05,
+     "z": 2.58
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "이것도<br>찍힐까?",
+  "small": "캡처한 사진에서 QR을 눌러 보고<br>찍혔는지 댓글에 적어 주세요<div style='height:530px'></div>",
+  "clip": {
+   "src": "instagram/2027-01-02-news3/qr_end.mp4",
+   "w": 538,
+   "y": 820
+  }
+ },
+ "cover": {
+  "seg": 1,
+  "ss": 3.8,
+  "fx": 0.5,
+  "w": 1.0,
+  "cy": 0.5
+ },
+ "topic": {
+  "kind": "비법",
+  "open": "장면",
+  "sequel": "2026-12-30-news4",
+  "who": [
+   "Lyra Rebane",
+   "40C3"
+  ],
+  "story": "3분의 1을 가린 QR은 찍히고 점 열두 개만 바꾼 QR은 안 찍힌다는 시연, 그래서 로고는 한 덩어리로 넣는다는 요령",
+  "made": "2026",
+  "now": {
+   "what": "12월 27~30일 독일 함부르크에서 열린 기술 행사 40C3의 발표",
+   "date": "2026-12-27",
+   "proof": "https://media.ccc.de/v/40c3-2813-youre-telling-me-a-qr-coded-this"
+  },
+  "why": "1편 '낙서를 찍었더니 홈페이지가 열렸다'가 하루 만에 조회 65,269회·저장 947·공유 702로 우리 릴스 가운데 가장 컸다(12/31 08:07). 로고 넣는 요령은 저장할 까닭이 된다",
+  "proof": [
+   "https://media.ccc.de/v/40c3-2813-youre-telling-me-a-qr-coded-this",
+   "https://www.instagram.com/reel/DhjRyDxyUa1/",
+   "https://www.qrcode.com/en/about/error_correction.html"
+  ],
+  "send": "명함이나 포스터에 QR을 넣는 디자이너·마케터"
+ }
+}

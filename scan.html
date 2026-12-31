@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>찍혔어요 | EDIT H</title>
+<meta name="description" content="크게 가려도 찍히는 QR과 점 몇 개로 안 찍히는 QR. 로고를 넣을 때 알아 둘 세 가지.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:title" content="둘 중 하나는 안 찍힌다">
+<meta property="og:description" content="크게 가려도 찍히는 QR, 점 몇 개로 안 찍히는 QR">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://vetnam555-del.github.io/edit-h-archive/og_image.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- 2027-01-02 릴스 '둘 중 하나는 안 찍힌다'(instagram/2027-01-02-news3)의 QR 이 여는 화면. ?1 = 첫 화면의 A, ?2 = 끝 화면의 얼굴 넣은 QR.
+     올린 릴스의 QR 이 이 주소를 부른다 — 파일 이름과 ?1·?2 는 바꾸거나 지우지 않는다. -->
+<style>
+  :root { --ink: #161513; --sub: #57534C; --mute: #8A857C; --line: #E9E5DD; --band: #F6F4EF; --brand: #FF5233; --deep: #C2410C; --focus: #2563EB; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #fff; color: var(--ink); line-height: 1.6; letter-spacing: -0.015em; word-break: keep-all; -webkit-font-smoothing: antialiased;
+    font-family: 'Pretendard Variable','Pretendard','Apple SD Gothic Neo','Malgun Gothic',-apple-system,sans-serif; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 460px; margin: 0 auto; padding: 0 22px; }
+  .top { display: flex; align-items: center; gap: 9px; height: 60px; font-size: 18px; font-weight: 800; letter-spacing: -0.04em; text-decoration: none; }
+  .top img { width: 30px; height: 30px; border-radius: 50%; }
+  .top i { font-style: normal; color: var(--brand); }
+  main { text-align: center; }
+  main > section[hidden] { display: none; }
+  .ask { margin: 14px 0 0; font-size: 17px; font-weight: 700; color: var(--sub); }
+  h1 { margin: 2px 0 0; font-size: clamp(84px, 27vw, 118px); line-height: 1.12; font-weight: 900; letter-spacing: -0.07em; }
+  .one { margin: 12px 0 0; font-size: 20px; line-height: 1.5; font-weight: 700; letter-spacing: -0.03em; }
+  .art { position: relative; height: 262px; margin: 6px 0 0; }
+
+  .hit { width: 118px; height: 118px; margin: 26px auto 0; }
+  .hit svg { display: block; width: 100%; height: 100%; }
+  .hit circle { fill: var(--brand); }
+  .hit path { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 80; animation: tick .5s .15s ease-out backwards; }
+  @keyframes tick { from { stroke-dashoffset: 80; } }
+  h1 { font-size: clamp(64px, 20vw, 92px); margin-top: 12px; }
+  .tips { margin: 34px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); text-align: left; counter-reset: n; }
+  .tips li { position: relative; padding: 17px 2px 17px 44px; border-bottom: 1px solid var(--line); counter-increment: n; }
+  .tips li::before { content: counter(n); position: absolute; left: 2px; top: 13px; font-size: 26px; line-height: 1.3; font-weight: 900; color: var(--deep); }
+  .tips b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.035em; }
+  .tips span { display: block; margin-top: 3px; font-size: 15px; line-height: 1.65; color: var(--sub); }
+  .btn { display: block; width: 100%; margin: 24px 0 0; padding: 17px 0; border: 0; border-radius: 14px; background: var(--ink); color: #fff; font: inherit; font-size: 17px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+  .why { margin: 40px 0 0; text-align: left; }
+  h2 { margin: 0; font-size: 21px; line-height: 1.35; font-weight: 800; letter-spacing: -0.04em; }
+  .why p { margin: 9px 0 0; font-size: 15.5px; line-height: 1.7; color: var(--sub); }
+  .why a { color: var(--ink); font-weight: 600; }
+  .mail { margin: 40px 0 0; padding: 32px 0 38px; background: var(--band); }
+  .mail p { margin: 8px 0 0; font-size: 15.5px; color: var(--sub); }
+  .mail .btn { background: var(--brand); color: var(--ink); font-weight: 800; }
+  .mail small { display: block; margin: 14px 0 0; font-size: 14px; color: var(--sub); text-align: center; }
+  .mail small a { color: var(--ink); font-weight: 700; }
+  @media (prefers-reduced-motion: reduce) { .hit path { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap"><a class="top" href="index.html"><img src="apple-touch-icon.png" alt="" width="30" height="30"><span>EDIT <i>H</i></span></a></div>
+<main class="wrap">
+  <div class="hit" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"/><path d="M29 52 L44 67 L72 36"/></svg></div>
+  <h1>찍혔어요</h1>
+  <p class="one" id="one">크게 가려도 이렇게 찍혀요.</p>
+  <ul class="tips">
+    <li><b>로고는 한 덩어리로</b><span>QR은 여덟 칸을 한 묶음으로 읽어요. 로고가 한곳에 모이면 망가지는 묶음이 적어요.</span></li>
+    <li><b>세 모서리 네모는 비워 두기</b><span>휴대폰은 그 네모 세 개로 QR을 찾아요. 가리면 아예 못 찾을 수 있어요.</span></li>
+    <li><b>오류 복원은 H로</b><span>네 단계 가운데 가장 높아요. 묶음의 30%쯤까지 고쳐서 읽어요. 대신 칸이 촘촘해져서 너무 작게 인쇄하면 안 돼요.</span></li>
+  </ul>
+  <button class="btn" id="share" type="button">QR 만드는 동료에게 보내기</button>
+  <section class="why">
+    <h2>멀쩡해 보이는 B는 왜 안 찍혔을까요?</h2>
+    <p>점 열다섯 개를 서로 다른 묶음에 하나씩 바꿔 뒀어요. 이 QR은 한 조각에서 열네 묶음까지만 고칠 수 있어서, 하나가 넘치는 순간 전체를 못 읽어요. 반대로 A는 4분의 1을 넘게 가렸지만 조각마다 열한 묶음만 망가져서 찍혀요.</p>
+    <p>2026년 12월 독일 기술 행사 40C3의 <a href="https://media.ccc.de/v/40c3-2813-youre-telling-me-a-qr-coded-this" target="_blank" rel="noopener">Lyra Rebane 발표</a>에서 배웠어요. 어디까지 가려도 되는지 칸마다 보여 주는 <a href="https://lyra.horse/tools/qr/" target="_blank" rel="noopener">도구</a>도 있어요(영어).</p>
+  </section>
+</main>
+<section class="mail"><div class="wrap">
+  <h2>이런 이야기, 아침 메일로도 받아 보세요</h2>
+  <p>현직 마케터가 경제, 트렌드, 마케팅, 테크 소식 열 가지를 골라 아침 8시에 보내요. 무료예요.</p>
+  <a class="btn" href="subscribe.html?ref=ig-qr3">EDIT H 구독하기</a>
+  <small>QR 1·2편은 <a href="https://www.instagram.com/edit.h.kr/" target="_blank" rel="noopener">@edit.h.kr</a> 에 있어요</small>
+</div></section>
+<script>
+(function () {
+  var m = (location.search + location.hash).match(/[?#&]([12])(?![0-9])/), who = m ? m[1] : '';
+  if (who) document.getElementById('one').innerHTML = who === '1' ? '정답이에요. A는 4분의 1을 넘게<br>가렸는데도 찍혀요.' : '얼굴이 한가운데를 가렸는데도<br>찍혀요.';
+  document.getElementById('share').onclick = function () {
+    var d = { title: '둘 중 하나는 안 찍힌다', text: 'QR에 로고 넣을 때 알아 둘 세 가지래', url: new URL('scan', location.href).href }, btn = this;
+    if (navigator.share) { navigator.share(d).catch(function () {}); return; }
+    navigator.clipboard.writeText(d.url).then(function () { btn.textContent = '주소를 복사했어요'; });
+  };
+})();
+</script>
+</body>
+</html>
