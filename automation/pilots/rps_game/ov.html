@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:P;src:url(file:///root/.cache/edit-h-fonts/PretendardVariable.woff2);font-weight:45 920}
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:860px;background:transparent;overflow:hidden;font-family:P;letter-spacing:-.03em}svg{position:absolute;left:0;top:0}
+</style><svg id=v width=1080 height=860 viewBox="0 0 1080 860"></svg><script>
+const V=document.getElementById('v'),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),pop=q=>q<=0?0:q<1?1-.62*Math.pow(1-q,2)*Math.cos(q*7):1,ease=q=>{q=cl(q);return q*q*(3-2*q)};   // 작게 시작해 커진다 — 한꺼번에 크게 나오면 화면이 바뀐 것으로 보인다
+const txt=(x,y,s,t,c='#fff',a='middle',o='rgba(20,16,12,.92)',sw=.2)=>`<text x=${x} y=${y} text-anchor=${a} font-family=P font-size=${s} font-weight=900 fill="${c}" stroke="${o}" stroke-width=${s*sw} stroke-linejoin=round paint-order=stroke letter-spacing=${-s*.045}>${t}</text>`;
+const emo=(x,y,s,e)=>`<text x=${x} y=${y+s*.36} text-anchor=middle font-family="Noto Color Emoji" font-size=${s}>${e}</text>`;
+const H={r:'✊',s:'✌️',p:'✋'},N={r:'바위!',s:'가위!',p:'보!'},RD=[[0,1.5,'s',['r','s','p']],[7.1,7.1,'r',['p','r','s']],[12.7,12.7,'p',['s','p','r']]],W=['승','무','패'],C=['#FFD02E','#fff','#C9C5BE'];
+// RD: 시작, 구호가 시작되는 기준, 상대 손, [이기는·비기는·지는 손]
+const card=(x,y,w,h,k,e,q)=>q<=0?'':`<g transform="translate(${x+w/2} ${y+h/2}) scale(${pop(q)})"><rect x=${-w/2} y=${-h/2} width=${w} height=${h} rx=34 fill="${C[k]}" stroke="rgba(20,16,12,.55)" stroke-width=4 />${emo(-w*.2,0,h*.62,e)}<text x=${w*.22} y=${h*.2} text-anchor=middle font-family=P font-size=${h*.56} font-weight=900 fill=#161513>${W[k]}</text></g>`;
+function draw(T){let g='';const i=RD.findIndex((r,n)=>T>=r[0]&&T<(n<2?RD[n+1][0]:18.3));
+ if(i>=0){const [a,b,op,wdl]=RD[i],q=T-b,rev=2.1;
+  if(q<rev){g+=`<g transform="translate(150 96) scale(${pop((T-a)*5)})"><rect x=-84 y=-48 width=168 height=96 rx=26 fill=#fff /><text x=0 y=23 text-anchor=middle font-family=P font-size=64 font-weight=900 fill=#161513 letter-spacing=-3>${i+1}판</text></g>`;
+   if(i>0)g+=`<g transform="translate(540 330) scale(${1+.05*Math.sin(T*7)})">${txt(0,130,400,'?','#fff','middle','rgba(20,16,12,.85)',.12)}</g>`}
+  const beats=[.9,1.5];const n=q<beats[0]?-1:q<beats[1]?0:q<rev?1:2;
+  if(n<2){const bt=n<0?0:beats[n],u=n<0?0:cl((q-bt)/.42),up=n<0?0:-70*Math.sin(Math.PI*u);g+=`<g transform="translate(${540-240*ease((q-.5)/.38)} ${705+up}) rotate(${-14+up*.12})"><circle r=104 fill="rgba(20,16,12,.38)"/>${emo(0,0,170,'✊')}</g>`;
+   if(n>=0)g+=`<g transform="translate(640 770) scale(${pop((q-bt)*6)})">${txt(0,0,210,['가위','바위'][n])}</g>`}
+  else{const z=q-rev;if(z<.85)g+=`<g transform="translate(540 205) rotate(-4) scale(${pop(z*6)})">${txt(0,0,220,N[op],'#FFD02E')}</g>`;
+   else for(let k=0;k<3;k++)g+=card(60+k*320,38,300,164,k,H[wdl[k]],(z-.85-.16*k)*5)}}
+ else if(T<21.5){const q=T-18.3,k=Math.min(2,Math.floor(q/1.06)),me=['r','s','p'][k],z=q-k*1.06,res={r:[0,1,2],s:[1,2,0],p:[2,0,1]}[me];
+  g+=`<g transform="translate(540 118) scale(${pop(z*6)})"><circle r=100 fill=#fff stroke="rgba(20,16,12,.55)" stroke-width=4 />${emo(0,0,140,H[me])}</g>`;
+  for(let j=0;j<3;j++){const p=pop((z-.14-.12*j)*6);if(p>0)g+=`<g transform="translate(${178+j*362} 545) scale(${p})"><rect x=-68 y=-62 width=136 height=124 rx=30 fill="${C[res[j]]}" stroke="rgba(20,16,12,.55)" stroke-width=4 /><text x=0 y=33 text-anchor=middle font-family=P font-size=92 font-weight=900 fill=#161513>${W[res[j]]}</text></g>`}}
+ else if(T<24.5){const q=T-21.5;g+=`<g transform="translate(540 74) scale(${pop(q*5)})"><rect x=-300 y=-44 width=600 height=88 rx=44 fill="rgba(20,16,12,.82)"/><text x=0 y=18 text-anchor=middle font-family=P font-size=50 font-weight=800 fill=#fff letter-spacing=-2>1만 5천 판 실험 결과</text></g>`;
+  [['r',540,1,1.2,250],['p',250,2,.8,200],['s',830,3,.4,200]].forEach(([h,x,n,t,s])=>{const p=pop((q-t)*5);if(p>0)g+=`<g transform="translate(${x} ${n==1?262:276}) scale(${p})"><rect x=${-s*.56} y=${-s*.5} width=${s*1.12} height=${s} rx=36 fill="${n==1?'#FFD02E':'#fff'}" stroke="rgba(20,16,12,.55)" stroke-width=4 />${emo(0,-s*.1,s*.56,H[h])}<text x=0 y=${s*.4} text-anchor=middle font-family=P font-size=${s*.23} font-weight=900 fill=#161513>${n}위</text></g>`})}
+ else g+=`<g transform="translate(238 690) rotate(-10)"><circle r=128 fill="rgba(20,16,12,.45)"/>${emo(0,0,212,'✊')}</g>${txt(478,765,150,'VS','#FFD02E')}`;
+ V.innerHTML=g}
+window.draw=draw;window.drawCover=()=>draw(24.8);
+</script>

@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:P;src:url(file:///root/.cache/edit-h-fonts/PretendardVariable.woff2);font-weight:45 920}
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:860px;background:transparent;overflow:hidden;font-family:P;letter-spacing:-.03em}svg{position:absolute;left:0;top:0}
+</style><svg id=v width=1080 height=860 viewBox="0 0 1080 860"></svg><script>
+const V=document.getElementById('v'),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),pop=q=>q<=0?0:q<1?1+.55*Math.pow(1-q,2)*Math.cos(q*6):1;
+const txt=(x,y,s,t,c='#fff',a='middle',o='rgba(20,16,12,.92)',sw=.2)=>`<text x=${x} y=${y} text-anchor=${a} font-family=P font-size=${s} font-weight=900 fill="${c}" stroke="${o}" stroke-width=${s*sw} stroke-linejoin=round paint-order=stroke letter-spacing=${-s*.045}>${t}</text>`;
+const ST=[[2.0,6.0],[6.0,9.7],[9.7,14.0],[14.0,18.2],[18.2,22.2]];
+function face(x,y,r,o){return `<g transform="translate(${x} ${y})"><circle r=${r} fill=#FFD648 stroke="rgba(60,30,0,.55)" stroke-width=3.5 />`+(o>0?`<path d="M${-r*.52} ${-r*.18}q${r*.17} ${r*.2} ${r*.34} 0M${r*.18} ${-r*.18}q${r*.17} ${r*.2} ${r*.34} 0" stroke=#5b2a10 stroke-width=${r*.12} fill=none stroke-linecap=round /><ellipse cx=0 cy=${r*.4} rx=${r*.24*(.6+.4*o)} ry=${r*.36*o} fill=#7a1f16 /><ellipse cx=0 cy=${r*.58} rx=${r*.15} ry=${r*.13*o} fill=#ff7d6b />`:`<circle cx=${-r*.34} cy=${-r*.14} r=${r*.12} fill=#5b2a10 /><circle cx=${r*.34} cy=${-r*.14} r=${r*.12} fill=#5b2a10 /><path d="M${-r*.32} ${r*.3}q${r*.32} ${r*.34} ${r*.64} 0" stroke=#5b2a10 stroke-width=${r*.12} fill=none stroke-linecap=round />`)+`</g>`}
+window.drawCover=()=>{V.innerHTML=''};
+window.draw=T=>{let g='';const k=ST.findIndex(s=>T>=s[0]&&T<s[1]);
+ if(k>=0){const [a,b]=ST[k],q=(T-a)/(b-a),W=1080-140;
+  g+=`<rect x=70 y=40 width=${W} height=22 rx=11 fill="rgba(12,10,8,.55)"/><rect x=70 y=40 width=${Math.max(22,W*q)} height=22 rx=11 fill=#FF5233 />`;
+  g+=`<g transform="translate(${k==4?540:174} 128) scale(${pop((T-a)*5)})"><rect x=-104 y=-46 width=208 height=92 rx=24 fill=#fff /><text x=0 y=22 text-anchor=middle font-family=P font-size=62 font-weight=900 fill=#161513 letter-spacing=-3>${k+1}단계</text></g>`;
+  if(b-T<.62){const p=pop((T-(b-.62))*6);g+=`<g transform="translate(540 ${k==4?455:470}) rotate(-6) scale(${p})">${txt(0,60,190,k==4?'완주!':'통과!','#FFD02E')}</g>`}}
+ else if(T>=22.2&&T<25.0){const q=T-22.2;g+=`<rect x=28 y=56 width=1024 height=126 rx=63 fill="rgba(12,10,8,.5)"/>`;for(let i=0;i<10;i++){const p=pop((q-.05*i)*6);if(p>0){const o=i<7?cl((q-.75-.13*i)*5):0;g+=`<g transform="translate(${95+i*98.9} 119) scale(${p})">${face(0,0,43,o)}</g>`}}}
+ V.innerHTML=g};
+</script>

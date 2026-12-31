@@ -10,6 +10,7 @@
   python3 automation/find_clips.py words nasa:<번호> --find christmas          NASA 영상 자막에서 그 말이 나온 시각
   python3 automation/find_clips.py get eu:I-299749             받을 주소(1080p, 원래 목소리)와 출처 문구
   python3 automation/find_clips.py get eu:I-299749 --from 182 --sec 15 OUT.mp4     그 대목만 잘라 받기(몇 초면 된다. --from 을 빼면 전체)
+  python3 automation/find_clips.py "yawning animal" --only paper                    공개 논문에 붙은 영상(CC BY) — 받기는 get paper:PMC….1/파일이름
   python3 automation/find_clips.py words <상원 청문회 페이지> --find cookie          공식 영어 자막에서 그 말이 나온 시각
 
 찾은 주소는 spec.json 의 src(또는 구간의 src)에 그대로 넣으면 된다 — 파일을 통째로 받지 않아도 된다.
@@ -62,7 +63,8 @@ VOA_NO = re.compile(r"북한|탈북|미군|주한|대북|핵|미사일|공습|�
 CCC = "https://api.media.ccc.de/public"
 NASA_API, NASA_NEW = "https://images-api.nasa.gov/search", "https://images-assets.nasa.gov/recent.json"   # 뒤의 것은 영상 도서관 첫 화면의 '새로 올라온 것'(사진과 섞여 있다)
 SRC_KO = {"voa": "미국의소리(VOA) 한국어 — 서울 거리에서 찍은 요즘 유행", "ccc": "독일 CCC 기술 발표(무대·시연)", "eu": "유럽연합(집행위·의회·법원)", "senate": "미국 상원 청문회", "archive": "옛 광고·교육 영화·뉴스릴(인터넷 아카이브)",
-          "loc": "미국 의회도서관 옛 극장 광고·필름", "nasa": "NASA(우주정거장 생활·실험·우주유영·로켓)", "commons": "위키미디어 공용"}
+          "loc": "미국 의회도서관 옛 극장 광고·필름", "nasa": "NASA(우주정거장 생활·실험·우주유영·로켓)", "commons": "위키미디어 공용",
+          "paper": "공개 논문에 붙은 영상(동물·사람 행동·착시·로봇)"}
 
 
 def fetch(url, timeout=22, again=0, where=False):
@@ -334,7 +336,53 @@ def ccc(q, n):
     return ccc_parse(json.loads(fetch(f"{CCC}/events/search?q={urllib.parse.quote(q)}" if q else f"{CCC}/events/recent")))
 
 
-FIND = {"voa": voa, "ccc": ccc, "eu": eu, "senate": senate, "archive": archive, "loc": loc, "nasa": nasa, "commons": commons}
+PMC = "https://pmc-oa-opendata.s3.amazonaws.com/"   # 미국 국립의학도서관이 연 공개 논문 저장소 — 논문 화면(pmc…/bin/)은 로봇 확인이 떠서 두드리지 않는다
+
+
+def paper_parse(d, files):
+    """공개 논문 검색 결과 + files(논문 번호 → [(키, 크기)]) → 영상이 딸린 것만. 비상업·변경 금지·동일조건은 뺀다."""
+    out, cut = [], 0
+    for x in (d.get("resultList") or {}).get("result") or []:
+        num = str(x.get("pmcid") or "")
+        if (x.get("license") or "").lower() not in ("cc by", "cc0"):
+            cut += 1
+            continue
+        clips = [(k, b) for k, b in files(num) if re.search(r"\.(mp4|mov|avi|m4v|mpg|wmv)$", k, re.I)] if num else []
+        who = clean(x.get("authorString")).rstrip(".")
+        who = who.split(",")[0] + (" 외" if "," in who else "")
+        for k, b in clips[:4]:
+            out.append({"id": f"paper:{k}", "date": str(x.get("firstPublicationDate") or x.get("pubYear") or ""), "len": f"{b / 1e6:.0f}MB", "title": f"{clean(x.get('title'))} · {who}",
+                        "cond": f"{x['license'].upper()} — 찍은 해는 논문 본문(Methods)에서. 실험에 참가한 사람 얼굴은 쓰지 않는다", "page": f"https://pmc.ncbi.nlm.nih.gov/articles/{num}/", "file": PMC + urllib.parse.quote(k), "credit": f"영상: {who}({x.get('pubYear')}), {x['license'].upper()}"})
+    return out, cut
+
+
+def paper_files(num):
+    s = fetch(f"{PMC}?list-type=2&prefix={num}.", 15)
+    got = {}
+    for a, b in re.findall(r"<Key>(.*?)</Key>.*?<Size>(\d+)</Size>", s, re.S):   # 고쳐 낸 논문은 판(.1 .2)마다 같은 파일이 있다 — 새 판만
+        a = html.unescape(a)
+        v, name = int((re.match(r"PMC\d+\.(\d+)/", a) or [0, 0])[1]), a.split("/", 1)[-1]
+        if v >= got.get(name, (-1,))[0]:
+            got[name] = (v, a, int(b))
+    return [(a, b) for _, a, b in got.values()]
+
+
+def paper(q, n):   # 동물·사람 행동·착시·로봇 — 연구자가 찍어 논문에 붙인 영상
+    ask = f'({q}) AND (video OR movie) AND OPEN_ACCESS:y AND LICENSE:"cc by" AND HAS_SUPPL:y'
+    d = json.loads(fetch("https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + urllib.parse.urlencode({"query": ask, "format": "json", "resultType": "core", "pageSize": 24})))
+    nums = [str(x.get("pmcid")) for x in (d.get("resultList") or {}).get("result") or [] if x.get("pmcid")]
+
+    def safe(num):
+        try:
+            return paper_files(num)
+        except Exception:
+            return []
+    with ThreadPoolExecutor(6) as ex:
+        got = dict(zip(nums, ex.map(safe, nums)))
+    return paper_parse(d, lambda num: got.get(num, []))
+
+
+FIND = {"voa": voa, "ccc": ccc, "paper": paper, "eu": eu, "senate": senate, "archive": archive, "loc": loc, "nasa": nasa, "commons": commons}
 
 
 def by_hand(q, ko):
@@ -392,6 +440,13 @@ def resolve(ref):
         if rights:
             print("  권리 안내:", rights)
         return u, "영상: 미국 의회도서관 · 번역 EDIT H"
+    if src == "paper":
+        num = key.split(".")[0]
+        d = json.loads(fetch("https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + urllib.parse.urlencode({"query": f"PMCID:{num}", "format": "json", "resultType": "core"})))
+        got, _ = paper_parse(d, lambda _: [(key, 0)])
+        if not got:
+            raise SystemExit(f"✗ {num} 의 이용 조건이 CC BY·CC0 가 아니거나 영상이 아니에요 — 쓰지 않아요")
+        return got[0]["file"], got[0]["credit"]
     if src == "nasa":
         fs = json.loads(fetch(f"https://images-assets.nasa.gov/video/{urllib.parse.quote(key)}/collection.json"))
         mp4 = [f for f in fs if f.endswith(".mp4")]

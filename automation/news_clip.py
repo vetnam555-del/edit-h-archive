@@ -11,6 +11,7 @@ spec.json:
 {
   "src": "https://…/video.mp4",           # mp4·m3u8 주소나 파일
   "title": "평균 자산 5.9억,<br><span class=a>우리 집은?</span>",
+  "title2": {"html": "…", "at": 6.0, "fade": 3.0},   # 안 써도 된다. 영상 시작에서 at 초부터 fade 초 동안 제목이 서서히 이걸로 바뀐다(관찰 놀이 — 바뀌는 때는 한 구간 안에)
   "source": "국회 영상회의록 · 2026.12.3 기획재정위원회 · 편집 EDIT H",
   "promo": "…",                           # 안 쓰면 기본 문구(PROMO)
   "mark": "출처 : KTV",                   # 그림 오른쪽 아래에 끝까지 띄우는 출처 — KTV 영상은 꼭(나누리 규칙: 화면 오른쪽 아래 5초 이상)
@@ -207,11 +208,19 @@ def check_spec(spec, caption=""):
     segs = spec.get("segs") or []
     if not segs:
         bad.append("segs 가 비었어요")
-    if len(re.split(r"<br\s*/?>", spec.get("title", ""))) > 2:
-        bad.append("제목은 두 줄까지예요")
-    for x in re.split(r"<br\s*/?>", spec.get("title", "")):
-        if len(plain(x)) > 13:
-            bad.append(f"제목 한 줄이 13자를 넘어요: {plain(x)}")
+    for title in (spec.get("title", ""), (spec.get("title2") or {}).get("html", "")):
+        if len(re.split(r"<br\s*/?>", title)) > 2:
+            bad.append("제목은 두 줄까지예요")
+        for x in re.split(r"<br\s*/?>", title):
+            if len(plain(x)) > 13:
+                bad.append(f"제목 한 줄이 13자를 넘어요: {plain(x)}")
+    if spec.get("title2"):
+        try:
+            mixes = [m for m in (title_at(spec, i) for i in range(len(segs))) if isinstance(m, tuple)]
+        except (KeyError, TypeError, ValueError):
+            mixes = []
+        if len(mixes) != 1 or mixes[0][0] < 0 or not spec["title2"].get("html"):
+            bad.append("바뀌는 제목(title2)에는 html · at(시작 초) · fade(바뀌는 데 걸리는 초)를 적고, 바뀌는 동안이 한 구간 안에 들어가야 해요")
     if len(spec.get("promo") or PROMO) > 24:
         bad.append(f"첫 3초 안내(promo)가 24자를 넘어요: {spec['promo']}")
     for i, sg in enumerate(segs, 1):
@@ -267,7 +276,7 @@ def check_spec(spec, caption=""):
     clip = end.get("clip")
     if clip and not (clip.get("src") and SAFE_TOP <= int(clip.get("y", 0)) and 100 <= int(clip.get("w", 0)) <= 960):
         bad.append(f"끝 화면의 움직이는 그림(end.clip)에는 src · w(너비 100~960px) · y(위쪽 자리, {SAFE_TOP}px 아래)를 적어요")
-    words = [("제목", plain(spec.get("title"))), ("끝 화면", plain(end.get("big"))), ("끝 화면 설명", plain(end.get("small"))), ("첫 3초 안내", spec.get("promo") or ""), ("캡션", caption)]
+    words = [("제목", plain(spec.get("title"))), ("바뀐 제목", plain((spec.get("title2") or {}).get("html"))), ("끝 화면", plain(end.get("big"))), ("끝 화면 설명", plain(end.get("small"))), ("첫 3초 안내", spec.get("promo") or ""), ("캡션", caption)]
     for name, rx in (("긴 줄표(—)", voice.DASH), ("'A가 아니라 B'", voice.CONTRAST), ("틀에 박힌 말", voice.STOCK)):
         hit = [f"{w}: {m.group(0).strip()}" for w, t in words for m in rx.finditer(t)]
         if hit:
@@ -276,6 +285,18 @@ def check_spec(spec, caption=""):
     if dur > 40:
         tip.append(f"{dur:.0f}초예요 — 40초를 넘긴 두 편은 9%·27%만 보고 나갔어요(30초 안팎 세 편은 40%·48%·82%). 새 이야기가 끝까지 이어질 때만 길게 두고(reels/PLAYBOOK.md 3절), 아니면 가장 센 대목만 남겨요")
     return bad, tip
+
+
+def title_at(spec, si):
+    """si 번째 구간에 띄울 제목: "a"(처음 제목) · "b"(title2 로 다 바뀐 뒤) · (구간 안에서 바뀌기 시작하는 초, 걸리는 초)."""
+    t2 = spec.get("title2")
+    if not t2:
+        return "a"
+    t0 = sum(float(x["du"]) for x in spec["segs"][:si])
+    t1, a, z = t0 + float(spec["segs"][si]["du"]), float(t2["at"]), float(t2["at"]) + float(t2["fade"])
+    if t1 <= a + 1e-6:
+        return "a"
+    return "b" if t0 >= z - 1e-6 else (round(a - t0, 3) if z <= t1 + 1e-6 else -1.0, z - a)
 
 
 def _gift(day):
@@ -484,7 +505,9 @@ def build(spec, out):
     shade = "text-shadow:0 2px 14px rgba(0,0,0,.55)"
     jobs = [
         (page(190, f"<div style='position:absolute;left:80px;right:80px;top:6px;text-align:center;font-weight:900;font-size:76px;"
-                   f"line-height:1.14;letter-spacing:-0.045em;word-break:keep-all;{shade}'>{spec['title']}</div>"), 190, tmp / "top.png"),
+                   f"line-height:1.14;letter-spacing:-0.045em;word-break:keep-all;{shade}'>{title}</div>"), 190, tmp / name)
+        for name, title in [("top.png", spec["title"])] + ([("top2.png", spec["title2"]["html"])] if spec.get("title2") else [])
+    ] + [
         (page(40, f"<div style='position:absolute;left:80px;right:80px;top:4px;text-align:center;font-weight:600;font-size:23px;"
                   f"color:#EFECE5;{shade}'>{spec['source']}</div>"), 40, tmp / "src.png"),
         (page(64, f"<div style='position:absolute;inset:0;text-align:center'><span style='display:inline-block;background:#fff;color:#161513;"
@@ -597,6 +620,8 @@ def build(spec, out):
     render(jobs, tmp)
     # 글자가 인스타 메뉴·버튼·계정 줄에 가리면 영상을 만들기 전에 멈춘다(12/25 — 미리보기에 위쪽 메뉴가 없어 사람 눈이 놓쳤다)
     hid = [("첫 3초 안내", tmp / "chip.png", CHIP_Y, None), ("제목", tmp / "top.png", TITLE_Y, 190), ("출처", tmp / "src.png", SRC_Y, None)]
+    if spec.get("title2"):
+        hid.append(("바뀐 제목", tmp / "top2.png", TITLE_Y, 190))
     for si, _, _, p in subs:
         hid.append((f"{si + 1}번 구간 자막 {int(p.stem.split('_')[2]) + 1}", p, SUB_Y[frame_of(spec["segs"][si])], 270))
     hid += [(f"{si + 1}번 구간 {word}", tmp / f"{pre}_{si}_{ci}.png", y, TAG_BIG if c.get("big") else tall) for si, sg in enumerate(spec["segs"])
@@ -624,8 +649,14 @@ def build(spec, out):
         win = tmp / f"win{si}.mp4"
         st = ss - max(0.0, ss - 5)
         still = ["-loop", "1", "-framerate", "30", "-t", f"{du:.3f}", "-i"]
-        ins = ["-i", str(win), *still, str(tmp / f"mask_{f}.png"), "-i", str(tmp / f"shade_{f}.png"), "-i", str(tmp / "top.png"), "-i", str(tmp / "src.png")]
+        turn, title = title_at(spec, si), "3:v"
+        ins = ["-i", str(win), *still, str(tmp / f"mask_{f}.png"), "-i", str(tmp / f"shade_{f}.png"), *(still if isinstance(turn, tuple) else ["-i"]),
+               str(tmp / ("top2.png" if turn == "b" else "top.png")), "-i", str(tmp / "src.png")]
         filt, i, other = f"[0:v]trim=start={st:.3f}:duration={du:.3f},setpts=PTS-STARTPTS,fps=30,setsar=1[v];", 5, {}
+        if isinstance(turn, tuple):            # 제목이 이 구간에서 서서히 바뀐다 — 두 장을 미리 섞어야 안 바뀌는 글자가 흐려지지 않는다
+            ins += [*still, str(tmp / "top2.png")]
+            filt += f"[3:v]format=gbrap[ta];[{i}:v]format=gbrap[tb];[ta][tb]xfade=transition=fade:duration={turn[1]:.3f}:offset={turn[0]:.3f},format=yuva444p[tt];"
+            title, i = "tt", i + 1
         for bi, b in enumerate(sg.get("boxes") or []):
             if b.get("ss") is not None:
                 bs = float(b["ss"]) - max(0.0, float(b["ss"]) - 5)
@@ -650,7 +681,7 @@ def build(spec, out):
         filt += (f";[{last}]setsar=1,split[fg0][bg0];[bg0]scale=108:192:force_original_aspect_ratio=increase,crop=108:192,gblur=sigma=9,"
                  f"scale=1080:1920:flags=bicubic,eq=brightness=-0.06:saturation=0.85,setsar=1[bg];[1:v]format=gray,scale={w}:{h}[mk];"
                  f"[fg0]format=yuva420p[fg1];[fg1][mk]alphamerge[fg];[bg][fg]overlay=0:{BOX_Y[f]}:shortest=1[b0];[b0][2:v]overlay=0:0[b1];"
-                 f"[b1][3:v]overlay=0:{TITLE_Y}[b2];[b2][4:v]overlay=0:{SRC_Y}[b3]")
+                 f"[b1][{title}]overlay=0:{TITLE_Y}[b2];[b2][4:v]overlay=0:{SRC_Y}[b3]")
         last = "b3"
 
         def put(png, y, a=None, z=None):

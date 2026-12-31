@@ -1,0 +1,215 @@
+{
+ "src": "https://www.usgs.gov/media/videos/wild-horses-warm-springs-reservation",
+ "title": "노란 선 넘는 말이<br><span class=a>몇 마리일까요?</span>",
+ "title2": {
+  "html": "초록 선 넘는 양이<br><span class=a>몇 마리일까요?</span>",
+  "at": 6.6,
+  "fade": 3.0
+ },
+ "source": "USGS 야생마 조사 헬기 영상(2025.8.1) · 퍼블릭 도메인 · 편집 EDIT H",
+ "promo": "눈 깜빡이지 말고 보세요",
+ "segs": [
+  {
+   "ss": 0,
+   "du": 1.8,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "8초만 집중해서<br><span class=y>말을 세 보세요</span>",
+     "a": 0.05,
+     "z": 1.77
+    }
+   ]
+  },
+  {
+   "ss": 1.8,
+   "du": 2.0,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "<span class=y>노란 선</span>을 넘는<br>말만 세세요",
+     "a": 0.05,
+     "z": 1.97
+    }
+   ]
+  },
+  {
+   "ss": 3.8,
+   "du": 8.0,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "소리 내서<br><span class=y>세어 보세요</span>",
+     "a": 0.05,
+     "z": 7.97
+    }
+   ]
+  },
+  {
+   "ss": 11.8,
+   "du": 2.8,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "모두 <span class=y>7마리</span>예요<br>위쪽 한 마리도 셌어요?",
+     "a": 0.05,
+     "z": 2.77
+    }
+   ]
+  },
+  {
+   "ss": 14.6,
+   "du": 2.6,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "그런데 혹시<br><span class=y>양도 봤어요?</span>",
+     "a": 0.05,
+     "z": 2.57
+    }
+   ]
+  },
+  {
+   "ss": 17.2,
+   "du": 2.4,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "노란 선은 어느새<br><span class=y>초록 선</span>이 됐고요",
+     "a": 0.05,
+     "z": 2.37
+    }
+   ]
+  },
+  {
+   "ss": 19.6,
+   "du": 2.4,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "제목도 다시<br><span class=y>읽어 보세요</span>",
+     "a": 0.05,
+     "z": 2.37
+    }
+   ]
+  },
+  {
+   "ss": 22.0,
+   "du": 2.4,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "말의 해도 어느새<br><span class=y>양의 해</span>가 됐어요",
+     "a": 0.05,
+     "z": 2.37
+    }
+   ]
+  },
+  {
+   "ss": 24.4,
+   "du": 2.8,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "1999년 실험에서는<br><span class=y>절반이 고릴라</span>를 놓쳤어요",
+     "a": 0.05,
+     "z": 2.77
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "몇 개나<br>알아챘어요?",
+  "small": "양 · 선 · 제목<br>0~3개로 적어 주세요"
+ },
+ "cover": {
+  "seg": 3,
+  "ss": 5.15,
+  "fx": 0.5,
+  "w": 0.92,
+  "cy": 0.5
+ },
+ "topic": {
+  "kind": "시연",
+  "open": "장면",
+  "who": [
+   "양의 해",
+   "고릴라 실험"
+  ],
+  "story": "노란 선을 넘는 야생마를 세는 동안 양이 끼어들고 선 색과 제목이 몰래 바뀌는 관찰 놀이. 답은 7마리. 말의 해에서 양의 해로 바뀐 것에 빗댔다",
+  "made": "2025",
+  "now": {
+   "what": "2027년은 60년 만에 돌아온 붉은 양의 해(정미년). 서울꿈새김판이 12월 31일 양 그림으로 새로 단장했다",
+   "date": "2026-12-31",
+   "proof": "https://www.yna.co.kr/view/AKR20261230136800004"
+  },
+  "why": "보는 사람의 관찰력을 시험하는 영상이 유튜브에서 3,439만 회, 1,647만 회, 366만 회, 156만 회(12/31). 직접 해 보는 QR 편은 조회 69,466회로 우리 릴스 1위(12/31 11:34)",
+  "proof": [
+   "https://www.youtube.com/watch?v=vJG698U2Mvo",
+   "https://www.youtube.com/watch?v=IGQmdoK_ZfY",
+   "https://www.youtube.com/watch?v=_bnnmWYI0lM",
+   "https://www.youtube.com/watch?v=xNSgmm9FX2s",
+   "https://www.usgs.gov/media/videos/wild-horses-warm-springs-reservation",
+   "https://www.scientificamerican.com/article/how-blind-are-we/",
+   "https://journals.sagepub.com/doi/pdf/10.1068/i0386",
+   "https://freesound.org/s/479736/",
+   "https://freesound.org/s/710300/",
+   "https://freesound.org/s/847402/"
+  ],
+  "send": "눈썰미 좋다고 자랑하는 동료에게"
+ }
+}

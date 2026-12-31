@@ -7164,6 +7164,21 @@ def t_news_clip():
         expect(nc.shot_changes(f, 0.1, 0.7) == [], "화면이 안 바뀐 구간을 바뀌었다고 한다")
     return "원고 점검 10가지 · 구간별 원본·소리 맞추기 · 따라가기·느린 다시보기·녹음 목소리 · 한 사람 가운데·두 사람 위아래·전체 화면·옛날 필름(4:3) · 화면 바뀜 찾기"
 
+def t_clip_title2():
+    """영상 도중에 제목이 몰래 바뀌는 놀이(title2, 1/4 말·양 편) — 바뀌는 동안은 한 구간 안에, 그 앞은 처음 제목·그 뒤는 바뀐 제목."""
+    import news_clip as nc
+    segs = [{"ss": 1, "du": 4.0, "frame": "one", "fx": 0.4}, {"ss": 6, "du": 6.0, "frame": "one", "fx": 0.4}, {"ss": 13, "du": 3.0, "frame": "one", "fx": 0.4}]
+    base = {"src": "a.mp4", "title": "노란 선 넘는 말이", "source": "국회", "segs": segs, "end": {"big": "몇 개나 알아챘어요?"}, "cover": {"seg": 1}}
+    turn = lambda at, fade, html="초록 선 넘는 양이": {**base, "title2": {"html": html, "at": at, "fade": fade}}
+    got = lambda at, fade: [nc.title_at(turn(at, fade), i) for i in range(3)]
+    expect(nc.title_at(base, 1) == "a" and got(5.0, 3.0) == ["a", (1.0, 3.0), "b"] and got(4.0, 6.0) == ["a", (0.0, 6.0), "b"], f"제목이 바뀌는 때가 어긋난다: {got(5.0, 3.0)} {got(4.0, 6.0)}")
+    word = lambda spec: [x for x in nc.check_spec(spec)[0] if "제목" in x]
+    expect(word(base) == [] and word(turn(5.0, 3.0)) == [], f"멀쩡한 제목을 막는다: {word(turn(5.0, 3.0))}")
+    for name, spec in (("구간에 걸쳐 바뀜", turn(3.0, 2.0)), ("영상이 끝난 뒤", turn(20.0, 2.0)), ("글이 빔", turn(5.0, 3.0, "")), ("한 줄이 긺", turn(5.0, 3.0, "초록 선을 천천히 넘어가는 양이")), ("걸리는 초 없음", {**base, "title2": {"html": "양", "at": 5.0}})):
+        expect(word(spec), f"바뀌는 제목이 잘못됐는데 지나친다: {name}")
+    return "바뀌는 때 네 가지 · 잘못 적은 것 다섯 가지"
+
+
 def t_clip_font():
     """릴스 글꼴이 없으면 받고, 그래도 없으면 굽지 않는다(12/31 — 새 컴퓨터에서 글꼴 없이 구워 두 편의 글씨가 말없이 바뀌었다)."""
     import tempfile
@@ -7655,10 +7670,19 @@ def t_find_clips():
     n = lambda i, day, kind="video": {"data": [{"nasa_id": i, "date_created": f"{day}T00:00:00Z", "media_type": kind, "title": i}]}   # noqa: E731
     rows = fc.nasa_new({"items": [n("a", "2026-12-21"), n("p", "2026-12-28", "image")]}, {"collection": {"items": [n("b", "2026-12-23"), n("a", "2026-12-21"), n("late", "2027-12-16")]}}, today=date(2026, 12, 29))
     expect([r["id"] for r in rows] == ["nasa:b", "nasa:a"], f"NASA 최근 영상을 잘못 고른다: {[r['id'] for r in rows]}")
+    # 공개 논문에 붙은 영상(12/31~) — 조건이 걸린 논문·영상이 아닌 첨부는 빼고, 고쳐 낸 논문은 새 판만
+    doc = lambda num, lic: {"pmcid": num, "license": lic, "title": "Yawn", "authorString": "Pedruzzi L, Palagi E.", "pubYear": "2025", "firstPublicationDate": "2025-01-01"}   # noqa: E731
+    rows, cut = fc.paper_parse({"resultList": {"result": [doc("PMC1", "cc by"), doc("PMC2", "cc by-nc-nd"), doc("PMC3", "cc by")]}}, lambda num: {"PMC1": [("PMC1.1/a b.mov", 22e6), ("PMC1.1/t.docx", 9)], "PMC2": [("PMC2.1/x.mp4", 1)]}.get(num, []))
+    expect([r["id"] for r in rows] == ["paper:PMC1.1/a b.mov"] and cut == 1 and rows[0]["file"].endswith("/PMC1.1/a%20b.mov") and rows[0]["credit"] == "영상: Pedruzzi L 외(2025), CC BY", f"논문 영상을 잘못 고른다: {rows}, {cut}")
+    old, fc.fetch = fc.fetch, lambda *a, **k: "".join(f"<Contents><Key>{x}</Key><Size>5</Size></Contents>" for x in ("PMC1.1/a.mp4", "PMC1.2/a.mp4", "PMC1.1/b&amp;c.mp4"))
+    try:
+        expect(sorted(fc.paper_files("PMC1")) == [("PMC1.1/b&c.mp4", 5), ("PMC1.2/a.mp4", 5)], f"고쳐 낸 논문의 옛 판까지 보여 준다: {fc.paper_files('PMC1')}")
+    finally:
+        fc.fetch = old
     links = dict(fc.by_hand("TikTok", "틱톡"))
     expect(any("%ED%8B%B1%ED%86%A1" in u for u in links.values()) and not any(h in " ".join([fc.EU_API, *[u for u, _ in fc.SENATE.values()]]) for h in ("youtube", "nanuri", "gongu", "coverr")),
            "자동 검색을 막은 곳을 두드리거나 한국어 링크가 깨졌다")
-    return "VOA 한국어·CCC·NASA 최근 목록 · 유럽연합 조건·원래 목소리 · 청문회 날짜·주소 · 옛 필름·위키미디어 조건 · 자막 되풀이"
+    return "VOA 한국어·CCC·NASA 최근 목록 · 논문 영상 · 유럽연합 조건·원래 목소리 · 청문회 날짜·주소 · 옛 필름·위키미디어 조건 · 자막 되풀이"
 
 
 def t_find_assembly():
@@ -8281,6 +8305,7 @@ def main():
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
     check("뉴스 클립 릴스 — 꽉 찬 화면·첫 3초 안내(12/24~)", t_news_clip)
     check("릴스 글꼴 — 없으면 받고, 그래도 없으면 굽지 않는다(12/31~)", t_clip_font)
+    check("릴스 제목이 도중에 바뀌는 놀이 — 바뀌는 동안은 한 구간 안에(1/4~)", t_clip_title2)
     check("릴스 하루 세 편 — 시간표·중복·게시 사슬·성과 비교(12/29~)", t_reels)
     check("요즘 유행 모아 보기(12/29~)", t_reel_trends)
     check("국회 영상 받기 — 소리와 화면 맞춤(12/29~)", t_assembly_sync)
