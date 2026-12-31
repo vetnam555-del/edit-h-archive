@@ -1,0 +1,507 @@
+{
+ "src": "https://science.nasa.gov/specials/your-name-in-landsat/",
+ "title": "2027을 쳤더니<br><span class=a>지구가 써 줬다</span>",
+ "source": "위성사진 NASA·USGS, 구글 어스 · 편집 EDIT H",
+ "promo": "내 이름도 지구에 있어요",
+ "end": {
+  "big": "내 땅은<br>어디였어요?",
+  "small": "찾았으면 댓글로<br>자랑해 주세요"
+ },
+ "cover": {
+  "seg": 19,
+  "ss": 27.8,
+  "fx": 0.5,
+  "w": 0.95,
+  "cy": 0.5
+ },
+ "topic": {
+  "kind": "시연",
+  "open": "장면",
+  "who": [
+   "나사 이름 쓰기 사이트"
+  ],
+  "story": "나사 사이트에 2027과 김이박최정 첫 글자를 쳐서 위성사진 속 그 땅까지 내려가 보기",
+  "made": "2024",
+  "now": {
+   "what": "포천시가 2027년 새해 인사용 모바일 연하장을 공개(새해 인사 이미지를 주고받는 때)",
+   "date": "2026-12-31",
+   "proof": "https://www.m-i.kr/news/articleView.html?idxno=2037279"
+  },
+  "why": "같은 사이트로 이름을 써 보는 쇼츠가 8만 7천 회와 5만 3천 회(유튜브 12/31). 보고 바로 따라 하는 QR 편은 조회 69,466회로 우리 릴스 1위(12/31 11:34)",
+  "proof": [
+   "https://science.nasa.gov/mission/landsat/outreach/your-name-in-landsat/",
+   "https://www.youtube.com/shorts/nnHq2rgTs4c",
+   "https://www.youtube.com/shorts/k8inRieONyE",
+   "https://science.nasa.gov/earth/earth-observatory/letter-k-sirmilik-national-park-87216/",
+   "https://science.nasa.gov/earth/earth-observatory/nusantara-a-new-capital-city-in-the-forest-152471/",
+   "https://science.nasa.gov/earth/earth-observatory/summer-rains-on-nevadas-black-rock-playa-151802/",
+   "https://earthengine.google.com/timelapse/",
+   "https://www.m-i.kr/news/articleView.html?idxno=2037279",
+   "https://freesound.org/s/271010/",
+   "https://freesound.org/s/877978/",
+   "https://freesound.org/s/886840/",
+   "https://freesound.org/s/489424/",
+   "https://freesound.org/s/523392/",
+   "https://freesound.org/s/457960/",
+   "https://freesound.org/s/450143/",
+   "https://freesound.org/s/333225/",
+   "https://freesound.org/s/653743/",
+   "https://freesound.org/s/703643/",
+   "https://freesound.org/s/384218/"
+  ]
+ },
+ "segs": [
+  {
+   "ss": 0,
+   "du": 2.6,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "나사 사이트에<br><span class=y>2027</span>을 쳤어요",
+     "a": 0.05,
+     "z": 1.3
+    },
+    {
+     "show": true,
+     "html": "전부 진짜<br><span class=y>있는 땅</span>이에요",
+     "a": 1.35,
+     "z": 2.55
+    }
+   ]
+  },
+  {
+   "ss": 2.6,
+   "du": 1.2,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "<span class=y>0</span>부터<br>찾아가 볼게요",
+     "a": 0.05,
+     "z": 1.15
+    }
+   ],
+   "tags": [
+    {
+     "html": "미국",
+     "a": 0,
+     "z": 1.2
+    }
+   ]
+  },
+  {
+   "ss": 3.8,
+   "du": 1.2,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "0은<br><span class=y>호수</span>였어요",
+     "a": 0.05,
+     "z": 1.15
+    }
+   ],
+   "tags": [
+    {
+     "html": "미국",
+     "a": 0,
+     "z": 1.2
+    }
+   ]
+  },
+  {
+   "ss": 5.0,
+   "du": 1.2,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "<span class=y>2</span>는<br>어디 있을까요?",
+     "a": 0.05,
+     "z": 1.15
+    }
+   ],
+   "tags": [
+    {
+     "html": "남아공",
+     "a": 0,
+     "z": 1.2
+    }
+   ]
+  },
+  {
+   "ss": 6.2,
+   "du": 1.2,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "2는<br><span class=y>강</span>이었어요",
+     "a": 0.05,
+     "z": 1.15
+    }
+   ],
+   "tags": [
+    {
+     "html": "남아공",
+     "a": 0,
+     "z": 1.2
+    }
+   ]
+  },
+  {
+   "ss": 7.4,
+   "du": 1.8,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "그럼 <span class=y>조상 땅</span>도<br>찾아볼까요?",
+     "a": 0.05,
+     "z": 1.75
+    }
+   ]
+  },
+  {
+   "ss": 9.2,
+   "du": 1.2,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "김씨 땅은<br><span class=y>캐나다 빙하</span>",
+     "a": 0.05,
+     "z": 1.15
+    }
+   ],
+   "tags": [
+    {
+     "html": "캐나다",
+     "a": 0,
+     "z": 1.2
+    }
+   ]
+  },
+  {
+   "ss": 10.4,
+   "du": 1.3,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "에어컨은<br><span class=y>필요 없겠어요</span>",
+     "a": 0.05,
+     "z": 1.25
+    }
+   ],
+   "tags": [
+    {
+     "html": "캐나다",
+     "a": 0,
+     "z": 1.3
+    }
+   ]
+  },
+  {
+   "ss": 11.7,
+   "du": 1.2,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "이씨 땅은<br><span class=y>새 수도 공사장</span>",
+     "a": 0.05,
+     "z": 1.15
+    }
+   ],
+   "tags": [
+    {
+     "html": "인도네시아",
+     "a": 0,
+     "z": 1.2
+    }
+   ]
+  },
+  {
+   "ss": 12.9,
+   "du": 1.3,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "공사 소음은<br><span class=y>각오하세요</span>",
+     "a": 0.05,
+     "z": 1.25
+    }
+   ],
+   "tags": [
+    {
+     "html": "인도네시아",
+     "a": 0,
+     "z": 1.3
+    }
+   ]
+  },
+  {
+   "ss": 14.2,
+   "du": 1.2,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "박씨 땅은<br><span class=y>아마존 숲 강가</span>",
+     "a": 0.05,
+     "z": 1.15
+    }
+   ],
+   "tags": [
+    {
+     "html": "볼리비아",
+     "a": 0,
+     "z": 1.2
+    }
+   ]
+  },
+  {
+   "ss": 15.4,
+   "du": 1.3,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "<span class=y>리버뷰</span><br>당첨이에요",
+     "a": 0.05,
+     "z": 1.25
+    }
+   ],
+   "tags": [
+    {
+     "html": "볼리비아",
+     "a": 0,
+     "z": 1.3
+    }
+   ]
+  },
+  {
+   "ss": 16.7,
+   "du": 1.2,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "최씨 땅은<br><span class=y>사막 축제장</span>",
+     "a": 0.05,
+     "z": 1.15
+    }
+   ],
+   "tags": [
+    {
+     "html": "미국",
+     "a": 0,
+     "z": 1.2
+    }
+   ]
+  },
+  {
+   "ss": 17.9,
+   "du": 1.3,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "1년에 한 번<br><span class=y>도시로 변해요</span>",
+     "a": 0.05,
+     "z": 1.25
+    }
+   ],
+   "tags": [
+    {
+     "html": "미국",
+     "a": 0,
+     "z": 1.3
+    }
+   ]
+  },
+  {
+   "ss": 19.2,
+   "du": 1.2,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "정씨 땅은<br><span class=y>산호초</span>",
+     "a": 0.05,
+     "z": 1.15
+    }
+   ],
+   "tags": [
+    {
+     "html": "호주",
+     "a": 0,
+     "z": 1.2
+    }
+   ]
+  },
+  {
+   "ss": 20.4,
+   "du": 1.3,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "가려면 <span class=y>수영부터</span><br>배워야 해요",
+     "a": 0.05,
+     "z": 1.25
+    }
+   ],
+   "tags": [
+    {
+     "html": "호주",
+     "a": 0,
+     "z": 1.3
+    }
+   ]
+  },
+  {
+   "ss": 21.7,
+   "du": 1.1,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "다른 성씨는<br>이렇게 <span class=y>검색해요</span>",
+     "a": 0.05,
+     "z": 1.05
+    }
+   ]
+  },
+  {
+   "ss": 22.8,
+   "du": 1.3,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "<span class=y>nasa.gov</span> 주소를<br>고르세요",
+     "a": 0.05,
+     "z": 1.25
+    }
+   ]
+  },
+  {
+   "ss": 24.1,
+   "du": 3.4,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "이름은 <span class=y>영어로</span><br>쳐야 해요",
+     "a": 0.05,
+     "z": 1.8
+    },
+    {
+     "show": true,
+     "html": "글자를 톡 치면<br><span class=y>땅 이름</span>도 나와요",
+     "a": 1.85,
+     "z": 3.35
+    }
+   ]
+  }
+ ]
+}
