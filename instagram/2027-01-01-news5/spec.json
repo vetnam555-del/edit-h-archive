@@ -1,0 +1,316 @@
+{
+ "src": "https://noirlab.edu/public/videos/Mayall-Timelapse-Location-2-12-13-23-CC/",
+ "title": "별똥별을 잡으면<br><span class=a>새해 복이 보여요</span>",
+ "source": "KPNO/NOIRLab/NSF/AURA/R.T. Sparks · ESO/B. Häußler · 편집 EDIT H",
+ "promo": "톡 치면 멈춰요. 돈복은 3단계에 있어요",
+ "segs": [
+  {
+   "ss": 0,
+   "du": 2.8,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "화면을 <span class=y>톡 치면</span><br>멈춰요",
+     "a": 0.05,
+     "z": 1.35
+    },
+    {
+     "show": true,
+     "html": "별에 <span class=y>적힌 복</span>을<br>읽어 보세요",
+     "a": 1.4,
+     "z": 2.75
+    }
+   ]
+  },
+  {
+   "ss": 2.8,
+   "du": 5.0,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "점이 별에 닿을 때<br><span class=y>톡 치세요</span>",
+     "a": 0.05,
+     "z": 1.75
+    },
+    {
+     "show": true,
+     "html": "일복은 느려서<br><span class=y>누구나 잡혀요</span>",
+     "a": 1.8,
+     "z": 3.5
+    },
+    {
+     "show": true,
+     "html": "<span class=y>잡았어요?</span>",
+     "a": 4.25,
+     "z": 4.95
+    }
+   ],
+   "tags": [
+    {
+     "html": "1단계",
+     "a": 0,
+     "z": 5.0
+    }
+   ],
+   "stamps": [
+    {
+     "html": "일복",
+     "a": 0.1,
+     "z": 1.15
+    }
+   ]
+  },
+  {
+   "ss": 7.8,
+   "du": 3.4,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "먹을 복은<br><span class=y>조금 빨라요</span>",
+     "a": 0.05,
+     "z": 3.35
+    }
+   ],
+   "tags": [
+    {
+     "html": "2단계",
+     "a": 0,
+     "z": 3.4
+    }
+   ],
+   "stamps": [
+    {
+     "html": "먹을 복",
+     "a": 0.1,
+     "z": 1.15
+    }
+   ]
+  },
+  {
+   "ss": 11.2,
+   "du": 0.3,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [],
+   "tags": [
+    {
+     "html": "2단계",
+     "a": 0,
+     "z": 0.3
+    }
+   ]
+  },
+  {
+   "ss": 11.5,
+   "du": 0.9,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "이번에도<br><span class=y>잡았어요?</span>",
+     "a": 0.05,
+     "z": 0.87
+    }
+   ],
+   "tags": [
+    {
+     "html": "2단계",
+     "a": 0,
+     "z": 0.9
+    }
+   ]
+  },
+  {
+   "ss": 12.4,
+   "du": 4.9,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "돈복은 원래<br><span class=y>금방 지나가요</span>",
+     "a": 0.05,
+     "z": 1.85
+    },
+    {
+     "show": true,
+     "html": "이번엔<br><span class=y>0.1초</span>예요",
+     "a": 1.9,
+     "z": 3.5
+    },
+    {
+     "show": true,
+     "html": "돈복은 벌써<br><span class=y>지나갔어요</span>",
+     "a": 3.85,
+     "z": 4.87
+    }
+   ],
+   "tags": [
+    {
+     "html": "3단계",
+     "a": 0,
+     "z": 4.9
+    }
+   ],
+   "stamps": [
+    {
+     "html": "돈복",
+     "a": 0.1,
+     "z": 1.15
+    }
+   ]
+  },
+  {
+   "ss": 17.3,
+   "du": 1.3,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "천천히 보면<br><span class=y>이렇게 지나갔어요</span>",
+     "a": 0.05,
+     "z": 1.27
+    }
+   ]
+  },
+  {
+   "ss": 18.6,
+   "du": 1.3,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "글자는<br><span class=y>멈춘 사람만</span> 봤어요",
+     "a": 0.03,
+     "z": 1.27
+    }
+   ]
+  },
+  {
+   "ss": 19.9,
+   "du": 1.5,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "못 읽었으면<br><span class=y>처음부터 다시요</span>",
+     "a": 0.03,
+     "z": 1.45
+    }
+   ]
+  },
+  {
+   "ss": 21.4,
+   "du": 5.8,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "이날 밤 찍힌 별똥별<br><span class=y>18개</span>를 모았어요",
+     "a": 0.05,
+     "z": 2.15
+    },
+    {
+     "show": true,
+     "html": "새해 첫 유성우는<br><span class=y>1월 4일 새벽</span>이에요",
+     "a": 2.2,
+     "z": 3.95
+    },
+    {
+     "show": true,
+     "html": "달이 뜨는 <span class=y>4시 48분</span><br>전까지 보기 좋아요",
+     "a": 4.0,
+     "z": 5.72
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "무슨 복<br>잡았어요?",
+  "small": "일복, 먹을 복, 돈복 중에<br>잡은 복을 댓글에 적어 주세요"
+ },
+ "cover": {
+  "seg": 3,
+  "ss": 27.6,
+  "fx": 0.43,
+  "w": 0.85,
+  "cy": 0.5
+ },
+ "topic": {
+  "kind": "유행",
+  "open": "장면",
+  "who": [
+   "사분의자리 유성우",
+   "별똥별"
+  ],
+  "story": "진짜 별똥별이 지나가는 순간에 화면을 톡 멈추면 새해 복이 보이는 3단계 놀이",
+  "made": "2023",
+  "now": {
+   "what": "한국천문연구원이 새해 첫 유성우인 사분의자리 유성우를 1월 4일 새벽에 보기 좋다고 발표",
+   "date": "2026-12-29",
+   "proof": "https://www.newsis.com/view/NISX20261228_0003926212"
+  },
+  "why": "제때 화면을 멈추는 놀이 쇼츠가 5,241만 회, 우리말로 만든 정지 화면 놀이가 한 달 만에 179만 회, 2주 전 쌍둥이자리 유성우 생중계가 279만 회(유튜브 12/31). 직접 해 보는 QR 편은 조회 69,466회로 우리 릴스 1위(12/31 11:34)",
+  "proof": [
+   "https://www.youtube.com/shorts/wAsmxaRc6Lk",
+   "https://www.youtube.com/shorts/FUE02KRiT9g",
+   "https://www.youtube.com/watch?v=Rwb9SCfHoQ8",
+   "https://www.newsis.com/view/NISX20261228_0003926212",
+   "https://biz.heraldcorp.com/article/10981794",
+   "https://metricool.com/pause-instagram-reels/",
+   "https://www.eso.org/public/videos/potw2401a/",
+   "https://noirlab.edu/public/videos/Mayall-Bok-Timelapse-12-13-23-CC/"
+  ]
+ }
+}
