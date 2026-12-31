@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-31T18:31+09:00",
+ "collected_at": "2026-12-31T18:34+09:00",
  "issues": {
   "2026-12-31": {
    "title": "네이버랑 업비트, 결혼을 왜 막았을까?",
@@ -503,7 +503,7 @@
    "2026-12-26": {
     "likes": 0,
     "comments": 0,
-    "reach": 19,
+    "reach": 20,
     "saved": 0,
     "shares": 0,
     "views": 34,
@@ -607,7 +607,7 @@
      "replies": 0,
      "frames": [
       21,
-      16,
+      17,
       13,
       12,
       10
@@ -683,7 +683,7 @@
     "reach": 2946,
     "saved": 4,
     "shares": 1,
-    "views": 4036,
+    "views": 4038,
     "avg_watch_s": 16.8,
     "skip": 23.9,
     "seconds": 33.7,
@@ -817,9 +817,9 @@
     "likes": 996,
     "comments": 10,
     "reach": 52929,
-    "saved": 1082,
-    "shares": 783,
-    "views": 74380,
+    "saved": 1083,
+    "shares": 781,
+    "views": 74408,
     "avg_watch_s": 19.3,
     "skip": 40.4,
     "seconds": 35.6,
