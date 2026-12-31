@@ -7525,7 +7525,6 @@ def t_reel_link():
 
 def t_site_exclude():
     """공개 사이트에 안 올리는 파일(_config.yml, 12/28~) — 공개 페이지·게시·메일이 쓰는 것까지 빠지면 안 된다."""
-    import fnmatch
     import reels as R
     from edith import site
     text = (ROOT / "_config.yml").read_text(encoding="utf-8")
@@ -7535,10 +7534,14 @@ def t_site_exclude():
     expect(len(pats) == len(re.findall(r"^\s*-", text, re.M)) >= 4, f"빼는 목록을 다 못 읽는다: {pats}")
     private = {"automation", "content", "drafts", "AGENTS.md", "README.md"}
     expect(private.issubset(set(pats)), "독자 사이트에 운영 자료가 들어간다")
-    hid = lambda path: any(fnmatch.fnmatchcase(path, p) or path.startswith(p + "/") for p in pats)   # noqa: E731
+    hid = lambda path: R.hidden(path, pats)   # noqa: E731
+    unused = lambda f: f.endswith("/news_reel.mp4") and not R.posted(f.split("/")[1])   # noqa: E731 — 만들고 올리지 않은 릴스(12/31)
     ls = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True).stdout.splitlines()
     out = [f for f in ls if hid(f)]
-    bad = [f for f in out if f.split("/", 1)[0] not in private and (not (f.startswith("instagram/") and f.endswith(".png")) or "_cover.png" in f)]
+    bad = [f for f in out if f.split("/", 1)[0] not in private and not unused(f) and (not (f.startswith("instagram/") and f.endswith(".png")) or "_cover.png" in f)]
+    lost = [x["key"] for x in R.pending(R.load_queue()) if hid(f"instagram/{x['key']}/news_reel.mp4")]
+    expect(not lost, f"예약한 릴스 영상이 사이트에서 빠져 그날 못 올린다: {lost}")
+    expect("공개 사이트에서 뺐어요" in R.book("2026-12-29-news4", "2027-01-20", "아침")[0], "사이트에서 뺀 영상을 예약한다")
     expect(all(hid(f) for f in ("automation/subscribers_sync.json", "automation/sent/2026-12-30.json", "content/2026-12-30.json", "drafts/check.html")), "운영 파일이 사이트에 포함된다")
     expect(not bad, f"빼면 안 되는 파일이 빠진다: {bad[:3]}")
     day = "2026-12-28"

@@ -278,6 +278,8 @@ def book(key, day, slot, ok="운영자 12/28 '릴스를 하루에 3개씩 만들
         return [f"{day} 에 '{slot}' 칸이 없어요"]
     if clock:
         at = dt.datetime.combine(at.date(), dt.time(*map(int, clock.split(":"))), tzinfo=at.tzinfo)
+    if hidden(f"instagram/{key}/news_reel.mp4"):
+        return [f"{key} 영상은 공개 사이트에서 뺐어요 — 새 날짜 폴더로 새로 만들어요(_config.yml)"]
     miss = [n for n in ("news_reel.mp4", "reel_cover.jpg", "caption.txt", "spec.json") if not (folder / n).exists()]
     if miss:
         return [f"{folder.name} 에 {', '.join(miss)} 가 없어요"]
@@ -653,12 +655,17 @@ def unpublished():
     return re.findall(r'^\s*-\s*"([^"]+)"', t.split("\nexclude:", 1)[-1], re.M)
 
 
+def hidden(path, pats=None):
+    """공개 사이트에서 뺀 파일인가 — 폴더째 뺀 것(automation 등)도 센다. 12/31 까지는 폴더를 못 세어 사이트를 66MB 크게 쟀다."""
+    return any(fnmatch.fnmatchcase(path, p) or path.startswith(p + "/") for p in (unpublished() if pats is None else pats))
+
+
 def site_mb():
     """공개 사이트(저장소 main 에서 unpublished 를 뺀 것) 크기 MB — 못 재면 None."""
     r = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "-r", "-l", "HEAD"], capture_output=True, text=True)
     pats = unpublished()
     n = [int(size) for size, path in re.findall(r"^\S+ blob \S+\s+(\d+)\t(.*)$", r.stdout, re.M)
-         if not any(fnmatch.fnmatchcase(path, p) for p in pats)]
+         if not hidden(path, pats)]
     return round(sum(n) / 1e6) if n else None
 
 

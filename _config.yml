@@ -7,6 +7,13 @@ exclude:
   - "instagram/*/[1-9][0-9]_edit_h_*.png"
   - "instagram/*/phone_preview.png"
   - "instagram/*/src/*.png"
+  # 만들었지만 올리지 않기로 한 릴스 영상(12/31) — 아무 페이지도 쓰지 않는다. 다시 쓸 땐 새 날짜 폴더로 새로 만든다(reels.py book 이 막는다).
+  - "instagram/2026-12-0[789]-news*/news_reel.mp4"
+  - "instagram/2026-12-26-news3/news_reel.mp4"
+  - "instagram/2026-12-29-news[46]/news_reel.mp4"
+  - "instagram/2026-12-30-news2/news_reel.mp4"
+  - "instagram/2026-12-31-news[24]/news_reel.mp4"
+  - "instagram/2027-01-0[123]-news2/news_reel.mp4"
   # 발송과 제작에만 쓰는 자료는 독자 사이트에 싣지 않는다.
   - "automation"
   - "content"
