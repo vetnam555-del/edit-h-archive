@@ -7243,13 +7243,19 @@ def t_reels():
                 (f / "spec.json").write_text(json.dumps({"src": "a.mp4", "title": "기름값이<br>싼 까닭", "segs": [{"ss": 0, "du": 4, "frame": "wide", "subs": [{"html": "기름값", "a": 0, "z": 4}]}],
                                                          "end": {"big": "끝"}, "topic": {k: v for k, v in good.items() if k != "src"}}, ensure_ascii=False), encoding="utf-8")
             ok, stop = R.book("new-ok", "2027-01-05", "점심"), R.book("new-stop", "2027-01-05", "점심")
+            early = R.book("new-ok", "2027-01-05", "점심", clock="14:30")      # 운영자가 당겨 달라고 했을 때(12/31) — 검사는 그대로
+            R.timeline = lambda *a: [(at(5, 13), "near", True)]
+            tight = R.book("new-ok", "2027-01-05", "점심", clock="14:30")
+            R.timeline = lambda *a: []
             shutil.copytree(Path(tmp) / "instagram" / "new-ok", Path(tmp) / "instagram" / "2026-12-28-news9")   # 연말 선물이 찍힌 편을 새해로 옮길 때
             old_gift = R.book("2026-12-28-news9", "2027-01-05", "점심")
         finally:
             for n, v in keep.items():
                 setattr(R, n, v)
     expect(ok == [] and saved and saved[0][0]["key"] == "new-ok" and len(saved[0][0]["sha"]) == 16, f"멀쩡한 편을 예약하지 못한다: {ok}")
-    expect(any("영상 검수" in x and "멈춤" in x for x in stop) and len(saved) == 1, f"멈춘 영상을 예약한다: {stop}")
+    expect(any("영상 검수" in x and "멈춤" in x for x in stop) and len(saved) == 2, f"멈춘 영상을 예약한다: {stop}")
+    expect(early == [] and saved[1][0]["at"] == "2027-01-05T14:30+09:00", f"정한 시각(--at)에 예약하지 못한다: {early}")
+    expect(any("near" in x and "90분" in x for x in tight), f"시각을 따로 정하면 간격을 보지 않는다: {tight}")
     expect(any("끝 화면의 선물" in x for x in old_gift), f"끝난 선물이 찍힌 릴스를 새해에 예약한다: {old_gift}")
     import news_clip
     g = load_config()["gift"]

@@ -49,7 +49,7 @@
 0. `python3 automation/reels.py tidy` — 올린 지 하루 지난 영상 파일을 뺀다(인스타에는 그대로 있다). 공개 사이트가 1GB 를 넘으면 메일 사진까지 배포가 막힐 수 있다.
    다시 올려야 하면 `git log --diff-filter=D --format=%h -1 -- instagram/<키>/news_reel.mp4` 로 뺀 커밋을 찾아 `git checkout <그 커밋>~1 -- instagram/<키>/news_reel.mp4`.
    `plan` 끝 줄의 사이트 크기가 1,000MB 를 넘으면 보고 첫머리에 적는다(카드 그림 원본은 12/28 부터 사이트에 안 올린다 — `_config.yml`).
-1. 커밋·푸시한 뒤 편마다 `python3 automation/reels.py book {키} --date {날짜} --slot 아침|점심|저녁`. 검수·중복·간격·근거를 다시 보고, 통과해야 예약표에 들어간다. 막히면 까닭을 고친다(검사를 끄지 않는다).
+1. 커밋·푸시한 뒤 편마다 `python3 automation/reels.py book {키} --date {날짜} --slot 아침|점심|저녁`. 칸이 아닌 시각은 운영자가 당겨 달라고 했을 때만 `--at 14:30` 을 붙인다. 검수·중복·간격·근거를 다시 보고, 통과해야 예약표에 들어간다. 막히면 까닭을 고친다(검사를 끄지 않는다).
 2. `git add automation/reels instagram/{키들}` → 커밋 `Book reels {날짜}` → `git push origin HEAD:main`(거절되면 `git pull --rebase origin main` 뒤 다시).
 3. 푸시한 실행 `EDIT H reels chain` 이 떠서 기다리는지 한 번만 확인하고 끝낸다.
 

@@ -236,7 +236,7 @@ def problems(key, at, topic, line, cfg=None, now=None, look=topic_of, views=top_
             continue
         near = abs((t - at).total_seconds()) / 60
         if near < gap:
-            bad.append(f"{k}({t:%m/%d %H:%M})와 {near:.0f}분 차이예요 — {gap}분은 띄워요(가까이 올린 네 번 모두 한 편은 264회 이하였어요)")
+            bad.append(f"{k}({t:%m/%d %H:%M})와 {near:.0f}분 차이예요 — {gap}분은 띄워요(가까이 올린 네 번 모두 한 편은 307회 이하였어요)")
         days, o = abs((t.date() - at.date()).days), look(k)
         both = who & set(o.get("who") or [])
         series = bool(root) and (k == root or o.get("sequel") == root)      # 터진 편의 다음 편 — 같은 사람·원본이어도 된다
@@ -261,13 +261,16 @@ def sha16(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16]
 
 
-def book(key, day, slot, ok="운영자 12/28 '릴스를 하루에 3개씩 만들어서 올려 줘'"):
+def book(key, day, slot, ok="운영자 12/28 '릴스를 하루에 3개씩 만들어서 올려 줘'", clock=None):
+    """검사를 모두 지나면 예약표에 적는다. clock('14:30')을 주면 칸의 시각 대신 그 시각에 — 운영자가 당겨 달라고 했을 때(12/31)."""
     import check_reel
     import news_clip
     folder, items = ROOT / "instagram" / key, load_queue()
     at = dict(slots(day)).get(slot)
     if at is None:
         return [f"{day} 에 '{slot}' 칸이 없어요"]
+    if clock:
+        at = dt.datetime.combine(at.date(), dt.time(*map(int, clock.split(":"))), tzinfo=at.tzinfo)
     miss = [n for n in ("news_reel.mp4", "reel_cover.jpg", "caption.txt", "spec.json") if not (folder / n).exists()]
     if miss:
         return [f"{folder.name} 에 {', '.join(miss)} 가 없어요"]
@@ -621,6 +624,9 @@ def plan(days=3, now=None):
             hit = [k for t, k, _ in line if abs((t - at).total_seconds()) <= 90 * 60]
             word = f"{hit[0]} {topic_of(hit[0])['title']}" + (" (올림)" if posted(hit[0]) else " (예약)") if hit else ("지나감" if at < now else "빈 칸")
             L.append(f"  {day[5:]} {weekday_ko(parse_date(day))} {name} {at:%H:%M} | {word}")
+    for t, k, done in line:      # 시각을 따로 정한 편(book --at) — 칸 줄에는 안 보인다
+        if now.date() <= t.date() <= now.date() + dt.timedelta(days=days) and all(abs((t - at).total_seconds()) > 90 * 60 for _, at in slots(t.date().isoformat())):
+            L.append(f"  {t:%m-%d} {weekday_ko(t.date())} 따로 {t:%H:%M} | {k} {topic_of(k)['title']}" + (" (올림)" if done else " (예약)"))
     L += [f"  놓친 편: {x['key']} {x['title']} — cancel 하고 다른 칸에 book" for x in missed(items, now) if (now - when(x)).days < 3]
     L += ["", "지난 2주와 예약된 이야기 — 같은 사람·회사·이야기는 고르지 않는다"]
     for t, k, done in line:
@@ -645,6 +651,7 @@ def main(argv=None):
     ap.add_argument("key", nargs="?")
     ap.add_argument("--date")
     ap.add_argument("--slot", choices=NAMES)
+    ap.add_argument("--at", help="칸의 시각 대신 쓸 시각(14:30 꼴) — 운영자가 당겨 달라고 했을 때만")
     ap.add_argument("--ok", help="운영자 승인 한 줄(따로 받았으면)")
     ap.add_argument("--max-min", type=int, default=290)
     ap.add_argument("--skip", default="", help="chain: 앞 실행에서 못 올린 키(쉼표)")
@@ -674,11 +681,11 @@ def main(argv=None):
     else:
         if not a.date or not a.slot:
             ap.error("--date 와 --slot 을 적어요")
-        bad = book(a.key, a.date, a.slot, **({"ok": a.ok} if a.ok else {}))
+        bad = book(a.key, a.date, a.slot, clock=a.at, **({"ok": a.ok} if a.ok else {}))
         if bad:
             print("✗ 예약하지 않았어요\n" + "\n".join(f"  · {b}" for b in bad))
             return 1
-        print(f"✓ {a.key} → {a.date} {a.slot} {dict(slots(a.date))[a.slot]:%H:%M}")
+        print(f"✓ {a.key} → {a.date} {a.slot} {a.at or format(dict(slots(a.date))[a.slot], '%H:%M')}")
     return 0
 
 

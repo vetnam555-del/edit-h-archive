@@ -48,7 +48,7 @@
      "z": 5.45
     }
    ],
-   "src": "instagram/2027-01-01-news4/quiz_a.mp4"
+   "src": "instagram/2026-12-31-news6/quiz_a.mp4"
   },
   {
    "ss": 5.5,
@@ -100,7 +100,7 @@
      "z": 6.45
     }
    ],
-   "src": "instagram/2027-01-01-news4/quiz_a.mp4"
+   "src": "instagram/2026-12-31-news6/quiz_a.mp4"
   },
   {
    "ss": 12.0,
@@ -152,7 +152,7 @@
      "z": 7.95
     }
    ],
-   "src": "instagram/2027-01-01-news4/quiz_a.mp4"
+   "src": "instagram/2026-12-31-news6/quiz_a.mp4"
   },
   {
    "ss": 20.0,
@@ -171,7 +171,7 @@
      "z": 1.48
     }
    ],
-   "src": "instagram/2027-01-01-news4/quiz_a.mp4"
+   "src": "instagram/2026-12-31-news6/quiz_a.mp4"
   },
   {
    "ss": 21.5,
@@ -190,7 +190,7 @@
      "z": 1.68
     }
    ],
-   "src": "instagram/2027-01-01-news4/quiz_a.mp4"
+   "src": "instagram/2026-12-31-news6/quiz_a.mp4"
   },
   {
    "ss": 23.2,
@@ -215,14 +215,14 @@
      "z": 4.05
     }
    ],
-   "src": "instagram/2027-01-01-news4/quiz_a.mp4"
+   "src": "instagram/2026-12-31-news6/quiz_a.mp4"
   }
  ],
  "end": {
   "big": "우리 동네는<br>뭐였을까?",
   "small": "캡처한 사진에서 QR을 눌러 동네를 찾고<br>40년 전엔 뭐였는지 댓글에 적어 주세요<div style='height:530px'></div>",
   "clip": {
-   "src": "instagram/2027-01-01-news4/qr_end.mp4",
+   "src": "instagram/2026-12-31-news6/qr_end.mp4",
    "w": 534,
    "y": 822
   }
