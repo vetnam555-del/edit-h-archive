@@ -7164,6 +7164,35 @@ def t_news_clip():
         expect(nc.shot_changes(f, 0.1, 0.7) == [], "화면이 안 바뀐 구간을 바뀌었다고 한다")
     return "원고 점검 10가지 · 구간별 원본·소리 맞추기 · 따라가기·느린 다시보기·녹음 목소리 · 한 사람 가운데·두 사람 위아래·전체 화면·옛날 필름(4:3) · 화면 바뀜 찾기"
 
+def t_clip_font():
+    """릴스 글꼴이 없으면 받고, 그래도 없으면 굽지 않는다(12/31 — 새 컴퓨터에서 글꼴 없이 구워 두 편의 글씨가 말없이 바뀌었다)."""
+    import tempfile
+    import news_clip as nc
+    from edith import fonts
+    old, get = nc.FONT, fonts._ensure_pretendard
+    env = os.environ.pop("EDITH_CLIP_FONT", None)
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "PretendardVariable.woff2"
+            nc.FONT = f"file://{f}"
+            calls = []
+            fonts._ensure_pretendard = lambda: (calls.append(1), f.write_bytes(b"x"))[0]
+            nc.ensure_font()
+            nc.ensure_font()
+            expect(calls == [1], f"글꼴이 없을 때 한 번만 받아야 한다: {calls}")
+            f.unlink()
+            fonts._ensure_pretendard = lambda: None
+            try:
+                nc.ensure_font()
+                stopped = False
+            except SystemExit as e:
+                stopped = "글꼴" in str(e)
+            expect(stopped, "글꼴이 끝내 없는데 그냥 굽는다")
+    finally:
+        nc.FONT, fonts._ensure_pretendard = old, get
+        if env is not None:
+            os.environ["EDITH_CLIP_FONT"] = env
+
 
 def t_reels():
     """릴스 하루 세 편(12/29~, 운영자 12/28) — 시간표·예약 전 검사·올리는 사슬(가짜 시계로 하루를 돌려 본다)·성과 비교."""
@@ -8251,6 +8280,7 @@ def main():
     check("저녁 게시 카드(지금 뜨는 것·놓치면 안 될 것, 12/03~)", t_evening_cards)
     check("릴스 검수(멈춤·정지 사진·소리 끊김, 12/10~)", t_check_reel)
     check("뉴스 클립 릴스 — 꽉 찬 화면·첫 3초 안내(12/24~)", t_news_clip)
+    check("릴스 글꼴 — 없으면 받고, 그래도 없으면 굽지 않는다(12/31~)", t_clip_font)
     check("릴스 하루 세 편 — 시간표·중복·게시 사슬·성과 비교(12/29~)", t_reels)
     check("요즘 유행 모아 보기(12/29~)", t_reel_trends)
     check("국회 영상 받기 — 소리와 화면 맞춤(12/29~)", t_assembly_sync)

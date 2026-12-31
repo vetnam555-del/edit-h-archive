@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:P;src:url(file:///root/.cache/edit-h-fonts/PretendardVariable.woff2);font-weight:45 920}
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:860px;background:transparent;overflow:hidden;font-family:P;position:relative;letter-spacing:-.03em}
+#q{position:absolute;left:640px;top:52px;width:350px}
+#q div{background:#fff;color:#15120f;border-radius:30px;height:112px;margin-bottom:22px;font-size:68px;font-weight:900;display:flex;align-items:center;padding-left:32px;box-shadow:0 8px 26px rgba(0,0,0,.35)}#q b{color:#FF5233;margin-right:20px}
+#c{position:absolute;left:70px;top:44px;background:rgba(9,12,18,.76);color:#fff;border-radius:30px;padding:12px 30px 14px;font-size:84px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+#c small{display:block;font-size:32px;font-weight:700;letter-spacing:-.02em;opacity:.9}
+#o{position:absolute;left:752px;top:44px;width:238px}#o div{background:rgba(255,255,255,.95);color:#15120f;border-radius:22px;height:62px;margin-bottom:12px;font-size:40px;font-weight:900;display:flex;align-items:center;padding-left:18px;position:relative}#o b{color:#FF5233;margin-right:12px}#o .x{background:rgba(20,24,30,.72);color:#aab1ba}#o .x b{color:#aab1ba}#o .x:after{content:'';position:absolute;left:14px;right:14px;top:27px;height:8px;border-radius:4px;background:#FF5233}
+#s{position:absolute;left:600px;top:60px;width:400px;height:200px;display:flex;align-items:center;justify-content:center;transform-origin:50% 50%}
+#s span{font-size:104px;font-weight:900;color:#FF5233;-webkit-text-stroke:22px #fff;paint-order:stroke fill;letter-spacing:-.05em}
+svg{position:absolute;left:0;top:0}
+</style><div id=q></div><div id=c></div><div id=o></div><div id=s><span>정답 ③</span></div><svg id=v width=1080 height=860 viewBox="0 0 1080 860"></svg><script>
+const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),A=84,B=864,Y=706,pop=q=>q<1?1+.35*Math.pow(1-q,2)*Math.cos(q*5):1;
+const show=(...a)=>{for(const i of['q','c','o','s','v'])$(i).style.display=a.includes(i)?(i=='s'?'flex':'block'):'none'};
+const T0=t=>`<text x=${t[0]} y=${t[1]} text-anchor=${t[3]||'middle'} font-family=P font-size=${t[4]||34} font-weight=800 fill=#fff stroke="rgba(0,0,0,.75)" stroke-width=8 paint-order=stroke letter-spacing=-1>${t[2]}</text>`;
+function me(x,t){const w=t<1.14,b=w?Math.abs(Math.sin(t*22))*12:0,l=w?Math.sin(t*22)*15:7;return `<g transform="translate(${x} ${Y-62-b})"><path d="M-10 34L${-10-l} 58M10 34L${10+l} 58" stroke=#5b1a10 stroke-width=9 stroke-linecap=round /><circle r=38 fill=#FFD648 stroke="rgba(60,10,0,.4)" stroke-width=4 /><circle cx=-12 cy=-7 r=5.5 fill=#5b1a10 /><circle cx=14 cy=-7 r=5.5 fill=#5b1a10 /><path d="M-13 9q14 15 28 0" stroke=#5b1a10 stroke-width=5.5 fill=none stroke-linecap=round /></g>`}
+function rk(x,t){const j=Math.sin(t*40)*1.6;return `<g transform="translate(${x+j} ${Y-10})"><rect x=-46 y=-26 width=92 height=20 rx=5 fill=#3c4247 stroke=#fff stroke-width=3 /><rect x=-52 y=-8 width=40 height=16 rx=8 fill=#1d2023 stroke=#fff stroke-width=3 /><rect x=12 y=-8 width=40 height=16 rx=8 fill=#1d2023 stroke=#fff stroke-width=3 /><rect x=-24 y=-104 width=11 height=78 rx=5 fill=#fff /><rect x=13 y=-104 width=11 height=78 rx=5 fill=#fff /><path d="M-14 -26V-122Q-14 -138 0 -152Q14 -138 14 -122V-26Z" fill=#E8762B stroke=#fff stroke-width=3 /></g>`}
+function bub(x,y,t){const w=t.length*36+48,c=cl(x,w/2+40,960-w/2);return `<g><rect x=${c-w/2} y=${y-66} width=${w} height=64 rx=26 fill=#fff /><path d="M${x-12} ${y-5}l12 18l12 -18z" fill=#fff /><text x=${c} y=${y-20} text-anchor=middle font-family=P font-size=39 font-weight=800 fill=#15120f letter-spacing=-1>${t}</text></g>`}
+const clock=h=>{const m=Math.min(960,Math.floor((h*60+1e-3)/10)*10),H=Math.floor(m/60),k=H<12?'오전':H<13?'낮':'오후';return `<small>${k}</small>${H>12?H-12:H}:${String(m%60).padStart(2,'0')}`};
+window.drawCover=()=>show();
+const OPT=[['①','1시간',1],['②','4시간',4],['③','10시간',99]];
+window.draw=T=>{
+ if(T>=4.6&&T<8.6){show('q');const q=T-4.6;$('q').innerHTML=OPT.map((o,i)=>{const p=cl((q-.12-.16*i)*6);return `<div style="opacity:${p};transform:translateX(${(1-p)*70}px)"><b>${o[0]}</b>${o[1]}</div>`}).join('');return}
+ if(T>=8.6&&T<16.6){show('c','o','v');const t=T-8.6,h=t*1.25,mx=A+(B-A)*cl(t/1.14),rx=A+(B-A)*cl(t/8);$('c').innerHTML=clock(6+h);
+  $('o').innerHTML=OPT.map(o=>{const d=h-o[2],k=d>=0&&d<.3?1+.12*Math.sin(d/.3*3.14):1;return `<div class="${d>=0?'x':''}" style="transform:scale(${k})"><b>${o[0]}</b>${o[1]}</div>`}).join('');
+  let g=`<rect x=${A-10} y=${Y-8} width=${B-A+20} height=16 rx=8 fill="rgba(9,12,18,.72)"/><rect x=${A-5} y=${Y-4} width=${B-A+10} height=8 rx=4 fill="rgba(255,255,255,.9)"/><rect x=${A-5} y=${Y-4} width=${Math.max(8,rx-A+5)} height=8 rx=4 fill=#FF5233 />`+T0([A-14,Y+48,'조립 건물','start'])+T0([B+20,Y+48,'발사대','end'])+T0([(A+B)/2,Y+48,'6.4km']);
+  g+=rk(rx,t)+me(mx,t);let b='';if(t<1.05)b='출발!';else if(t<2.4)b='나 도착!';else if(t>=2.8&&t<4.0)b='커피 한잔';else if(t>=4.9&&t<6.1)b='점심 냠냠';else if(t>=6.5&&t<7.8)b='아직이야?';if(b)g+=bub(mx,Y-112,b);if(t>=4.0&&t<4.8)g+=bub(rx,Y-172,'헉헉');$('v').innerHTML=g;return}
+ if(T>=16.6&&T<19.4){show('c','s');$('c').innerHTML='<small>오후</small>4:00쯤';const q=(T-16.7)*4;$('s').style.opacity=q<0?0:1;$('s').style.transform=`rotate(-7deg) scale(${q<0?1:pop(cl(q))})`;return}
+ show()}
+</script>

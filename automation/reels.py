@@ -47,7 +47,7 @@ OLD_YEARS = 5       # 년 — 찍은 지 이만큼 지난 화면은 옛날 영�
 OLD_GAP = 7         # 일 — 옛날 영상은 일주일에 한 편
 HALL_GAP = 7        # 일 — 국회 회의장 화면도 일주일에 한 편(운영자 12/29 '국회말고 영상소스를 더 넓혀줘')
 PLACES = ((r"voakorea|voa-video", "미국의소리 한국어"), (r"media\.ccc\.de", "기술 행사 발표"), (r"nasa\.gov|ntv1\.akamaized", "나사"), (r"\.europa\.eu|parrotfish|europarl", "유럽연합"),
-          (r"senate\.gov|senate-gov", "미국 상원"), (r"webcast\.go\.kr|assembly\.go\.kr", "국회"), (r"earthengine\.google", "구글 위성사진"), (r"noirlab\.edu|eso\.org", "천문대"), (r"usgs\.gov|usgs-ocaps", "미국 지질조사국"), (r"wingeds\.world|gbif\.org", "야생동물 관찰"), (r"wikimedia\.org", "위키미디어"), (r"loc\.gov", "미국 의회도서관"), (r"archive\.org", "인터넷 아카이브"))   # 중심 화면이 나온 곳 — 하루 세 편은 서로 달라야 한다
+          (r"senate\.gov|senate-gov", "미국 상원"), (r"webcast\.go\.kr|assembly\.go\.kr", "국회"), (r"earthengine\.google", "구글 위성사진"), (r"noirlab\.edu|eso\.org", "천문대"), (r"lone\.earth", "새 관찰 영상"), (r"usgs\.gov|usgs-ocaps", "미국 지질조사국"), (r"wingeds\.world|gbif\.org", "야생동물 관찰"), (r"wikimedia\.org", "위키미디어"), (r"loc\.gov", "미국 의회도서관"), (r"archive\.org", "인터넷 아카이브"))   # 중심 화면이 나온 곳 — 하루 세 편은 서로 달라야 한다
 HIT = 10000         # 회 — 이만큼 터진 편은 2편·3편을 낼 수 있다(운영자 12/31 'QR 영상반응이 좋았거든? … 참고해서 영상 더 만들어서 업로드해줘')
 SERIES_MAX = 3      # 편 — 한 이야기로 보름 안에 이만큼까지. 하루에 하나, 내용은 새것으로(운영자 12/08 '중복이여서 재미없다')
 NOW_DAYS = 14       # 일 — 나머지 편이 올라탄 요즘 이야기(topic.now)는 이 안에 나온 것

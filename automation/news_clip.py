@@ -73,7 +73,8 @@ from array import array
 from pathlib import Path
 
 # GitHub Actions(news-clip.yml)에서는 EDITH_CLIP_FONT 로 받은 글꼴 경로를 준다(12/18~ 릴스 빌드를 Actions 로 옮김).
-FONT = "file://" + os.environ.get("EDITH_CLIP_FONT", "/root/.cache/edit-h-fonts/PretendardVariable.woff2")
+_FONT_CACHE = Path(os.environ.get("EDITH_FONT_CACHE", Path.home() / ".cache" / "edit-h-fonts"))      # edith/fonts.py 가 받아 두는 곳
+FONT = "file://" + (os.environ.get("EDITH_CLIP_FONT") or str(_FONT_CACHE / "PretendardVariable.woff2"))
 BG = "#0D0C0A"
 ACC = "#FF5233"
 # 배치(1080×1920) — 2026-12-24~ 꽉 찬 화면(운영자 12/23 '릴스도 고치기'). 그 전엔 가로 영상을 검정 바탕 가운데에 두어 화면의 38%만 썼다.
@@ -105,6 +106,20 @@ HEAD = ("<!DOCTYPE html><html><head><meta charset='utf-8'><style>"
         "body{width:1080px;height:%dpx;position:relative;background:%s}</style></head><body>%s</body></html>")
 
 
+def ensure_font():
+    """글꼴 파일이 없으면 받고, 그래도 없으면 굽지 않는다 — 12/31 13:05 작업이 새 컴퓨터에서 글꼴 없이 구워 1/3 두 편의 글씨가 말없이 기본 글씨로 바뀌었다."""
+    f = Path(FONT.removeprefix("file://"))
+    if not f.exists() and not os.environ.get("EDITH_CLIP_FONT"):
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from edith.fonts import _ensure_pretendard
+            _ensure_pretendard()
+        except Exception as e:  # noqa: BLE001 — 까닭은 아래 한 줄로 알린다
+            print(f"  · 글꼴을 받지 못했다: {type(e).__name__} {str(e)[:120]}")
+    if not f.exists():
+        raise SystemExit(f"✗ 글꼴이 없다({f}) — 이대로 구우면 글씨가 기본 글씨로 나온다. npm 이 되는지 보고 다시")
+
+
 def page(h, body, bg="transparent"):
     return HEAD % (FONT, ACC, h, bg, body)
 
@@ -131,6 +146,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});
 for(const j of JSON.parse(fs.readFileSync(process.argv[2]))){await p.setViewportSize({width:1080,height:j.h});
 await p.goto('file://'+j.html);await p.evaluate(()=>document.fonts.ready);
+if(await p.evaluate(()=>[...document.fonts].some(f=>f.status==='error')))throw new Error('글꼴을 읽지 못했다 — 기본 글씨로 굽지 않고 멈춘다');
 await p.screenshot({path:j.out,omitBackground:true,clip:{x:0,y:0,width:1080,height:j.h}});}
 await b.close();})();"""
     jf = tmp / "render.js"
@@ -460,6 +476,7 @@ def level_up(mean, lift=10.0):
 
 
 def build(spec, out):
+    ensure_font()
     out.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="nclip_"))
     m = re.match(r"\d{4}-\d{2}-\d{2}", out.name)

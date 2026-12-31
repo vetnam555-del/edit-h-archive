@@ -1,0 +1,4 @@
+# 겹칠 그림을 먼저 한 파일(bgra)로 모은다 — 투명·불투명이 섞인 PNG 를 바로 겹치면 장면이 밀린다(12/31)
+cd "$1"; A=252; B=888; E=963   # 겹침 시작·PNG 끝·표 끝(장)
+ffmpeg -nostdin -v error -y -f lavfi -i "color=c=black@0:s=1080x860:r=30:d=8.4,format=bgra" -framerate 30 -start_number $A -i ov/%05d.png -loop 1 -framerate 30 -i ov/00887.png -loop 1 -framerate 30 -i ov/cover.png -filter_complex "[0]trim=end_frame=$A,setpts=N/30/TB[a];[1]format=bgra,trim=end_frame=$((B-A)),setpts=N/30/TB[b];[2]format=bgra,trim=end_frame=$((E-B)),setpts=N/30/TB[c];[3]format=bgra,trim=end_frame=18,setpts=N/30/TB[d];[a][b][c][d]concat=n=4,format=bgra" -r 30 -c:v ffv1 -threads 4 ov.mkv
+ffmpeg -nostdin -v error -y -f concat -safe 0 -i b/l.txt -i ov.mkv -i mix.wav -filter_complex "[0:v]fps=30,setpts=N/30/TB[a];[1:v]setpts=N/30/TB[o];[a][o]overlay=0:0:format=auto,format=yuv420p[v]" -map "[v]" -map 2:a -r 30 -c:v libx264 -crf 14 -preset veryfast -c:a aac -b:a 192k -t 32.7 game.mp4
