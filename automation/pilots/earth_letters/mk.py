@@ -1,5 +1,5 @@
 import json,os
-K='2027-01-02-news4'; D=f'GAME_DIR/{K}'; os.makedirs(D,exist_ok=True)
+K='2027-01-01-news7'; D=f'GAME_DIR/{K}'; os.makedirs(D,exist_ok=True)
 G='GAME_DIR/name.mp4'
 y=lambda s:f'<span class=y>{s}</span>'
 S=lambda h,a,z:{'show':True,'html':h,'a':a,'z':z}

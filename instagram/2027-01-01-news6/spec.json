@@ -1,0 +1,229 @@
+{
+ "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-3595-eng-Jucheware_Inside_the_Everyday_Software_of_North_Korean_IT_Workers.mp4",
+ "title": "북한 직원이 이걸 치면<br><span class=a>경보가 울린다</span>",
+ "source": "40C3 · 2026.12.27 · Peter Kálnai, Ettore Bordoni · CC BY 4.0 · 번역·편집 EDIT H",
+ "promo": "북한 재택근무 프로그램 코드예요",
+ "segs": [
+  {
+   "ss": 0,
+   "du": 3.0,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "이 글자,<br><span class=y>읽을 수 있어요?</span>",
+     "a": 0.05,
+     "z": 2.97
+    }
+   ]
+  },
+  {
+   "ss": 3.0,
+   "du": 5.4,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "우리 자판으로<br>치면",
+     "a": 0.05,
+     "z": 3.27
+    },
+    {
+     "show": true,
+     "html": "<span class=y>낮먕일</span>이<br>나와요",
+     "a": 3.37,
+     "z": 5.37
+    }
+   ]
+  },
+  {
+   "ss": 8.4,
+   "du": 5.6,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "세 글자만 쳐 보죠<br>S, K, W",
+     "a": 0.05,
+     "z": 2.5
+    },
+    {
+     "who": "발표자",
+     "html": "<span class=a>김</span>이라는<br>글자가 돼요",
+     "a": 2.6,
+     "z": 5.57
+    }
+   ]
+  },
+  {
+   "ss": 14.0,
+   "du": 1.0,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "다음 글자는<br><span class=y>뭘까요?</span>",
+     "a": 0.03,
+     "z": 0.97
+    }
+   ]
+  },
+  {
+   "ss": 15.0,
+   "du": 3.0,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "이렇게 다 치면",
+     "a": 0.03,
+     "z": 1.95
+    },
+    {
+     "who": "발표자",
+     "html": "<span class=a>김정은</span><br>이름이 돼요",
+     "a": 2.0,
+     "z": 2.97
+    }
+   ]
+  },
+  {
+   "ss": 18.0,
+   "du": 2.6,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "우리 자판으로 친 것도<br><span class=y>코드에 같이 있었어요</span>",
+     "a": 0.05,
+     "z": 2.57
+    }
+   ]
+  },
+  {
+   "ss": 20.6,
+   "du": 5.1,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "who": "발표자",
+     "html": "이 이름들을 치면<br>프로그램이",
+     "a": 0.03,
+     "z": 3.3
+    },
+    {
+     "who": "발표자",
+     "html": "<span class=a>경보를 울려요</span>",
+     "a": 3.36,
+     "z": 5.07
+    }
+   ]
+  },
+  {
+   "ss": 25.7,
+   "du": 2.0,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "who": "다른 발표자",
+     "html": "전화를 걸려고 하면<br>창이 하나 떠요",
+     "a": 0.03,
+     "z": 1.97
+    }
+   ]
+  },
+  {
+   "ss": 27.7,
+   "du": 2.0,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "who": "다른 발표자",
+     "html": "<span class=a>승인을 기다리래요</span>",
+     "a": 0.03,
+     "z": 1.97
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "우리 회사라면<br>어떤 말에 울릴까요?",
+  "small": "댓글에 한 단어만<br>적어 주세요"
+ },
+ "cover": {
+  "seg": 9,
+  "ss": 30.0,
+  "fx": 0.5,
+  "w": 1.0,
+  "cy": 0.5
+ },
+ "topic": {
+  "kind": "이유",
+  "open": "장면",
+  "who": [
+   "북한 IT 인력",
+   "ESET"
+  ],
+  "story": "북한 재택 개발자들이 쓰는 프로그램이 지도자 이름을 치면 경보를 울리고 전화도 승인받게 한다는 보안 연구원들의 발표. 북한 자판은 글자 자리가 달라 코드에는 암호 같은 영문이 적혀 있다",
+  "made": "2026",
+  "now": {
+   "what": "12월 27~30일 독일 함부르크 기술 행사 40C3에서 처음 공개된 발표. 행사 영상 214편 가운데 조회수 1위(12/31)",
+   "date": "2026-12-27",
+   "proof": "https://media.ccc.de/v/40c3-3595-jucheware-inside-the-everyday-software-of-north-korean-it-workers"
+  },
+  "why": "행사 영상 214편 가운데 조회수 1위(25,955회, 12/31 18:35)로, 같은 행사 6위였던 QR 발표로 만든 우리 릴스가 74,380회였다. 남은 사람이 끝까지 본 편(59% 이상)은 모두 890회를 넘겼는데, 이 편은 질문 하나(무슨 글자일까)를 끝까지 끌고 가고 보는 사람이 직접 쳐 볼 수 있다",
+  "proof": [
+   "https://media.ccc.de/v/40c3-3595-jucheware-inside-the-everyday-software-of-north-korean-it-workers",
+   "https://api.media.ccc.de/public/conferences/40c3",
+   "https://technewsreel.com/software-and-development/researchers-uncover-jucheware-used-by-north-korean-remote-workers",
+   "https://hn.today/s/jucheware-the-everyday-software-of-north-korean-it-workers-video",
+   "https://freesound.org/s/660387/"
+  ],
+  "send": "회사 메신저로 이직 얘기하는 동료에게"
+ }
+}
