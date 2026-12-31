@@ -1,0 +1,220 @@
+{
+ "src": "https://images-assets.nasa.gov/video/KSC-20261228-MH--CSH01-0001-Artemis_III_Short_Stack_Rollout_M28755/KSC-20261228-MH--CSH01-0001-Artemis_III_Short_Stack_Rollout_M28755~large.mp4",
+ "title": "발사대까지 6.4km<br><span class=a>몇 시간 걸릴까요?</span>",
+ "source": "NASA · 2026.12.28 케네디 우주센터 · 미국 정부 저작물 · 편집 EDIT H",
+ "promo": "12월 28일 아르테미스 3호 로켓이에요",
+ "segs": [
+  {
+   "ss": 208.5,
+   "du": 4.4,
+   "frame": "one",
+   "fx": 0.5,
+   "out": 0.1,
+   "subs": [
+    {
+     "who": "나사",
+     "html": "로켓을 세운 채로<br><span class=a>통째로</span> 옮겨요",
+     "a": 0,
+     "z": 4.4
+    }
+   ]
+  },
+  {
+   "ss": 228.0,
+   "du": 4.2,
+   "frame": "one",
+   "fx": 0.62,
+   "out": 0.1,
+   "subs": [
+    {
+     "who": "",
+     "html": "톡 쳐서 멈추고<br><span class=a>골라 보세요</span>",
+     "a": 0,
+     "z": 4.2
+    }
+   ],
+   "cards": [
+    {
+     "html": "<span class=a>①</span> 1시간<br><span class=a>②</span> 4시간<br><span class=a>③</span> 10시간",
+     "a": 0,
+     "z": 4.2
+    }
+   ]
+  },
+  {
+   "ss": 236.0,
+   "du": 3.0,
+   "frame": "mid",
+   "fx": 0.5,
+   "cy": 0.55,
+   "w": 0.7,
+   "out": 0.1,
+   "subs": [
+    {
+     "who": "나사",
+     "html": "최고 속도가<br>시속 <span class=a>1.6km</span>도 안 돼요",
+     "a": 0,
+     "z": 3.0
+    }
+   ]
+  },
+  {
+   "ss": 250.0,
+   "du": 3.2,
+   "frame": "mid",
+   "fx": 0.65,
+   "cy": 0.5,
+   "w": 0.7,
+   "out": 0.1,
+   "cuts": [
+    {
+     "src": "https://images-assets.nasa.gov/video/KSC-20261228-RV-JLS01-Timelapse_Artemis_III_Short_Stack_Rollout-WON-M28755/KSC-20261228-RV-JLS01-Timelapse_Artemis_III_Short_Stack_Rollout-WON-M28755~large.mp4",
+     "ss": 51.6,
+     "a": 0,
+     "z": 3.2,
+     "fx": 0.65,
+     "cy": 0.5,
+     "w": 0.7
+    }
+   ],
+   "subs": [
+    {
+     "who": "나사",
+     "html": "<span class=a>아침 6시</span>에 출발해서",
+     "a": 0,
+     "z": 3.2
+    }
+   ]
+  },
+  {
+   "ss": 278.0,
+   "du": 3.4,
+   "frame": "one",
+   "fx": 0.5,
+   "out": 0.1,
+   "subs": [
+    {
+     "who": "나사",
+     "html": "6.4km를 가는 동안",
+     "a": 0,
+     "z": 3.4
+    }
+   ]
+  },
+  {
+   "ss": 253.4,
+   "du": 3.6,
+   "frame": "mid",
+   "fx": 0.5,
+   "cy": 0.55,
+   "w": 0.7,
+   "out": 0.1,
+   "cuts": [
+    {
+     "src": "https://images-assets.nasa.gov/video/KSC-20261228-RV-JLS01-Timelapse_Artemis_III_Short_Stack_Rollout-WON-M28755/KSC-20261228-RV-JLS01-Timelapse_Artemis_III_Short_Stack_Rollout-WON-M28755~large.mp4",
+     "ss": 57.0,
+     "a": 0,
+     "z": 3.6,
+     "fx": 0.5,
+     "cy": 0.55,
+     "w": 0.7
+    }
+   ],
+   "subs": [
+    {
+     "who": "나사",
+     "html": "발사대에 닿은 건",
+     "a": 0,
+     "z": 3.6
+    }
+   ]
+  },
+  {
+   "ss": 265.0,
+   "du": 4.0,
+   "frame": "one",
+   "fx": 0.6,
+   "out": 0.1,
+   "cuts": [
+    {
+     "src": "https://images-assets.nasa.gov/video/KSC-20261228-RV-JLS01-Timelapse_Artemis_III_Short_Stack_Rollout-WON-M28755/KSC-20261228-RV-JLS01-Timelapse_Artemis_III_Short_Stack_Rollout-WON-M28755~large.mp4",
+     "ss": 68.0,
+     "a": 0,
+     "z": 4.0,
+     "fx": 0.6
+    }
+   ],
+   "subs": [
+    {
+     "who": "나사",
+     "html": "오후 4시<br><span class=a>10시간</span> 걸렸어요",
+     "a": 0,
+     "z": 4.0
+    }
+   ],
+   "stamps": [
+    {
+     "html": "정답 ③",
+     "a": 0.3,
+     "z": 2.2,
+     "snd": "딩동댕"
+    }
+   ]
+  },
+  {
+   "ss": 286.0,
+   "du": 3.0,
+   "frame": "one",
+   "fx": 0.6,
+   "out": 0.3,
+   "cuts": [
+    {
+     "src": "https://images-assets.nasa.gov/video/KSC-20261228-RV-JLS01-Timelapse_Artemis_III_Short_Stack_Rollout-WON-M28755/KSC-20261228-RV-JLS01-Timelapse_Artemis_III_Short_Stack_Rollout-WON-M28755~large.mp4",
+     "ss": 76.0,
+     "a": 0,
+     "z": 3.0,
+     "fx": 0.6
+    }
+   ],
+   "subs": [
+    {
+     "who": "",
+     "html": "내 출근길 6.4km는<br><span class=a>몇 분</span>일까요?",
+     "a": 0,
+     "z": 3.0
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "정답 ③<br>10시간",
+  "small": "나사가 전한 바로는 오전 6시쯤 출발, 오후 4시쯤 도착<br>(12월 28일, 아르테미스 3호 로켓)<br>내 출근길은 몇 km에 몇 분인지 댓글로 겨뤄 봐요"
+ },
+ "cover": {
+  "seg": 2,
+  "at": 1.0,
+  "fx": 0.62
+ },
+ "topic": {
+  "kind": "물건",
+  "open": "장면",
+  "who": [
+   "아르테미스 3호",
+   "크롤러-트랜스포터"
+  ],
+  "story": "아르테미스 3호 로켓을 세운 채로 싣고 발사대까지 6.4km를 간 운반차 — 몇 시간 걸렸는지 고르게 하고, 아침 6시 출발·오후 4시 도착 10시간이 정답. 내 출근길과 견줘 보게",
+  "made": "2026",
+  "now": {
+   "what": "나사 아르테미스 3호 로켓(코어 단+부스터)이 12월 28일 발사대 39B로 옮겨졌다",
+   "date": "2026-12-28",
+   "proof": "https://www.nasa.gov/blogs/missions/2026/12/28/artemis-iii-sls-short-stack-arrives-at-pad-for-tanking-test/"
+  },
+  "why": "QR 낙서 편(직접 해 보는 편)이 조회 65,269·저장 947로 우리 1위, 소개만 한 편은 137~197회(12/31 reels.py results) — 고르기와 정답이 있는 꼴로. 맞히기 꼴 '숫자 고르기'는 댓글로 답하기 쉽다(경찰 계급 편 공유 42번). 아르테미스 2호 발사대 이동 타임랩스 기사(내셔널지오그래픽)와 이번 3호 이동은 CBS·스포크스맨리뷰가 다뤘다",
+  "proof": [
+   "https://www.nasa.gov/blogs/missions/2026/12/28/artemis-iii-sls-short-stack-rolls-to-pad-for-tanking-test/",
+   "https://www.nasa.gov/blogs/missions/2026/12/28/artemis-iii-sls-short-stack-arrives-at-pad-for-tanking-test/",
+   "https://www.spokesman.com/stories/2026/dec/28/nasas-big-rocket-begins-to-roll-artemis-iii-pushes/"
+  ],
+  "send": "출근길 긴 동료에게 '너보다 느린 출근'"
+ }
+}

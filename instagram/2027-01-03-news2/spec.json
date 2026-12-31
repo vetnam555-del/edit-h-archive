@@ -1,0 +1,421 @@
+{
+ "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-3521-deu-BirdGPT_Wer_trainiert_hier_eigentlich_wen.mp4",
+ "title": "새가 만든 AI 그림<br><span class=a>뭐가 보이세요?</span>",
+ "source": "40C3 · 2026.12.27 · Tobias Wüstefeld · CC BY 4.0 · 번역·편집 EDIT H",
+ "promo": "작가가 직접 만든 새 모이통이에요",
+ "segs": [
+  {
+   "ss": 823.6,
+   "du": 3.65,
+   "frame": "mid",
+   "fx": 0.62,
+   "fx2": 0.6,
+   "cy": 0.5,
+   "w": 0.7,
+   "out": 0.1,
+   "subs": [
+    {
+     "who": "발표한 작가",
+     "html": "새들이 <span class=a>찾아오기는</span><br>할까 싶었는데",
+     "a": 0,
+     "z": 1.9
+    },
+    {
+     "who": "발표한 작가",
+     "html": "<span class=a>며칠</span>이 걸렸어요",
+     "a": 2.6,
+     "z": 3.65
+    }
+   ],
+   "snd": {
+    "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-3521-deu-BirdGPT_Wer_trainiert_hier_eigentlich_wen.mp4",
+    "ss": 822.2
+   }
+  },
+  {
+   "ss": 424.75,
+   "du": 1.28,
+   "frame": "mid",
+   "fx": 0.385,
+   "cy": 0.42,
+   "w": 0.55,
+   "out": 0.03,
+   "subs": [
+    {
+     "who": "발표한 작가",
+     "html": "스위치마다",
+     "a": 0,
+     "z": 1.28
+    }
+   ]
+  },
+  {
+   "ss": 426.03,
+   "du": 2.2,
+   "frame": "mid",
+   "fx": 0.385,
+   "cy": 0.42,
+   "w": 0.55,
+   "out": 0.1,
+   "subs": [
+    {
+     "who": "발표한 작가",
+     "html": "<span class=a>애벌레</span>를<br>묶었어요",
+     "a": 0,
+     "z": 2.2
+    }
+   ]
+  },
+  {
+   "ss": 736.55,
+   "du": 6.3,
+   "frame": "mid",
+   "fx": 0.5,
+   "cy": 0.42,
+   "w": 0.5,
+   "out": 0.12,
+   "cuts": [
+    {
+     "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-3521-deu-BirdGPT_Wer_trainiert_hier_eigentlich_wen.mp4",
+     "ss": 870.8,
+     "a": 0,
+     "z": 3.1,
+     "fx": 0.42,
+     "cy": 0.42,
+     "w": 0.5
+    },
+    {
+     "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-3521-deu-BirdGPT_Wer_trainiert_hier_eigentlich_wen.mp4",
+     "ss": 894.85,
+     "a": 3.1,
+     "z": 6.3,
+     "fx": 0.4,
+     "cy": 0.45,
+     "w": 0.6
+    }
+   ],
+   "subs": [
+    {
+     "who": "발표한 작가",
+     "html": "새가 <span class=a>마지막 애벌레</span>를<br>물면",
+     "a": 0,
+     "z": 3.4
+    },
+    {
+     "who": "발표한 작가",
+     "html": "그게 <span class=a>완성된 그림</span>이<br>돼요",
+     "a": 3.5,
+     "z": 6.3
+    }
+   ]
+  },
+  {
+   "ss": 1049.95,
+   "du": 3.85,
+   "frame": "stack",
+   "out": 0.1,
+   "subs": [
+    {
+     "who": "발표한 작가",
+     "html": "애벌레 <span class=a>다섯 마리</span>를<br>먹고 나온 그림이에요",
+     "a": 0,
+     "z": 3.85
+    }
+   ],
+   "boxes": [
+    {
+     "cx": 0.578,
+     "cy": 0.47,
+     "w": 0.376,
+     "h": 600,
+     "ss": 1050.5
+    },
+    {
+     "cx": 0.4,
+     "cy": 0.45,
+     "w": 0.5,
+     "h": 260,
+     "ss": 876.0
+    }
+   ]
+  },
+  {
+   "ss": 1061.4,
+   "du": 4.3,
+   "frame": "stack",
+   "out": 0.1,
+   "subs": [
+    {
+     "who": "발표한 작가",
+     "html": "<span class=a>뭐가 보이는지</span><br>생각해 보세요",
+     "a": 0,
+     "z": 2.0
+    }
+   ],
+   "cards": [
+    {
+     "html": "톡 쳐서 멈추고<br><span class=a>댓글에 적어 보세요</span>",
+     "a": 2.0,
+     "z": 4.3
+    }
+   ],
+   "boxes": [
+    {
+     "cx": 0.578,
+     "cy": 0.47,
+     "w": 0.376,
+     "h": 600,
+     "ss": 1061.4
+    },
+    {
+     "cx": 0.6,
+     "cy": 0.45,
+     "w": 0.5,
+     "h": 260,
+     "ss": 848.5
+    }
+   ]
+  },
+  {
+   "ss": 1069.3,
+   "du": 1.75,
+   "frame": "stack",
+   "out": 0.12,
+   "subs": [
+    {
+     "who": "발표한 작가",
+     "html": "AI는 <span class=a>깃털</span>을<br>자주 봤어요",
+     "a": 0,
+     "z": 1.75
+    }
+   ],
+   "boxes": [
+    {
+     "cx": 0.39,
+     "cy": 0.47,
+     "w": 0.7,
+     "h": 600,
+     "ss": 1128.4
+    },
+    {
+     "cx": 0.4,
+     "cy": 0.5,
+     "w": 0.5,
+     "h": 260,
+     "ss": 862.0
+    }
+   ]
+  },
+  {
+   "ss": 1086.85,
+   "du": 1.85,
+   "frame": "stack",
+   "out": 0.1,
+   "subs": [
+    {
+     "who": "발표한 작가",
+     "html": "<span class=a>남이 쓴 명령어</span>도<br>모았는데",
+     "a": 0,
+     "z": 1.85
+    }
+   ],
+   "boxes": [
+    {
+     "cx": 0.39,
+     "cy": 0.47,
+     "w": 0.7,
+     "h": 600,
+     "ss": 1096.0
+    },
+    {
+     "cx": 0.4,
+     "cy": 0.5,
+     "w": 0.5,
+     "h": 260,
+     "ss": 867.4
+    }
+   ]
+  },
+  {
+   "ss": 1110.9,
+   "du": 2.0,
+   "frame": "mid",
+   "fx": 0.64,
+   "cy": 0.5,
+   "w": 0.7,
+   "out": 0.08,
+   "subs": [
+    {
+     "who": "발표한 작가",
+     "html": "2022년의<br><span class=a>오타 하나</span>가",
+     "a": 0,
+     "z": 2.0
+    }
+   ],
+   "cards": [
+    {
+     "html": "compound <span class=a>eys</span><br>(eyes 오타)",
+     "a": 0.1,
+     "z": 2.0
+    }
+   ]
+  },
+  {
+   "ss": 1122.2,
+   "du": 3.1,
+   "frame": "stack",
+   "out": 0.1,
+   "subs": [
+    {
+     "who": "발표한 작가",
+     "html": "<span class=a>말벌</span>을 만들었어요",
+     "a": 0,
+     "z": 3.1
+    }
+   ],
+   "boxes": [
+    {
+     "cx": 0.38,
+     "cy": 0.47,
+     "w": 0.5,
+     "h": 600,
+     "ss": 1121.0
+    },
+    {
+     "cx": 0.6,
+     "cy": 0.45,
+     "w": 0.5,
+     "h": 260,
+     "ss": 826.0
+    }
+   ]
+  },
+  {
+   "ss": 1180.0,
+   "du": 2.4,
+   "frame": "stack",
+   "out": 0.03,
+   "subs": [
+    {
+     "who": "발표한 작가",
+     "html": "그림 설명을<br>또 맡겼더니",
+     "a": 0,
+     "z": 2.4
+    }
+   ],
+   "boxes": [
+    {
+     "cx": 0.42,
+     "cy": 0.45,
+     "w": 0.5,
+     "h": 600,
+     "ss": 1180.0
+    },
+    {
+     "cx": 0.5,
+     "cy": 0.55,
+     "w": 0.4,
+     "h": 260,
+     "ss": 924.75
+    }
+   ]
+  },
+  {
+   "ss": 1182.4,
+   "du": 1.8,
+   "frame": "stack",
+   "out": 0.1,
+   "subs": [
+    {
+     "who": "발표한 작가",
+     "html": "‘<span class=a>말벌 교향곡</span>’<br>이래요",
+     "a": 0,
+     "z": 1.8
+    }
+   ],
+   "boxes": [
+    {
+     "cx": 0.42,
+     "cy": 0.45,
+     "w": 0.5,
+     "h": 600,
+     "ss": 1182.4
+    },
+    {
+     "cx": 0.5,
+     "cy": 0.55,
+     "w": 0.4,
+     "h": 260,
+     "ss": 927.15
+    }
+   ]
+  },
+  {
+   "ss": 887.2,
+   "du": 3.55,
+   "frame": "mid",
+   "fx": 0.6,
+   "cy": 0.5,
+   "w": 0.7,
+   "out": 0.15,
+   "cuts": [
+    {
+     "src": "https://cdn.media.ccc.de/congress/2026/h264-hd/40c3-3521-deu-BirdGPT_Wer_trainiert_hier_eigentlich_wen.mp4",
+     "ss": 906.6,
+     "a": 0,
+     "z": 3.55,
+     "fx": 0.6,
+     "cy": 0.5,
+     "w": 0.7
+    }
+   ],
+   "subs": [
+    {
+     "who": "발표한 작가",
+     "html": "그런데 <span class=a>새는</span>",
+     "a": 0,
+     "z": 1.5
+    },
+    {
+     "who": "발표한 작가",
+     "html": "애벌레만 물고<br><span class=a>날아가 버렸어요</span>",
+     "a": 1.6,
+     "z": 3.55
+    }
+   ]
+  }
+ ],
+ "end": {
+  "big": "새가 보여 주고<br>싶었던 건?",
+  "small": "AI 설명은 늘 ‘The bird wanted to show<br>(새가 보여 주고 싶었던 건)’으로 시작했어요<br>여러분 눈엔 뭐가 보였는지 댓글에 적어 주세요"
+ },
+ "cover": {
+  "seg": 5,
+  "at": 1.5,
+  "ss": 1050.5,
+  "fx": 0.578
+ },
+ "topic": {
+  "kind": "시연",
+  "open": "장면",
+  "who": [
+   "Tobias Wüstefeld",
+   "BirdGPT",
+   "박새"
+  ],
+  "story": "애벌레를 묶은 스위치를 박새가 당기면 AI가 그림을 그리는 상자 — 애벌레 다섯 마리 뒤 나온 무늬에서 AI는 깃털을 보다가, 남의 명령어에 섞인 2022년 오타 하나 때문에 말벌을 그리고 '말벌 교향곡'이라 불렀다. 정작 새는 애벌레만 물고 날아갔다",
+  "made": "2026",
+  "now": {
+   "what": "12월 27~30일 독일 함부르크 기술 행사 40C3의 발표 'BirdGPT'(27일)",
+   "date": "2026-12-27",
+   "proof": "https://media.ccc.de/v/40c3-3521-birdgpt-wer-trainiert-hier-eigentlich-wen"
+  },
+  "why": "같은 행사 발표로 만든 QR 낙서 편이 하루 만에 조회 65,269·저장 947·공유 702로 우리 1위(12/31 08:07, reels.py results). 이 발표는 40C3 108편 가운데 5,286회(12/31). 인스타에서 '칸쵸 쟁반에서 핑크 칸쵸 찾기' 같은 찾기·맞히기 릴스가 235만 회·평소의 19.5배(하이프나우 12/20~23). 그림에서 뭐가 보이는지는 답이 사람마다 달라 댓글로 적기 쉽다",
+  "proof": [
+   "https://media.ccc.de/v/40c3-3521-birdgpt-wer-trainiert-hier-eigentlich-wen",
+   "https://events.ccc.de/congress/2026/hub/event/40c3-3521-birdgpt-wer-trainiert-hier-eigentlich-wen/",
+   "https://www.hypenow.io/contents/2026-12-20_2026-12-23/analysis-report"
+  ],
+  "send": "AI 그림 좋아하는 친구, 새 좋아하는 친구에게"
+ }
+}
