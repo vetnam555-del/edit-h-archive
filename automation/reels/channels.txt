@@ -64,3 +64,19 @@ AssociatedPress
 Reuters
 TheDailyShow
 zackdfilms
+# ── 궁금증·맞히기·해 보기(12/31 — 우리 QR 편과 같은 꼴이 평소의 몇 배로 터지나 본다)
+veritasium
+Vsauce
+ASAPScience
+TheActionLab
+SteveMould
+theslowmoguys
+howridiculous
+besmart
+scishow
+BBCEarth
+Wired
+7secondriddles
+ScienceDream
+QuizKorea
+cocobora

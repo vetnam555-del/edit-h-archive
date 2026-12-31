@@ -492,6 +492,33 @@ def collect(folder=None):
     return out
 
 
+def hold(m):
+    """3초를 넘긴 사람이 본 비율(%) — 평균 시청에서 3초 안에 넘긴 사람(1.5초 봤다고 친다)을 덜어 낸 값. 되돌려 본 사람이 많으면 100 을 넘는다."""
+    skip, avg, sec = m.get("skip"), m.get("avg_watch_s"), m.get("seconds")
+    if skip is None or not avg or not sec or skip >= 95:
+        return None
+    skip /= 100
+    return max(0, round(100 * (avg - 1.5 * skip) / (1 - skip) / sec))
+
+
+def held(r):
+    """얼마나 붙잡았나 — 12/31 까지 13편: 58% 이상 일곱 편은 하루 만에 모두 630회 이상, 45% 가 안 된 다섯 편은 모두 230회 이하(표본이 적다 — 1월 중순에 다시 본다)."""
+    h = r.get("hold")
+    return None if h is None else "58% 이상" if h >= 58 else "45~57%" if h >= 45 else "45% 안 됨"
+
+
+def together(rows, by):
+    """조회수와 같이 움직인 정도(순위 상관, 1 이면 똑같이·0 이면 상관없음) — 다섯 편이 안 되면 None."""
+    pairs = [(by(r), r["views"]) for r in rows if by(r) is not None]
+    if len(pairs) < 5:
+        return None
+    rank = lambda v: [sum(o < x for o in v) + (sum(o == x for o in v) - 1) / 2 for x in v]   # noqa: E731
+    a, b = rank([p[0] for p in pairs]), rank([p[1] for p in pairs])
+    m = (len(pairs) - 1) / 2
+    up, da, db = sum((x - m) * (y - m) for x, y in zip(a, b)), sum((x - m) ** 2 for x in a), sum((y - m) ** 2 for y in b)
+    return round(up / (da * db) ** .5, 2) if da and db else None
+
+
 def table(snaps=None, look=topic_of):
     rows = []
     for k, h in (snaps if snaps is not None else collect()).items():
@@ -500,19 +527,23 @@ def table(snaps=None, look=topic_of):
         if m is None:
             continue
         t, reach = look(k), m.get("reach") or 0
+        w = m if m.get("skip") is not None else next((x for tm, x in sorted(h, key=lambda y: y[0]) if x.get("skip") is not None), {})   # 12/31 부터 재서 앞선 편은 처음 잰 값을 쓴다
         rows.append({"key": k, "at": at, "age": round(age), "views": m["views"], "saved": m.get("saved") or 0, "shares": m.get("shares") or 0,
                      "likes": m.get("likes") or 0, "rate": round(100 * m["avg_watch_s"] / m["seconds"]) if m.get("avg_watch_s") and m.get("seconds") else None,
                      "sec": m.get("seconds"), "send": round(1000 * ((m.get("saved") or 0) + (m.get("shares") or 0)) / reach, 1) if reach >= 300 else None,
-                     "kind": t.get("kind") or "?", "open": t.get("open"), "title": t.get("title") or k})
+                     "skip": w.get("skip"), "hold": hold(w), "kind": t.get("kind") or "?", "open": t.get("open"), "title": t.get("title") or k})
     gap = int(settings().get("gap_min", 180)) * 60
     for r in rows:      # 가까이 올린 둘 중 덜 본 편 — 소재 탓이 아니라 서로 밀린 것이라 형식·시간대 비교에서 뺀다
         r["pushed"] = any(o is not r and abs((o["at"] - r["at"]).total_seconds()) < gap and o["views"] > r["views"] for o in rows)
     return sorted(rows, key=lambda r: r["at"])
 
 
+FEW = 50     # 하루가 지나도 이만큼도 안 보인 편은 올렸다 지운 것이라(12/25 23:16 — 9회) 비율이 뜻이 없다
+
+
 def fair(rows):
-    """비교에 쓰는 편 — 하루쯤 지났고 다른 릴스에 밀리지 않은 것."""
-    return [r for r in rows if r["age"] >= 12 and not r.get("pushed")]
+    """비교에 쓰는 편 — 하루쯤 지났고, 다른 릴스에 밀리거나 지운 편이 아닌 것."""
+    return [r for r in rows if r["age"] >= 12 and not r.get("pushed") and r["views"] >= FEW]
 
 
 def group(rows, by):
@@ -546,12 +577,22 @@ def next_kinds(rows, days=14, now=None):
 def results(write=True):
     rows = table()
     L = ["# 릴스 성과 비교 — 하루 뒤 숫자로", "", "`python3 automation/reels.py results` 가 다시 쓴다. 올린 지 20~50시간 사이에 처음 잰 값이다(아직 하루가 안 된 편은 지금 값과 나이).",
-         "'저장·공유'는 도달 1,000명당 저장+공유 수(도달 300명 넘는 편만). '밀림'은 세 시간 안에 올린 다른 릴스가 더 많이 보인 편 — 아래 비교에서는 뺐다.", "", "| 올린 때 | 제목 | 형식 | 길이 | 조회 | 끝까지 본 비율 | 저장 | 공유 | 저장·공유 | 나이 |", "|---|---|---|---|---|---|---|---|---|---|"]
+         "'저장·공유'는 도달 1,000명당 저장+공유 수(도달 300명 넘는 편만). '밀림'은 세 시간 안에 올린 다른 릴스가 더 많이 보인 편, '지움'은 올렸다 지워 거의 안 보인 편 — 아래 비교에서는 뺐다.", "", "| 올린 때 | 제목 | 형식 | 길이 | 조회 | 3초에 넘김 | 남은 사람이 본 비율 | 평균 본 비율 | 저장 | 공유 | 저장·공유 | 나이 |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in reversed(rows):
-        L.append(f"| {r['at']:%m/%d %H:%M} | {r['title']} | {r['kind']} | {r['sec'] or '–'}초 | {r['views']:,} | {str(r['rate']) + '%' if r['rate'] else '–'} | {r['saved']} | {r['shares']} | {r['send'] if r['send'] is not None else '–'} | {r['age']}시간{' · 밀림' if r['pushed'] else ''} |")
-    for name, by in (("첫 화면", lambda r: r["open"]), ("형식", lambda r: r["kind"] if r["kind"] in KINDS else None), ("시간대", lambda r: part(r["at"])), ("길이", lambda r: band(r["sec"]))):
+        L.append(f"| {r['at']:%m/%d %H:%M} | {r['title']} | {r['kind']} | {r['sec'] or '–'}초 | {r['views']:,} | {str(round(r['skip'])) + '%' if r['skip'] is not None else '–'} | {str(r['hold']) + '%' if r['hold'] is not None else '–'} | {str(r['rate']) + '%' if r['rate'] else '–'} | {r['saved']} | {r['shares']} | {r['send'] if r['send'] is not None else '–'} | {r['age']}시간{' · 밀림' if r['pushed'] else ' · 지움' if r['age'] >= 12 and r['views'] < FEW else ''} |")
+    L += ["", "'3초에 넘김'은 인스타가 재 준 값, '남은 사람이 본 비율'은 3초를 넘긴 사람이 평균 몇 %까지 봤나(되돌려 보면 100%를 넘는다)."]
+    for name, by in (("붙잡은 정도", held), ("첫 화면", lambda r: r["open"]), ("형식", lambda r: r["kind"] if r["kind"] in KINDS else None), ("시간대", lambda r: part(r["at"])), ("길이", lambda r: band(r["sec"]))):
         L += ["", f"## {name}별 (조회 중간값 순)", "", f"| {name} | 편수 | 조회 중간값 | 저장+공유 합 |", "|---|---|---|---|"]
         L += [f"| {g} | {n} | {med:,} | {ss} |" for g, n, med, ss in group(fair(rows), by)]
+    F = fair(rows)
+    moves = [(n, together(F, by)) for n, by in (("남은 사람이 본 비율", lambda r: r["hold"]), ("3초를 넘긴 비율", lambda r: None if r["skip"] is None else -r["skip"]), ("길이", lambda r: r["sec"]))]
+    if any(v is not None for _, v in moves):
+        L += ["", "## 조회수와 같이 움직인 것 (1 이면 똑같이, 0 이면 상관없음)", "", " · ".join(f"{n} {v}" for n, v in moves if v is not None)]
+    H = sorted((r for r in F if r["hold"] is not None), key=lambda r: -r["hold"])
+    if len(H) >= 4:
+        line = lambda r: f"{r['title']}({r['hold']}%, {r['views']:,}회)"   # noqa: E731
+        L += ["", "**끝까지 붙잡은 편**: " + " · ".join(map(line, H[:3])), "", "**중간에 놓친 편**: " + " · ".join(map(line, H[::-1][:3])),
+              "", "새 편을 고르기 전에 두 줄을 견준다 — 붙잡은 편의 짜임(물음 하나를 끝까지)을 따르고, 놓친 편의 짜임(여러 장면 모음)은 피한다."]
     L += ["", f"**다음 세 편의 형식(제안)**: {' · '.join(next_kinds(rows))} — 요즘 유행 하나 + 최근 2주에 가장 잘된 것 + 덜 해 본 것. 두 편도 안 올린 형식은 아직 판단하지 않는다."]
     text = "\n".join(L) + "\n"
     if write:

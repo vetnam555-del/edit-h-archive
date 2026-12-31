@@ -8,7 +8,8 @@
   python3 automation/reel_kit.py hear IN.mp4 --from 0 --to 60 --words     # 받아쓰기(영어). 한국어는 --lang ko
   python3 automation/reel_kit.py skim <국회 스트림 주소> OUT.jpg --every 45   # 회의 영상을 받지 않고 훑기 — 100분이 35초(12/29~)
   python3 automation/reel_kit.py earth 37.383,126.645,11.5 OUT폴더 --from 1987 --to 2022   # 위성사진을 한 해에 한 장(구글 어스 타임랩스, CC BY 4.0 — 12/31~)
-  python3 automation/reel_kit.py qr news_reel.mp4 --from 28                 # 정지 화면마다 QR 이 무엇으로 읽히나(절반 크기로도) — 캡처해서 누르게 할 때
+  python3 automation/reel_kit.py qr news_reel.mp4 --from 28                 # 정지 화면마다 QR 이 무엇으로 읽히나(절반 크기로도, 휴대폰에서 보이는 폭으로도) — 캡처해서 누르게 할 때
+  python3 automation/reel_kit.py phone news_reel.mp4 OUT.jpg                # ★ 만든 뒤 꼭 — 휴대폰에서 보이는 폭(파란 줄 안쪽)과 버튼 자리(노란 줄 오른쪽)를 그어 펼친다. 글자·숫자·QR 이 줄 밖에 있으면 옮긴다(12/31~)
 
 받은 영상은 저장소 밖(scratchpad)에 둔다. 받아쓰기는 초안이다 — 고유명사·숫자·짧은 대답은 공식 자막·속기와 맞춘다.
 """
@@ -67,13 +68,13 @@ QR = r'''
 import collections, sys
 import cv2, zxingcpp
 c = cv2.VideoCapture(sys.argv[1]); fps = c.get(cv2.CAP_PROP_FPS); c.set(cv2.CAP_PROP_POS_MSEC, float(sys.argv[2]) * 1000)
-n, end, seen = 0, float(sys.argv[3]) or 1e9, {"그대로": collections.Counter(), "절반 크기": collections.Counter()}
+n, end, seen = 0, float(sys.argv[3]) or 1e9, {"그대로": collections.Counter(), "절반 크기": collections.Counter(), "휴대폰 폭": collections.Counter()}
 while float(sys.argv[2]) + n / fps < end:
     ok, im = c.read()
     if not ok:
         break
     n += 1
-    for name, x in (("그대로", im), ("절반 크기", cv2.resize(im, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA))):
+    for name, x in (("그대로", im), ("절반 크기", cv2.resize(im, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)), ("휴대폰 폭", im[:, im.shape[1] * 81 // 1080:im.shape[1] * 999 // 1080])):
         seen[name][" + ".join(sorted(r.text for r in zxingcpp.read_barcodes(x))) or "안 읽힘"] += 1
 for name, k in seen.items():
     print(f"{name}: " + " · ".join(f"{t} {m}/{n}장" for t, m in k.most_common()))
@@ -200,6 +201,22 @@ def qr(src, a, b):
     print(r.stdout.strip())
 
 
+# 휴대폰은 릴스 양옆을 자른다. 운영자 아이폰 캡처로 잰 값은 53~1027(12/25)이고, 더 길쭉한 휴대폰에서도 남게 28px 씩 더 안쪽(81~999)에 줄을 긋는다. 오른쪽 아래는 좋아요·댓글 버튼 자리
+PHONE = dict(left=81, right=999, btn_x=904, btn_y=1180)
+
+
+def phone(src, out, b, cols=9):
+    """휴대폰에서 보이는 폭을 줄로 그어 펼친다 — 제목부터 자막까지(위 240 ~ 아래 1660). 마지막 칸은 끝 화면 바로 앞."""
+    b = max(1.0, b - 2.9)
+    line = lambda x, y, h, c: f"drawbox=x={x}:y={y}:w=3:h={h}:color={c}:t=fill"   # noqa: E731
+    vf = ",".join([f"fps={(cols - 1) / b:.5f}", "crop=1080:1420:0:240", line(PHONE["left"], 0, 1420, "cyan"), line(PHONE["right"] - 3, 0, 1420, "cyan"), line(PHONE["btn_x"], PHONE["btn_y"] - 240, 1660 - PHONE["btn_y"], "yellow"),
+                   "scale=270:-2", f"tile={cols}x1"])
+    r = run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-ss", "0.5", "-i", src, "-vf", vf, "-frames:v", "1", "-q:v", "3", out])
+    if r.returncode:
+        fail(r)
+    print(f"✓ {out} — 파란 줄 밖(양옆)과 노란 줄 오른쪽 아래에 글자·숫자·QR 이 있으면 안쪽으로 옮긴다")
+
+
 def cuts(src, a, b, level=0.22):
     r = run(["ffmpeg", "-nostdin", "-ss", str(a), "-t", str(b - a), "-i", src, "-vf", f"select='gt(scene,{level})',metadata=print", "-an", "-f", "null", "-"])
     t = [a + float(x) for x in re.findall(r"pts_time:([\d.]+)", r.stderr)]
@@ -234,7 +251,7 @@ def setup():
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="릴스 손질 도구")
-    ap.add_argument("cmd", choices=["setup", "fetch", "sheet", "skim", "cuts", "hear", "earth", "qr"])
+    ap.add_argument("cmd", choices=["setup", "fetch", "sheet", "skim", "cuts", "hear", "earth", "qr", "phone"])
     ap.add_argument("src", nargs="?")
     ap.add_argument("out", nargs="?")
     ap.add_argument("--from", dest="a", type=float, default=0)
@@ -247,7 +264,7 @@ def main(argv=None):
     x = ap.parse_args(argv)
     if x.cmd == "setup":
         return setup()
-    if not x.src or (x.cmd in ("fetch", "sheet", "skim", "earth") and not x.out):
+    if not x.src or (x.cmd in ("fetch", "sheet", "skim", "earth", "phone") and not x.out):
         ap.error("파일이나 주소를 적어요")
     if x.cmd == "fetch":
         return fetch(x.src, x.out)
@@ -259,6 +276,8 @@ def main(argv=None):
         return qr(x.src, x.a, x.b)
     if x.b is None and x.cmd != "hear":
         x.b = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", x.src]).stdout.strip() or 0)
+    if x.cmd == "phone":
+        return phone(x.src, x.out, x.b)
     if x.cmd == "sheet":
         return sheet(x.src, x.out, x.a, x.b, x.every, x.cols)
     if x.cmd == "cuts":

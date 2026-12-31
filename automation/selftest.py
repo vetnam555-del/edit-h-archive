@@ -7452,6 +7452,14 @@ def t_reels():
     rows = R.table({"a": snap(at(2, 8, 40), (5, 100), (26, 900), (99, 5000)), "b": snap(at(3, 12, 30), (24, 2000)), "c": snap(at(3, 13, 30), (24, 90))}, lambda k: dict(kind="이유", open="장면", title=k))
     expect([r["views"] for r in rows] == [900, 2000, 90] and [r["pushed"] for r in rows] == [False, False, True], f"하루 뒤 값·밀린 편을 잘못 고른다: {rows}")
     expect(R.group(R.fair(rows), lambda r: r["kind"]) == [("이유", 2, 1450, 4)], "밀린 편이 비교에 들어간다")
+    # 붙잡은 정도 — 3초에 넘긴 사람을 덜어 낸 값, 늦게 재기 시작한 편은 나중 값에서
+    expect(R.hold(dict(skip=40, avg_watch_s=18.6, seconds=30)) == 100 and R.hold(dict(skip=40, avg_watch_s=0.5, seconds=30)) == 0 and R.hold(dict(avg_watch_s=15, seconds=30)) is None, "남은 사람이 본 비율을 잘못 낸다")
+    late = snap(at(2, 8, 40), (26, 900), (99, 5000)); late[1][1].update(skip=50, avg_watch_s=9.75)
+    got = R.table({"a": late}, lambda k: dict(kind="이유", open="장면", title=k))[0]
+    expect((got["views"], got["skip"], got["hold"], R.held(got)) == (900, 50, 60, "58% 이상"), f"나중에 잰 넘김 비율을 쓰지 않는다: {got}")
+    expect([r["views"] for r in R.fair([dict(views=v, age=26) for v in (9, 49, 50, 900)])] == [50, 900], "올렸다 지운 편(9회)을 비교에 섞는다")
+    five = [dict(views=v, hold=h) for v, h in ((10, 1), (20, 2), (30, 3), (40, 5), (50, 4))]
+    expect(R.together(five, lambda r: r["hold"]) == .9 and R.together(five[:4], lambda r: r["hold"]) is None, "순위 상관을 잘못 낸다")
     # 예약표와 워크플로
     wf = (ROOT / ".github" / "workflows" / "reels.yml").read_text(encoding="utf-8")
     expect("reels.py chain" in wf and "cancel-in-progress: false" in wf and "actions: write" in wf, "reels.yml 이 사슬을 부르지 않는다")
@@ -7580,7 +7588,17 @@ def t_reel_tools():
         except ValueError:
             continue
         raise AssertionError(f"없는 자리나 해를 받아들인다: {text} {a}~{b}")
-    return "조회수 · 평소의 몇 배 · 새로 는 편 · 장면 바뀜 · 위성사진 자리"
+    # 휴대폰에서 보이는 폭(phone, 12/31~) — 양옆 81·999 와 버튼 자리 904 에 줄이 그어진 아홉 칸
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        v, o, px = f"{tmp}/v.mp4", f"{tmp}/o.jpg", f"{tmp}/o.rgb"
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=1080x1920:r=10:d=8", "-pix_fmt", "yuv420p", v], check=True)
+        rk.phone(v, o, 8.0)
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", o, "-f", "rawvideo", "-pix_fmt", "rgb24", px], check=True)
+        raw = Path(px).read_bytes()
+    w = 270 * 9; h = len(raw) // 3 // w
+    at = lambda x, y: raw[3 * (y * w + x):3 * (y * w + x) + 3]   # noqa: E731
+    expect(h in (354, 355, 356) and all(at(270 * k + 20, 100)[2] > 90 and at(270 * k + 249, 100)[2] > 90 and at(270 * k + 226, 300)[0] > 90 and max(at(270 * k + 226, 100)) < 60 for k in (0, 4, 8)), f"보이는 폭을 잘못 그린다: {h} {[tuple(at(x, 100)) for x in (20, 249, 226)]} {tuple(at(226, 300))}")
+    return "조회수 · 평소의 몇 배 · 새로 는 편 · 장면 바뀜 · 위성사진 자리 · 휴대폰 폭"
 
 
 def t_reel_trends():

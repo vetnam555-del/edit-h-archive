@@ -1,0 +1,3 @@
+cd "$1"   # 겹칠 그림: 0~539장 그림 · 540~761장 투명 · 끝 18장 표지
+ffmpeg -nostdin -v error -y -framerate 30 -start_number 0 -i ov/%05d.png -f lavfi -i "color=c=black@0:s=1080x860:r=30:d=7.4,format=bgra" -loop 1 -framerate 30 -i ov/cover.png -filter_complex "[0]format=bgra,trim=end_frame=540,setpts=N/30/TB[a];[1]trim=end_frame=222,setpts=N/30/TB[b];[2]format=bgra,trim=end_frame=18,setpts=N/30/TB[c];[a][b][c]concat=n=3,format=bgra" -r 30 -c:v ffv1 -threads 4 ov.mkv
+ffmpeg -nostdin -v error -y -i w/base.mp4 -i ov.mkv -i mix.wav -filter_complex "[0:v][1:v]overlay=0:0:format=auto:eof_action=pass,format=yuv420p[v]" -map "[v]" -map 2:a -r 30 -c:v libx264 -crf 14 -preset veryfast -c:a aac -b:a 192k -af apad -t 26.0 game.mp4

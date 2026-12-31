@@ -570,15 +570,15 @@ def build(spec, out):
                                    f"font-size:88px;line-height:1.16;letter-spacing:-0.045em;word-break:keep-all'>{c['html']}</div></div>"), 620, tmp / f"cd_{si}_{ci}.png"))
         for ci, c in enumerate(sg.get("tags", [])):
             if c.get("big"):   # 세어 보는 목록 — 빈 네모 + 이름
-                jobs.append((page(TAG_BIG, f"<div style='position:absolute;left:70px;top:6px;display:flex;align-items:center;gap:18px;background:#fff;color:#161513;"
+                jobs.append((page(TAG_BIG, f"<div style='position:absolute;left:88px;top:6px;display:flex;align-items:center;gap:18px;background:#fff;color:#161513;"
                                            f"font-weight:900;font-size:58px;line-height:1;letter-spacing:-0.045em;padding:18px 28px 20px 22px;border-radius:16px;"
                                            f"box-shadow:0 3px 16px rgba(0,0,0,.4)'><span style='width:44px;height:44px;border:7px solid {ACC};border-radius:10px;"
                                            f"box-sizing:border-box'></span>{c['html']}</div>"), TAG_BIG, tmp / f"tg_{si}_{ci}.png"))
                 continue
-            jobs.append((page(76, f"<div style='position:absolute;left:76px;top:6px;background:#fff;color:#161513;font-weight:800;font-size:38px;line-height:1;"
+            jobs.append((page(76, f"<div style='position:absolute;left:90px;top:6px;background:#fff;color:#161513;font-weight:800;font-size:38px;line-height:1;"
                                   f"padding:13px 22px 14px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.35)'>{c['html']}</div>"), 76, tmp / f"tg_{si}_{ci}.png"))
         for ci, c in enumerate(sg.get("stamps", [])):
-            jobs.append((page(230, f"<div style='position:absolute;left:76px;top:26px;font-weight:900;font-size:150px;line-height:1.1;letter-spacing:-0.05em;color:{ACC};"
+            jobs.append((page(230, f"<div style='position:absolute;left:92px;top:26px;font-weight:900;font-size:150px;line-height:1.1;letter-spacing:-0.05em;color:{ACC};"
                                    f"-webkit-text-stroke:18px #fff;paint-order:stroke fill;transform:rotate(-7deg);transform-origin:0 50%;"
                                    f"filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))'>{c['html']}</div>"), 230, tmp / f"st_{si}_{ci}.png"))
             if c.get("snd"):

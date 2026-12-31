@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:P;src:url(file:///root/.cache/edit-h-fonts/PretendardVariable.woff2);font-weight:45 920}
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:860px;background:transparent;overflow:hidden}svg{position:absolute;left:0;top:0}text{font-family:P;letter-spacing:-.03em}
+</style><svg id=v width=1080 height=860 viewBox="0 0 1080 860"></svg><script>
+const V=document.getElementById('v'),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=q=>{q=cl(q);return q*q*(3-2*q)},pop=q=>q<=0?0:q<1?1-.62*Math.pow(1-q,2)*Math.cos(q*7):1;
+const N='#15203A',Y='#FFD02E',RD='#FF4B2E',GR='#12A150',T_=(x,y,s,t,f=N,w=900,a='middle',e='')=>`<text x=${x} y=${y} font-size=${s} font-weight=${w} fill="${f}" text-anchor=${a} ${e}>${t}</text>`;
+const box=(x,y,w,h,r,f,o='')=>`<rect x=${x} y=${y} width=${w} height=${h} rx=${r} fill="${f}" ${o} />`,at=(x,y,s,g,o=1)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity=${o}>${g}</g>`;
+const key=(K,t)=>{let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1],q=cl((t-a[0])/(b[0]-a[0]));return[a[1]+(b[1]-a[1])*q,a[2]+(b[2]-a[2])*q]};
+const num=(n,c=RD,f='#fff')=>`<circle r=34 fill="${c}"/>`+T_(0,17,48,n,f);
+// 빗자루 그림: 솔(왼쪽 머리) · 막대
+const brush=`<rect x=-10 y=-7 width=96 height=14 rx=7 fill="#D99A3D"/><rect x=-34 y=-40 width=26 height=80 rx=6 fill="#C07F2A"/>`+[...Array(7)].map((_,i)=>`<rect x=-62 y=${-38+i*11.4} width=30 height=8 rx=3 fill="#F0CF8A"/>`).join('');
+const stick=`<rect x=-80 y=-8 width=160 height=16 rx=8 fill="#D99A3D"/><rect x=50 y=-8 width=30 height=16 rx=8 fill="#B5752A"/>`;
+// 진짜 빗자루 양 끝에 붙는 번호표(손에 들고 찍은 화면이라 자리를 재서 따라간다)
+const A1=[[0,288,673],[.5,262,700],[1,234,727],[1.5,238,722],[2,245,709],[2.5,250,690],[3,259,666],[3.3,262,640]],A2=[[0,954,756],[.5,880,776],[1,800,792],[1.5,830,800],[2,857,806],[2.5,840,770],[3,821,731],[3.3,815,700]];
+const tag=(x,y,n,t,w,s,o=1)=>at(x,y,s,`<path d="M-17 38L0 66L17 38Z" fill="#fff"/>`+box(-w/2,-46,w,92,46,'#fff')+at(-w/2+48,0,1,num(n))+T_(26,20,56,t),o);
+const btn=(x,n,t,ic,o={})=>at(x,752,.86*(o.s||1),box(-226,-70,452,140,42,o.on?GR:'#fff')+at(-168,0,1.05,num(n,o.on?'#fff':RD,o.on?GR:'#fff'))+T_(o.on?-14:-24,24,70,t,o.on?'#fff':N)+(o.on?`<path d="M96 2L124 32L176 -30" fill=none stroke="#fff" stroke-width=17 stroke-linecap=round stroke-linejoin=round />`:at(130,0,ic==brush?.8:.92,ic)),o.a==null?1:o.a);
+const pair=(T,o1={},o2={},q=1)=>btn(286,1,'솔',brush,{...o1,s:(o1.s||1)*q})+btn(692,2,'막대',stick,{...o2,s:(o2.s||1)*q});
+const cd=(x,y,d,n=3)=>{const k=Math.floor(d),q=d-k;return d<0||k>=n?'':at(x,y,1+.35*Math.exp(-q*9),`<circle r=104 fill="rgba(10,14,24,.78)"/><circle r=92 fill=none stroke="${Y}" stroke-width=14 stroke-dasharray=${578*(1-q)},578 transform="rotate(-90)" stroke-linecap=round />`+T_(0,50,140,n-k,'#fff'))};
+const ring=(x,y,d,r=78)=>{const p=(d*1.3)%1;return `<g fill=none stroke="${Y}"><circle cx=${x} cy=${y} r=${r*(1.7-.7*ease(d*4))} stroke-width=12 opacity=${cl(d*6)} /><circle cx=${x} cy=${y} r=${r+46*p} stroke-width=${7*(1-p)+1} opacity=${.8*(1-p)*cl(d*4)} /></g>`};
+const pill=(x,y,t,w,s,f='#fff',c=N)=>at(x,y,s,box(-w/2,-38,w,76,38,f)+T_(0,18,50,t,c));
+const HB=[[9.2,540,250],[12.7,540,250]],HS=[[15.2,680,488],[16,700,482],[17,686,476],[18.1,686,476]];
+window.draw=T=>{let g='';
+ if(T<3.35){const o=1-ease((T-3.1)*4.5),p=key(A1,T),q=key(A2,T);g+=tag(p[0]+46,p[1]-104,1,'솔',206,pop((T-.12)*5),o)+tag(Math.min(q[0]-34,786),q[1]-104,2,'막대',258,pop((T-.55)*5),o)}
+ if(T>=2.4&&T<5.4)g+=cd(208,214,T-2.4);
+ if(T>=3.3&&T<9.4)g+=pair(T,{},{},pop((T-3.3)*4)*(1+.02*Math.sin(T*6)));
+ else if(T<12.6&&T>=9.4){const d=T-9.4,h=key(HB,T);g+=ring(h[0],h[1],d,104)+pair(T,{on:1,s:1+.16*Math.exp(-d*6)*Math.cos(d*16)},{a:1-.6*cl(d*5)})}
+ else if(T>=12.6&&T<15.2){const d=T-12.6;g+=pair(T,{s:1+.1*Math.exp(-d*7)*Math.cos(d*16)},{s:1+.1*Math.exp(-d*7)*Math.cos(d*16-1)});if(T<14.6)g+=cd(196,122,T-12.6,2)}
+ else if(T>=15.2&&T<18.0){const d=T-15.2,h=key(HS,T);g+=ring(h[0],h[1],d,84)+pill(168,404,'솔',118,pop((d-.5)*4),'rgba(255,255,255,.94)')+pair(T,{a:1-.6*cl(d*5)},{on:1,s:1+.16*Math.exp(-d*6)*Math.cos(d*16)})}
+ V.innerHTML=g};
+window.drawCover=()=>{V.innerHTML=tag(222,392,1,'솔',206,1.05)+tag(716,360,2,'막대',258,1.05)};
+</script>

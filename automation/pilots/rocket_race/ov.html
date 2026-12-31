@@ -23,7 +23,7 @@ window.draw=T=>{
  if(T>=4.6&&T<8.6){show('q');const q=T-4.6;$('q').innerHTML=OPT.map((o,i)=>{const p=cl((q-.12-.16*i)*6);return `<div style="opacity:${p};transform:translateX(${(1-p)*70}px)"><b>${o[0]}</b>${o[1]}</div>`}).join('');return}
  if(T>=8.6&&T<16.6){show('c','o','v');const t=T-8.6,h=t*1.25,mx=A+(B-A)*cl(t/1.14),rx=A+(B-A)*cl(t/8);$('c').innerHTML=clock(6+h);
   $('o').innerHTML=OPT.map(o=>{const d=h-o[2],k=d>=0&&d<.3?1+.12*Math.sin(d/.3*3.14):1;return `<div class="${d>=0?'x':''}" style="transform:scale(${k})"><b>${o[0]}</b>${o[1]}</div>`}).join('');
-  let g=`<rect x=${A-10} y=${Y-8} width=${B-A+20} height=16 rx=8 fill="rgba(9,12,18,.72)"/><rect x=${A-5} y=${Y-4} width=${B-A+10} height=8 rx=4 fill="rgba(255,255,255,.9)"/><rect x=${A-5} y=${Y-4} width=${Math.max(8,rx-A+5)} height=8 rx=4 fill=#FF5233 />`+T0([A-14,Y+48,'조립 건물','start'])+T0([B+20,Y+48,'발사대','end'])+T0([(A+B)/2,Y+48,'6.4km']);
+  let g=`<rect x=${A-10} y=${Y-8} width=${B-A+20} height=16 rx=8 fill="rgba(9,12,18,.72)"/><rect x=${A-5} y=${Y-4} width=${B-A+10} height=8 rx=4 fill="rgba(255,255,255,.9)"/><rect x=${A-5} y=${Y-4} width=${Math.max(8,rx-A+5)} height=8 rx=4 fill=#FF5233 />`+T0([Math.max(A-14,90),Y+48,'조립 건물','start'])+T0([B+20,Y+48,'발사대','end'])+T0([(A+B)/2,Y+48,'6.4km']);
   g+=rk(rx,t)+me(mx,t);let b='';if(t<1.05)b='출발!';else if(t<2.4)b='나 도착!';else if(t>=2.8&&t<4.0)b='커피 한잔';else if(t>=4.9&&t<6.1)b='점심 냠냠';else if(t>=6.5&&t<7.8)b='아직이야?';if(b)g+=bub(mx,Y-112,b);if(t>=4.0&&t<4.8)g+=bub(rx,Y-172,'헉헉');$('v').innerHTML=g;return}
  if(T>=16.6&&T<19.4){show('c','s');$('c').innerHTML='<small>오후</small>4:00쯤';const q=(T-16.7)*4;$('s').style.opacity=q<0?0:1;$('s').style.transform=`rotate(-7deg) scale(${q<0?1:pop(cl(q))})`;return}
  show()}

@@ -13,7 +13,7 @@
 1. 성과표 새로 받기: `python3 automation/request_metrics.py`(Bash timeout 600000 — 코드 2 면 있는 성과표로 진행하고 회고에 '성과표 지연').
 2. 점수판: `python3 automation/scoreboard.py update` → `python3 automation/scoreboard.py status`(빠진 날은 스스로 채운다). 세 줄을 리포트 첫머리에 그대로.
 3. 숫자: `sed -n 1,70p automation/metrics/summary.md`
-   릴스(12/29~ 하루 세 편): `python3 automation/reels.py results` — 형식·칸마다 세 편 넘게 쌓인 줄만 믿는다. 밀리는 칸은 `config.json` `reels.slots` 를, 안 되는 형식은 `reels/PLAYBOOK.md` 를 고친다.
+   릴스(12/29~ 하루 세 편): `python3 automation/reels.py results` — 형식·칸마다 세 편 넘게 쌓인 줄만 믿는다. 밀리는 칸은 `config.json` `reels.slots` 를, 안 되는 형식은 `reels/PLAYBOOK.md` 를 고친다. 표 끝 '조회수와 같이 움직인 것'이 바뀌었으면 `PLAYBOOK.md` 맨 위 절의 목표 숫자(3초에 넘김 35%·남은 사람 60%)도 고친다 — 스무 편이 넘을 때까지는 짐작이라고 적어 둔다.
    하루 뒤 조회 중간값이 두 주 이어 줄면 운영자에게 '하루 두 편'을 제안한다(운영자가 정한 편수라 스스로 줄이지 않는다).
 4. 이번 주 바뀐 것: `git log --since='7 days ago' --format='%ad %s' --date=short | grep -viE 'subscriber|tally|metrics|record|pool'`
 5. 실패: `ls automation/alerts | tail -7` 의 이번 주 파일 · `gh api "repos/vetnam555-del/edit-h-archive/actions/runs?status=failure&per_page=15" --jq '.workflow_runs[]|"\(.created_at) \(.name)"'`
