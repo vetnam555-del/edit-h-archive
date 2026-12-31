@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Thu, 31 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Fri, 01 Jan 2027 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.188 오늘부터 시급 1만700원, 같이 바뀐 다섯 가지</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2027-01-01.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2027-01-01.html</guid>
+    <pubDate>Fri, 01 Jan 2027 08:00:00 +0900</pubDate>
+    <description>저작권이 풀린 프랑켄슈타인, 라벨 뗀 삼다수, 사람 바꿔 달라는 말이 통하는 챗봇, 맨몸으로 뛰는 새해</description>
+  </item>
   <item>
     <title>VOL.187 네이버랑 업비트, 결혼을 왜 막았을까?</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-31.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-01.html</guid>
     <pubDate>Tue, 01 Dec 2026 08:00:00 +0900</pubDate>
     <description>쿠팡 AI 비서 접속 제한·유튜브×G마켓 영상 쇼핑·&#x27;친환경&#x27; 광고 지침·자발적 이직 30%·AI 노래 음방 1위 — 오늘의 5가지</description>
-  </item>
-  <item>
-    <title>VOL.158 우체국 등기 받은 날, 내 주소도 샜을까?</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-11-29.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-11-29.html</guid>
-    <pubDate>Sun, 29 Nov 2026 08:00:00 +0900</pubDate>
-    <description>인터넷우체국 해킹 11만 명 유출·AI 비서 &#x27;피클&#x27; 돌풍·올해 마지막 올영세일·개미 69% 손실·야간근무 사흘 권고 — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>

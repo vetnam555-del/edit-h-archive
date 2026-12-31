@@ -1,0 +1,420 @@
+{
+ "date": "2027-01-01",
+ "made_at": "2027-01-01T07:07+09:00",
+ "top": [
+  {
+   "score": 13.5,
+   "tier": "광고·커머스·소비",
+   "title": "설·추석 매출 최대 45% 껑충...이마트 자연주의, 웰니스 선물세트 선택지 넓힌다",
+   "outlets": 5,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "아시아경제",
+    "연합뉴스",
+    "테크M",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.techm.kr/news/articleView.html?idxno=158837",
+    "https://www.fnnews.com/news/202612310900336825",
+    "https://view.asiae.co.kr/article/2026123108155809504"
+   ],
+   "titles": [
+    "설·추석 매출 최대 45% 껑충...이마트 자연주의, 웰니스 선물세트 선택지 넓힌다",
+    "명절 선물에도 웰니스 열풍…이마트 '자연주의', 설 선물세트 확대",
+    "이마트, 설 선물도 웰니스…자연주의 프리미엄 라인업 강화",
+    "이마트, 웰니스 브랜드 '자연주의' 설 선물 세트 확대"
+   ]
+  },
+  {
+   "score": 11.5,
+   "tier": "플랫폼",
+   "title": "감귤 하루 최대 5만박스 낱개 검수…쿠팡, 제주 감귤 판매량 12% 증가",
+   "outlets": 5,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스",
+    "연합뉴스",
+    "이코노믹리뷰",
+    "지디넷코리아",
+    "파이낸셜뉴스"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=763088",
+    "https://zdnet.co.kr/view/?no=20261231131033",
+    "https://www.yna.co.kr/view/AKR20261231047300030"
+   ],
+   "titles": [
+    "쿠팡, 제주 감귤 농가 수익 창출 기여",
+    "감귤 하루 최대 5만박스 낱개 검수…쿠팡, 제주 감귤 판매량 12% 증가",
+    "쿠팡, 기상 이변에 제주 감귤 전수 검수 도입…판매량 12% 증가",
+    "쿠팡, 기상이변에 제주 감귤 전수 검수…판매량 12%↑"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "플랫폼",
+   "title": "카카오, 소상공인 AI 활용 지원 확대…강원 단골가게 온라인 매출 3.7배↑",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "벤처스퀘어",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261231160300",
+    "https://www.venturesquare.net/1141293/"
+   ],
+   "titles": [
+    "카카오, 소상공인 AI 활용 지원 확대…강원 단골가게 온라인 매출 3.7배↑",
+    "영농일지 작성 10분서 31초로…제주미에덴팜, 소상공인 AI 활용 2관왕"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "플랫폼",
+   "title": "스타벅스, 남산서 인기 끈 '누룽지 라떼' 전국 출시",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261231162543"
+   ],
+   "titles": [
+    "스타벅스, 남산서 인기 끈 '누룽지 라떼' 전국 출시"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "플랫폼",
+   "title": "AI가 AI를 노린다… 구글 이어 앤트로픽도 해킹",
+   "outlets": 4,
+   "big": 33,
+   "save": false,
+   "sources": [
+    "국민일보",
+    "문화일보",
+    "서울신문",
+    "전자신문"
+   ],
+   "urls": [
+    "https://www.kmib.co.kr/article/20261231501761",
+    "https://www.seoul.co.kr/news/newsView.php?id=20270101030002",
+    "https://www.etnews.com/20261231000094"
+   ],
+   "titles": [
+    "美 NSA “양자내성암호화 시급”⋯ 구글 이어 앤트로픽까지 해킹 시도",
+    "구글 이어 앤트로픽에 해킹 시도, 자율형 AI 등장… 혼란 심화 우려",
+    "구글 이어 앤트로픽도 해킹 표적…AI 핵심기술 탈취 시도 잇따라",
+    "AI가 AI를 노린다… 구글 이어 앤트로픽도 해킹"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "광고·커머스·소비",
+   "title": "올해 소비자물가 2.7% 올라 3년만에 최고…12월 2.9%↑(종합2보)",
+   "outlets": 4,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "국민일보",
+    "뉴시스",
+    "디지털투데이",
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=726750",
+    "https://www.newsis.com/view/NISX20261231_0003930912",
+    "https://www.newsis.com/view/NISX20261231_0003930675"
+   ],
+   "titles": [
+    "중동전쟁 여파에 올해 소비자물가 2.7% 상승…3년 만에 최고",
+    "올해 소비자물가 2.7% 올라 3년만에 최고…12월 2.9%↑(종합2보)",
+    "올해 소비자물가 2.7% 올라 3년만에 최고…12월 2.9%↑(종합)",
+    "올해 소비자물가 2.7%↑…중동전쟁 여파에 3년 만에 최고"
+   ]
+  },
+  {
+   "score": 9.0,
+   "tier": "플랫폼",
+   "title": "소리 대신 자막으로 만난 ‘레베카’… 카카오게임즈, 농학교 학생 80명 초청",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "디지털투데이",
+    "아이뉴스24",
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=763068",
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=726734",
+    "https://www.inews24.com/view/9993933"
+   ],
+   "titles": [
+    "소리 대신 자막으로 만난 ‘레베카’… 카카오게임즈, 농학교 학생 80명 초청",
+    "카카오게임즈, 청각장애 학생 80명 뮤지컬 '레베카' 관람 지원",
+    "카카오게임즈, 청각장애인 학생 위한 뮤지컬 '레베카' 관람 후원"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "[테크스냅] 카카오 '프로젝트 단골' 39개 상권 지원…온라인 매출 3.7배",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "연합뉴스",
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=763014",
+    "https://www.yna.co.kr/view/AKR20261231046400017"
+   ],
+   "titles": [
+    "카카오 프로젝트 단골 동네 가게를 전국구로 키웠다",
+    "[테크스냅] 카카오 '프로젝트 단골' 39개 상권 지원…온라인 매출 3.7배"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "새해부터 꼬깔콘·자일리톨 가격인상…롯데웰푸드, 원가 부담 압박에 ‘백기’",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "이코노믹리뷰",
+    "전자신문"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=763038",
+    "https://www.etnews.com/20261231000031"
+   ],
+   "titles": [
+    "새해부터 꼬깔콘·자일리톨 가격인상…롯데웰푸드, 원가 부담 압박에 ‘백기’",
+    "새해 꼬깔콘·마가렛트 가격 오른다…롯데웰푸드, 평균 9% 인상"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "플랫폼",
+   "title": "공연건수 역대 최다, 매출은 첫 감소…2026년 공연시장 1조7180억원 [2026 공연시장 결산]",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=763118",
+    "https://www.econovill.com/news/articleView.html?idxno=763115",
+    "https://www.econovill.com/news/articleView.html?idxno=763114"
+   ],
+   "titles": [
+    "서커스 68% 급감…'최현우·이은결 30주년'이 지킨 마술 시장 [2026 공연시장 결산]",
+    "롯데콘서트홀, 성장률 1위…티켓판매 93% 증가 [2026 공연시장 결산]",
+    "공연건수 역대 최다, 매출은 첫 감소…2026년 공연시장 1조7180억원 [2026 공연시장 결산]"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "올리브영 상위 1% 고객, 얼마나 자주 살까…연평균 97회 결제",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261231_0003930709"
+   ],
+   "titles": [
+    "올리브영 상위 1% 고객, 얼마나 자주 살까…연평균 97회 결제"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "콘콘, 올해 매출 80% 증가 전망… 용산 아이파크몰서 팝업 열어",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "한스경제"
+   ],
+   "urls": [
+    "http://www.hansbiz.co.kr/news/articleView.html?idxno=900261"
+   ],
+   "titles": [
+    "콘콘, 올해 매출 80% 증가 전망… 용산 아이파크몰서 팝업 열어"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "새해 화두는 '신뢰할 수 있는 AI'...NIA, 12대 AI·디지털 트렌드 발표",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "전자신문",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261231153009",
+    "https://www.etnews.com/20261231000024"
+   ],
+   "titles": [
+    "NIA, 내년 12대 AI·디지털 트렌드 제시…AI 에이전트가 일과 일상 바꾼다",
+    "새해 화두는 '신뢰할 수 있는 AI'...NIA, 12대 AI·디지털 트렌드 발표"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "[AI 쇼핑 전쟁] ① 검색 대신 AI에 묻는다… AI 경유 쇼핑몰 방문 190% 급증",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "조선비즈"
+   ],
+   "urls": [
+    "https://biz.chosun.com/distribution/channel/2027/01/01/3KOIRPNIMRFSBPGVOKW5PDD6NM/"
+   ],
+   "titles": [
+    "[AI 쇼핑 전쟁] ① 검색 대신 AI에 묻는다… AI 경유 쇼핑몰 방문 190% 급증"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "[기자수첩] 이커머스 경쟁, 소모전 넘어 성장의 기회로",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "한스경제"
+   ],
+   "urls": [
+    "http://www.hansbiz.co.kr/news/articleView.html?idxno=900247"
+   ],
+   "titles": [
+    "[기자수첩] 이커머스 경쟁, 소모전 넘어 성장의 기회로"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "“일본에선 K-푸드, 한국에선 J-푸드”···유통업계, 日 인기 간식 ‘모시기’ 경쟁 나서",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "투데이코리아"
+   ],
+   "urls": [
+    "https://www.todaykorea.co.kr/news/articleView.html?idxno=411281"
+   ],
+   "titles": [
+    "“일본에선 K-푸드, 한국에선 J-푸드”···유통업계, 日 인기 간식 ‘모시기’ 경쟁 나서"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "마케팅비 줄이고 수익은 키웠다…연매출 50억 ‘라익디스’의 반전",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30209"
+   ],
+   "titles": [
+    "마케팅비 줄이고 수익은 키웠다…연매출 50억 ‘라익디스’의 반전"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "구글, 오늘부터 국내 앱 '아웃링크' 결제 허용…수수료 개편",
+   "outlets": 5,
+   "big": 10,
+   "save": false,
+   "sources": [
+    "SBS Biz",
+    "연합뉴스",
+    "전자신문",
+    "지디넷코리아",
+    "테크M"
+   ],
+   "urls": [
+    "https://www.yna.co.kr/view/AKR20261231146100017",
+    "https://www.techm.kr/news/articleView.html?idxno=158826",
+    "https://zdnet.co.kr/view/?no=20261231105132"
+   ],
+   "titles": [
+    "구글, 오늘부터 국내 앱 '아웃링크' 결제 허용…수수료도 개편",
+    "구글 수수료 개편·외부결제 허용했지만...게임업계 \"실질적인 인하 효과 제한적\"",
+    "구글 인앱결제 수수료 인하에 게임사 반발…\"과거 피해부터 배상해야\"",
+    "구글, 31일 韓 인앱결제 수수료 개편…업계 “정부 시정명령 취지 온전히 못 담아”"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "AI가 멋대로 결제·계약 못하게…카카오, AI 에이전트 안전 기준 강화",
+   "outlets": 3,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "디지털투데이",
+    "연합뉴스",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20261231125628",
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=726738",
+    "https://www.yna.co.kr/view/AKR20261231057000017"
+   ],
+   "titles": [
+    "AI가 멋대로 결제·계약 못하게…카카오, AI 에이전트 안전 기준 강화",
+    "카카오, 자율형 AI 에이전트 안전 기준 강화…새 윤리 원칙 도입",
+    "카카오, AI 안전 기준 강화…\"결제·계약 전 사람 승인 필수\""
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "\"매일 1명씩 시그니엘 숙박권 쏜다\"…롯데홈쇼핑, 순금·건강·굿즈 집중 편성",
+   "outlets": 2,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "아시아경제",
+    "조선비즈"
+   ],
+   "urls": [
+    "https://biz.chosun.com/distribution/channel/2026/12/31/IDC72Z6DBZD77GPV4TDBTEWMYQ/",
+    "https://view.asiae.co.kr/article/2026123107512703616"
+   ],
+   "titles": [
+    "순금·건강용품·박물관 굿즈… 롯데홈쇼핑, 새해 특집전",
+    "\"매일 1명씩 시그니엘 숙박권 쏜다\"…롯데홈쇼핑, 순금·건강·굿즈 집중 편성"
+   ]
+  }
+ ]
+}

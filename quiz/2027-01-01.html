@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDIT H 이번 주 퀴즈 (2027-01-01)</title>
+<meta name="description" content="12/26~12/31 소식으로 낸 5문제">
+<meta property="og:title" content="EDIT H 이번 주 퀴즈">
+<meta property="og:description" content="12/26~12/31 소식으로 낸 5문제">
+<meta property="og:image" content="https://vetnam555-del.github.io/edit-h-archive/og_image.png">
+<link rel="icon" type="image/png" href="https://vetnam555-del.github.io/edit-h-archive/favicon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard Variable','Pretendard','Apple SD Gothic Neo','Malgun Gothic',-apple-system,sans-serif; background: #FFFFFF; color: #3A372F;
+    font-size: 16px; line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; padding: 28px 20px 56px; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: #6B665E; }
+  .top a { font-size: 20px; font-weight: 900; line-height: 1.2; color: #0D0C0A; text-decoration: none; }
+  .top a i { font-style: normal; color: #FF5233; }
+  .bar { height: 2px; background: #E4E1DA; margin-top: 18px; }
+  .bar i { display: block; height: 100%; background: #0D0C0A; }
+  .from { font-size: 14px; color: #6B665E; margin-top: 30px; }
+  h1 { font-size: 24px; font-weight: 800; line-height: 1.4; letter-spacing: -0.4px; color: #0D0C0A; margin-top: 4px; }
+  .opts { display: grid; gap: 10px; margin-top: 20px; }
+  .opt { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 16px; border: 1.5px solid #0D0C0A; border-radius: 12px;
+    font-weight: 700; color: #0D0C0A; text-decoration: none; }
+  .opt > span { display: flex; gap: 8px; }
+  .opt i { font-style: normal; font-weight: 700; font-family: 'Apple SD Gothic Neo','Malgun Gothic',sans-serif; } /* 프리텐다드의 ①②③은 동그라미 안 숫자가 너무 작다 */
+  .opt small { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .opt.right { background: #0D0C0A; color: #FFFFFF; }
+  .opt.wrong, .opt.dim { border-color: #E4E1DA; color: #6B665E; }
+  .opt.dim { font-weight: 400; }
+  .result { margin-top: 28px; }
+  .result b { font-size: 17px; color: #0D0C0A; }
+  .result p { margin-top: 6px; }
+  .result a, .miss a { font-size: 14px; color: #6B665E; }
+  .miss { list-style: none; margin-top: 24px; border-top: 1px solid #E4E1DA; }
+  .miss li { padding: 14px 0; border-bottom: 1px solid #E4E1DA; }
+  .miss b { display: block; color: #0D0C0A; }
+  .next, .sub { display: block; text-align: center; margin-top: 28px; padding: 13px; border: 1.5px solid #0D0C0A; border-radius: 10px; background: #0D0C0A; color: #FFFFFF;
+    font-weight: 700; text-decoration: none; }
+  .sub { margin-top: 10px; background: #FFFFFF; color: #0D0C0A; }
+  :focus-visible { outline: 3px solid #2563EB; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="https://vetnam555-del.github.io/edit-h-archive/">EDIT H<i>.</i></a><span>금요일 퀴즈, 12/26~12/31 소식</span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="app"></div>
+</div>
+<script>
+const SITE = "https://vetnam555-del.github.io/edit-h-archive", DAY = "2027-01-01";
+const QS = [{"d": "2026-12-27", "q": "AI 모델이 제품을 추천하면 적어야 하는 말은?", "o": ["AI 협찬", "가상인물", "합성 사진"], "a": 2, "why": "화면에 '가상인물'이라고 적어요. 사진과 영상에서는 그 모델이 나오는 동안 바로 가까이에 붙여요."}, {"d": "2026-12-26", "q": "2027년 9월, 연차 이틀이면 며칠을 쉬나?", "o": ["닷새", "이레", "아흐레"], "a": 3, "why": "추석 연휴 앞뒤인 13일과 17일에 연차를 내면 11일 토요일부터 19일 일요일까지 9일을 쉬어요."}, {"d": "2026-12-29", "q": "CJ ONE 결산, 10대 여성이 많이 산 빵은?", "o": ["단팥빵", "소금빵", "식빵"], "a": 2, "why": "10대 여성은 소금빵, 60대 남성은 단팥빵과 식빵을 많이 샀어요."}, {"d": "2026-12-30", "q": "AI 챗봇 사이트 42곳 중 대화 제목이 샌 곳은?", "o": ["5곳", "21곳", "40곳"], "a": 2, "why": "42곳 가운데 21곳에서 대화 제목이 외부 추적 도구로 넘어갔어요."}, {"d": "2026-12-31", "q": "카카오뱅크 대화형 AI 이용자는 몇 명을 넘었나?", "o": ["70만명", "300만명", "700만명"], "a": 3, "why": "'AI 검색'을 낸 지 1년 7개월 만에 700만명을 넘었어요."}];
+const p = new URLSearchParams(location.search);
+const qn = Math.min(Math.max(parseInt(p.get("q") || "1", 10) || 1, 1), QS.length + 1);
+const ans = parseInt(p.get("a") || "0", 10) || 0;
+const KEY = "edith-quiz-" + DAY;
+const store = { get() { try { return JSON.parse(sessionStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } },
+                set(v) { try { sessionStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} } };
+const app = document.getElementById("app");
+document.getElementById("bar").style.width = Math.round(Math.min(qn - (ans ? 0 : 1), QS.length) / QS.length * 100) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+if (qn > QS.length) {
+  // 점수는 다섯 문제를 모두 푼 기록이 있을 때만 말한다(저장이 막힌 브라우저에서 0점으로 보이지 않게)
+  const s = store.get(), all = QS.every((_, i) => (i + 1) in s), miss = QS.filter((_, i) => s[i + 1] === false), n = QS.length - miss.length;
+  app.innerHTML = `<h1 style="margin-top:30px">${!all ? "이번 주 퀴즈를 끝까지 봤어요" : miss.length ? `${QS.length}문제 중 ${n}문제 맞혔어요` : `${QS.length}문제를 다 맞혔어요`}</h1>`
+    + (miss.length ? `<ul class="miss">` + miss.map(q => `<li><b>${esc(q.q)}</b>정답 ${esc(q.o[q.a - 1])}<br><a href="${SITE}/${q.d}.html">${md(q.d)} 호 다시 보기</a></li>`).join("") + `</ul>` : "")
+    + `<a class="next" href="${SITE}/share.html?d=${DAY}">이 호 친구에게 보내기</a>
+    <a class="sub" href="${SITE}/subscribe.html?ref=quiz">EDIT H 구독하기</a>`;
+} else {
+  const Q = QS[qn - 1];
+  let html = `<div class="from">${QS.length}문제 중 ${qn}번, ${md(Q.d)} 호</div><h1>${esc(Q.q)}</h1><div class="opts">`;
+  Q.o.forEach((t, i) => {
+    const k = i + 1, text = `<span><i>${"①②③"[i]}</i><span>${esc(t)}</span></span>`;
+    html += !ans ? `<a class="opt" href="?q=${qn}&a=${k}">${text}</a>`
+      : k === Q.a ? `<div class="opt right">${text}<small>정답</small></div>`
+      : k === ans ? `<div class="opt wrong">${text}<small>고른 답</small></div>` : `<div class="opt dim">${text}</div>`;
+  });
+  html += `</div>`;
+  if (ans) {
+    const ok = ans === Q.a; const s = store.get(); if (!(qn in s)) { s[qn] = ok; store.set(s); }
+    html += `<div class="result"><b>${ok ? "맞았어요" : "아쉬워요, 정답은 " + Q.a + "번이에요"}</b>
+      <p>${esc(Q.why)}</p><p><a href="${SITE}/${Q.d}.html">${md(Q.d)} 호 다시 보기</a></p></div>
+      <a class="next" href="?q=${qn + 1}">${qn < QS.length ? "다음 문제" : "결과 보기"}</a>`;
+  }
+  app.innerHTML = html;
+}
+</script>
+</body>
+</html>
