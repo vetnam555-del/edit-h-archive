@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-31T08:07+09:00",
+ "collected_at": "2026-12-31T11:34+09:00",
  "issues": {
   "2026-12-31": {
    "title": "네이버랑 업비트, 결혼을 왜 막았을까?",
@@ -380,8 +380,8 @@
   }
  },
  "instagram": {
-  "followers": 204,
-  "media": 211,
+  "followers": 207,
+  "media": 212,
   "insights": true,
   "posts": {
    "2026-12-18": {
@@ -492,10 +492,10 @@
    "2026-12-25": {
     "likes": 1,
     "comments": 0,
-    "reach": 13,
+    "reach": 14,
     "saved": 0,
     "shares": 0,
-    "views": 22,
+    "views": 23,
     "ai_label": false,
     "profile_visits": 0,
     "follows": 0
@@ -503,21 +503,21 @@
    "2026-12-26": {
     "likes": 0,
     "comments": 0,
-    "reach": 16,
+    "reach": 18,
     "saved": 0,
     "shares": 0,
-    "views": 30,
+    "views": 32,
     "ai_label": false,
     "profile_visits": 0,
     "follows": 0
    },
    "2026-12-27": {
-    "likes": 1,
+    "likes": 2,
     "comments": 1,
-    "reach": 30,
+    "reach": 33,
     "saved": 0,
     "shares": 0,
-    "views": 74,
+    "views": 78,
     "ai_label": false,
     "profile_visits": 1,
     "follows": 0
@@ -525,10 +525,10 @@
    "2026-12-28": {
     "likes": 1,
     "comments": 0,
-    "reach": 20,
+    "reach": 23,
     "saved": 0,
     "shares": 0,
-    "views": 44,
+    "views": 48,
     "ai_label": true,
     "profile_visits": 0,
     "follows": 0,
@@ -548,10 +548,10 @@
    "2026-12-29": {
     "likes": 0,
     "comments": 0,
-    "reach": 10,
+    "reach": 12,
     "saved": 0,
     "shares": 0,
-    "views": 24,
+    "views": 26,
     "ai_label": true,
     "profile_visits": 0,
     "follows": 0,
@@ -571,10 +571,10 @@
    "2026-12-30": {
     "likes": 0,
     "comments": 0,
-    "reach": 6,
+    "reach": 8,
     "saved": 0,
     "shares": 0,
-    "views": 16,
+    "views": 19,
     "ai_label": true,
     "profile_visits": 0,
     "follows": 0,
@@ -594,20 +594,20 @@
    "2026-12-31": {
     "likes": 0,
     "comments": 0,
-    "reach": 0,
+    "reach": 36,
     "saved": 0,
-    "shares": 0,
-    "views": 1,
+    "shares": 1,
+    "views": 78,
     "ai_label": true,
-    "profile_visits": 0,
+    "profile_visits": 4,
     "follows": 0,
     "story": {
-     "reach": 0,
-     "views": 1,
+     "reach": 7,
+     "views": 11,
      "replies": 0,
      "frames": [
-      0,
-      0,
+      7,
+      5,
       0,
       0,
       0
@@ -623,7 +623,7 @@
     "reach": 1850,
     "saved": 1,
     "shares": 0,
-    "views": 889,
+    "views": 891,
     "avg_watch_s": 25.4,
     "seconds": 32.0,
     "at": "2026-12-18T08:31:49+09:00"
@@ -634,7 +634,7 @@
     "reach": 2591,
     "saved": 4,
     "shares": 3,
-    "views": 3028,
+    "views": 3029,
     "avg_watch_s": 13.8,
     "seconds": 28.6,
     "at": "2026-12-19T08:59:33+09:00"
@@ -642,10 +642,10 @@
    "2026-12-23-news1": {
     "likes": 1,
     "comments": 0,
-    "reach": 1212,
+    "reach": 1214,
     "saved": 0,
     "shares": 0,
-    "views": 1458,
+    "views": 1460,
     "avg_watch_s": 13.6,
     "seconds": 37.5,
     "at": "2026-12-23T16:35:15+09:00"
@@ -653,22 +653,22 @@
    "2026-12-23-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 148,
+    "reach": 149,
     "saved": 0,
     "shares": 0,
-    "views": 159,
-    "avg_watch_s": 7.2,
+    "views": 160,
+    "avg_watch_s": 7.3,
     "seconds": 39.3,
     "at": "2026-12-23T17:10:02+09:00"
    },
    "2026-12-24-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 145,
+    "reach": 146,
     "saved": 0,
     "shares": 0,
-    "views": 173,
-    "avg_watch_s": 13.8,
+    "views": 175,
+    "avg_watch_s": 13.9,
     "seconds": 33.5,
     "at": "2026-12-25T11:20:57+09:00"
    },
@@ -678,7 +678,7 @@
     "reach": 2933,
     "saved": 4,
     "shares": 1,
-    "views": 4007,
+    "views": 4015,
     "avg_watch_s": 16.8,
     "seconds": 33.7,
     "at": "2026-12-25T12:25:06+09:00"
@@ -701,10 +701,10 @@
    "2026-12-26-news4": {
     "likes": 4,
     "comments": 0,
-    "reach": 1223,
+    "reach": 1225,
     "saved": 1,
     "shares": 0,
-    "views": 1478,
+    "views": 1480,
     "avg_watch_s": 14.3,
     "seconds": 30.8,
     "at": "2026-12-26T22:13:09+09:00"
@@ -712,21 +712,21 @@
    "2026-12-27-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 210,
+    "reach": 214,
     "saved": 0,
     "shares": 0,
-    "views": 307,
-    "avg_watch_s": 15.0,
+    "views": 317,
+    "avg_watch_s": 15.1,
     "seconds": 22.7,
     "at": "2026-12-27T17:48:08+09:00"
    },
    "2026-12-27-news3": {
     "likes": 24,
     "comments": 0,
-    "reach": 6361,
+    "reach": 6381,
     "saved": 12,
     "shares": 6,
-    "views": 8362,
+    "views": 8374,
     "avg_watch_s": 19.8,
     "seconds": 33.2,
     "at": "2026-12-27T19:31:33+09:00"
@@ -737,7 +737,7 @@
     "reach": 1074,
     "saved": 1,
     "shares": 0,
-    "views": 1234,
+    "views": 1235,
     "avg_watch_s": 11.2,
     "seconds": 32.2,
     "at": "2026-12-28T12:30:02+09:00"
@@ -745,10 +745,10 @@
    "2026-12-28-news3": {
     "likes": 1,
     "comments": 0,
-    "reach": 131,
+    "reach": 133,
     "saved": 0,
     "shares": 0,
-    "views": 142,
+    "views": 144,
     "avg_watch_s": 7.5,
     "seconds": 31.4,
     "at": "2026-12-28T19:30:40+09:00"
@@ -756,10 +756,10 @@
    "2026-12-29-news2": {
     "likes": 0,
     "comments": 0,
-    "reach": 177,
+    "reach": 180,
     "saved": 0,
     "shares": 0,
-    "views": 197,
+    "views": 200,
     "avg_watch_s": 9.4,
     "seconds": 32.4,
     "at": "2026-12-29T12:30:20+09:00"
@@ -767,10 +767,10 @@
    "2026-12-29-news3": {
     "likes": 0,
     "comments": 0,
-    "reach": 217,
+    "reach": 220,
     "saved": 0,
     "shares": 0,
-    "views": 236,
+    "views": 239,
     "avg_watch_s": 10.6,
     "seconds": 40.4,
     "at": "2026-12-29T08:41:48+09:00"
@@ -778,10 +778,10 @@
    "2026-12-29-news7": {
     "likes": 0,
     "comments": 0,
-    "reach": 133,
+    "reach": 136,
     "saved": 1,
     "shares": 0,
-    "views": 157,
+    "views": 160,
     "avg_watch_s": 6.9,
     "seconds": 32.3,
     "at": "2026-12-29T19:30:16+09:00"
@@ -789,24 +789,35 @@
    "2026-12-30-news3": {
     "likes": 0,
     "comments": 0,
-    "reach": 121,
+    "reach": 125,
     "saved": 0,
     "shares": 0,
-    "views": 137,
-    "avg_watch_s": 5.0,
+    "views": 142,
+    "avg_watch_s": 5.2,
     "seconds": 34.9,
     "at": "2026-12-30T19:30:26+09:00"
    },
    "2026-12-30-news4": {
-    "likes": 889,
-    "comments": 9,
-    "reach": 46879,
-    "saved": 947,
-    "shares": 702,
-    "views": 65269,
+    "likes": 935,
+    "comments": 10,
+    "reach": 50215,
+    "saved": 1011,
+    "shares": 722,
+    "views": 69466,
     "avg_watch_s": 19.3,
     "seconds": 35.6,
     "at": "2026-12-30T08:40:56+09:00"
+   },
+   "2026-12-31-news3": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 0,
+    "saved": 0,
+    "shares": 0,
+    "views": 1,
+    "avg_watch_s": 0.0,
+    "seconds": 32.3,
+    "at": "2026-12-31T11:18:23+09:00"
    }
   },
   "evening": {
@@ -832,14 +843,14 @@
   "account": {
    "days": 7,
    "reach": {
-    "FOLLOWER": 71,
-    "NON_FOLLOWER": 58057
+    "NON_FOLLOWER": 61413,
+    "FOLLOWER": 74
    },
    "follows_and_unfollows": {
     "FOLLOWER": 23,
     "NON_FOLLOWER": 4
    },
-   "accounts_engaged": 2164
+   "accounts_engaged": 2332
   }
  },
  "mail": {
@@ -858,10 +869,11 @@
    "2026-12-30": 0,
    "2026-12-31": 0
   },
-  "signups_14d": 1,
-  "unsubs_14d": 0,
+  "signups_14d": 3,
+  "unsubs_14d": 2,
   "signup_refs_14d": {
-   "ig-qr": 1
+   "ig-qr": 1,
+   "direct": 2
   }
  },
  "subscribers": {
@@ -1054,43 +1066,49 @@
    "date": "2026-12-24",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-30T10:57:05+09:00"
+   "updated_at": "2026-12-31T10:46:54+09:00"
   },
   "2026-12-25": {
    "date": "2026-12-25",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-30T10:57:05+09:00"
+   "updated_at": "2026-12-31T10:46:54+09:00"
   },
   "2026-12-26": {
    "date": "2026-12-26",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-30T10:57:05+09:00"
+   "updated_at": "2026-12-31T10:46:54+09:00"
   },
   "2026-12-27": {
    "date": "2026-12-27",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-30T10:57:05+09:00"
+   "updated_at": "2026-12-31T10:46:54+09:00"
   },
   "2026-12-28": {
    "date": "2026-12-28",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-30T10:57:05+09:00"
+   "updated_at": "2026-12-31T10:46:54+09:00"
   },
   "2026-12-29": {
    "date": "2026-12-29",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-30T10:57:05+09:00"
+   "updated_at": "2026-12-31T10:46:54+09:00"
   },
   "2026-12-30": {
    "date": "2026-12-30",
    "good": 0,
    "meh": 0,
-   "updated_at": "2026-12-30T10:57:05+09:00"
+   "updated_at": "2026-12-31T10:46:54+09:00"
+  },
+  "2026-12-31": {
+   "date": "2026-12-31",
+   "good": 0,
+   "meh": 0,
+   "updated_at": "2026-12-31T10:46:54+09:00"
   }
  }
 }
