@@ -7,6 +7,8 @@
   python3 automation/reel_kit.py cuts IN.mp4 --from 0 --to 60             # 화면이 바뀌는 시각(초)
   python3 automation/reel_kit.py hear IN.mp4 --from 0 --to 60 --words     # 받아쓰기(영어). 한국어는 --lang ko
   python3 automation/reel_kit.py skim <국회 스트림 주소> OUT.jpg --every 45   # 회의 영상을 받지 않고 훑기 — 100분이 35초(12/29~)
+  python3 automation/reel_kit.py earth 37.383,126.645,11.5 OUT폴더 --from 1987 --to 2022   # 위성사진을 한 해에 한 장(구글 어스 타임랩스, CC BY 4.0 — 12/31~)
+  python3 automation/reel_kit.py qr news_reel.mp4 --from 28                 # 정지 화면마다 QR 이 무엇으로 읽히나(절반 크기로도) — 캡처해서 누르게 할 때
 
 받은 영상은 저장소 밖(scratchpad)에 둔다. 받아쓰기는 초안이다 — 고유명사·숫자·짧은 대답은 공식 자막·속기와 맞춘다.
 """
@@ -32,6 +34,49 @@ for s in segs:
     print(f"{base + s.start:8.2f} {base + s.end:8.2f} {'?' if s.avg_logprob < -0.7 or s.no_speech_prob > 0.6 else ' '} {s.text.strip()}", flush=True)
     if words:
         print("      " + " ".join(f"{q.word.strip()}[{base + q.start:.2f}]" for q in s.words), flush=True)
+'''
+
+# 한 해를 고를 때마다 화면이 스스로 알려 주는 연도를 확인하고 찍는다(12/31 확인 — 0.6초만 기다려도 맞는 해가 나온다). 단추와 축척 막대는 가린다.
+EARTH = r"""
+const {chromium} = require('playwright');
+const [lat, lng, zoom, a, b, out] = [...process.argv.slice(1, 6).map(Number), process.argv[6]];
+(async () => {
+  const br = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']});
+  const p = await (await br.newContext({viewport: {width: 1080, height: 860}, locale: 'ko-KR'})).newPage();
+  await p.goto(`https://earthengine.google.com/timelapse/#v=${lat},${lng},${zoom},latLng&t=0`, {waitUntil: 'domcontentloaded', timeout: 25000});
+  await p.waitForTimeout(5000);
+  await p.addStyleTag({content: 'iframe{position:fixed!important;top:0!important;left:0!important;width:1080px!important;height:860px!important;z-index:2147483000!important;border:0!important}'});
+  const f = p.frames().find(x => x.url().includes('timelapse_player'));
+  if (!f) throw new Error('타임랩스 화면이 열리지 않았어요');
+  await f.addStyleTag({content: 'body *{visibility:hidden!important} canvas,video{visibility:visible!important} [id*=scaleBar],[class*=scaleBar]{visibility:hidden!important}'});
+  await f.evaluate(() => window.dispatchEvent(new Event('resize')));
+  await p.waitForTimeout(800);
+  await f.evaluate(([lat, lng, zoom]) => { timelapse.pause(); timelapse.setNewView({center: {lat, lng}, zoom}, true); }, [lat, lng, zoom]);
+  await p.waitForTimeout(1500);
+  for (let y = a; y <= b; y++) {
+    await f.evaluate(i => { timelapse.pause(); timelapse.seekToFrame(i); }, y - 1984);
+    await p.waitForTimeout(y === a ? 2500 : 700);
+    const year = await f.evaluate(() => timelapse.getCurrentCaptureTime());
+    if (String(year) !== String(y)) throw new Error(`${y}년을 찍는데 화면은 ${year}년이에요`);
+    await p.screenshot({path: `${out}/${y}.png`});
+  }
+  await br.close();
+})().catch(e => { console.error(String(e.message || e).split('\n')[0]); process.exit(1); });
+"""
+QR = r'''
+import collections, sys
+import cv2, zxingcpp
+c = cv2.VideoCapture(sys.argv[1]); fps = c.get(cv2.CAP_PROP_FPS); c.set(cv2.CAP_PROP_POS_MSEC, float(sys.argv[2]) * 1000)
+n, end, seen = 0, float(sys.argv[3]) or 1e9, {"그대로": collections.Counter(), "절반 크기": collections.Counter()}
+while float(sys.argv[2]) + n / fps < end:
+    ok, im = c.read()
+    if not ok:
+        break
+    n += 1
+    for name, x in (("그대로", im), ("절반 크기", cv2.resize(im, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA))):
+        seen[name][" + ".join(sorted(r.text for r in zxingcpp.read_barcodes(x))) or "안 읽힘"] += 1
+for name, k in seen.items():
+    print(f"{name}: " + " · ".join(f"{t} {m}/{n}장" for t, m in k.most_common()))
 '''
 
 
@@ -118,6 +163,43 @@ def skim(base, out, a=0, b=None, every=None, cols=10):
     print(f"✓ {out} — 전체 {at:.0f}초 · {every:.0f}초마다 {n}장(못 받은 것 {len(picks) - n}). 노란 숫자가 원본의 초")
 
 
+def spot(text, a, b):
+    """'위도,경도,확대' 와 해의 범위 — 타임랩스는 1984~2022년만 있다."""
+    try:
+        lat, lng, zoom = (float(x) for x in text.split(","))
+    except ValueError:
+        raise ValueError("자리는 위도,경도,확대로 적어요 — 예: 37.383,126.645,11.5(송도)") from None
+    a, b = int(a or 1984), int(b or 2022)
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180 and 2 <= zoom <= 12.5):
+        raise ValueError("위도 -90~90, 경도 -180~180, 확대 2~12.5 안이어야 해요(숫자가 클수록 가까워요)")
+    if not 1984 <= a <= b <= 2022:
+        raise ValueError("위성사진은 1984년부터 2022년까지만 있어요")
+    return lat, lng, zoom, a, b
+
+
+def earth(text, out, a, b):
+    try:
+        v = spot(text, a, b)
+    except ValueError as e:
+        sys.exit(f"✗ {e}")
+    Path(out).mkdir(parents=True, exist_ok=True)
+    env = {**os.environ, "NODE_PATH": run(["npm", "root", "-g"]).stdout.strip()}
+    r = run(["node", "-e", EARTH, *map(str, v), str(out)], env=env, timeout=150)
+    if r.returncode:
+        fail(r)
+    print(f"✓ {v[3]}~{v[4]}년 {v[4] - v[3] + 1}장 → {out} · 화면과 캡션에 'Google Earth Timelapse (Google, Landsat, Copernicus)' 를 적어요(CC BY 4.0)")
+
+
+def qr(src, a, b):
+    py = VENV / "bin" / "python"
+    if not py.exists() or run([str(py), "-I", "-c", "import cv2, zxingcpp"]).returncode:
+        sys.exit("✗ QR 읽는 도구가 없어요 — 먼저 python3 automation/reel_kit.py setup")
+    r = run([str(py), "-I", "-c", QR, src, str(a), str(b or 0)])
+    if r.returncode:
+        fail(r)
+    print(r.stdout.strip())
+
+
 def cuts(src, a, b, level=0.22):
     r = run(["ffmpeg", "-nostdin", "-ss", str(a), "-t", str(b - a), "-i", src, "-vf", f"select='gt(scene,{level})',metadata=print", "-an", "-f", "null", "-"])
     t = [a + float(x) for x in re.findall(r"pts_time:([\d.]+)", r.stderr)]
@@ -141,18 +223,18 @@ def setup():
         r = run([sys.executable, "-m", "venv", str(VENV)])
         if r.returncode:
             fail(r)
-    r = run([str(VENV / "bin" / "pip"), "install", "-q", "faster-whisper"])
+    r = run([str(VENV / "bin" / "pip"), "install", "-q", "faster-whisper", "zxing-cpp", "opencv-python-headless"])
     if r.returncode:
         fail(r)
     r = run([str(VENV / "bin" / "python"), "-I", "-W", "ignore", "-c", "from faster_whisper import WhisperModel as W\nfor n in ('small', 'large-v3-turbo'): W(n, device='cpu', compute_type='int8')"])
     if r.returncode:
         fail(r)
-    print(f"✓ 받아쓰기 준비됨 — {VENV}")
+    print(f"✓ 받아쓰기·QR 읽기 준비됨 — {VENV}")
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="릴스 손질 도구")
-    ap.add_argument("cmd", choices=["setup", "fetch", "sheet", "skim", "cuts", "hear"])
+    ap.add_argument("cmd", choices=["setup", "fetch", "sheet", "skim", "cuts", "hear", "earth", "qr"])
     ap.add_argument("src", nargs="?")
     ap.add_argument("out", nargs="?")
     ap.add_argument("--from", dest="a", type=float, default=0)
@@ -165,12 +247,16 @@ def main(argv=None):
     x = ap.parse_args(argv)
     if x.cmd == "setup":
         return setup()
-    if not x.src or (x.cmd in ("fetch", "sheet", "skim") and not x.out):
+    if not x.src or (x.cmd in ("fetch", "sheet", "skim", "earth") and not x.out):
         ap.error("파일이나 주소를 적어요")
     if x.cmd == "fetch":
         return fetch(x.src, x.out)
     if x.cmd == "skim":
         return skim(x.src, x.out, x.a, x.b, x.every, x.cols)
+    if x.cmd == "earth":
+        return earth(x.src, x.out, x.a, x.b)
+    if x.cmd == "qr":
+        return qr(x.src, x.a, x.b)
     if x.b is None and x.cmd != "hear":
         x.b = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", x.src]).stdout.strip() or 0)
     if x.cmd == "sheet":

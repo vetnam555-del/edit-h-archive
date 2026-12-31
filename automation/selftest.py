@@ -7514,7 +7514,15 @@ def t_reel_tools():
             rk.cuts(v, 0, 3)
             rk.sheet(v, f"{tmp}/s.jpg", 0, 3, 0.5, 6)
         expect(buf.getvalue().startswith("1번") and Path(f"{tmp}/s.jpg").stat().st_size > 1000, f"장면이 바뀐 자리를 못 찾는다: {buf.getvalue()}")
-    return "조회수 · 평소의 몇 배 · 새로 는 편 · 장면 바뀜"
+    # 위성사진(earth, 12/31~) — 자리와 해를 잘못 적으면 찍기 전에 멈춘다
+    expect(rk.spot("37.383, 126.645,11.5", 1987, None) == (37.383, 126.645, 11.5, 1987, 2022) and rk.spot("25,55,9", 0, None)[3:] == (1984, 2022), "위성사진 자리를 잘못 읽는다")
+    for text, a, b in (("송도", 0, None), ("37.3,126.6", 0, None), ("126.6,37.3,11", 0, None), ("37.3,126.6,18", 0, None), ("37.3,126.6,11", 1980, None), ("37.3,126.6,11", 2010, 2005), ("37.3,126.6,11", 1990, 2026)):
+        try:
+            rk.spot(text, a, b)
+        except ValueError:
+            continue
+        raise AssertionError(f"없는 자리나 해를 받아들인다: {text} {a}~{b}")
+    return "조회수 · 평소의 몇 배 · 새로 는 편 · 장면 바뀜 · 위성사진 자리"
 
 
 def t_reel_trends():

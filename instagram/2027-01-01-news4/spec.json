@@ -1,0 +1,261 @@
+{
+ "src": "https://earthengine.google.com/timelapse/",
+ "title": "40년 전엔 바다였다<br><span class=a>어디인지 맞혀 보세요</span>",
+ "source": "Google Earth Timelapse (Google, Landsat, Copernicus) · 편집 EDIT H",
+ "promo": "모두 세 문제예요. 두 개는 한국이에요",
+ "segs": [
+  {
+   "ss": 0,
+   "du": 5.5,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "tags": [
+    {
+     "html": "1번",
+     "a": 0,
+     "z": 5.5
+    }
+   ],
+   "stamps": [
+    {
+     "html": "두바이",
+     "a": 4.25,
+     "z": 5.45,
+     "snd": "딩동댕"
+    }
+   ],
+   "subs": [
+    {
+     "show": true,
+     "html": "바다에서 뭔가<br><span class=y>올라와요</span>",
+     "a": 0.05,
+     "z": 2.65
+    },
+    {
+     "show": true,
+     "html": "여기는<br><span class=y>어디일까요?</span>",
+     "a": 2.7,
+     "z": 4.2
+    },
+    {
+     "show": true,
+     "html": "야자수 모양<br><span class=y>인공섬이에요</span>",
+     "a": 4.25,
+     "z": 5.45
+    }
+   ],
+   "src": "instagram/2027-01-01-news4/quiz_a.mp4"
+  },
+  {
+   "ss": 5.5,
+   "du": 6.5,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "tags": [
+    {
+     "html": "2번",
+     "a": 0,
+     "z": 6.5
+    }
+   ],
+   "stamps": [
+    {
+     "html": "송도",
+     "a": 5.25,
+     "z": 6.45,
+     "snd": "딩동댕"
+    }
+   ],
+   "subs": [
+    {
+     "show": true,
+     "html": "이번엔<br><span class=y>한국이에요</span>",
+     "a": 0.05,
+     "z": 1.85
+    },
+    {
+     "show": true,
+     "html": "바다를 메워<br><span class=y>도시를 세웠어요</span>",
+     "a": 1.9,
+     "z": 3.65
+    },
+    {
+     "show": true,
+     "html": "힌트는<br><span class=y>인천이에요</span>",
+     "a": 3.7,
+     "z": 5.2
+    },
+    {
+     "show": true,
+     "html": "1994년부터<br><span class=y>갯벌을 메웠대요</span>",
+     "a": 5.25,
+     "z": 6.45
+    }
+   ],
+   "src": "instagram/2027-01-01-news4/quiz_a.mp4"
+  },
+  {
+   "ss": 12.0,
+   "du": 8.0,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "tags": [
+    {
+     "html": "3번",
+     "a": 0,
+     "z": 8.0
+    }
+   ],
+   "stamps": [
+    {
+     "html": "인천공항",
+     "a": 6.65,
+     "z": 7.95,
+     "snd": "딩동댕"
+    }
+   ],
+   "subs": [
+    {
+     "show": true,
+     "html": "섬이<br><span class=y>네 개</span> 있었는데",
+     "a": 0.05,
+     "z": 2.0
+    },
+    {
+     "show": true,
+     "html": "점점 <span class=y>하나로</span><br>이어지더니",
+     "a": 2.05,
+     "z": 4.95
+    },
+    {
+     "show": true,
+     "html": "힌트는<br><span class=y>캐리어예요</span>",
+     "a": 5.0,
+     "z": 6.6
+    },
+    {
+     "show": true,
+     "html": "국제선 손님<br><span class=y>세계 2위 전망</span>",
+     "a": 6.65,
+     "z": 7.95
+    }
+   ],
+   "src": "instagram/2027-01-01-news4/quiz_a.mp4"
+  },
+  {
+   "ss": 20.0,
+   "du": 1.5,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "우리 동네도<br><span class=y>볼 수 있어요</span>",
+     "a": 0.05,
+     "z": 1.48
+    }
+   ],
+   "src": "instagram/2027-01-01-news4/quiz_a.mp4"
+  },
+  {
+   "ss": 21.5,
+   "du": 1.7,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "동네 이름을<br><span class=y>검색하면</span>",
+     "a": 0.03,
+     "z": 1.68
+    }
+   ],
+   "src": "instagram/2027-01-01-news4/quiz_a.mp4"
+  },
+  {
+   "ss": 23.2,
+   "du": 4.1,
+   "frame": "mid",
+   "fx": 0.5,
+   "fx2": 0.5,
+   "w": 1.0,
+   "cy": 0.5,
+   "out": 0.03,
+   "subs": [
+    {
+     "show": true,
+     "html": "한 해씩<br><span class=y>지나가요</span>",
+     "a": 0.03,
+     "z": 1.9
+    },
+    {
+     "show": true,
+     "html": "논밭이<br><span class=y>세종시가 됐네요</span>",
+     "a": 1.95,
+     "z": 4.05
+    }
+   ],
+   "src": "instagram/2027-01-01-news4/quiz_a.mp4"
+  }
+ ],
+ "end": {
+  "big": "우리 동네는<br>뭐였을까?",
+  "small": "캡처한 사진에서 QR을 눌러 동네를 찾고<br>40년 전엔 뭐였는지 댓글에 적어 주세요<div style='height:530px'></div>",
+  "clip": {
+   "src": "instagram/2027-01-01-news4/qr_end.mp4",
+   "w": 534,
+   "y": 822
+  }
+ },
+ "cover": {
+  "seg": 1,
+  "ss": 27.8,
+  "fx": 0.5,
+  "w": 1.0,
+  "cy": 0.5
+ },
+ "topic": {
+  "kind": "비법",
+  "open": "장면",
+  "who": [
+   "구글 어스 타임랩스",
+   "송도",
+   "인천공항"
+  ],
+  "story": "40년 전엔 바다였던 두바이 인공섬·송도·인천공항을 위성사진으로 맞히고, 우리 동네도 똑같이 돌려 보는 법",
+  "made": "2023",
+  "now": {
+   "what": "인천공항이 2026년 국제선 여객 7,856만 명으로 처음 세계 2위에 오를 전망",
+   "date": "2026-12-21",
+   "proof": "https://www.mt.co.kr/estate/2026/12/21/2026122113404827064"
+  },
+  "why": "직접 해 보는 QR 편이 하루 만에 조회 65,269회·저장 947로 우리 릴스 1위(12/31 08:07). 구글이 같은 자료로 만든 도시 변화 영상이 513만 회, 바다에 도시를 세운 이야기 쇼츠가 62만 회(유튜브 12/31)",
+  "proof": [
+   "https://developers.google.com/earth-engine/timelapse/videos",
+   "https://www.youtube.com/watch?v=v74_mf2usc0",
+   "https://www.mt.co.kr/estate/2026/12/21/2026122113404827064",
+   "https://encykorea.aks.ac.kr/Article/E0068377",
+   "https://www.seoul.co.kr/news/1994/09/11/19940911017001"
+  ]
+ }
+}
