@@ -37,6 +37,7 @@ DAYS = 14
 FRESH_HOUR = "21"   # 이 시각(KST) 이후 스냅숏이 오늘 성과표(22:00 회고가 읽는다)
 INSIGHT_METRICS = "reach,saved,shares,views"
 REEL_WATCH_METRICS = "ig_reels_avg_watch_time,ig_reels_video_view_total_time"   # 밀리초 — 릴스 완주 정도를 가늠
+REEL_SKIP_METRIC = "reels_skip_rate"   # 첫 3초 안에 넘긴 비율(%) — 첫 장면이 약한지 중간이 늘어지는지 가른다(공식 지표, 2026-12-31~)
 STORY_METRICS = "reach,views,replies"   # 스토리 인사이트는 올린 지 24시간까지만 열린다 — 21:30 수집이 그날 아침 스토리를 잡는다
 FEED_EXTRA_METRICS = "profile_visits,follows"   # 캐러셀(피드)만 — 게시물을 보고 프로필에 오고 팔로우했나(2026-10-09~)
 ACCOUNT_DAYS = 7
@@ -266,6 +267,23 @@ def _watch_s(g, media_id):
     return None if v is None else round(v / 1000, 1)
 
 
+def _skip_rate(g, media_id, token=""):
+    """(첫 3초 안에 넘긴 비율 %, 막힌 까닭) — 따로 부른다. 막혀도 조회·저장·시청 시간은 그대로 남는다."""
+    from post_instagram import IGError
+    try:
+        data = g.call("GET", f"{media_id}/insights", metric=REEL_SKIP_METRIC).get("data", [])
+    except IGError as e:
+        return None, _clean_error(e, token)
+    for d in data:
+        if d.get("name") == REEL_SKIP_METRIC:
+            v = d.get("total_value", {}).get("value", (d.get("values") or [{}])[0].get("value"))
+            try:
+                return round(float(v), 1), None
+            except (TypeError, ValueError):
+                return None, None
+    return None, None
+
+
 def _extra_posts(g, days, out, token=""):
     """그날 호 기록({날짜}.json) 밖의 게시 — 뉴스 영상 릴스({날짜}-newsN.json, 12/08~)·저녁 게시({날짜}-evening.json, 12/03~).
     2026-12-11 전에는 어디서도 재지 않아 '릴스 조회 1만' 목표(운영자 12/11)의 주력 형식을 숫자로 못 봤다."""
@@ -289,6 +307,9 @@ def _extra_posts(g, days, out, token=""):
                         row["avg_watch_s"] = _watch_s(g, mid)
                     except IGError as e:
                         row["watch_error"] = _clean_error(e, token)
+                    row["skip"], why = _skip_rate(g, mid, token)
+                    if why:
+                        row["skip_error"] = why
                     row["seconds"] = _clip_seconds(key)
             except IGError as e:
                 row = {"error": _clean_error(e, token)}

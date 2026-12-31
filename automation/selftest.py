@@ -2727,6 +2727,14 @@ def t_ig_partial():
     nr = (got.get("news_reels") or {}).get(f"{day}-news1") or {}
     expect(nr.get("views") == 5 and nr.get("avg_watch_s") == 9.0 and nr.get("seconds"), f"뉴스 영상 릴스를 안 잰다: {nr}")
     expect(news and (got.get("evening") or {}).get(f"{day}-evening", {}).get("reach") == 5, "저녁 게시를 안 잰다")
+    expect(nr.get("skip") == 5.0 and "skip_error" not in nr, f"첫 3초에 넘긴 비율을 안 잰다: {nr}")
+
+    class NoSkip:
+        def call(self, method, path, **params):
+            raise post_instagram.IGError("400 (code 100): metric[0] must be one of access_token=SECRET")
+
+    v, why = collect_metrics._skip_rate(NoSkip(), "1", "SECRET")
+    expect(v is None and "metric[0]" in why and "SECRET" not in why, f"넘긴 비율이 막혔을 때 까닭을 안 남기거나 토큰이 남는다: {v} {why}")
     md = collect_metrics.summary_md({"collected_at": "x", "issues": {}, "instagram": got,
                                      "failed_why": {"mail": collect_metrics._clean_error(post_instagram.IGError("x access_token=SECRET"))}})
     expect("## 릴스 (조회 10,000 목표" in md and f"{day}-news1" in md and "SECRET" not in md and "⚠ mail 수집 실패" in md,
