@@ -1,7 +1,105 @@
 {
-"updated": "2027-01-01T00:21+09:00",
+"updated": "2027-01-01T02:57+09:00",
 "hours": 48,
 "feeds": [
+{
+"source": "국민일보",
+"kind": "유통·소비(종합지)",
+"title": "美 NSA “양자내성암호화 시급”⋯ 구글 이어 앤트로픽까지 해킹 시도",
+"url": "https://www.kmib.co.kr/article/20261231501761",
+"at": "2027-01-01T19:51:35+09:00"
+},
+{
+"source": "국민일보",
+"kind": "유통·소비(종합지)",
+"title": "오라클, 21조 빌려 오픈AI칩 산다⋯ 빅테크 ‘脫엔비디아’ 속도",
+"url": "https://www.kmib.co.kr/article/20261231501750",
+"at": "2027-01-01T19:48:37+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "대형 공연시설 흥행 집중도 완화…TOP10 티켓판매 5% 감소 [2026 공연시장 결산]",
+"url": "https://www.econovill.com/news/articleView.html?idxno=763116",
+"at": "2027-01-01T02:42:54+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "롯데콘서트홀, 성장률 1위…티켓판매 93% 증가 [2026 공연시장 결산]",
+"url": "https://www.econovill.com/news/articleView.html?idxno=763115",
+"at": "2027-01-01T02:37:32+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "독립영화가 무너졌다, 미래가 안 보인다…2026년 한국 독립·예술영화 관객 40% 급감 [2026 영화시장 결산]",
+"url": "https://www.econovill.com/news/articleView.html?idxno=763113",
+"at": "2027-01-01T02:28:46+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "공연건수 역대 최다, 매출은 첫 감소…2026년 공연시장 1조7180억원 [2026 공연시장 결산]",
+"url": "https://www.econovill.com/news/articleView.html?idxno=763114",
+"at": "2027-01-01T02:06:30+09:00"
+},
+{
+"source": "블로터",
+"kind": "IT·플랫폼",
+"title": "트럼프, 정제 구리에 15% 관세 부과…공급 부족 심화 가능성",
+"url": "https://www.bloter.net/news/articleView.html?idxno=683010",
+"at": "2027-01-01T01:45:40+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "샤갈은 사랑도 그렸다…퐁피두센터 한화〈샤갈, 너머의 여정〉",
+"url": "https://www.econovill.com/news/articleView.html?idxno=760956",
+"at": "2027-01-01T01:44:00+09:00"
+},
+{
+"source": "한국경제 라이프",
+"kind": "생활·문화",
+"title": "'김부장' 소지섭 대상…\"마지막일 것 같아 받고 싶었다\" [SBS 연기대상]",
+"url": "https://www.hankyung.com/article/202701014483H",
+"at": "2027-01-01T01:26:09+09:00"
+},
+{
+"source": "벤처스퀘어",
+"kind": "스타트업",
+"title": "김나영 디지털뉴트리션 대표, 개인 맞춤형 AI 사운드로 건강관리 문턱 낮춘다’",
+"url": "https://www.venturesquare.net/1141427/",
+"at": "2027-01-01T01:10:54+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "‘쥬만지: 오픈 월드’ 예매 급증…1월 13일 롯데·NEW·소니 3파전",
+"url": "https://www.econovill.com/news/articleView.html?idxno=763112",
+"at": "2027-01-01T00:42:31+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "미로찾기 | 365번의 기회",
+"url": "https://www.econovill.com/news/articleView.html?idxno=761573",
+"at": "2027-01-01T00:31:00+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "‘신병 더 무비’ 한국영화 1위…‘실연당한 사람들을 위한 일곱 시 조찬모임’ 추월",
+"url": "https://www.econovill.com/news/articleView.html?idxno=763111",
+"at": "2027-01-01T00:28:12+09:00"
+},
+{
+"source": "이코노믹리뷰",
+"kind": "산업·유통",
+"title": "‘듄: 파트 3’ 2027년 첫 예매순위 1위…‘고딩형사’ 4위로 상승 [1월 1일 영화 예매순위]",
+"url": "https://www.econovill.com/news/articleView.html?idxno=763110",
+"at": "2027-01-01T00:24:49+09:00"
+},
 {
 "source": "이코노믹리뷰",
 "kind": "산업·유통",
@@ -9591,97 +9689,6 @@
 "title": "스페인 국세청, 개인정보 무단 조회 잇따라…\"허위 체납 통지 주의\"",
 "url": "https://zdnet.co.kr/view/?no=20261230034735",
 "at": "2026-12-30T03:47:35+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "쿠바공습 여파에 美 국채금리 상승…지정학적 리스크 고조",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682758",
-"at": "2026-12-30T02:10:00+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "12월 30일 수요일 띠별 오늘의 운세 ‘심사숙고(深思熟考)’",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762338",
-"at": "2026-12-30T02:02:00+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "일 디지털청, 공공 파일 공유 6만건 유출 우려…서비스 재개 미정",
-"url": "https://zdnet.co.kr/view/?no=20261230015701",
-"at": "2026-12-30T01:57:01+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "일 디지털청, 2027년도 예산안 9366억엔 각의 결정 '역대 최대 규모'",
-"url": "https://zdnet.co.kr/view/?no=20261230014656",
-"at": "2026-12-30T01:46:56+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "디즈니 ‘둠스데이’ 매출 1위 위태롭다…워너 ‘듄3’ 추격, 신년 연휴 분수령",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762705",
-"at": "2026-12-30T01:38:46+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "‘겨울엔 S·T·A·Y HOTEL’…연말연시, 호텔을 즐기는 20가지 방법",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762706",
-"at": "2026-12-30T01:20:59+09:00"
-},
-{
-"source": "지디넷코리아",
-"kind": "IT·플랫폼",
-"title": "엔키화이트햇, 40C3서 DJI 드론 보안 구조 분석 발표",
-"url": "https://zdnet.co.kr/view/?no=20261230004757",
-"at": "2026-12-30T01:16:23+09:00"
-},
-{
-"source": "블로터",
-"kind": "IT·플랫폼",
-"title": "美, 中 CXMT 블랙리스트 제외…반도체 규제 강화 속 이례 조치",
-"url": "https://www.bloter.net/news/articleView.html?idxno=682755",
-"at": "2026-12-30T00:58:51+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "'뽀로로 극장판 하늘도시 대모험', '극장판 짱구' 제치고 애니메이션 1위",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762704",
-"at": "2026-12-30T00:45:11+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "개봉작 예매 1위 ‘일곱 시 조찬모임’ 6만 vs 2위 ‘신병 더 무비’ 5만",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762703",
-"at": "2026-12-30T00:40:39+09:00"
-},
-{
-"source": "서울신문",
-"kind": "유통·소비(종합지)",
-"title": "AI 에이전트들의 ‘찰떡 공조’… 고객 불만 잡는다",
-"url": "https://www.seoul.co.kr/news/newsView.php?id=20261230030001",
-"at": "2026-12-30T00:28:34+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "워너 ‘듄: 파트 3’, 디즈니 ‘악마는 프라다를 입는다 2’ 추월한다…올해 매출 17위 도전",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762702",
-"at": "2026-12-30T00:23:49+09:00"
-},
-{
-"source": "이코노믹리뷰",
-"kind": "산업·유통",
-"title": "‘쥬만지: 오픈 월드’까지 참전…1월 13일 개봉작롯데·NEW·소니 예매 3파전",
-"url": "https://www.econovill.com/news/articleView.html?idxno=762701",
-"at": "2026-12-30T00:22:22+09:00"
 }
 ]
 }
