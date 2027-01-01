@@ -506,7 +506,7 @@ def reel_slots(date, cfg, now=None):
         if x["at"][:10] == date:
             out.append((f"reel_slot:{x['key']}", f"릴스 '{x['title']}' 가 {x['at'][11:16]} 에 올라가지 않았어요 — 다음 낮 릴스 작업이 다른 칸으로 옮깁니다."))
     tomorrow = (parse_date(date) + dt.timedelta(days=1)).isoformat()
-    if now.date().isoformat() == date and now.hour >= 22 and not any(x["at"][:10] == tomorrow and not x.get("hold") for x in items):
+    if not reels.not_yet(now, cfg) and now.date().isoformat() == date and now.hour >= 22 and not any(x["at"][:10] == tomorrow and not x.get("hold") for x in items):
         out.append(("reel_empty", "내일 올릴 릴스가 한 편도 준비되지 않았어요 — 13:05 릴스 작업이 멈췄거나(사용량 부족 가능) 오늘 호가 없어 쉰 날이에요."))
     return out
 

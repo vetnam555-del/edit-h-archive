@@ -669,10 +669,18 @@ def site_mb():
     return round(sum(n) / 1e6) if n else None
 
 
+def not_yet(now=None, cfg=None):
+    """새 릴스를 만들기 시작하는 시각(config reels.make_from) 전이면 그 시각, 아니면 None. 그동안은 숫자 읽기까지만 한다(운영자 1/2)."""
+    t = str(settings(cfg).get("make_from") or "")
+    at = dt.datetime.fromisoformat(t).replace(tzinfo=now_kst().tzinfo) if t else None
+    return at if at and (now or now_kst()) < at else None
+
+
 def plan(days=3, now=None):
     now, items = now or now_kst(), load_queue()
     line, why = timeline(items), gate(now.date().isoformat())
-    L = [f"오늘 만들기: {'쉼 — ' + why if why else '한다'}", "", "앞으로의 칸"]
+    wait = not_yet(now)
+    L = [f"오늘 만들기: 숫자 읽기까지만 — 새 릴스는 {wait:%m/%d %H:%M}부터 만든다(운영자 1/2). 빈 칸은 비워 둔다" if wait else f"오늘 만들기: {'쉼 — ' + why if why else '한다'}", "", "앞으로의 칸"]
     for i in range(days + 1):
         day = (now.date() + dt.timedelta(days=i)).isoformat()
         for name, at in slots(day):
