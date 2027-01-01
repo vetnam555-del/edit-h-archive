@@ -1,24 +1,38 @@
 {
- "collected_at": "2027-01-01T13:10+09:00",
+ "collected_at": "2027-01-01T21:32+09:00",
  "days": 28,
  "metrics": {
-  "profile_views": 300,
+  "profile_views": 303,
   "profile_links_taps": 0,
-  "website_clicks": 10,
-  "views": 110489,
-  "reach": 78384,
-  "accounts_engaged": 2711,
-  "total_interactions": 3484
+  "website_clicks": 11,
+  "views": 113181,
+  "reach": 81035,
+  "accounts_engaged": 2749,
+  "total_interactions": 3555
  },
  "errors": {},
  "name": "EDIT H | 마케터 실무·트렌드 뉴스레터",
  "biography": "현직 퍼포먼스 마케터가 고른 소식 10가지\n숫자는 기사 두 곳에서 확인해요\n아침 8시, 무료 메일로 받아 보세요\n🎁 구독하면 광고비 손익 계산기 ↓",
  "website": "https://litt.ly/edit.h",
  "profile_picture_url": true,
- "followers_count": 210,
+ "followers_count": 211,
  "follows_count": 376,
- "media_count": 212,
+ "media_count": 213,
  "recent": [
+  {
+   "id": "18054276551823000",
+   "at": "2027-01-01T12:01:13+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/DhpwFS-uk7d/",
+   "caption": "별똥별이 지나갈 때 화면을 톡 치면 멈춰요. 잡은 별마다 새해 복이 한 줄씩 적혀 있어요 🌠"
+  },
+  {
+   "id": "18121384081827819",
+   "at": "2027-01-01T04:31:21+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/Dho8lwOTtPH/",
+   "caption": "2027을 쳤더니 지구가 써 줬어요. 조상 땅까지 찾아봤어요 🌍"
+  },
   {
    "id": "17908882722674665",
    "at": "2027-01-01T01:00:23+0000",
@@ -172,20 +186,6 @@
    "type": "FEED",
    "permalink": "https://www.instagram.com/p/DhY6NZ1mdql/",
    "caption": "오픈AI가 첫 AI 기기를 팔 매장 진열 담당을 찾는대요. 연봉이 최대 5억6000만원이고요."
-  },
-  {
-   "id": "17977704192192217",
-   "at": "2026-12-25T14:16:00+0000",
-   "type": "REELS",
-   "permalink": "https://www.instagram.com/reel/DhX-DLNtFUO/",
-   "caption": "장부 밑에 신문을 숨기고 눈치 보는 이분, 1950년 영상이에요 📰"
-  },
-  {
-   "id": "18142813213788755",
-   "at": "2026-12-25T03:24:58+0000",
-   "type": "REELS",
-   "permalink": "https://www.instagram.com/reel/DhWzjCgBKMQ/",
-   "caption": "잘 붙는다는 말 대신 달걀을 들어 올렸어요 🥚"
   }
  ],
  "windows": {
@@ -205,9 +205,9 @@
    "to": "2027-01-15",
    "done": false,
    "metrics": {
-    "reach": 65012,
-    "profile_views": 196,
-    "website_clicks": 6,
+    "reach": 67372,
+    "profile_views": 204,
+    "website_clicks": 7,
     "follows": 35
    }
   }
