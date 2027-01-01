@@ -4,18 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>찍혔어요 | EDIT H</title>
-<meta name="description" content="크게 가려도 찍히는 QR과 점 몇 개로 안 찍히는 QR. 로고를 넣을 때 알아 둘 세 가지.">
+<meta name="description" content="3분의 1을 지워도 찍히는 QR과 점 열두 개로 안 찍히는 QR. 로고를 넣을 때 알아 둘 세 가지.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FFFFFF">
-<meta property="og:title" content="둘 중 하나는 안 찍힌다">
-<meta property="og:description" content="크게 가려도 찍히는 QR, 점 몇 개로 안 찍히는 QR">
+<meta property="og:title" content="QR 3분의 1을 지웠는데 그대로 찍혔다">
+<meta property="og:description" content="로고를 넣을 때 알아 둘 세 가지">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://vetnam555-del.github.io/edit-h-archive/og_image.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<!-- 2027-01-02 릴스 '둘 중 하나는 안 찍힌다'(instagram/2027-01-02-news3)의 QR 이 여는 화면. ?1 = 첫 화면의 A, ?2 = 끝 화면의 얼굴 넣은 QR.
+<!-- 2027-01-02 릴스 'QR 3분의 1을 지웠는데 그대로 찍혔다'(instagram/2027-01-02-news3)의 QR 이 여는 화면. ?1 = 첫 장면의 3분의 1을 지운 QR, ?2 = 끝 화면의 얼굴 넣은 QR.
      올린 릴스의 QR 이 이 주소를 부른다 — 파일 이름과 ?1·?2 는 바꾸거나 지우지 않는다. -->
 <style>
   :root { --ink: #161513; --sub: #57534C; --mute: #8A857C; --line: #E9E5DD; --band: #F6F4EF; --brand: #FF5233; --deep: #C2410C; --focus: #2563EB; }
@@ -73,8 +73,8 @@
   </ul>
   <button class="btn" id="share" type="button">QR 만드는 동료에게 보내기</button>
   <section class="why">
-    <h2>멀쩡해 보이는 B는 왜 안 찍혔을까요?</h2>
-    <p>점 열다섯 개를 서로 다른 묶음에 하나씩 바꿔 뒀어요. 이 QR은 한 조각에서 열네 묶음까지만 고칠 수 있어서, 하나가 넘치는 순간 전체를 못 읽어요. 반대로 A는 4분의 1을 넘게 가렸지만 조각마다 열한 묶음만 망가져서 찍혀요.</p>
+    <h2>점 열두 개만 바꿨는데 왜 안 찍혔을까요?</h2>
+    <p>QR은 묶음을 여러 조각에 나눠 담고, 조각마다 틀린 묶음을 몇 개까지 스스로 고쳐요. 발표에 나온 QR은 한 조각에서 열한 묶음까지 고칠 수 있어요. 3분의 1을 지웠을 때는 조각마다 고르게 열한 묶음쯤 망가져서 겨우 버텼어요. 점 열두 개는 한 조각에만 몰아넣었고, 한 묶음이 넘치는 순간 전체를 못 읽게 됐어요.</p>
     <p>2026년 12월 독일 기술 행사 40C3의 <a href="https://media.ccc.de/v/40c3-2813-youre-telling-me-a-qr-coded-this" target="_blank" rel="noopener">Lyra Rebane 발표</a>에서 배웠어요. 어디까지 가려도 되는지 칸마다 보여 주는 <a href="https://lyra.horse/tools/qr/" target="_blank" rel="noopener">도구</a>도 있어요(영어).</p>
   </section>
 </main>
@@ -87,9 +87,9 @@
 <script>
 (function () {
   var m = (location.search + location.hash).match(/[?#&]([12])(?![0-9])/), who = m ? m[1] : '';
-  if (who) document.getElementById('one').innerHTML = who === '1' ? '정답이에요. A는 4분의 1을 넘게<br>가렸는데도 찍혀요.' : '얼굴이 한가운데를 가렸는데도<br>찍혀요.';
+  if (who) document.getElementById('one').innerHTML = who === '1' ? '3분의 1을 지웠는데도<br>이렇게 찍혀요.' : '얼굴이 한가운데를 가렸는데도<br>찍혀요.';
   document.getElementById('share').onclick = function () {
-    var d = { title: '둘 중 하나는 안 찍힌다', text: 'QR에 로고 넣을 때 알아 둘 세 가지래', url: new URL('scan', location.href).href }, btn = this;
+    var d = { title: 'QR 3분의 1을 지웠는데 그대로 찍혔다', text: 'QR에 로고 넣을 때 알아 둘 세 가지래', url: new URL('scan', location.href).href }, btn = this;
     if (navigator.share) { navigator.share(d).catch(function () {}); return; }
     navigator.clipboard.writeText(d.url).then(function () { btn.textContent = '주소를 복사했어요'; });
   };

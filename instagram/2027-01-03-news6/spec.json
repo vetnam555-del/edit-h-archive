@@ -1,12 +1,12 @@
 {
  "src": "https://upload.wikimedia.org/wikipedia/commons/3/38/Flexible_use_of_a_multi-purpose_tool_by_a_cow_z2_Tooling_techniques_by_body_region.webm",
- "title": "소에게 빗자루를 주면<br><span class=a>어느 쪽으로 긁을까요?</span>",
+ "title": "소가 빗자루를 물고<br><span class=a>등을 긁었다</span>",
  "source": "영상 Osuna-Mascaró·Auersperg(2026) · CC BY 4.0 · 편집 EDIT H",
- "promo": "두 문제 다 맞혀 보세요",
+ "promo": "",
  "segs": [
   {
    "ss": 0,
-   "du": 2.4,
+   "du": 2.5,
    "frame": "mid",
    "fx": 0.5,
    "fx2": 0.5,
@@ -16,15 +16,15 @@
    "subs": [
     {
      "show": true,
-     "html": "솔 쪽일까요,<br><span class=y>막대 쪽일까요?</span>",
+     "html": "등이 가려운 소에게<br><span class=y>빗자루</span>를 줬어요",
      "a": 0.05,
-     "z": 2.37
+     "z": 2.47
     }
    ]
   },
   {
-   "ss": 2.4,
-   "du": 3.2,
+   "ss": 2.5,
+   "du": 2.5,
    "frame": "mid",
    "fx": 0.5,
    "fx2": 0.5,
@@ -34,15 +34,15 @@
    "subs": [
     {
      "show": true,
-     "html": "등이 가려울 땐<br><span class=y>어느 쪽일까요?</span>",
+     "html": "혀로 집어서<br>입에 <span class=y>꽉 물더니</span>",
      "a": 0.03,
-     "z": 3.17
+     "z": 2.47
     }
    ]
   },
   {
-   "ss": 5.6,
-   "du": 2.8,
+   "ss": 5.0,
+   "du": 2.6,
    "frame": "mid",
    "fx": 0.5,
    "fx2": 0.5,
@@ -52,14 +52,14 @@
    "subs": [
     {
      "show": true,
-     "html": "혀로 집은 빗자루를<br>입에 꽉 물더니",
+     "html": "고개를 돌려<br>빗자루를 들어 올리고",
      "a": 0.03,
-     "z": 2.77
+     "z": 2.57
     }
    ]
   },
   {
-   "ss": 8.4,
+   "ss": 7.6,
    "du": 4.2,
    "frame": "mid",
    "fx": 0.5,
@@ -72,36 +72,18 @@
      "show": true,
      "html": "등 위로 휙",
      "a": 0.03,
-     "z": 0.97
+     "z": 0.92
     },
     {
      "show": true,
      "html": "등은 <span class=y>솔 쪽</span>으로<br>벅벅 긁어요",
-     "a": 1.0,
+     "a": 0.95,
      "z": 4.17
     }
    ]
   },
   {
-   "ss": 12.6,
-   "du": 2.0,
-   "frame": "mid",
-   "fx": 0.5,
-   "fx2": 0.5,
-   "w": 1.0,
-   "cy": 0.5,
-   "out": 0.03,
-   "subs": [
-    {
-     "show": true,
-     "html": "그럼 <span class=y>배</span>를<br>긁을 때는요?",
-     "a": 0.03,
-     "z": 2.0
-    }
-   ]
-  },
-  {
-   "ss": 14.6,
+   "ss": 11.8,
    "du": 3.4,
    "frame": "mid",
    "fx": 0.5,
@@ -112,20 +94,14 @@
    "subs": [
     {
      "show": true,
-     "html": "그럼 <span class=y>배</span>를<br>긁을 때는요?",
-     "a": 0,
-     "z": 0.57
-    },
-    {
-     "show": true,
-     "html": "<span class=y>거꾸로 물고</span><br>막대로 살살",
-     "a": 0.6,
+     "html": "배는 <span class=y>거꾸로 물고</span><br>막대로 살살",
+     "a": 0.03,
      "z": 3.37
     }
    ]
   },
   {
-   "ss": 18.0,
+   "ss": 15.2,
    "du": 2.4,
    "frame": "mid",
    "fx": 0.5,
@@ -143,7 +119,7 @@
    ]
   },
   {
-   "ss": 20.4,
+   "ss": 17.6,
    "du": 2.5,
    "frame": "mid",
    "fx": 0.5,
@@ -161,7 +137,7 @@
    ]
   },
   {
-   "ss": 22.9,
+   "ss": 20.1,
    "du": 2.5,
    "frame": "mid",
    "fx": 0.5,
@@ -184,27 +160,27 @@
   "small": "댓글에 도구만<br>적어 주세요"
  },
  "cover": {
-  "seg": 9,
-  "ss": 25.6,
+  "seg": 1,
+  "ss": 1.2,
   "fx": 0.5,
   "w": 1.0,
   "cy": 0.5
  },
  "topic": {
-  "kind": "물건",
+  "kind": "시연",
   "open": "장면",
   "who": [
    "베로니카",
    "빈 수의과대학교"
   ],
-  "story": "도구 쓰는 소 베로니카 — 빗자루를 주면 등은 솔로, 배는 거꾸로 물고 막대로 긁는다. 두 문제를 골라 맞히는 편",
+  "story": "도구 쓰는 소 베로니카 — 빗자루를 주면 등은 솔로, 배는 거꾸로 물고 막대로 긁는다. 긁는 장면을 먼저 보여 주고 자리마다 어느 쪽을 쓰는지 차례로",
   "made": "2025",
   "now": {
    "what": "미국 공영라디오(WBUR·NPR)가 12월 28일 소의 지능 편에서 베로니카를 다시 다뤘다",
    "date": "2026-12-28",
    "proof": "https://www.wbur.org/hereandnow/2026/12/28/cow-bovine-intelligence"
   },
-  "why": "2026년 1월 NPR·NBC·내셔널지오그래픽·뉴시스·동아사이언스가 다 다룬 소(이 소 영상의 조회수 숫자는 찾지 못했다). 고르고 맞히는 꼴은 가위바위보 쇼츠 3,326만 회(유튜브 12/31). 우리 릴스에서 한 물건·한 물음으로 이어진 편은 남은 사람이 58% 넘게 봤다(QR 88%·팀 쿡 77%, 12/31)",
+  "why": "2026년 1월 NPR·NBC·내셔널지오그래픽·뉴시스·동아사이언스가 다 다룬 소(이 소 영상의 조회수 숫자는 찾지 못했다). 우리 릴스에서 한 물건·한 물음으로 이어진 편은 남은 사람이 58% 넘게 봤다(QR 88%·팀 쿡 77%, 12/31)",
   "proof": [
    "https://www.vetmeduni.ac.at/en/university/infoservice/press-releases/press/flexible-use-of-a-multi-purpose-tool-by-a-cow",
    "https://v.daum.net/v/20260122043830133",
