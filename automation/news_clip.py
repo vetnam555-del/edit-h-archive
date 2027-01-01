@@ -13,7 +13,7 @@ spec.json:
   "title": "평균 자산 5.9억,<br><span class=a>우리 집은?</span>",
   "title2": {"html": "…", "at": 6.0, "fade": 3.0},   # 안 써도 된다. 영상 시작에서 at 초부터 fade 초 동안 제목이 서서히 이걸로 바뀐다(관찰 놀이 — 바뀌는 때는 한 구간 안에)
   "source": "국회 영상회의록 · 2026.12.3 기획재정위원회 · 편집 EDIT H",
-  "promo": "…",                           # 안 쓰면 기본 문구(PROMO)
+  "promo": "…",                           # 안 쓰면 기본 문구(PROMO), ""이면 표시 자체를 뺀다(2027-01-02)
   "mark": "출처 : KTV",                   # 그림 오른쪽 아래에 끝까지 띄우는 출처 — KTV 영상은 꼭(나누리 규칙: 화면 오른쪽 아래 5초 이상)
   "segs": [{"ss": 52.4, "du": 9.2,
             "src": "https://…/other.mp4",   # 이 구간만 다른 영상에서(12/26~ — '일주일 전 청문회 → 오늘 브리핑'처럼 두 영상을 잇는다). 안 쓰면 맨 위 src
@@ -200,6 +200,17 @@ def plain(html):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", str(html or "")).replace("&nbsp;", " ")).strip()
 
 
+def promo_of(spec):
+    """제목 위 작은 표시(첫 3초). 안 적으면 기본 문구, "" 이면 없음."""
+    return PROMO if spec.get("promo") is None else spec["promo"]
+
+
+def title_width(t):
+    """제목 한 줄의 너비 — 한글 한 자를 1로. 숫자·영문은 0.62, 빈칸·마침표는 0.35(Pretendard 900 에서 잰 값에 가깝다, 2027-01-02).
+    글자 수로만 세면 '로켓이 6.4km 가는 데'(14자, 너비 9.7)가 막히고 더 넓은 한글 13자는 지나갔다."""
+    return sum(1 if ord(c) > 0x2E80 else .35 if c in " .,·'!" else .62 for c in t)
+
+
 def check_spec(spec, caption=""):
     """(막는 것, 알려만 주는 것) — 만들기 전에. 자막은 실제 발언의 번역·받아쓰기라 문체를 보지 않는다."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -212,7 +223,7 @@ def check_spec(spec, caption=""):
         if len(re.split(r"<br\s*/?>", title)) > 2:
             bad.append("제목은 두 줄까지예요")
         for x in re.split(r"<br\s*/?>", title):
-            if len(plain(x)) > 13:
+            if title_width(plain(x)) > 13:
                 bad.append(f"제목 한 줄이 13자를 넘어요: {plain(x)}")
     if spec.get("title2"):
         try:
@@ -221,7 +232,7 @@ def check_spec(spec, caption=""):
             mixes = []
         if len(mixes) != 1 or mixes[0][0] < 0 or not spec["title2"].get("html"):
             bad.append("바뀌는 제목(title2)에는 html · at(시작 초) · fade(바뀌는 데 걸리는 초)를 적고, 바뀌는 동안이 한 구간 안에 들어가야 해요")
-    if len(spec.get("promo") or PROMO) > 24:
+    if len(promo_of(spec)) > 24:
         bad.append(f"첫 3초 안내(promo)가 24자를 넘어요: {spec['promo']}")
     for i, sg in enumerate(segs, 1):
         if not (sg.get("src") or spec.get("src")):
@@ -510,8 +521,8 @@ def build(spec, out):
     ] + [
         (page(40, f"<div style='position:absolute;left:80px;right:80px;top:4px;text-align:center;font-weight:600;font-size:23px;"
                   f"color:#EFECE5;{shade}'>{spec['source']}</div>"), 40, tmp / "src.png"),
-        (page(64, f"<div style='position:absolute;inset:0;text-align:center'><span style='display:inline-block;background:#fff;color:#161513;"
-                  f"font-weight:700;font-size:31px;line-height:1;padding:14px 24px 15px;border-radius:32px'>{spec.get('promo') or PROMO}</span></div>"),
+        (page(64, "" if not promo_of(spec) else f"<div style='position:absolute;inset:0;text-align:center'><span style='display:inline-block;background:#fff;color:#161513;"
+                  f"font-weight:700;font-size:31px;line-height:1;padding:14px 24px 15px;border-radius:32px'>{promo_of(spec)}</span></div>"),
          64, tmp / "chip.png"),
     ]
     # 그림 위 어둠 — 위는 제목, 아래는 자막이 읽히게. 원본에 박힌 이름표도 아래쪽 어둠에 묻힌다(이름은 우리 자막이 다시 적는다)

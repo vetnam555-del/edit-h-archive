@@ -1,8 +1,8 @@
 {
  "src": "https://images-assets.nasa.gov/video/KSC-20261228-MH--CSH01-0001-Artemis_III_Short_Stack_Rollout_M28755/KSC-20261228-MH--CSH01-0001-Artemis_III_Short_Stack_Rollout_M28755~large.mp4",
- "title": "로켓 출근길 6.4km<br><span class=a>몇 시간 걸릴까요?</span>",
+ "title": "로켓이 6.4km 가는 데<br><span class=a>10시간 걸렸다</span>",
  "source": "NASA · 2026.12.28 케네디 우주센터 · 미국 정부 저작물 · 편집 EDIT H",
- "promo": "하나만 골라 두고 보세요",
+ "promo": "",
  "segs": [
   {
    "ss": 0,
@@ -16,7 +16,7 @@
    "subs": [
     {
      "show": true,
-     "html": "탱크처럼 생긴 이게<br><span class=y>로켓 운반차</span>예요",
+     "html": "걸으면 <span class=y>1시간 반쯤</span><br>걸리는 길이에요",
      "a": 0.05,
      "z": 2.37
     }
@@ -42,42 +42,6 @@
   },
   {
    "ss": 4.6,
-   "du": 2.0,
-   "frame": "mid",
-   "fx": 0.5,
-   "fx2": 0.5,
-   "w": 1.0,
-   "cy": 0.5,
-   "out": 0.03,
-   "subs": [
-    {
-     "show": true,
-     "html": "셋 중에 하나<br><span class=y>골라 보세요</span>",
-     "a": 0.05,
-     "z": 1.97
-    }
-   ]
-  },
-  {
-   "ss": 6.6,
-   "du": 2.0,
-   "frame": "mid",
-   "fx": 0.5,
-   "fx2": 0.5,
-   "w": 1.0,
-   "cy": 0.5,
-   "out": 0.03,
-   "subs": [
-    {
-     "show": true,
-     "html": "나는 걸어서<br><span class=y>같이 가 볼게요</span>",
-     "a": 0.05,
-     "z": 1.97
-    }
-   ]
-  },
-  {
-   "ss": 8.6,
    "du": 1.2,
    "frame": "mid",
    "fx": 0.5,
@@ -95,7 +59,7 @@
    ]
   },
   {
-   "ss": 9.8,
+   "ss": 5.8,
    "du": 2.8,
    "frame": "mid",
    "fx": 0.5,
@@ -113,7 +77,7 @@
    ]
   },
   {
-   "ss": 12.6,
+   "ss": 8.6,
    "du": 2.4,
    "frame": "mid",
    "fx": 0.5,
@@ -131,7 +95,7 @@
    ]
   },
   {
-   "ss": 15.0,
+   "ss": 11.0,
    "du": 1.6,
    "frame": "mid",
    "fx": 0.5,
@@ -149,7 +113,7 @@
    ]
   },
   {
-   "ss": 16.6,
+   "ss": 12.6,
    "du": 2.8,
    "frame": "mid",
    "fx": 0.5,
@@ -167,7 +131,7 @@
    ]
   },
   {
-   "ss": 19.4,
+   "ss": 15.4,
    "du": 2.6,
    "frame": "mid",
    "fx": 0.5,
@@ -185,7 +149,7 @@
    ]
   },
   {
-   "ss": 22.0,
+   "ss": 18.0,
    "du": 2.4,
    "frame": "mid",
    "fx": 0.5,
@@ -209,7 +173,7 @@
  },
  "cover": {
   "seg": 1,
-  "ss": 24.7,
+  "ss": 20.7,
   "fx": 0.5,
   "w": 0.85,
   "cy": 0.5
@@ -221,14 +185,14 @@
    "아르테미스 3호",
    "크롤러-트랜스포터"
   ],
-  "story": "아르테미스 3호 로켓이 발사대까지 6.4km를 가는 데 걸린 시간을 셋 중에서 고르는 퀴즈. 걷는 나와 로켓이 경주하고, 시계가 지나가면 틀린 보기가 지워진다. 정답 10시간",
+  "story": "아르테미스 3호 로켓이 발사대까지 6.4km를 가는 데 10시간이 걸렸다. 같은 길을 걷는 나와 경주를 붙이면 나는 1시간 반 만에 도착해 커피와 점심까지 먹는다",
   "made": "2026",
   "now": {
    "what": "나사 아르테미스 3호 로켓(코어 단과 부스터)이 12월 28일 발사대 39B로 옮겨졌다. 이 장면 쇼츠가 하루 만에 138만 회",
    "date": "2026-12-28",
    "proof": "https://www.nasa.gov/blogs/missions/2026/12/28/artemis-iii-sls-short-stack-arrives-at-pad-for-tanking-test/"
   },
-  "why": "같은 로켓 이동을 담은 쇼츠가 하루 만에 138만 회(유튜브 12/31). 고르고 답을 기다리는 참여형. 직접 해 보는 QR 편은 조회 69,466회로 우리 릴스 1위(12/31 11:34)",
+  "why": "같은 로켓 이동을 담은 쇼츠가 하루 만에 138만 회(유튜브 12/31). 결과를 첫 장면과 제목에서 먼저 보여 주는 편으로 고쳤다(운영자 1/2 — 묻는 제목 다섯 편은 모두 900회 아래, 먼저 보여 준 세 편은 모두 1,200회 위)",
   "proof": [
    "https://www.youtube.com/shorts/Af4rOZy_YWQ",
    "https://www.nasa.gov/blogs/missions/2026/12/28/artemis-iii-sls-short-stack-rolls-to-pad-for-tanking-test/",

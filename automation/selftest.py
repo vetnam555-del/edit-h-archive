@@ -7074,6 +7074,10 @@ def t_news_clip():
                        ("24자", lambda d: d.update(promo="가" * 25)), ("원본(src)", lambda d: d.pop("src"))):
         bad = copy.deepcopy(base); edit(bad)
         expect(any(word in x for x in nc.check_spec(bad)[0]), f"릴스 원고 점검이 '{word}' 를 못 잡는다: {nc.check_spec(bad)}")
+    # 제목 너비(2027-01-02) — 숫자·영문·빈칸은 좁다. 글자 수로 세면 '로켓이 6.4km 가는 데'(14자)가 막힌다
+    expect(nc.check_spec({**base, "title": "로켓이 6.4km 가는 데<br>10시간 걸렸다"})[0] == [] and any("13자" in x for x in nc.check_spec({**base, "title": "가나다라마바사아자차카타파하"})[0])
+           and nc.title_width("가나") == 2 and nc.title_width("1 ") < 1, "제목 너비를 잘못 잰다")
+    expect(nc.promo_of({}) == nc.PROMO and nc.promo_of({"promo": ""}) == "" and nc.check_spec({**base, "promo": ""}) == ([], []), "제목 위 표시를 빼려고 비워 둔 것을 기본 문구로 채운다")
     # 구간마다 다른 영상(12/26~) — 소리 크기를 맞추고, 끼우는 그림은 적은 자리를 당겨 채운다
     own = {**{k: v for k, v in base.items() if k != "src"}, "segs": [{**base["segs"][0], "src": "b.mp4"}]}
     expect(nc.check_spec(own) == ([], []) and nc.src_of(own, own["segs"][0]) == "b.mp4" and nc.src_of(base, base["segs"][0]) == "a.mp4", "구간에 적은 원본(src)을 쓰지 않는다")
