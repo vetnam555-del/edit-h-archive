@@ -414,13 +414,15 @@ def cover_at(spec):
 def cover_html(spec):
     """격자는 가운데 3:4(y 240~1680)만 보인다 — 제목·이름을 그 안에. 12/24~ 카드 표지와 같은 모양(사진 + 왼쪽 아래 흰 제목)."""
     title = re.sub(r"</?span[^>]*>", "", spec["title"])
+    wide = max(title_width(plain(x)) for x in re.split(r"<br\s*/?>", title))      # 긴 줄이 한 번 더 넘어가면 아래 EDIT H. 와 겹친다(2027-01-02 피자 편)
+    size = 106 if wide <= 10.2 else int(106 * 10.2 / wide)
     if frame_of(spec["segs"][cover_at(spec)[0]]) in ("film", "mid"):   # 제목이 그림 아래 검정에 오니 그림은 가리지 않고 아래 끝만 잇는다
         fade = f"rgba(13,12,10,0) 240px,rgba(13,12,10,0) 1090px,{BG} 1250px"
     else:
         fade = "rgba(13,12,10,.25) 0,rgba(13,12,10,0) 420px,rgba(13,12,10,0) 900px,rgba(13,12,10,.82) 1330px,rgba(13,12,10,.94) 1920px"
     return page(1920, f"<div style='position:absolute;inset:0;background:linear-gradient(180deg,{fade})'></div>"
-                      f"<div style='position:absolute;left:84px;right:60px;top:1262px;font-weight:900;font-size:106px;line-height:1.16;letter-spacing:-0.05em;"
-                      f"word-break:keep-all;text-shadow:0 2px 14px rgba(0,0,0,.5)'>{title}</div>"
+                      f"<div style='position:absolute;left:84px;right:60px;top:1262px;font-weight:900;font-size:{size}px;line-height:1.16;letter-spacing:-0.05em;"
+                      f"white-space:nowrap;text-shadow:0 2px 14px rgba(0,0,0,.5)'>{title}</div>"
                       "<div style='position:absolute;left:0;right:0;top:1580px;text-align:center;font-weight:900;font-size:38px'>EDIT H<span class=a>.</span></div>")
 
 
