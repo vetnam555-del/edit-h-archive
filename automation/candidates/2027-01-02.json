@@ -1,0 +1,375 @@
+{
+ "date": "2027-01-02",
+ "made_at": "2027-01-02T07:07+09:00",
+ "top": [
+  {
+   "score": 10.5,
+   "tier": "플랫폼",
+   "title": "서울대 구글 메일 이용자 개인정보 유출… 한 달여 만에 또 보안 사고",
+   "outlets": 2,
+   "big": 47,
+   "save": false,
+   "sources": [
+    "전자신문",
+    "한국일보"
+   ],
+   "urls": [
+    "https://www.etnews.com/20270101000088",
+    "https://n.news.naver.com/mnews/article/469/0000974984"
+   ],
+   "titles": [
+    "서울대 구글 메일 개인정보 유출…대학가 사이버 보안 비상",
+    "서울대 구글 메일 이용자 개인정보 유출… 한 달여 만에 또 보안 사고"
+   ]
+  },
+  {
+   "score": 10.0,
+   "tier": "광고·커머스·소비",
+   "title": "매출 성장 한계에 비용 절감, AI로 체질 바꾸는 유통업계[AI가 바꾸는 장바구니③]",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "뉴시스"
+   ],
+   "urls": [
+    "https://www.newsis.com/view/NISX20261231_0003931821",
+    "https://www.newsis.com/view/NISX20270101_0003932239",
+    "https://www.newsis.com/view/NISX20261231_0003931520"
+   ],
+   "titles": [
+    "매출 성장 한계에 비용 절감, AI로 체질 바꾸는 유통업계[AI가 바꾸는 장바구니③]",
+    "AI에 고객 뺏길라…유통업계 '쇼핑 주도권' 쟁탈전[AI가 바꾸는 장바구니②]",
+    "검색창에서 대화창으로…AI가 바꾸는 쇼핑의 시작[AI가 바꾸는 장바구니①]"
+   ]
+  },
+  {
+   "score": 9.5,
+   "tier": "광고·커머스·소비",
+   "title": "카카오, 골목상권 온라인 판로 넓혔다…참여 매장 매출 3.7배",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "한스경제"
+   ],
+   "urls": [
+    "http://www.hansbiz.co.kr/news/articleView.html?idxno=900123"
+   ],
+   "titles": [
+    "카카오, 골목상권 온라인 판로 넓혔다…참여 매장 매출 3.7배"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "네이버, AI ‘버드’로 매장 관리까지…소상공인 업무 부담 줄인다",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "한스경제"
+   ],
+   "urls": [
+    "http://www.hansbiz.co.kr/news/articleView.html?idxno=900124"
+   ],
+   "titles": [
+    "네이버, AI ‘버드’로 매장 관리까지…소상공인 업무 부담 줄인다"
+   ]
+  },
+  {
+   "score": 8.5,
+   "tier": "광고·커머스·소비",
+   "title": "설·추석 매출 최대 45% 껑충...이마트 자연주의, 웰니스 선물세트 선택지 넓힌다",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "테크M"
+   ],
+   "urls": [
+    "https://www.techm.kr/news/articleView.html?idxno=158837"
+   ],
+   "titles": [
+    "설·추석 매출 최대 45% 껑충...이마트 자연주의, 웰니스 선물세트 선택지 넓힌다"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "플랫폼",
+   "title": "美 NSA, 4주 만에 양자내성암호 전환 재차 촉구···구글 이어 앤트로픽도 해킹 표적",
+   "outlets": 4,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "국민일보",
+    "서울신문",
+    "투데이코리아",
+    "한스경제"
+   ],
+   "urls": [
+    "https://www.kmib.co.kr/article/20261231501761",
+    "https://www.todaykorea.co.kr/news/articleView.html?idxno=411326",
+    "http://www.hansbiz.co.kr/news/articleView.html?idxno=900453"
+   ],
+   "titles": [
+    "美 NSA “양자내성암호화 시급”⋯ 구글 이어 앤트로픽까지 해킹 시도",
+    "美 NSA, 4주 만에 양자내성암호 전환 재차 촉구···구글 이어 앤트로픽도 해킹 표적",
+    "해킹 무기서 해커 표적으로…구글·앤트로픽 노리는 AI 기술 탈취",
+    "구글 이어 앤트로픽에 해킹 시도, 자율형 AI 등장… 혼란 심화 우려"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "AI",
+   "title": "[2027전망/AI] 코딩급 AI 킬러앱 확산...사활 건 AI 인프라 생존 경쟁",
+   "outlets": 1,
+   "big": 0,
+   "save": true,
+   "sources": [
+    "디지털투데이"
+   ],
+   "urls": [
+    "https://www.digitaltoday.co.kr/news/articleView.html?idxno=726829"
+   ],
+   "titles": [
+    "[2027전망/AI] 코딩급 AI 킬러앱 확산...사활 건 AI 인프라 생존 경쟁"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "광고·커머스·소비",
+   "title": "기름은 줄이고 메뉴는 늘리고… 모피 리처즈의 ‘에어프라이어맥싱’ 캠페인",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30235"
+   ],
+   "titles": [
+    "기름은 줄이고 메뉴는 늘리고… 모피 리처즈의 ‘에어프라이어맥싱’ 캠페인"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "플랫폼",
+   "title": "볼보자동차코리아 고객정보 유출 가능성…해킹 사고 조사",
+   "outlets": 1,
+   "big": 15,
+   "save": true,
+   "sources": [
+    "국제신문"
+   ],
+   "urls": [
+    "https://n.news.naver.com/mnews/article/658/0000165519"
+   ],
+   "titles": [
+    "볼보자동차코리아 고객정보 유출 가능성…해킹 사고 조사"
+   ]
+  },
+  {
+   "score": 8.0,
+   "tier": "플랫폼",
+   "title": "제미나이 코드 유출에 흔들린 AI판…해킹·방어전 '격화'",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20270101111743"
+   ],
+   "titles": [
+    "제미나이 코드 유출에 흔들린 AI판…해킹·방어전 '격화'"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "그 밖",
+   "title": "테슬라 새해 기습 인상에 '깜짝'…최대 170만원 올랐다",
+   "outlets": 9,
+   "big": 34,
+   "save": true,
+   "sources": [
+    "강원도민일보",
+    "많이 본 머니투데이·매일경제",
+    "서울신문",
+    "이코노믹리뷰",
+    "전자신문",
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=763155",
+    "https://www.etnews.com/20270101000105",
+    "https://zdnet.co.kr/view/?no=20270101135715"
+   ],
+   "titles": [
+    "‘어벤져스: 둠스데이’ 500만·‘듄: 파트 3’ 150만…새해 첫날 48만명 [1월 1일 영화 박스오피스]",
+    "테슬라, 새해 첫날 모델3·Y 가격 최대 170만원 인상",
+    "르노코리아, 새해 필랑트 최대 330만원 혜택 제공",
+    "[써보고서] 덕담부터 모닝콜까지…'모두의AI'와 맞은 새해 첫날"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "1주에 한번은 '당근'…중고쇼핑에 푹 빠진 Z세대",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "한국경제"
+   ],
+   "urls": [
+    "https://www.hankyung.com/article/2027010151781"
+   ],
+   "titles": [
+    "1주에 한번은 '당근'…중고쇼핑에 푹 빠진 Z세대"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "공연건수 역대 최다, 매출은 첫 감소…2026년 공연시장 1조7180억원 [2026 공연시장 결산]",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "이코노믹리뷰"
+   ],
+   "urls": [
+    "https://www.econovill.com/news/articleView.html?idxno=763118",
+    "https://www.econovill.com/news/articleView.html?idxno=763115",
+    "https://www.econovill.com/news/articleView.html?idxno=763114"
+   ],
+   "titles": [
+    "서커스 68% 급감…'최현우·이은결 30주년'이 지킨 마술 시장 [2026 공연시장 결산]",
+    "롯데콘서트홀, 성장률 1위…티켓판매 93% 증가 [2026 공연시장 결산]",
+    "공연건수 역대 최다, 매출은 첫 감소…2026년 공연시장 1조7180억원 [2026 공연시장 결산]"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "롯데백화점 \"연말 카운트다운에 5만명\"…불꽃·레이저쇼 선봬",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "연합뉴스"
+   ],
+   "urls": [
+    "https://www.yna.co.kr/view/AKR20270101019000030"
+   ],
+   "titles": [
+    "롯데백화점 \"연말 카운트다운에 5만명\"…불꽃·레이저쇼 선봬"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "플랫폼",
+   "title": "모두의 AI·버드 등판에도…'피클' 이용자, 2주 새 90% 늘었다",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "블로터"
+   ],
+   "urls": [
+    "https://www.bloter.net/news/articleView.html?idxno=682875"
+   ],
+   "titles": [
+    "모두의 AI·버드 등판에도…'피클' 이용자, 2주 새 90% 늘었다"
+   ]
+  },
+  {
+   "score": 7.5,
+   "tier": "광고·커머스·소비",
+   "title": "챗GPT에 카드번호 못 넘긴다…일반·금융에이전트 분리한 결제 표준 가동",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "지디넷코리아"
+   ],
+   "urls": [
+    "https://zdnet.co.kr/view/?no=20270101073504"
+   ],
+   "titles": [
+    "챗GPT에 카드번호 못 넘긴다…일반·금융에이전트 분리한 결제 표준 가동"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "AI 검색 시대, 광고회사는 어떤 AEO 플랫폼을 선택할까?",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "매드타임스"
+   ],
+   "urls": [
+    "https://www.madtimes.co.kr/news/articleView.html?idxno=30232"
+   ],
+   "titles": [
+    "AI 검색 시대, 광고회사는 어떤 AEO 플랫폼을 선택할까?"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "[AI 쇼핑 전쟁] ① 검색 대신 AI에 묻는다… AI 경유 쇼핑몰 방문 190% 급증",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "조선비즈"
+   ],
+   "urls": [
+    "https://biz.chosun.com/distribution/channel/2027/01/01/3KOIRPNIMRFSBPGVOKW5PDD6NM/"
+   ],
+   "titles": [
+    "[AI 쇼핑 전쟁] ① 검색 대신 AI에 묻는다… AI 경유 쇼핑몰 방문 190% 급증"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "[AI 쇼핑 전쟁] ② 피부 고민 털어놓고 코디 상담까지… 쇼핑몰마다 ‘AI 점원’",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "조선비즈"
+   ],
+   "urls": [
+    "https://biz.chosun.com/distribution/channel/2027/01/02/BZKX7I6L7REV3CF3TPS3G7X2TY/"
+   ],
+   "titles": [
+    "[AI 쇼핑 전쟁] ② 피부 고민 털어놓고 코디 상담까지… 쇼핑몰마다 ‘AI 점원’"
+   ]
+  },
+  {
+   "score": 7.0,
+   "tier": "광고·커머스·소비",
+   "title": "[홍순철의 글로벌 북 트렌드] AI가 빼앗을 수 없는 단 하나의 힘 '권력'",
+   "outlets": 1,
+   "big": 0,
+   "save": false,
+   "sources": [
+    "한국경제 라이프"
+   ],
+   "urls": [
+    "https://www.hankyung.com/article/2027010151871"
+   ],
+   "titles": [
+    "[홍순철의 글로벌 북 트렌드] AI가 빼앗을 수 없는 단 하나의 힘 '권력'"
+   ]
+  }
+ ]
+}

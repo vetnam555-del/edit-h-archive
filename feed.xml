@@ -6,7 +6,14 @@
   <atom:link href="https://vetnam555-del.github.io/edit-h-archive/feed.xml" rel="self" type="application/rss+xml"/>
   <description>아침 8시, 경제부터 트렌드까지 꼭 알아야 할 소식을 확인된 숫자로</description>
   <language>ko</language>
-  <lastBuildDate>Fri, 01 Jan 2027 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Sat, 02 Jan 2027 08:00:00 +0900</lastBuildDate>
+  <item>
+    <title>VOL.189 강원 가게 12곳, 온라인 매출이 3.7배가 됐다</title>
+    <link>https://vetnam555-del.github.io/edit-h-archive/2027-01-02.html</link>
+    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2027-01-02.html</guid>
+    <pubDate>Sat, 02 Jan 2027 08:00:00 +0900</pubDate>
+    <description>314만명이 쓰는 AI 비서, 카드번호 못 보는 AI 쇼핑, 추천이 꺼진 캘리포니아 SNS, 중고 사는 Z세대</description>
+  </item>
   <item>
     <title>VOL.188 오늘부터 시급 1만700원, 같이 바뀐 다섯 가지</title>
     <link>https://vetnam555-del.github.io/edit-h-archive/2027-01-01.html</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-02.html</guid>
     <pubDate>Wed, 02 Dec 2026 08:00:00 +0900</pubDate>
     <description>KT 냅냅 단일 요금제·네이버 멤버십 개편·11월 수출 역대 최대·유아차 오픈런·&#x27;모두의 AI&#x27; 15일 출시 외 — 오늘의 10가지</description>
-  </item>
-  <item>
-    <title>VOL.159 내 AI 비서, 쿠팡엔 못 들어간다?</title>
-    <link>https://vetnam555-del.github.io/edit-h-archive/2026-12-01.html</link>
-    <guid isPermaLink="true">https://vetnam555-del.github.io/edit-h-archive/2026-12-01.html</guid>
-    <pubDate>Tue, 01 Dec 2026 08:00:00 +0900</pubDate>
-    <description>쿠팡 AI 비서 접속 제한·유튜브×G마켓 영상 쇼핑·&#x27;친환경&#x27; 광고 지침·자발적 이직 30%·AI 노래 음방 1위 — 오늘의 5가지</description>
   </item>
 </channel>
 </rss>
