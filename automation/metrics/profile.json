@@ -1,24 +1,38 @@
 {
- "collected_at": "2027-01-01T05:02+09:00",
+ "collected_at": "2027-01-01T13:10+09:00",
  "days": 28,
  "metrics": {
-  "profile_views": 296,
+  "profile_views": 300,
   "profile_links_taps": 0,
   "website_clicks": 10,
-  "views": 109316,
-  "reach": 77549,
-  "accounts_engaged": 2693,
-  "total_interactions": 3448
+  "views": 110489,
+  "reach": 78384,
+  "accounts_engaged": 2711,
+  "total_interactions": 3484
  },
  "errors": {},
  "name": "EDIT H | 마케터 실무·트렌드 뉴스레터",
- "biography": "현직 퍼포먼스 마케터가 고른 소식 10가지\n숫자는 기사 두 곳에서 확인해요\n아침 8시, 무료 메일로 받아 보세요\n🎁 구독하면 연말정산 카드 계산기 ↓",
+ "biography": "현직 퍼포먼스 마케터가 고른 소식 10가지\n숫자는 기사 두 곳에서 확인해요\n아침 8시, 무료 메일로 받아 보세요\n🎁 구독하면 광고비 손익 계산기 ↓",
  "website": "https://litt.ly/edit.h",
  "profile_picture_url": true,
- "followers_count": 209,
+ "followers_count": 210,
  "follows_count": 376,
  "media_count": 212,
  "recent": [
+  {
+   "id": "17908882722674665",
+   "at": "2027-01-01T01:00:23+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/DhokibUhi8F/",
+   "caption": "북한 직원이 이 글자를 치면 경보가 울려요 🚨 skwaiddlf"
+  },
+  {
+   "id": "18131755330908835",
+   "at": "2026-12-31T23:01:13+0000",
+   "type": "FEED",
+   "permalink": "https://www.instagram.com/p/DhoW-8Zj7t7/",
+   "caption": "새해 첫날, 어제와 달라진 것만 모았어요."
+  },
   {
    "id": "18159565567548754",
    "at": "2026-12-31T10:30:29+0000",
@@ -172,20 +186,6 @@
    "type": "REELS",
    "permalink": "https://www.instagram.com/reel/DhWzjCgBKMQ/",
    "caption": "잘 붙는다는 말 대신 달걀을 들어 올렸어요 🥚"
-  },
-  {
-   "id": "18104579744400232",
-   "at": "2026-12-25T02:20:51+0000",
-   "type": "REELS",
-   "permalink": "https://www.instagram.com/reel/DhWsOlxt-kP/",
-   "caption": "크리스마스 케이크 아직 안 샀다면 이 부엌이 부러울 거예요 🎂"
-  },
-  {
-   "id": "17896003527653115",
-   "at": "2026-12-24T23:01:13+0000",
-   "type": "FEED",
-   "permalink": "https://www.instagram.com/p/DhWVZ6kHOku/",
-   "caption": "무신사가 강남·명동 편집숍을 1월에 닫는대요. 거래액은 1년 새 161%나 늘었는데요."
   }
  ],
  "windows": {
@@ -205,8 +205,8 @@
    "to": "2027-01-15",
    "done": false,
    "metrics": {
-    "reach": 64138,
-    "profile_views": 192,
+    "reach": 65012,
+    "profile_views": 196,
     "website_clicks": 6,
     "follows": 35
    }
