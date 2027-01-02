@@ -1,5 +1,5 @@
 {
- "collected_at": "2027-01-02T13:09+09:00",
+ "collected_at": "2027-01-02T21:31+09:00",
  "issues": {
   "2027-01-02": {
    "title": "강원 가게 12곳, 온라인 매출이 3.7배가 됐다",
@@ -380,8 +380,8 @@
   }
  },
  "instagram": {
-  "followers": 211,
-  "media": 214,
+  "followers": 213,
+  "media": 215,
   "insights": true,
   "posts": {
    "2026-12-20": {
@@ -467,7 +467,7 @@
     "follows": 0
    },
    "2026-12-27": {
-    "likes": 2,
+    "likes": 3,
     "comments": 1,
     "reach": 36,
     "saved": 0,
@@ -549,10 +549,10 @@
    "2026-12-31": {
     "likes": 0,
     "comments": 0,
-    "reach": 83,
+    "reach": 85,
     "saved": 0,
     "shares": 1,
-    "views": 159,
+    "views": 165,
     "ai_label": true,
     "profile_visits": 9,
     "follows": 0,
@@ -572,10 +572,10 @@
    "2027-01-01": {
     "likes": 0,
     "comments": 0,
-    "reach": 58,
+    "reach": 59,
     "saved": 0,
     "shares": 1,
-    "views": 96,
+    "views": 97,
     "ai_label": true,
     "profile_visits": 2,
     "follows": 0,
@@ -595,23 +595,23 @@
    "2027-01-02": {
     "likes": 0,
     "comments": 0,
-    "reach": 3,
+    "reach": 6,
     "saved": 0,
     "shares": 0,
-    "views": 6,
+    "views": 10,
     "ai_label": true,
     "profile_visits": 0,
     "follows": 0,
     "story": {
-     "reach": 12,
-     "views": 14,
+     "reach": 21,
+     "views": 25,
      "replies": 0,
      "frames": [
-      12,
-      8,
-      7,
-      5,
-      5
+      21,
+      18,
+      17,
+      15,
+      13
      ]
     }
    }
@@ -666,13 +666,13 @@
     "at": "2026-12-25T11:20:57+09:00"
    },
    "2026-12-25-news2": {
-    "likes": 17,
+    "likes": 18,
     "comments": 0,
-    "reach": 2976,
+    "reach": 2984,
     "saved": 4,
     "shares": 1,
-    "views": 4080,
-    "avg_watch_s": 16.9,
+    "views": 4106,
+    "avg_watch_s": 16.8,
     "skip": 24.0,
     "seconds": 33.7,
     "at": "2026-12-25T12:25:06+09:00"
@@ -699,9 +699,9 @@
     "reach": 1236,
     "saved": 1,
     "shares": 0,
-    "views": 1487,
+    "views": 1488,
     "avg_watch_s": 14.3,
-    "skip": 40.6,
+    "skip": 40.7,
     "seconds": 30.8,
     "at": "2026-12-26T22:13:09+09:00"
    },
@@ -720,11 +720,11 @@
    "2026-12-27-news3": {
     "likes": 24,
     "comments": 0,
-    "reach": 6468,
-    "saved": 13,
+    "reach": 6503,
+    "saved": 14,
     "shares": 6,
-    "views": 8514,
-    "avg_watch_s": 19.8,
+    "views": 8561,
+    "avg_watch_s": 19.9,
     "skip": 23.5,
     "seconds": 33.2,
     "at": "2026-12-27T19:31:33+09:00"
@@ -780,12 +780,12 @@
    "2026-12-29-news7": {
     "likes": 0,
     "comments": 0,
-    "reach": 140,
+    "reach": 141,
     "saved": 1,
     "shares": 0,
-    "views": 164,
+    "views": 166,
     "avg_watch_s": 6.8,
-    "skip": 58.3,
+    "skip": 58.6,
     "seconds": 32.3,
     "at": "2026-12-29T19:30:16+09:00"
    },
@@ -802,14 +802,14 @@
     "at": "2026-12-30T19:30:26+09:00"
    },
    "2026-12-30-news4": {
-    "likes": 1059,
+    "likes": 1061,
     "comments": 11,
-    "reach": 57033,
-    "saved": 1172,
-    "shares": 848,
-    "views": 79798,
+    "reach": 57189,
+    "saved": 1180,
+    "shares": 854,
+    "views": 80186,
     "avg_watch_s": 19.3,
-    "skip": 40.7,
+    "skip": 40.8,
     "seconds": 35.6,
     "at": "2026-12-30T08:40:56+09:00"
    },
@@ -876,24 +876,36 @@
    "2027-01-01-news7": {
     "likes": 4,
     "comments": 0,
-    "reach": 1164,
+    "reach": 1166,
     "saved": 3,
     "shares": 2,
-    "views": 1261,
+    "views": 1262,
     "avg_watch_s": 9.6,
-    "skip": 51.4,
+    "skip": 51.6,
     "seconds": 30.0,
     "at": "2027-01-01T13:31:29+09:00"
+   },
+   "2027-01-02-news3": {
+    "likes": 0,
+    "comments": 0,
+    "reach": 1,
+    "saved": 0,
+    "shares": 0,
+    "views": 68,
+    "avg_watch_s": 3.8,
+    "skip": 0.0,
+    "seconds": 40.0,
+    "at": "2027-01-02T21:00:31+09:00"
    },
    "2027-01-02-news6": {
     "likes": 0,
     "comments": 0,
-    "reach": 116,
+    "reach": 117,
     "saved": 0,
     "shares": 0,
-    "views": 123,
+    "views": 124,
     "avg_watch_s": 8.0,
-    "skip": 37.9,
+    "skip": 37.6,
     "seconds": 22.9,
     "at": "2027-01-02T10:02:03+09:00"
    }
@@ -901,14 +913,14 @@
   "account": {
    "days": 7,
    "reach": {
-    "FOLLOWER": 83,
-    "NON_FOLLOWER": 68271
+    "FOLLOWER": 81,
+    "NON_FOLLOWER": 67329
    },
    "follows_and_unfollows": {
-    "FOLLOWER": 39,
+    "FOLLOWER": 38,
     "NON_FOLLOWER": 6
    },
-   "accounts_engaged": 2648
+   "accounts_engaged": 2652
   }
  },
  "mail": {

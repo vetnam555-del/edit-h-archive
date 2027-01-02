@@ -1,24 +1,31 @@
 {
- "collected_at": "2027-01-02T13:11+09:00",
+ "collected_at": "2027-01-02T21:31+09:00",
  "days": 28,
  "metrics": {
-  "profile_views": 312,
+  "profile_views": 310,
   "profile_links_taps": 0,
   "website_clicks": 12,
-  "views": 114668,
-  "reach": 81853,
-  "accounts_engaged": 2772,
-  "total_interactions": 3602
+  "views": 115111,
+  "reach": 82323,
+  "accounts_engaged": 2788,
+  "total_interactions": 3619
  },
  "errors": {},
  "name": "EDIT H | 마케터 실무·트렌드 뉴스레터",
- "biography": "현직 퍼포먼스 마케터가 고른 소식 10가지\n숫자는 기사 두 곳에서 확인해요\n아침 8시, 무료 메일로 받아 보세요\n🎁 구독하면 광고비 손익 계산기 ↓",
+ "biography": "현직 마케터가 고른 소식 10가지\n숫자는 기사 두 곳에서 확인해요\n아침 8시, 무료 메일로 받아 보세요\n🎁 구독하면 광고비 손익 계산기 ↓",
  "website": "https://litt.ly/edit.h",
  "profile_picture_url": true,
- "followers_count": 211,
+ "followers_count": 213,
  "follows_count": 377,
- "media_count": 214,
+ "media_count": 215,
  "recent": [
+  {
+   "id": "17905691160609584",
+   "at": "2027-01-02T12:00:23+0000",
+   "type": "REELS",
+   "permalink": "https://www.instagram.com/reel/DhsU4RxR0mC/",
+   "caption": "QR 3분의 1을 지웠는데 그대로 찍혔어요. 그런데 점 열두 개만 바꿨더니 안 찍혔어요 👀"
+  },
   {
    "id": "18026070854992994",
    "at": "2027-01-02T01:56:31+0000",
@@ -179,13 +186,6 @@
    "type": "REELS",
    "permalink": "https://www.instagram.com/reel/DhciHDABe1l/",
    "caption": "\"돈 많이 버시죠?\" 챗GPT 대표의 대답을 듣고 의원이 변호사부터 구하래요 😂"
-  },
-  {
-   "id": "18119294387172033",
-   "at": "2026-12-26T23:01:17+0000",
-   "type": "FEED",
-   "permalink": "https://www.instagram.com/p/DhbfAECkcd5/",
-   "caption": "이삭토스트 알바생 영상 하나에 매장 매출이 71.5% 늘었대요. 광고도, 편집도 거의 없는 15분짜리 영상이었어요."
   }
  ],
  "windows": {
@@ -205,8 +205,8 @@
    "to": "2027-01-15",
    "done": false,
    "metrics": {
-    "reach": 68587,
-    "profile_views": 213,
+    "reach": 68916,
+    "profile_views": 216,
     "website_clicks": 8,
     "follows": 40
    }
